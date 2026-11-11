@@ -40,6 +40,7 @@ from house_rules.core import (  # noqa: F401
     _inside,
     _is_claude_identity,
     _is_relayed_prompt,
+    _RELAYED_PROMPT_RE,
     _issues_enabled,
     _issues_locate,
     _last_user_text,
@@ -392,17 +393,14 @@ _LOOP_NOT_ASKED = r"(?![^\n.!]*\?)"
 _LOOP_NEG = r"(?<!don't )(?<!dont )(?<!do not )(?<!not )"
 # #491: the stage words may also come after the feature, which is then the sentence's leading words (1 to 8 words,
 # no sentence break, no question mark, and no "not"/"dont" among them).
-_LOOP_WORD = r"(?!(?:dont|not))[^\s.!?,;:<>\"'’]+"
-_LOOP_FEAT = r"(?P<feat>" + _LOOP_WORD + r"(?:[ 	]+" + _LOOP_WORD + r"){0,7})[ 	]+"
+_LOOP_WORD = r"(?!(?:dont|not)\b)[^\s.!?,;:<>\"'\u2019]+"
+_LOOP_FEAT = r"(?P<feat>" + _LOOP_WORD + r"(?:[ \t]+" + _LOOP_WORD + r"){0,7})[ \t]+"
 
 
-def _loop_phrase(words, verdict=False):
-    """One approval pattern: "<words>: <feature> <picks>" or "<feature> <words> <picks>"."""
-    v = (r"qa\s+(?P<v%d>passed|failed)" if verdict else words)
-    old = (v % 1 if verdict else v) + _LOOP_NOT_ASKED + r"\s*:?[ 	]*(?P<rest>\S[^
-]*)"
-    new = _LOOP_FEAT + (v % 2 if verdict else v) + _LOOP_NOT_ASKED + r"[ 	]*:?[ 	]*(?P<picks>[^
-]*)"
+def _loop_phrase(old_words, new_words=None):
+    """One approval pattern: "<words>: <feature> <picks>" (old) or "<feature> <words> <picks>" (#491)."""
+    old = old_words + _LOOP_NOT_ASKED + r"\s*:?[ \t]*(?P<rest>\S[^\n]*)"
+    new = _LOOP_FEAT + (new_words or old_words) + _LOOP_NOT_ASKED + r"[ \t]*:?[ \t]*(?P<picks>[^\n]*)"
     return re.compile(r"(?m)" + _LOOP_LEAD + _LOOP_NEG + "(?:" + old + "|" + new + ")", re.IGNORECASE)
 
 
@@ -412,7 +410,8 @@ _LOOP_DESIGN_RE = _loop_phrase(r"design\s+approved")
 _LOOP_PLAN_RE = _loop_phrase(r"build\s+plan\s+approved")
 
 
-_LOOP_QA_RE = _loop_phrase("", verdict=True)
+# the two alternatives cannot share a group name, so the verdict is v1 (old order) or v2 (new order)
+_LOOP_QA_RE = _loop_phrase(r"qa\s+(?P<v1>passed|failed)", r"qa\s+(?P<v2>passed|failed)")
 
 
 def _loop_raw(m):
@@ -1093,7 +1092,22 @@ def _loop_apply_one(state, text, top):
         return ('Design loop: aj\'s message says "approved" but names no stage and feature, so nothing moved. '
                 'Ask which they mean; an approval reads like "Design approved: <feature>", '
                 '"Build plan approved: <feature>", "QA passed: <feature>" or "QA failed: <feature>".')
+    if _loop_near_miss(text):
+        return ('Design loop: aj\'s message looks like picks for a feature but has no "approved", so nothing moved. '
+                'An approval reads "<feature> design approved <picks>" or "Design approved: <feature> <picks>" '
+                '(the same for "build plan approved", "QA passed", "QA failed"). Ask aj to send it that way.')
     return ""
+
+
+def _loop_near_miss(text):
+    """#491: a short one-line message that is a feature name plus answer codes ("Handoff overwrite design 1A",
+    "Handoff overwrite 1A 2A") - aj meant an approval but left out "approved". Needs the word design/plan before the
+    codes, or two codes, so a stray "fix bug 2B" says nothing."""
+    t = text.strip()
+    m = re.fullmatch(r"(?P<w>[^\n?]{1,80}?)(?P<k>(?:\s+\d+[A-Za-z*])+)", t) if "\n" not in t else None
+    if not m or re.fullmatch(r"\d+[A-Za-z*]", m.group("w").strip()):
+        return False
+    return len(m.group("k").split()) >= 2 or bool(re.search(r"\b(design|plan)$", m.group("w"), re.IGNORECASE))
 
 
 def _loop_locate_prompt(start):
@@ -1123,7 +1137,29 @@ def _loop_locate_prompt(start):
                             "must not move two repos. Run the session inside the repo the approval is for."
                             % (start, len(found), ", ".join(os.path.basename(t) for t, _ in found)))
     return None, None, ("Design loop: this message was sent from %s, which is not a repo, and no repo "
-                        "directly inside it has a design-loop stage file, so nothing moved." % start)
+                        "directly inside it has a design-loop stage file, so nothing moved. Open the session in the repo "
+                        "the approval is for, then send it again." % start)
+
+
+_LEADING_REMINDER_RE = re.compile(r"\s*<system-reminder>(.*?)</system-reminder>\s*", re.DOTALL | re.IGNORECASE)
+# every relayed marker except the reminder tag itself
+_OTHER_RELAYED_RE = re.compile(_RELAYED_PROMPT_RE.pattern.replace("<system-reminder>|", "", 1), re.IGNORECASE)
+
+
+def _loop_strip_reminders(text):
+    """#429: a cloud session puts system-reminder blocks in front of aj's message. Strip the leading ones so the
+    approval can be read, unless what is stripped or what remains carries another relayed marker (an agent message,
+    a notification): then the text is returned whole and the relayed check refuses it."""
+    rest, cut = text, []
+    while True:
+        m = _LEADING_REMINDER_RE.match(rest)
+        if not m:
+            break
+        cut.append(m.group(1))
+        rest = rest[m.end():]
+    if not cut or any(_OTHER_RELAYED_RE.search(x) for x in cut + [rest]):
+        return text
+    return rest
 
 
 def _loop_scope_note(payload):
@@ -1134,7 +1170,7 @@ def _loop_scope_note(payload):
         m = _PROMPT_VALUE_RE.search(payload or "")
         if not m:
             return ""
-        text = json.loads('"%s"' % m.group(1))
+        text = _loop_strip_reminders(json.loads('"%s"' % m.group(1)))
         if _is_relayed_prompt(text, payload):
             return ("Design loop: this message is a helper's report or a notification, not aj, "
                     "so it moved nothing.")
