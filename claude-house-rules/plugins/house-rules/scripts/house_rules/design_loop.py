@@ -388,16 +388,39 @@ _LOOP_LEAD = r"(?:^|[.!,;][ \t]+)(?:<[\w/]+>)?[ \t>\"'*\-]*"
 _LOOP_NOT_ASKED = r"(?![^\n.!]*\?)"
 
 
-_LOOP_DESIGN_RE = re.compile(r"(?m)" + _LOOP_LEAD + r"design\s+approved" + _LOOP_NOT_ASKED
-                             + r"\s*:?[ \t]*(\S[^\n]*)", re.IGNORECASE)
+# D2: no approval right after a "don't", "dont", "do not" or "not" (as _LOOP_SKIP_RE does for "skip design").
+_LOOP_NEG = r"(?<!don't )(?<!dont )(?<!do not )(?<!not )"
+# #491: the stage words may also come after the feature, which is then the sentence's leading words (1 to 8 words,
+# no sentence break, no question mark, and no "not"/"dont" among them).
+_LOOP_WORD = r"(?!(?:dont|not))[^\s.!?,;:<>\"'’]+"
+_LOOP_FEAT = r"(?P<feat>" + _LOOP_WORD + r"(?:[ 	]+" + _LOOP_WORD + r"){0,7})[ 	]+"
 
 
-_LOOP_PLAN_RE = re.compile(r"(?m)" + _LOOP_LEAD + r"build\s+plan\s+approved" + _LOOP_NOT_ASKED
-                           + r"\s*:?[ \t]*(\S[^\n]*)", re.IGNORECASE)
+def _loop_phrase(words, verdict=False):
+    """One approval pattern: "<words>: <feature> <picks>" or "<feature> <words> <picks>"."""
+    v = (r"qa\s+(?P<v%d>passed|failed)" if verdict else words)
+    old = (v % 1 if verdict else v) + _LOOP_NOT_ASKED + r"\s*:?[ 	]*(?P<rest>\S[^
+]*)"
+    new = _LOOP_FEAT + (v % 2 if verdict else v) + _LOOP_NOT_ASKED + r"[ 	]*:?[ 	]*(?P<picks>[^
+]*)"
+    return re.compile(r"(?m)" + _LOOP_LEAD + _LOOP_NEG + "(?:" + old + "|" + new + ")", re.IGNORECASE)
 
 
-_LOOP_QA_RE = re.compile(r"(?m)" + _LOOP_LEAD + r"qa\s+(passed|failed)" + _LOOP_NOT_ASKED
-                         + r"\s*:?[ \t]*(\S[^\n]*)", re.IGNORECASE)
+_LOOP_DESIGN_RE = _loop_phrase(r"design\s+approved")
+
+
+_LOOP_PLAN_RE = _loop_phrase(r"build\s+plan\s+approved")
+
+
+_LOOP_QA_RE = _loop_phrase("", verdict=True)
+
+
+def _loop_raw(m):
+    """The text after the stage words, as _loop_name wants it: the old form's rest, or the new form's feature + picks."""
+    d = m.groupdict()
+    if d.get("rest") is not None:
+        return d["rest"]
+    return ((d["feat"] or "") + " " + (d["picks"] or "")).strip()
 
 
 _LOOP_SKIP_RE = re.compile(r"(?<!don't )(?<!dont )(?<!do not )(?<!not )\bskip\s+design\b" + _LOOP_NOT_ASKED,
@@ -938,7 +961,7 @@ def _loop_apply_one(state, text, top):
     approval = None
     m = _LOOP_PLAN_RE.search(text)
     if m:
-        name = _loop_name(m.group(1))
+        name = _loop_name(_loop_raw(m))
         if stage == "plan" and not _loop_same(name, feature):
             return ('Design loop: aj wrote "Build plan approved: %s", but the feature in Plan is "%s", so nothing '
                     "moved. Ask aj to approve it by that name, or to approve a design for \"%s\" first."
@@ -964,7 +987,7 @@ def _loop_apply_one(state, text, top):
     else:
         m = _LOOP_DESIGN_RE.search(text)
         if m:
-            name = _loop_name(m.group(1))
+            name = _loop_name(_loop_raw(m))
             # #307: the redo is for the feature QA failed, even when the stored name went stale.
             failed = [a.get("name") or "" for a in state.get("approvals", [])
                       if isinstance(a, dict) and a.get("stage") == "QA failed"]
@@ -991,7 +1014,7 @@ def _loop_apply_one(state, text, top):
         else:
             m = _LOOP_QA_RE.search(text)
             if m:
-                verdict, name = m.group(1).lower(), _loop_name(m.group(2))
+                verdict, name = (m.group("v1") or m.group("v2")).lower(), _loop_name(_loop_raw(m))
                 stored = _loop_stored(state, name)
                 if stored is not None:
                     return _loop_stored_qa(state, stored, verdict, name, top)
