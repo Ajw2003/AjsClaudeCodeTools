@@ -11,7 +11,7 @@ pointer, when a later entry replaces it.
 
 **Context.** aj reported that pages sent with the file-send tool cannot be read in the desktop app and must be downloaded, while the mobile app shows them fine. The same symptom was logged on 2026-10-19 ("tapping a page's HTML file in the Claude app shows its raw code").
 **Decision.** Applying aj's standing answer "Grilling round 5 answers 1C" (2026-10-19), which had never reached the rule text: in a cloud session every page is published as a private artifact with `publish_files` and the reply links it; the file stays under `docs/plans/`. Local sessions keep the file-send tool. Rule text: `rules/show-dont-tell.md` and `rules/detail/show-dont-tell.md`. The first page published this way: the per-task design loop proposal.
-**Not changed (held by the design-loop lock, needs "approved" or "skip design"):** the line `make_page.py build` prints ("send it to aj with the file-send tool") and the send check in `house_rules/design_loop.py`, which already counts a published artifact as sent.
+**Also changed (aj typed "skip design", 2026-11-30):** the line `make_page.py build` prints now tells cloud sessions to publish an artifact. **Not changed:** the end-of-turn send reminder text in `house_rules/design_loop.py:3114`, which still says "file-send tool" (the check itself already counts a published artifact as sent).
 **Status.** Rule text live; not yet confirmed by aj that the artifact link opens in the desktop app.
 
 ## 2026-11-24 - Speed first: hook speed and easy test wins before code quality

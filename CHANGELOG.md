@@ -4,7 +4,7 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
-Pages now open in the desktop app: in a cloud session the rule says to publish each page as a private artifact and link it, instead of only sending the HTML file, which the desktop app showed as raw code or a download (aj's 2026-10-19 round 5 answer 1C, never applied until now). Rule text and docs changed; the build line in `make_page.py` still says "file-send tool" until the design-loop lock is lifted.
+Pages now open in the desktop app: in a cloud session the rule says to publish each page as a private artifact and link it, instead of only sending the HTML file, which the desktop app showed as raw code or a download (aj's 2026-10-19 round 5 answer 1C, never applied until now). Rule text, docs and the line `make_page.py build` prints changed; the end-of-turn send reminder in `design_loop.py` still says "file-send tool".
 
 Per-task design loop off, proposal only (nothing built): a page at `docs/plans/2026-11-30-per-task-design-loop.html` proposes turning the design loop off for one message by adding "design loop off" to a task message, with it back on at the next message. It reuses the existing switch layers in `core.py`; three picks wait on aj.
 
