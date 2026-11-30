@@ -2774,10 +2774,47 @@ def _mode_read(path):
         return {}
 
 
-def _mode_typed(cwd):
-    """{group: "on"|"off"} aj typed: this folder's file wins, then the everywhere file, group by group."""
-    folder, everywhere = _mode_files(cwd)
-    return dict(_mode_read(everywhere), **_mode_read(folder))
+def _once_path(session_id):
+    """This session's one-message-off marker, beside the switch files; "" without a session id."""
+    if not session_id:
+        return ""
+    config = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
+    return os.path.join(config, "house-rules-once-%s.json" % re.sub(r"[^0-9A-Za-z_-]", "_", session_id)[:100])
+
+
+def _once_read(raw):
+    """{group: "off"} the session's marker holds for this message; {} when none or unreadable (said on stderr)."""
+    path = _once_path(_vc_session_id(raw))
+    if not path or not os.path.isfile(path):
+        return {}
+    try:
+        data = json.loads(_read_text(path))
+        return {k: v for k, v in data.items() if k in MODE_SWITCHES and v == "off"}
+    except (OSError, ValueError, AttributeError) as exc:
+        sys.stderr.write("house-rules: could not read %s (%s), so its one-message off was ignored.\n" % (path, exc))
+        return {}
+
+
+def once_clear(payload):
+    """aj's own prompt (not a relayed one) ends the session's one-message off: delete its marker."""
+    m = _PROMPT_VALUE_RE.search(payload or "")
+    if not m:
+        return
+    text = _own_words(json.loads('"%s"' % m.group(1)))
+    if text is None or _is_relayed_prompt(text, payload):
+        return
+    path = _once_path(_vc_session_id(payload))
+    try:
+        if path and os.path.isfile(path):
+            os.remove(path)
+    except OSError as exc:
+        sys.stderr.write("house-rules: could not delete %s (%s), so the one-message off stays.\n" % (path, exc))
+
+
+def _mode_typed(raw):
+    """{group: "on"|"off"} aj typed: this message's one-off wins, then this folder's file, then the everywhere file."""
+    folder, everywhere = _mode_files(_payload_cwd(raw))
+    return dict(_mode_read(everywhere), **_mode_read(folder), **_once_read(raw))
 
 
 def unattended():
@@ -2903,7 +2940,7 @@ def apply_switches():
     """Set the mapped HOUSE_RULES_ values for this hook call from the typed groups (typed beats settings.json).
     "house rules" goes first so a more specific group typed beside it wins. Nothing typed: environment untouched."""
     raw = _PAYLOAD_CACHE
-    typed = _mode_typed(_payload_cwd(raw)) if raw else {}
+    typed = _mode_typed(raw) if raw else {}
     if "unattended" in typed:  # a typed `unattended on|off` decides before the presets below
         os.environ["HOUSE_RULES_UNATTENDED"] = typed["unattended"]
     if unattended():  # everything off but autosave, the design loop and the handover hook; a typed switch below still wins
@@ -2924,7 +2961,7 @@ def _mode_state(payload=None):
     raw = payload if payload is not None else _PAYLOAD_CACHE
     if raw in _MODE_CACHE:
         return _MODE_CACHE[raw]
-    typed = _mode_typed(_payload_cwd(raw)) if raw else {}
+    typed = _mode_typed(raw) if raw else {}
     state = {}
     for name in ("design", "builders"):
         if name in typed:
@@ -3000,7 +3037,7 @@ def _mode_note(payload=None):
         parts.append("Builders OFF (%s): the \"delegate the execution\" rule does not apply; build it yourself in "
                      "this conversation." % (st["builders"][1] or "HOUSE_RULES_DELEGATION=off"))
     raw = payload if payload is not None else _PAYLOAD_CACHE
-    typed = _mode_typed(_payload_cwd(raw)) if raw else {}
+    typed = _mode_typed(raw) if raw else {}
     # settings.json only counts for a group nothing typed, and not once "house rules off" has set every value
     sj = lambda g, var: g not in typed and typed.get("house") != "off" and os.environ.get(var, "on").strip().lower() in _TOGGLE_OFF
     extra = (("pages", "HOUSE_RULES_PAGES", "Pages OFF (%s): no page, no 160-word page rule, no page editor pass; approvals still count."),

@@ -3042,6 +3042,46 @@ try:
 finally:
     del _fs_env["HOUSE_RULES_MODE_IGNORE"]
 
+# --- per-task marker: a one-message off kept between hook calls (#657) ---
+def _po_seen(d, sid, prompt=None):
+    """HOUSE_RULES_LOOP after the hook's once_clear + switch layer ran for a payload in session sid."""
+    code = ("import sys; sys.path.insert(0, %r); from house_rules import core; import os; core.keep_payload(); "
+            "core.once_clear(core._PAYLOAD_CACHE); core.apply_switches(); print(os.environ.get('HOUSE_RULES_LOOP', 'unset'))"
+            % os.path.dirname(HOOK))
+    payload = {"session_id": sid, "cwd": d}
+    if prompt is not None:
+        payload["prompt"] = prompt
+    proc = subprocess.run([sys.executable, "-c", code], input=json.dumps(payload).encode(), env=_fs_env,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    return proc.stdout.decode().strip() or proc.stderr.decode()[-200:]
+
+
+def _po_mark(sid):
+    os.makedirs(_fs_cfg, exist_ok=True)
+    p = os.path.join(_fs_cfg, "house-rules-once-%s.json" % sid)
+    with open(p, "w") as _f:
+        json.dump({"design": "off"}, _f)
+    return p
+
+
+_po_d = _fs_dir("pertask")
+_po_p = _po_mark("poS")
+report("PASS" if _po_seen(_po_d, "poS") == "off" and _po_seen(_po_d, "poS2") != "off" else "FAIL",
+       "per-task marker (a): a marker for session S turns the loop off for S and not for S2")
+_po_seen(_po_d, "poS", "hello")
+report("PASS" if not os.path.exists(_po_p) and _po_seen(_po_d, "poS") != "off" else "FAIL",
+       "per-task marker (b): aj's own prompt in S clears the marker and the loop is on")
+_po_p = _po_mark("poS")
+_po_seen(_po_d, "poS", "<task-notification>done</task-notification>")
+report("PASS" if os.path.exists(_po_p) and _po_seen(_po_d, "poS") == "off" else "FAIL",
+       "per-task marker (c): a relayed prompt (task-notification) does not clear the marker")
+_po_f = _fs_dir("pertask-folder")
+os.makedirs(os.path.join(_po_f, ".claude"))
+with open(os.path.join(_po_f, ".claude", "house-rules-mode.json"), "w") as _f:
+    json.dump({"design": "on"}, _f)
+report("PASS" if _po_seen(_po_f, "poS") == "off" and _po_seen(_po_f, "poS2") == "on" else "FAIL",
+       "per-task marker (d): a folder file saying design on is beaten by the marker in S")
+
 # --- unattended mode: every switch group off except autosave; a typed line still wins ---
 _un_d = _fs_dir("unattended")
 _fs_env["HOUSE_RULES_UNATTENDED"] = "on"
