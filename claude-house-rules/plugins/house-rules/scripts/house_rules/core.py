@@ -2800,7 +2800,11 @@ def once_clear(payload):
     m = _PROMPT_VALUE_RE.search(payload or "")
     if not m:
         return
-    text = _own_words(json.loads('"%s"' % m.group(1)))
+    try:
+        text = _own_words(json.loads('"%s"' % m.group(1)))
+    except ValueError as exc:
+        sys.stderr.write("house-rules: could not read the prompt text (%s), so a one-message off was not cleared.\n" % exc)
+        return
     if text is None or _is_relayed_prompt(text, payload):
         return
     path = _once_path(_vc_session_id(payload))
