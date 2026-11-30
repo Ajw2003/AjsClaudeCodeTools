@@ -1225,6 +1225,9 @@ CHECKPOINT_MINUTES = 10
 AUTOSAVE_PUSH_INTERVAL = 60
 
 
+AUTOSAVE_QUIET_MINUTES = 5  # a mid-turn save waits while HEAD is younger than this; the end-of-turn save ignores it
+
+
 AUTOSAVE_PUSH_TIMEOUT = 6.0
 
 
@@ -1244,7 +1247,10 @@ _AUTOSAVE_TOOLS = {"Write", "Edit", "NotebookEdit", "Bash", "PowerShell"}  # Pow
 
 
 def _autosave_enabled():
-    return os.environ.get("HOUSE_RULES_AUTOSAVE", "on").strip().lower() not in _TOGGLE_OFF
+    # Default on only in a cloud session, where unpushed work is lost with the container; on a local
+    # machine the work stays on disk, so it is opt-in (HOUSE_RULES_AUTOSAVE=on). An explicit value wins.
+    default = "on" if os.environ.get("CLAUDE_CODE_REMOTE") == "true" else "off"
+    return os.environ.get("HOUSE_RULES_AUTOSAVE", default).strip().lower() not in _TOGGLE_OFF
 
 
 def _git_top(start):
@@ -1546,7 +1552,12 @@ def _wip_commit(top, branch, subject):
 def _head_age_seconds(top):
     import time as _t
 
-    return _t.time() - int(_ag(top, ["log", "-1", "--format=%ct"])[1].strip() or "0")
+    # check=False: a repo with no commit yet reads as infinitely old, so it is saved, not an error
+    return _t.time() - int(_ag(top, ["log", "-1", "--format=%ct"], check=False)[1].strip() or "0")
+
+
+def _committed_recently(top):
+    return _head_age_seconds(top) < AUTOSAVE_QUIET_MINUTES * 60
 
 
 def _cloud_autosave(top, branch, tool, payload, force=False):
@@ -1567,6 +1578,8 @@ def _cloud_autosave(top, branch, tool, payload, force=False):
         _autosave_remember(top, branch, payload)
     if tool not in _AUTOSAVE_TOOLS or not _dirty_files(top):
         return []
+    if not force and _committed_recently(top):
+        return []  # a commit in the last AUTOSAVE_QUIET_MINUTES already covers this work; the end-of-turn save still runs
     now = _t.time()
     stamp = _autosave_state_path(top, branch, "cloudpushed")
     prev = _autosave_read(stamp).strip()
@@ -1641,6 +1654,10 @@ def event_autosave():
                 emit({"systemMessage": " | ".join(issue_notes)})
             elif tool in _AUTOSAVE_TOOLS:
                 trace_noop("house-rules autosave: nothing on %s differs from the last commit, so there is nothing to save." % branch)
+            return 0
+        if not issue_notes and _committed_recently(top):
+            trace_noop("house-rules autosave: %s was committed less than %d min ago, so nothing is saved yet."
+                       % (branch, AUTOSAVE_QUIET_MINUTES))
             return 0
         notes = list(issue_notes)
         if branch.startswith(AUTOSAVE_BRANCH_PREFIX) and _head_age_seconds(top) >= CHECKPOINT_MINUTES * 60:
