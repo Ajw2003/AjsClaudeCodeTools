@@ -4,8 +4,7 @@
 <text class="s" x="20" y="60">Your messages, left to right (the dashed lines are new sessions)</text>
 <g class="ln"><path d="M150 72V282" stroke-dasharray="4 4"/><path d="M400 72V282" stroke-dasharray="4 4"/></g>
 <g class="t"><text x="20" y="100">Message</text></g>
-<g class="bx"><rect x="20" y="108" width="0" height="0"/></g>
-<g font="12px sans-serif" class="s"><text x="40" y="92">1</text><text x="90" y="92">2</text><text x="190" y="92">3</text><text x="250" y="92">4</text><text x="310" y="92">5</text><text x="440" y="92">6</text><text x="520" y="92">7</text><text x="580" y="92">8</text></g>
+<g class="s"><text x="40" y="92">1</text><text x="90" y="92">2</text><text x="190" y="92">3</text><text x="250" y="92">4</text><text x="310" y="92">5</text><text x="440" y="92">6</text><text x="520" y="92">7</text><text x="580" y="92">8</text></g>
 <text class="t" x="20" y="130" font-weight="600">Today</text>
 <text class="s" x="20" y="148">typed on its own line</text>
 <rect class="off" x="60" y="160" width="560" height="26" rx="6"/>
