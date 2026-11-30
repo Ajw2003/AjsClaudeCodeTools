@@ -158,7 +158,7 @@ commit_case(
 )
 
 
-def _as_repo(branch, backdate_minutes=0):
+def _as_repo(branch, backdate_minutes=6):  # 6 > AUTOSAVE_QUIET_MINUTES, so the base commit is not "recent"
     bare = tempfile.mkdtemp(prefix="house-rules-origin-", dir=_FIXTURE_ROOT)
     subprocess.run(["git", "init", "-q", "--bare", bare], check=True)
     d = tempfile.mkdtemp(prefix="house-rules-autosave-", dir=_FIXTURE_ROOT)
@@ -182,7 +182,7 @@ def _as_payload(event, tool, path, cwd):
 
 def _as_env(**extra):
     e = _project_env(_FIXTURE_ROOT, **extra)
-    e.pop("HOUSE_RULES_AUTOSAVE", None)
+    e["HOUSE_RULES_AUTOSAVE"] = "on"  # the local default is off (#653); these cases are about what autosave does once on
     e.update(extra)
     return e
 
@@ -395,6 +395,46 @@ if _as_ref(_dq, "worktree-agent-off") or oq.strip():
 commit_case(
     "autosave: does nothing with HOUSE_RULES_AUTOSAVE=off",
     not _quiet, "; ".join(_quiet) or "no ref and no output",
+)
+# --- #652: the default is on in a cloud session only, and a mid-turn save waits 5 minutes after a commit ---
+def _as_default_env(**extra):  # HOUSE_RULES_AUTOSAVE left unset, so the built-in default decides
+    e = _as_env(**extra)
+    e.pop("HOUSE_RULES_AUTOSAVE", None)
+    return e
+
+
+def _as_wip_count(d):
+    return _as_git(d, "log", "--format=%s").split("\n").count("wip: autosave")
+
+
+_dl, _bl = _as_repo("worktree-agent-default")
+run_hook("autosave", _as_payload("PostToolUse", "Write", _as_write(_dl, "new.py"), _dl), env=_as_default_env())
+commit_case(
+    "autosave (#652): with the setting unset, a local session saves nothing",
+    _as_ref(_dl, "worktree-agent-default") == "" and _as_ref(_bl, "worktree-agent-default") == "",
+    "local ref %r" % _as_ref(_dl, "worktree-agent-default")[:9],
+)
+_dcd, _bcd = _as_repo("ajsagent/default")
+run_hook("autosave", _as_payload("PostToolUse", "Write", _as_write(_dcd, "new.py"), _dcd),
+         env=_as_default_env(CLAUDE_CODE_REMOTE="true"))
+commit_case(
+    "autosave (#652): with the setting unset, a cloud session saves once the last commit is over 5 minutes old",
+    _as_wip_count(_dcd) == 1 and _as_git(_bcd, "rev-parse", "ajsagent/default") == _as_git(_dcd, "rev-parse", "HEAD"),
+    "wip commits %d" % _as_wip_count(_dcd),
+)
+_dcr, _bcr = _as_repo("ajsagent/recent", backdate_minutes=0)
+run_hook("autosave", _as_payload("PostToolUse", "Write", _as_write(_dcr, "new.py"), _dcr),
+         env=_as_default_env(CLAUDE_CODE_REMOTE="true"))
+commit_case(
+    "autosave (#652): a cloud edit within 5 minutes of a commit makes no save",
+    _as_wip_count(_dcr) == 0 and _as_git(_bcr, "for-each-ref", "--format=%(refname)") == "",
+    "wip commits %d, origin refs %r" % (_as_wip_count(_dcr), _as_git(_bcr, "for-each-ref", "--format=%(refname)")),
+)
+run_hook("autosavefinal", json.dumps({"hook_event_name": "Stop", "cwd": _dcr}), env=_as_default_env(CLAUDE_CODE_REMOTE="true"))
+commit_case(
+    "autosavefinal (#652): the end-of-turn save still commits and pushes inside the 5 minutes",
+    _as_wip_count(_dcr) == 1 and _as_git(_bcr, "rev-parse", "ajsagent/recent") == _as_git(_dcr, "rev-parse", "HEAD"),
+    "wip commits %d" % _as_wip_count(_dcr),
 )
 # .git/HEAD fast path (2.48.0): a branch that is not worktree-agent-* is ruled out by reading
 # .git/HEAD, so no git subprocess is spawned. The probe counts subprocess.Popen constructions
