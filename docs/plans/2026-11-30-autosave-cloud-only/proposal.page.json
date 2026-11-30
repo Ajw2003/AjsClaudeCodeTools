@@ -1,10 +1,10 @@
 {
- "title": "<replace: proposal title>",
- "eyebrow": "Proposal · nothing built yet",
+ "title": "Autosave: cloud only, and only after 5 quiet minutes",
+ "eyebrow": "Proposal \u00b7 nothing built yet",
  "pageType": "proposal",
- "approval": "Design approved: <feature>",
+ "approval": "Design approved: autosave cloud only",
  "short": {
-  "lead": "<replace: one sentence: what is proposed and what you need from aj>",
+  "lead": "Proposal: autosave turns on by default only in cloud sessions, and saves only when no commit was made in the last 5 minutes; you pick two details below.",
   "hint": "Tap a step to see it.",
   "key": [
    [
@@ -19,15 +19,28 @@
   "items": [
    [
     "bulb",
-    "Idea",
-    "<replace: the idea>",
+    "Default",
+    "On in the cloud, off on your computer",
     "",
-    "<replace: what it creates or changes>",
+    "The setting `HOUSE_RULES_AUTOSAVE` has meant \"on unless you turn it off\". It becomes \"on in a cloud session, off on a local machine\". Typing `autosave on` still turns it on locally.",
     "Nothing from you.",
     {
-     "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect width=%22320%22 height=%22180%22 fill=%22%23e3eafc%22/%3E%3C/svg%3E",
-     "alt": "<replace: what the picture shows>",
-     "caption": "<replace: what the picture shows>"
+     "src": "data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%22320%22%20height=%22180%22%20font-family=%22sans-serif%22%20font-size=%2213%22%3E%3Crect%20width=%22320%22%20height=%22180%22%20fill=%22%23f4f6fb%22/%3E%3Crect%20x=%2220%22%20y=%2250%22%20width=%22130%22%20height=%2280%22%20rx=%228%22%20fill=%22%23fff%22%20stroke=%22%23999%22/%3E%3Ctext%20x=%2285%22%20y=%2285%22%20text-anchor=%22middle%22%3EYour%20computer%3C/text%3E%3Ctext%20x=%2285%22%20y=%22108%22%20text-anchor=%22middle%22%20fill=%22%23c33%22%3Eautosave%20OFF%3C/text%3E%3Crect%20x=%22170%22%20y=%2250%22%20width=%22130%22%20height=%2280%22%20rx=%228%22%20fill=%22%23fff%22%20stroke=%22%2327c%22/%3E%3Ctext%20x=%22235%22%20y=%2285%22%20text-anchor=%22middle%22%3ECloud%20session%3C/text%3E%3Ctext%20x=%22235%22%20y=%22108%22%20text-anchor=%22middle%22%20fill=%22%232a7%22%3Eautosave%20ON%3C/text%3E%3Ctext%20x=%22160%22%20y=%2230%22%20text-anchor=%22middle%22%20font-weight=%22bold%22%3EDefault%20depends%20on%20where%20it%20runs%3C/text%3E%3C/svg%3E",
+     "alt": "Two boxes: your computer with autosave off, a cloud session with autosave on",
+     "caption": "Cloud work is lost when the container ends; local work stays on disk."
+    }
+   ],
+   [
+    "list",
+    "Quiet window",
+    "No save within 5 minutes of a commit",
+    "",
+    "Before a mid-turn save, the hook checks the age of the newest commit. Under 5 minutes, it skips. Its own save counts as a commit, so saves land at most every 5 minutes.",
+    "Nothing from you.",
+    {
+     "src": "data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%22320%22%20height=%22180%22%20font-family=%22sans-serif%22%20font-size=%2213%22%3E%3Crect%20width=%22320%22%20height=%22180%22%20fill=%22%23f4f6fb%22/%3E%3Cline%20x1=%2220%22%20y1=%22100%22%20x2=%22300%22%20y2=%22100%22%20stroke=%22%23555%22%20stroke-width=%222%22/%3E%3Ccircle%20cx=%2240%22%20cy=%22100%22%20r=%229%22%20fill=%22%232a7%22/%3E%3Ctext%20x=%2240%22%20y=%2278%22%20text-anchor=%22middle%22%3Ecommit%3C/text%3E%3Ccircle%20cx=%2290%22%20cy=%22100%22%20r=%226%22%20fill=%22%23bbb%22/%3E%3Ccircle%20cx=%22130%22%20cy=%22100%22%20r=%226%22%20fill=%22%23bbb%22/%3E%3Ccircle%20cx=%22170%22%20cy=%22100%22%20r=%226%22%20fill=%22%23bbb%22/%3E%3Ctext%20x=%22130%22%20y=%22130%22%20text-anchor=%22middle%22%20fill=%22%23666%22%3Eedits:%20no%20save%3C/text%3E%3Cline%20x1=%22210%22%20y1=%2285%22%20x2=%22210%22%20y2=%22115%22%20stroke=%22%23c33%22%20stroke-dasharray=%224%22/%3E%3Ctext%20x=%22210%22%20y=%22150%22%20text-anchor=%22middle%22%20fill=%22%23c33%22%3E5%20min%3C/text%3E%3Ccircle%20cx=%22260%22%20cy=%22100%22%20r=%229%22%20fill=%22%2327c%22/%3E%3Ctext%20x=%22260%22%20y=%2278%22%20text-anchor=%22middle%22%3Esave%3C/text%3E%3Ctext%20x=%22160%22%20y=%2230%22%20text-anchor=%22middle%22%20font-weight=%22bold%22%3ESave%20only%20after%20a%20quiet%205%20minutes%3C/text%3E%3C/svg%3E",
+     "alt": "A timeline: a commit, three edits with no save, then a save after 5 minutes",
+     "caption": "Edits right after a commit wait; the next save comes after the quiet window."
     }
    ],
    [
@@ -35,22 +48,74 @@
     "Approve",
     "You approve it",
     "you",
-    "A line in the decisions log.",
-    "Pick an option, then send the approval line."
+    "A line in the decisions log, then the build.",
+    "Pick an option for each of the two questions under Your choices, then tap Copy my reply and send it."
    ]
   ]
  },
  "changes": [
   [
-   "new",
-   "<replace: name of the new thing>",
-   "<replace: one line>",
+   "changed",
+   "delegation.py, `_autosave_enabled`",
+   "Default depends on the environment",
+   "`HOUSE_RULES_AUTOSAVE` unset means on everywhere today. It will mean on only when `CLAUDE_CODE_REMOTE=true`. An explicit on or off still wins.",
    null,
-   "<replace: detail, shown on tap>",
    [
-    "<replace: what exists today>",
-    "<replace: what this creates>",
-    "<replace: how it affects you>"
+    "Autosave on by default on every machine.",
+    "On in the cloud, off locally.",
+    "Local sessions stop saving unless you ask."
+   ],
+   null
+  ],
+  [
+   "changed",
+   "delegation.py, `_cloud_autosave` and `event_autosave`",
+   "Skip a save when HEAD is under 5 minutes old",
+   "A new constant `AUTOSAVE_QUIET_MINUTES = 5` and a helper `_committed_recently`. `_head_age_seconds` also stops raising on a repo with no commits, so it saves instead of erroring.",
+   null,
+   [
+    "A save every 60 seconds while you edit.",
+    "A save at most every 5 minutes mid-turn.",
+    "Fewer `wip: autosave` commits on your branch."
+   ],
+   null
+  ],
+  [
+   "changed",
+   "checks/delegation.py",
+   "Test fixtures follow the new rules",
+   "The test repos get a base commit dated 6 minutes ago, and the local-path cases pass `HOUSE_RULES_AUTOSAVE=on`. New cases cover: off locally by default, on in the cloud, skipped inside 5 minutes, saved after it.",
+   null,
+   [
+    "Tests assume on-by-default and a fresh commit.",
+    "Tests state both, plus 4 new cases.",
+    "`verify.py` stays green."
+   ],
+   null
+  ],
+  [
+   "changed",
+   "Docs and changelog",
+   "Say the new default",
+   "`commit-branches.md`, `mode.md`, `hook-engine.md`, the changelog line and the plugin version.",
+   null,
+   [
+    "Docs say autosave is on by default.",
+    "Docs say cloud only, 5 minutes.",
+    "Nothing to do."
+   ],
+   null
+  ],
+  [
+   "same",
+   "End-of-turn save",
+   "Still saves, ignoring the 5 minutes",
+   "The `Stop` hook is the last chance before the container is reclaimed, so it keeps saving whenever files changed (suggested; see choice 1).",
+   null,
+   [
+    "`autosavefinal` on Stop and StopFailure.",
+    "Unchanged.",
+    "Your last edits are never stranded."
    ],
    null
   ]
@@ -58,31 +123,50 @@
  "choices": [
   [
    "first",
-   "<replace: the question>",
+   "Does the 5-minute rule apply at the end of a turn?",
    [
     [
      "A",
-     "<replace: suggested option>",
+     "No: the end-of-turn save always runs (suggested)",
      1,
-     "<replace: why it fits>"
+     "Work done in the last 5 minutes after a commit still reaches GitHub before the container can be reclaimed."
     ],
     [
      "B",
-     "<replace: other option>",
+     "Yes: the rule applies everywhere",
      0,
-     "<replace: one line>"
+     "Matches your sentence literally, but edits made within 5 minutes of a commit can be lost if the session ends."
     ]
    ],
-   "<replace: why A is suggested>"
+   "A keeps the one safety net that matters in the cloud."
+  ],
+  [
+   "second",
+   "What about subagent work on your computer?",
+   [
+    [
+     "A",
+     "Off locally too, as you asked (suggested)",
+     1,
+     "Autosave also guards `worktree-agent-` branches, the commit gate and the worktree sweep. All go off by default on a local machine; typing `autosave on` brings them back."
+    ],
+    [
+     "B",
+     "Keep the subagent protection on locally",
+     0,
+     "Main-session autosave is off locally, but subagent branches stay protected. Slightly more code, since the default splits in two."
+    ]
+   ],
+   "A is exactly what you asked; B is the safer variation if subagents run locally."
   ]
  ],
  "wrapup": {
-  "summary": "<replace: what this proposal is>",
-  "changing": "<replace: what changes, named>",
-  "blocking": "<replace: what waits on aj, named>",
-  "next": "After you approve, the work is planned in a build plan.",
+  "summary": "This proposal makes autosave default to on only in cloud sessions and skip saves within 5 minutes of a commit.",
+  "changing": "`_autosave_enabled`, `_cloud_autosave`, `event_autosave` and `_head_age_seconds` in delegation.py, the autosave test cases, four docs, the changelog and the version.",
+  "blocking": "Your two choices: whether the end-of-turn save ignores the 5 minutes, and whether subagent work stays protected locally.",
+  "next": "After you approve, I make the change; it is one file plus tests, so it needs no separate issues.",
   "todo": [
-   "Read the suggestion.",
+   "Read the suggestion on each choice.",
    "Pick an option under Your choices.",
    "Tap <b>Copy my reply</b> and send it."
   ]

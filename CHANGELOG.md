@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Autosave proposal (no code yet): a page proposing autosave on by default only in cloud sessions and skipped within 5 minutes of a commit, waiting for aj's approval (`docs/plans/2026-11-30-autosave-cloud-only/`).
+
 Quiet unattended mode, fifth fix (#634): in a fresh repo there is no stage file until a reviewer's verdict is stored, so the launcher read a run waiting on its first reviewer as finished. `ledger_note.py steps-status` now counts a feature as open (Design) when a QA ledger exists under `docs/qa/` even with no stage file. Tools suite 73 checks pass. Trial 4 was killed by a restart and is resumed by id.
 
 Quiet unattended mode, fourth QA fix round (#634): the third trial got round the shell-write refusal with `cd controller && python3 - <<EOF`, because my own exemption for a `cd` let it through. The lock now follows a leading `cd DIR &&` (also after `export` lines), so the target path means what the shell means; a second `cd` still only reports. `tools/overnight.sh` takes `HOUSE_RULES_OVERNIGHT_RESUME=<session id>` to continue a run that a container restart killed. design_loop 562 and tools 72 checks pass. A fourth, clean trial is running.

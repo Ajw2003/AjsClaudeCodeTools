@@ -1,4 +1,6 @@
-# Today — 2026-11-25
+# Today — 2026-11-30
+
+Autosave change is proposed, not built: a page in `docs/plans/2026-11-30-autosave-cloud-only/` suggests autosave on only in cloud sessions and no save within 5 minutes of a commit. Waiting on aj's approval and two choices.
 
 Quiet unattended mode on a real project: your Canada party repo (`Ajw2003/AjsCanadaPrty`, a Unity sword-fighting game with a phone-controller web app) is attached and cloned at `/home/user/ajscanadaprty`. A throwaway copy of its `controller/` folder, with no remote and no `gh`, is running a full unattended trial in `/home/user/canada-trial` (a throw-power meter); a scheduled check reads it back. Nothing was pushed to your repo.
 
