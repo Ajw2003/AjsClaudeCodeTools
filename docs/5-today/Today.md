@@ -1,5 +1,7 @@
 # Today — 2026-11-25
 
+2026-11-30: per-task design loop off is a proposal page only (`docs/plans/2026-11-30-per-task-design-loop.html`); no code changed. Waiting on aj's three picks (how long "off" lasts, the fate of the repo-wide line, where the phrase goes) and a review round.
+
 Quiet unattended mode on a real project: your Canada party repo (`Ajw2003/AjsCanadaPrty`, a Unity sword-fighting game with a phone-controller web app) is attached and cloned at `/home/user/ajscanadaprty`. A throwaway copy of its `controller/` folder, with no remote and no `gh`, is running a full unattended trial in `/home/user/canada-trial` (a throw-power meter); a scheduled check reads it back. Nothing was pushed to your repo.
 
 Quiet unattended mode: CI failure fixed (two core checks ran inside this repo's QA state), two guard-refusal wordings fixed, and the unverified list worked through with live runs 7 to 9; suites re-running before the push.

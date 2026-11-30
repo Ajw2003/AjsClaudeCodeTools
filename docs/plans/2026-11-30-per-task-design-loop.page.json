@@ -4,7 +4,7 @@
  "pageType": "proposal",
  "approval": "Design approved: per-task design loop off",
  "short": {
-  "lead": "You add \"design loop off\" to a task message, the loop is off for that one message, and it comes back on at your next message with nothing to remember; I need three picks from you.",
+  "lead": "Add \"design loop off\" to a task message and the loop is off for that one message only. It comes back on at your next message, with nothing for you to remember. I need three picks from you.",
   "hint": "Tap a step to see what it produces and what it needs from you. The choices at the end are yours.",
   "key": [["I build it", ""], ["You decide or test", "you"]],
   "items": [
@@ -17,11 +17,11 @@
     "Nothing from you.",
     {"src": "docs/plans/2026-11-30-per-task-design-loop-pics/flow.svg", "alt": "Four boxes: you type, prompt hook, edit lock, your next message; a marker file sits under the middle two", "caption": "The marker is written by the hook from your own words and deleted by your next message."}],
    ["lock", "Work runs", "Edits go through, checks stay quiet", "",
-    "The same things that go quiet today with the loop off: edit lock, issue gate, pages, editor pass, end-of-reply checks.",
+    "The same checks that go quiet today when the loop is off: the edit lock, the issue gate, the page rule, the editor pass and the end-of-reply checks.",
     "Nothing from you."],
    ["eye", "Back on", "Your next message turns it back on", "you",
     "The loop is on again with no step from you.",
-    "Notice whether a fix that takes two messages is annoying. If it is, pick option B under the first choice."]
+    "Notice whether it annoys you that a fix taking two messages needs the phrase twice. If it does, pick option B under \"How long should a per-task off last?\""]
   ]
  },
  "changes": [
@@ -32,15 +32,15 @@
     "Quick fixes need no setup and leave nothing behind. Everywhere else the loop stays on without you remembering to turn it back on, in this session or the next."],
    {"src": "docs/plans/2026-11-30-per-task-design-loop-pics/timeline.svg", "alt": "Two timelines: today's switch stays off for every message, the proposed one is off for one message", "caption": "The bar is the time the loop is off: the whole repo today, one message in the proposal."}],
   ["adapted", "Reuse: every check already obeys one setting", "No check needs editing.", null,
-   "The speed-switch layer already turns the design loop off by setting two values before each hook call, and every check reads those values. The new marker is read in the same place as the typed file, so it becomes one more layer: this message, then this folder, then everywhere, then your settings file, then on. The edit lock, issue gate, page rule, editor pass and end-of-reply checks obey it without being touched. The test that tells a pasted or relayed message from your own words, and the guard that stops me writing the switch file, are reused as they are, with the marker file's name added to the guard.",
-   ["The design-loop group, the phrase reader (_mode_apply), the layers (_mode_typed), the relayed-message test (_is_relayed_prompt) and the file-write guard (switch_file_refusal), all in core.py.",
+   "The speed-switch layer already turns the design loop off by setting two values before each hook call, and every check reads those values. The new marker is read in the same place as the typed file, so it becomes one more layer: this message, then this folder, then everywhere, then your settings file, then on. The edit lock, issue gate, page rule, editor pass and end-of-reply checks obey it without being touched. Two existing parts are reused as they are. One is the test that tells a pasted or relayed message from your own words. The other is the guard that stops me writing the switch file, which only gains the marker file's name.",
+   ["All in core.py: the design-loop setting group, the phrase reader (_mode_apply), the layers (_mode_typed), the relayed-message test (_is_relayed_prompt) and the file-write guard (switch_file_refusal).",
     "One new layer and one new reader rule in core.py, and one new name in the guard. No change to design_loop.py, writing.py or delegation.py.",
     "A smaller change means fewer places for the lock to break. The destructive-command guard, main-branch guard and credit check are not switchable and stay so."],
    {"src": "docs/plans/2026-11-30-per-task-design-loop-pics/reuse-map.svg", "alt": "A grid of eight parts coloured green for reused, orange for adapted and blue for new", "caption": "Five parts reused as they are, two adapted, one new: the marker file."}],
   ["new", "Safe by design: only your words flip it", "Nothing I write can switch the loop off.", null,
    "The phrase counts only when it sits in a message that is yours. A pasted or relayed message does not flip it. Neither does a question (\"what does design loop off do?\"), a negation (\"don't use design loop off\"), a line inside a quote, or the phrase inside a bigger word. The marker file's name goes into the file-write guard, so a write to it from a tool call is refused exactly as the typed switch file is today. A marker from a crashed session cannot linger: your next message deletes it, and a new session starts with none.",
-   ["The typed switch file is already refused to tool writes (#636), and the standalone line already ignores quoted mentions.",
-    "The same two protections, applied to the marker, plus a test for each false trigger listed above.",
+   ["Tool writes to the typed switch file are already refused, and the standalone line already ignores quoted mentions.",
+    "The same two protections, the relayed-message test and the file-write guard, applied to the marker, plus a test for each false trigger listed above.",
     "You never have to wonder whether I turned it off myself. Each turn that has it off starts with a note that says so."],
    null]
  ],
@@ -57,7 +57,7 @@
   ["phrase", "Where does the phrase go in the message?", [
     ["A", "At the start or the end of a line that also has task words", 1, "\"Fix the typo in the README, design loop off\" or \"design loop off: fix the typo\". Both read naturally and need no new vocabulary."],
     ["B", "Only with the words \"this task\"", 0, "\"Design loop off for this task\". Unmistakable and never confused with the repo-wide line, but longer to type every time."]
-   ], "A matches how you phrased the request. The standalone-line rule in the previous choice removes the one ambiguity: \"turn design loop off\" alone stays repo-wide."]
+   ], "A matches how you phrased the request. The rule in the repo-wide choice above, that a line holding only the phrase is repo-wide, removes the one ambiguity: \"turn design loop off\" alone stays repo-wide."]
  ],
  "wrapup": {
   "summary": "A way to switch the design loop off for one message only, by adding the phrase to a task message, so it is back on by default at your next message.",
