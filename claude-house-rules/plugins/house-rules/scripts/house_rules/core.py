@@ -2814,7 +2814,7 @@ def once_clear(payload):
 def _mode_typed(raw):
     """{group: "on"|"off"} aj typed: this message's one-off wins, then this folder's file, then the everywhere file."""
     folder, everywhere = _mode_files(_payload_cwd(raw))
-    return dict(_mode_read(everywhere), **_mode_read(folder), **_once_read(raw))
+    return {**_mode_read(everywhere), **_mode_read(folder), **_once_read(raw)}
 
 
 def unattended():
