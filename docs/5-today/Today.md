@@ -1,6 +1,6 @@
 # Today — 2026-11-25
 
-2026-11-30: per-task design loop off: aj approved the design (1A 2A 3A). Plan stage: issues #656 to #661, systems doc `docs/4-systems/per-task-design-loop.md`, build plan page `docs/plans/2026-11-30-per-task-design-loop-plan.html` (published as an artifact). A reviewer is checking the plan; then aj's "Build plan approved: per-task design loop off" starts the build.
+2026-11-30: per-task design loop off: aj approved the design (1A 2A 3A). Plan stage: issues #656 to #661, systems doc `docs/4-systems/per-task-design-loop.md`, build plan page `docs/plans/2026-11-30-per-task-design-loop-plan.html` (published as an artifact). The reviewer's 13 findings are applied (plan page, systems doc, issues #657 to #661) and the plan is republished; aj's "Build plan approved: per-task design loop off" starts the build.
 
 2026-11-30: pages unreadable in the desktop app: the rule now tells cloud sessions to publish each page as a private artifact (aj's 2026-10-19 round 5 answer 1C, never applied). The per-task design loop page is published as the first one. After aj's "skip design", the `make_page.py` build line also says to publish an artifact (commit 7637918). The first full `verify.py` run passed 313 checks; a second run after the `make_page.py` edit was still going.
 
