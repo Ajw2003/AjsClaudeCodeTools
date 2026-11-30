@@ -484,7 +484,7 @@ commit_case(
 )
 # --- A11 (#477, reversed by aj 2026-11-17): autosave saves every new file git does not ignore, but never an
 # ignored one, and leaves out a file over the big-file limit (and says so) ---
-_as = _commit_repo("worktree-agent-a11", committed=["a.txt"])
+_as = _commit_repo("worktree-agent-a11", committed=["a.txt"], backdate_minutes=6)
 open(os.path.join(_as, ".gitignore"), "w").write("secret.token\n")
 open(os.path.join(_as, "secret.token"), "w").write("ghp_not_a_real_token")
 open(os.path.join(_as, "made.py"), "w").write("print(1)\n")
@@ -660,7 +660,7 @@ out = run_hook("subagentcommit", json.dumps({
     "hook_event_name": "SubagentStop", "agent_type": "house-rules:builder", "stop_hook_active": False,
     "agent_transcript_path": _hand_transcript("autosave-done", [json.dumps({"type": "assistant", "message": {
         "content": [{"type": "tool_use", "id": "d1", "name": "Write", "input": {"file_path": _ps}}]}})])}),
-    env=_project_env(_FIXTURE_ROOT))[1]
+    env=_project_env(_FIXTURE_ROOT, HOUSE_RULES_AUTOSAVE="on"))[1]  # off by default locally (#652)
 commit_case(
     "subagentcommit: a clean finish deletes the autosave ref locally and on origin",
     _had and not _as_ref(_ds, "worktree-agent-done") and not _as_remote_ref(_bs, "worktree-agent-done"),

@@ -1552,8 +1552,7 @@ def _wip_commit(top, branch, subject):
 def _head_age_seconds(top):
     import time as _t
 
-    # check=False: a repo with no commit yet reads as infinitely old, so it is saved, not an error
-    return _t.time() - int(_ag(top, ["log", "-1", "--format=%ct"], check=False)[1].strip() or "0")
+    return _t.time() - int(_ag(top, ["log", "-1", "--format=%ct"])[1].strip() or "0")
 
 
 def _committed_recently(top):
