@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 250" width="640" height="250" role="img" aria-label="Flow: your message holds the phrase, the prompt hook saves a one-message marker, the edit lock reads it, and your next message clears it."><style>.bg{fill:#f6f8fc}.t{fill:#1b2330;font:14px system-ui,sans-serif}.s{fill:#4a5668;font:12px system-ui,sans-serif}.on{fill:#2e8b57}.off{fill:#d98324}.new{fill:#3b6fd4}.old{fill:#8a94a6}.ln{stroke:#8a94a6;stroke-width:1.5;fill:none}.bx{fill:#fff;stroke:#8a94a6;stroke-width:1.5}.w{fill:#fff;font:12px system-ui,sans-serif;font-weight:600}@media (prefers-color-scheme:dark){.bg{fill:#161b24}.t{fill:#e6ebf3}.s{fill:#a9b4c6}.bx{fill:#1f2733;stroke:#5b6678}.ln{stroke:#5b6678}}</style>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8a94a6"/></marker></defs>
+<rect class="bg" width="640" height="250"/>
+<text class="t" x="20" y="28" font-weight="600">One message, start to finish</text>
+<g class="bx"><rect x="20" y="50" width="130" height="64" rx="8"/><rect x="175" y="50" width="130" height="64" rx="8"/><rect x="330" y="50" width="130" height="64" rx="8"/><rect x="485" y="50" width="135" height="64" rx="8"/></g>
+<g class="t"><text x="32" y="74">1. You type</text><text x="187" y="74">2. Prompt hook</text><text x="342" y="74">3. Edit lock</text><text x="497" y="74">4. Your next message</text></g>
+<g class="s"><text x="32" y="94">"fix the typo</text><text x="32" y="108">... design loop off"</text><text x="187" y="94">sees the phrase,</text><text x="187" y="108">saves a marker</text><text x="342" y="94">reads the marker,</text><text x="342" y="108">lets edits through</text><text x="497" y="94">hook deletes the</text><text x="497" y="108">marker: loop is on</text></g>
+<g class="ln" marker-end="url(#a)"><path d="M150 82H172"/><path d="M305 82H327"/><path d="M460 82H482"/></g>
+<rect class="bx" x="175" y="150" width="285" height="70" rx="8"/>
+<text class="t" x="190" y="174" font-weight="600">The marker (new)</text>
+<text class="s" x="190" y="193">One small file in your Claude config folder,</text>
+<text class="s" x="190" y="209">named for this session. Only the hook writes it.</text>
+<g class="ln" marker-end="url(#a)"><path d="M240 114V148"/><path d="M395 148V116"/></g>
+</svg>
