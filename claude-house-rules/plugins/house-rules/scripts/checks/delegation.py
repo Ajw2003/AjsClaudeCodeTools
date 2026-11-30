@@ -108,6 +108,7 @@ def _subagent_stop(paths, active=False, **env_extra):
     ])
     payload = json.dumps({"hook_event_name": "SubagentStop", "agent_type": "house-rules:builder",
                           "agent_transcript_path": tr, "stop_hook_active": active})
+    env_extra = dict({"HOUSE_RULES_AUTOSAVE": "on"}, **env_extra)  # off by default locally (#652)
     return run_hook("subagentcommit", payload, env=_project_env(_FIXTURE_ROOT, **env_extra))[1]
 
 
@@ -697,7 +698,7 @@ for _wt in (_sweep_old, _sweep_mine):
 _as_write(_sweep_new, "live.py")
 _, osw, _ = run_hook("worktreesweep", json.dumps({"hook_event_name": "UserPromptSubmit", "prompt": "hi",
                                                   "cwd": _dmain, "session_id": "s1"}),
-                     env=_project_env(_dmain))
+                     env=_project_env(_dmain, HOUSE_RULES_AUTOSAVE="on"))
 commit_case(
     "worktreesweep: the parent commits a subagent worktree left untouched 10+ min, and leaves a live one and claude/ alone",
     _as_git(_sweep_old, "log", "-1", "--format=%s") == "wip: parent checkpoint of subagent work"

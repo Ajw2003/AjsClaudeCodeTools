@@ -1,8 +1,10 @@
 # Autosave
 
-Autosave saves uncommitted work so a killed session does not lose it. Issue #652 (children #653, #654, #655) changes when it runs.
+Autosave saves uncommitted work so a killed session does not lose it. Issue #652 (children #653, #654, #655) changed when it runs; the checks are in `scripts/checks/delegation.py`.
 
-## When it runs (planned, #652)
+Local trade-off: unattended overnight runs on a PC no longer autosave unless `HOUSE_RULES_AUTOSAVE=on` is set.
+
+## When it runs (built, #652)
 
 - **Default:** on only when `CLAUDE_CODE_REMOTE=true`, because cloud work is lost when the container ends. On a local machine it is off unless `HOUSE_RULES_AUTOSAVE=on` (or `autosave on`). An explicit value always wins.
 - **Quiet window:** a mid-turn save is skipped while the newest commit is under `AUTOSAVE_QUIET_MINUTES` (5) old. The save's own `wip: autosave` commit counts, so saves land at most every 5 minutes.

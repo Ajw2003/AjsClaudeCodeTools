@@ -7,7 +7,7 @@ The feature switches (docs/4-systems/speed-switches.md in the house-rules repo) 
 plugin's prompt hook as soon as aj's message holds a line such as `pages off` or `builders on everywhere`.
 The groups are design loop, pages, builders, issues, writing checks, autosave, waits (the guard's no-timeout refusal of background launches and the
 unchecked-wait note), house rules and unattended
-(`unattended on` turns every other group off except autosave, refuses questions and prompts, and tells you to use
+(autosave defaults to on only in a cloud session and to off on a PC, and saves only when the newest commit is over 5 minutes old; `unattended on` turns every other group off except autosave, refuses questions and prompts, and tells you to use
 your own judgment and push only to your own AjsAgent/ branch; the art-pipeline plugin reads it too; do not commit
 the switch file while it is on). This command's own text is that message, so by the time you read
 this the switch in `$ARGUMENTS` is already saved, and the hook's note above says so.
