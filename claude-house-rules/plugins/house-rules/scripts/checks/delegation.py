@@ -431,6 +431,15 @@ commit_case(
     _as_wip_count(_dcr) == 0 and _as_git(_bcr, "for-each-ref", "--format=%(refname)") == "",
     "wip commits %d, origin refs %r" % (_as_wip_count(_dcr), _as_git(_bcr, "for-each-ref", "--format=%(refname)")),
 )
+_dnc = tempfile.mkdtemp(prefix="house-rules-autosave-", dir=_FIXTURE_ROOT)
+_as_git(_dnc, "init", "-q", "-b", "ajsagent/nocommit")
+_, _onc, _ = run_hook("autosave", _as_payload("PostToolUse", "Write", _as_write(_dnc, "new.py"), _dnc),
+                      env=_as_default_env(CLAUDE_CODE_REMOTE="true"))
+commit_case(
+    "autosave (#652): a cloud repo with no commit yet is still saved, with no error",
+    "error" not in _onc and _as_wip_count(_dnc) == 1,
+    "wip commits %d, out %r" % (_as_wip_count(_dnc), _onc[:100]),
+)
 run_hook("autosavefinal", json.dumps({"hook_event_name": "Stop", "cwd": _dcr}), env=_as_default_env(CLAUDE_CODE_REMOTE="true"))
 commit_case(
     "autosavefinal (#652): the end-of-turn save still commits and pushes inside the 5 minutes",

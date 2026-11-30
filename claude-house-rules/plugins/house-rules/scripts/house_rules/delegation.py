@@ -1577,7 +1577,8 @@ def _cloud_autosave(top, branch, tool, payload, force=False):
         _autosave_remember(top, branch, payload)
     if tool not in _AUTOSAVE_TOOLS or not _dirty_files(top):
         return []
-    if not force and _committed_recently(top):
+    has_head = _ag(top, ["rev-parse", "--verify", "-q", "HEAD"], check=False)[0] == 0  # a repo with no commit yet is saved, as before
+    if not force and has_head and _committed_recently(top):
         return []  # a commit in the last AUTOSAVE_QUIET_MINUTES already covers this work; the end-of-turn save still runs
     now = _t.time()
     stamp = _autosave_state_path(top, branch, "cloudpushed")

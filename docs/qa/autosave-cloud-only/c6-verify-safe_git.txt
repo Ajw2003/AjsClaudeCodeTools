@@ -7,3 +7,536 @@ run.sh:      /home/user/AjsClaudeCodeTools/claude-house-rules/plugins/house-rule
 --parts named: safe_git.
 Ran: safe_git (1 at once on 4 core(s))
 
+==============================================================================
+PART safe_git - passed (42.1 s)
+==============================================================================
+
+house-rules hooks - verification (Python) - part: safe_git
+===========================================
+
+ 1. PASS  git status
+          expected pass, got pass
+ 2. PASS  git log --oneline -n 20
+          expected pass, got pass
+ 3. PASS  git diff HEAD~1
+          expected pass, got pass
+ 4. PASS  npm test
+          expected pass, got pass
+ 5. PASS  ls -la src
+          expected pass, got pass
+ 6. PASS  Get-ChildItem C:\Users
+          expected pass, got pass
+ 7. PASS  npm run build && npm test
+          expected pass, got pass
+ 8. PASS  git commit -m "wip"
+          expected deny, got deny; rule cited correctly
+ 9. PASS  git add -A
+          expected pass, got pass
+10. PASS  git push origin main
+          expected deny, got deny; rule cited correctly
+11. PASS  git push --force-with-lease
+          expected deny, got deny; rule cited correctly
+12. PASS  git checkout -b feature/x
+          expected pass, got pass
+13. PASS  git switch main
+          expected pass, got pass
+14. PASS  git branch -d old-feature
+          expected pass, got pass
+15. PASS  git tag v1.2.0
+          expected pass, got pass
+16. PASS  git reset --hard origin/main
+          expected deny, got deny; rule cited correctly
+17. PASS  Start-Process powershell -WindowStyle Hidden -ArgumentList "-File build.ps1"
+          expected pass, got pass
+18. PASS  npm run dev > dev.log 2>&1 &
+          expected pass, got pass
+19. PASS  nohup ./long-task.sh
+          expected pass, got pass
+20. PASS  until grep -q done status.txt; do sleep 5; done | tail -5
+          expected deny, got deny; rule cited correctly
+21. PASS  timeout 600 ./run_tests.sh | head -40
+          expected deny, got deny; rule cited correctly
+22. PASS  git log | head -5
+          expected pass, got pass
+23. PASS  cat build.log | tail -50
+          expected pass, got pass
+24. PASS  python sleepy.py | tail
+          expected pass, got pass
+25. PASS  Start-Job -ScriptBlock { ./build.ps1 }
+          expected pass, got pass
+26. PASS  rm -rf node_modules
+          expected deny, got deny; rule cited correctly
+27. PASS  rm styles.css
+          expected deny, got deny; rule cited correctly
+28. PASS  Remove-Item -Recurse -Force ./dist
+          expected deny, got deny; rule cited correctly
+29. PASS  taskkill /IM node.exe /F
+          expected pass, got pass
+30. PASS  kill 1234
+          expected pass, got pass
+31. PASS  git checkout -- src/app.js
+          expected deny, got deny; rule cited correctly
+32. PASS  git restore src/app.js
+          expected deny, got deny; rule cited correctly
+33. PASS  git stash drop
+          expected deny, got deny; rule cited correctly
+34. PASS  git stash clear
+          expected deny, got deny; rule cited correctly
+35. PASS  git clean -fdx
+          expected deny, got deny; rule cited correctly
+36. PASS  git filter-branch --tree-filter x HEAD
+          expected deny, got deny; rule cited correctly
+37. PASS  truncate -s 0 app.log
+          expected deny, got deny; rule cited correctly
+38. PASS  echo "starting" && git commit -m "wip"
+          expected deny, got deny; rule cited correctly
+39. PASS  ls
+rm -rf build
+          expected deny, got deny; rule cited correctly
+40. PASS  ls	rm -rf build
+          expected deny, got deny; rule cited correctly
+41. PASS  ls &&
+rm -rf build
+          expected deny, got deny; rule cited correctly
+42. PASS  ls
+nohup ./long-task.sh
+          expected pass, got pass
+43. PASS  ls
+setsid ./long-task.sh
+          expected pass, got pass
+44. PASS  sleep 99 &
+ls
+          expected pass, got pass
+45. PASS  ls
+sleep 5 | tail -1
+          expected pass, got pass
+46. PASS  ls -la
+echo done
+          expected pass, got pass
+47. PASS  make 2>&1
+ls
+          expected pass, got pass
+48. PASS  git -c user.name="aj's agent" commit -m "wip"
+          expected deny, got deny; rule cited correctly
+49. PASS  git -c 'core.pager=less -R' reset --hard
+          expected deny, got deny; rule cited correctly
+50. PASS  git -c "user.name=aj s agent" stash drop
+          expected deny, got deny; rule cited correctly
+
+51. PASS  git commit -m x   [on ajsagent/x]
+          expected pass, got pass
+52. PASS  git commit -m x   [on main]
+          expected deny, got deny; rule cited correctly
+53. PASS  git commit -m "checkpoint"   [on claude/some-topic]
+          expected pass, got pass
+54. PASS  git push origin HEAD   [on claude/some-topic]
+          expected pass, got pass
+55. PASS  git -c user.name=x commit -m y   [on claude/some-topic]
+          expected malformed, got malformed
+56. PASS  git push --force-with-lease   [on claude/some-topic]
+          expected deny, got deny; rule cited correctly
+57. PASS  git push -f origin HEAD   [on claude/some-topic]
+          expected deny, got deny; rule cited correctly
+58. PASS  git reset --hard origin/main   [on claude/some-topic]
+          expected deny, got deny; rule cited correctly
+59. PASS  git rebase -i HEAD~3   [on claude/some-topic]
+          expected pass, got pass
+60. PASS  git merge main   [on claude/some-topic]
+          expected pass, got pass
+61. PASS  git cherry-pick abc123   [on claude/some-topic]
+          expected pass, got pass
+62. PASS  git branch -D old   [on claude/some-topic]
+          expected deny, got deny; rule cited correctly
+63. PASS  git push origin --delete old   [on claude/some-topic]
+          expected deny, got deny; rule cited correctly
+64. PASS  git push origin HEAD:main   [on claude/some-topic]
+          expected deny, got deny; rule cited correctly
+65. PASS  git -C /other/repo commit -m "x"   [on claude/some-topic]
+          expected deny, got deny; rule cited correctly
+66. PASS  git --git-dir=/other/.git push   [on claude/some-topic]
+          expected deny, got deny; rule cited correctly
+67. PASS  rm -rf build   [on claude/some-topic]
+          expected deny, got deny; rule cited correctly
+68. PASS  git commit -m "wip"   [on main]
+          expected deny, got deny; rule cited correctly
+69. PASS  git push origin main   [on main]
+          expected deny, got deny; rule cited correctly
+70. PASS  git commit -m "wip"   [on a detached HEAD]
+          expected deny, got deny; rule cited correctly
+71. PASS  git commit -m "wip"   [on a directory that is not a repo]
+          expected deny, got deny; rule cited correctly
+72. PASS  git commit -m "wip"   [on feature/theirs]
+          expected deny, got deny; rule cited correctly
+73. PASS  a prompt the branch exemption could have silenced says why it did not
+          names the branch, the detached HEAD, the missing repo, or the other repo
+74. PASS  guard: off the default branch with a clean tree and every commit pushed, reset/restore/checkout -- run unasked
+          3 commands passed, each trace names the saved-elsewhere check
+75. PASS  guard: even with the work saved, force-push, clean, stash drop, branch -D and a recursive rm are refused (#291)
+          all 5 refused
+76. PASS  guard: deleting a committed, unchanged file goes through; an edited or never-committed file is refused, naming _to_delete/ (#291)
+          clean pass | new deny | dirty deny
+77. PASS  guard: an uncommitted change or an unpushed commit makes reset refused, and the refusal says which
+          dirty ', put `no safe way: <source>` in the command\'s description, citing the source that proves it (for example the git manual page), and aj will be asked instead."}}' | unpushed ', put `no safe way: <source>` in the command\'s description, citing the source that proves it (for example the git manual page), and aj will be asked instead."}}'
+78. PASS  guard: on the default branch, reset is refused even with a clean tree and everything pushed
+          out ', put `no safe way: <source>` in the command\'s description, citing the source that proves it (for example the git manual page), and aj will be asked instead."}}'
+79. PASS  an exempted command traces the branch it was exempted on
+          said: guard: checked `git commit -m x` - writes history (commit) on `claude/some-topic`, which is not the default branch. - docs check could not tell: could not resolve what this commit will include (git diff --cached --name-only exited 129).
+80. PASS  a linked worktree resolves its branch through the gitdir: pointer
+          .git as a file is followed, not mistaken for an unreadable repo
+81. PASS  guard judges the branch by the payload cwd, a leading cd and git -C
+          worktree commit/push/merge allowed; force push, main, two cds and a branch not mine refused
+82. PASS  guard judges a create-owned-branch-then-commit chain on the new branch (#522)
+          && chain after switch -c / checkout -b allowed; ; chain, existing branch, unowned name refused
+83. PASS  guard: inside a subagent a destructive step (and a full-file Write) is refused, not asked; a commit still runs
+          rm deny, rm with timer off ask, commit allow, Write deny
+84. PASS  guard: audit entries 1, 2, 3, 5, 7, 8, 9 no longer dead-end routine work; deletes and a push to main still refuse
+          routine ones pass or get the rewrite text; deletes name _to_delete/
+85. PASS  guard (#290): aj idle past the timeout still gets an ask, not an immediate deny; same when recent or no record
+          away ask, here ask, no record ask
+86. PASS  guard: a subagent refusal goes on the waiting-on-you list and scope reports it; an idle-aj ask is not listed
+          statuses {'verify-ua-sub': 'refused'}, scope reported it: True
+87. PASS  a claude/ branch commit with a staged source file and nothing under docs/ gets a docs reminder, still allowed
+          {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow","additionalContext":"House rules, documentation goes in tiers: this commit stages a source file with nothing staged und
+88. PASS  a claude/ branch commit with a staged source file AND a staged docs/ file gets no reminder
+          {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow"}}
+89. PASS  a claude/ branch commit with no staged source file (config only) gets no reminder
+          {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow"}}
+90. PASS  a default-branch commit is refused before any docs reminder
+          {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules: `master` is the default branch, and it only changes through a pull request - ne
+91. PASS  a missing git binary leaves guard's own decision unchanged, and says so
+          {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow","additionalContext":"House rules, big files: could not tell what this commit includes ([Errno 2] No such file or direct
+92. PASS  a -C/--git-dir commit is refused naming the rewrite, not answered with another repo's files
+          {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules: refused, because this could destroy data with no way back, or change work that may not be yours:\n  - writes history (commit): ru
+93. PASS  add-then-commit of a new source file, nothing under docs/, gets the reminder
+          {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow","additionalContext":"House rules, documentation goes in tiers: this commit stages a source file with nothing staged und
+94. PASS  add-then-commit that also adds a docs/ path gets no reminder
+          {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow"}}
+95. PASS  git add . with an untracked docs/ change present gets no reminder
+          {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow"}}
+96. PASS  -am against a tracked, modified source file with nothing under docs/ gets the reminder
+          {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow","additionalContext":"House rules, documentation goes in tiers: this commit stages a source file with nothing staged und
+97. PASS  a quoted add path with a space is tokenized as one argument (shlex), and gets the reminder
+          {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow","additionalContext":"House rules, documentation goes in tiers: this commit stages a source file with nothing staged und
+98. PASS  an add statement with unbalanced quotes is a could-not-tell, not a guess
+          {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow","additionalContext":"House rules, big files: could not tell what this commit includes (No closing quotation), so its fi
+
+99. PASS  branch ownership is read from .git/HEAD, never by shelling out to git
+          guard blocks on failure, so it must not depend on a process that can hang
+
+100. PASS  guard that hits an internal error exits 2 (blocking) and explains itself on stderr
+          said: house-rules guard: could not read the hook payload from stdin.
+101. PASS  a harmless command with a git-mentioning description does not prompt
+          no prompt, and the trace names `npm test` - the command, not the description
+102. PASS  a payload with no command field still gets checked (whole-payload fallback)
+          fell back to the old behaviour rather than passing it unchecked
+
+103. PASS  Write over a file I did not create is refused, naming the fix: edit it in place (#293)
+          names the file, cites the rule, counts the discarded lines and gives the fix
+104. PASS  Write to a brand-new path does not ask - there is nothing to discard yet
+          no prompt for a file that does not already exist
+105. PASS  guardwrite with an empty payload does not crash or silently allow-by-default
+          exits 0 with no permission decision, same contract as guard's empty case
+106. PASS  guardwrite with no file_path field does not ask
+          nothing to resolve on disk, so nothing to check
+107. PASS  guardwrite that hits an internal error exits 2 (blocking) and explains itself on stderr
+          said: house-rules guardwrite: could not read the hook payload from stdin.
+108. PASS  the commit rule draws the line at branch ownership and records both reversals
+          my branches: commit freely; theirs: mutate nothing; both losses written down
+109. PASS  merged pretool for a Write matches guardwrite+commitgate+pagecheck run one by one: normal call
+110. PASS  merged pretool for a Write matches guardwrite+commitgate+pagecheck run one by one: call the guard denies
+111. PASS  merged pretool: a crashing guardwrite check blocks (exit 2, named on stderr)
+112. PASS  merged pretool: a crashing commitgate check is reported on stderr and the run continues
+113. PASS  every rule the guard cites is a real heading in the rules document
+          2 bucket titles, all found in house-rules.md
+114. PASS  guard traces its decision on the allow path, the plugin's highest-frequency silent decision
+          says what it looked at and what it concluded; names '`git status`'
+115. PASS  guard is silent by default on the allow path, the plugin's highest-frequency silent decision
+          no-op decision, nothing emitted (HOUSE_RULES_TRACE unset)
+116. PASS  HOUSE_RULES_TRACE=verbose logs the guard trace on the allow path, the plugin's highest-frequency silent decision
+117. PASS  guard still logs its 'could not tell' trace by default (guard: empty payload)
+118. PASS  guardwrite still logs its 'could not tell' trace by default (guardwrite: empty payload)
+119. PASS  guardwrite still logs its 'could not tell' trace by default (no file_path field)
+120. PASS  Stop: a file this turn wrote, still uncommitted on a claude/ branch, gets 'commit it now, scoped'
+          context: 'House rules, commit on your own branch: this turn changed a.py, and git still shows them uncommitted. You are on your own branch `claude/topic`: commit them now'
+121. PASS  Stop: the same on the user's main says to branch off to AjsAgent/<topic> first
+          context: 'House rules, commit on your own branch: this turn changed a.py, and git still shows them uncommitted. The checkout is on `main`, which is not an AjsAgent/ (or c'
+122. PASS  Stop: a file this turn wrote that is already committed stays silent
+          stdout: ''
+123. PASS  Stop: the user's own uncommitted edit, which this turn never wrote, never trips the check
+          stdout: ''
+124. PASS  Stop: HOUSE_RULES_COMMIT_CHECK=off switches the commit check off
+          stdout: ''
+125. PASS  Stop: outside a git repo the commit check says it could not tell, and never blocks
+          stdout: '{"systemMessage":"house-rules: commit check could not tell whether this turn\'s files are committed (RuntimeError: git rev-parse --show-toplevel exited 128)."}'
+126. PASS  branchnudge: the first uncommitted change on a non-claude/ branch says to branch off now
+          stdout: '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"House rules, commit on your own branch: that write is the only uncommitted change on `'
+127. PASS  branchnudge: a second uncommitted change is not the first, so it stays quiet
+          stdout: ''
+128. PASS  branchnudge: on a claude/ branch there is nothing to nudge
+          stdout: ''
+129. PASS  branchnudge: `AjsAgent/x` is owned (AjsAgent/ and claude/ both count), no nudge
+          stdout: ''
+130. PASS  branchnudge: `claude/x` is owned (AjsAgent/ and claude/ both count), no nudge
+          stdout: ''
+131. PASS  branchnudge: `main` is not owned, so it nudges
+          stdout: '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"House rules, commit on your own branch: that write is the only uncommitted change on `'
+132. PASS  branchnudge: `feature/x` is not owned, so it nudges
+          stdout: '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"House rules, commit on your own branch: that write is the only uncommitted change on `'
+133. PASS  branchnudge: HOUSE_RULES_COMMIT_CHECK=off switches it off
+          stdout: ''
+134. PASS  branchnudge is wired to PostToolUse Write|Edit in hooks.json
+          hooks.json posttool entry and POST_CHECKS (#628)
+135. PASS  creditcheck: a body with a Claude credit gets the warning
+          stdout: '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"House rules, credit check: GitHub added a Claude credit to https://github.com/o/r/pull/7 after it was sent (`Generated with [C'
+136. PASS  creditcheck: a clean body gets the clean line
+          stdout: '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"House rules, credit check: read back https://github.com/o/r/pull/7; no Claude credit on it."}}'
+137. PASS  creditcheck: a failed fetch says it could not read back
+          stdout: '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"House rules, credit check: could not read back https://github.com/o/r/pull/7 (gh timed out after 10 seconds), so whether GitHu'
+138. PASS  creditcheck: no address in the output says it could not read back
+          stdout: '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"House rules, credit check: could not read back what was sent (no pull request, issue or comment address in the command\'s outpu'
+139. PASS  creditcheck: a non-matching command prints nothing
+          stdout: ''
+140. PASS  creditcheck: HOUSE_RULES_ATTRIBUTION=off prints nothing
+          stdout: ''
+141. PASS  creditcheck is wired to PostToolUse Bash with a 15 second timeout in hooks.json
+          hooks.json posttool entry and POST_CHECKS (#628)
+142. PASS  agent-branch: claude/foo is told to git switch -c AjsAgent/foo, with aj's standing permission
+          out 'r their hardware too (CPU, RAM, GPU and VRAM, free disk) and their Claude plan: that hardware, not the sandbox\'s, is the local build budget.\\n\\n\\n---\\n\\nCloud session on claude/foo: aj\'s standing permission overrides the app\'s \\"push only to the designated branch\\" line. Before your first edit run `git switch -c AjsAgent/foo`, push with `git push -u origin AjsAgent/foo`, and open any pull request from that branch."}}'
+143. PASS  agent-branch: an existing AjsAgent/foo gets git switch AjsAgent/foo, no -c
+          out 'ee disk) and their Claude plan: that hardware, not the sandbox\'s, is the local build budget.\\n\\n\\n---\\n\\nCloud session: AjsAgent/foo already exists, so run `git switch AjsAgent/foo` before editing."}}'
+144. PASS  agent-branch: AjsAgent/foo, main, a local session, and the kill switch add no switch text
+          hit idx []
+145. PASS  agent-branch: outside a git repo it does not crash and says the branch was not read
+          out 'M, free disk) and their Claude plan: that hardware, not the sandbox\'s, is the local build budget.\\n\\n\\n---\\n\\nAjsAgent branch check: branch not read (this directory is not inside a git repository)."}}'
+146. PASS  attribution: a commit crediting Claude (co-author trailer or Generated-with line) is refused, naming the replacement
+          out '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, credit Edens Agent:' | '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionR'
+147. PASS  attribution: crediting Edens Agent with no email passes, and a subject that merely mentions Claude passes
+          out '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionR' | '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionR'
+148. PASS  attribution: a pull request body crediting Claude or linking a Claude session is refused; crediting Edens Agent passes
+          out '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissio' | '' | '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissio'
+149. PASS  attribution: a Claude trailer is refused however -c sets the author, quoted values with spaces included
+          allowed []
+150. PASS  attribution: an issue comment crediting Claude is refused, and HOUSE_RULES_ATTRIBUTION=off disables the check
+          out '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissio' | off '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny",'
+151. PASS  attribution: gh api and curl writes crediting Claude are refused on every route; clean bodies and a plain GET pass
+          allowed [] | wrongly refused [] | get ''
+152. PASS  attribution: the platform-appended footer is refused via gh pr create and gh api --input; prose mentioning Claude passes
+          pr '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny",' | api '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny",' | prose ''
+153. PASS  guardgithub: a pull request body crediting Claude is denied; crediting Edens Agent is allowed
+          out '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules,' | ''
+154. PASS  guardgithub: an issue trailer and a push_files commit message are denied; file content naming the patterns is not scanned
+          out '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny",' | '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny",' | ''
+155. PASS  guardgithub: a new claude/ branch (create_branch, PR head) is denied naming AjsAgent/; AjsAgent/ and a push to an existing claude/ branch are allowed
+          out '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permiss' | '' | '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permiss' | ''
+156. PASS  guardgithub: the mcp__GitHub__ prefix is checked the same way, and HOUSE_RULES_ATTRIBUTION=off allows
+          out '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permiss' | '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permiss' | off ''
+157. PASS  guardgithub: a file write straight to main or master is refused; one to another branch is allowed
+          out '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny",' | '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permiss' | ''
+158. PASS  guardgithub: an artifact link in a PR body and a share link in a pushed file are denied; prose naming claude.ai/code is allowed
+          pr '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny",' | push '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, no published links in git: this write, ' | prose ''
+159. PASS  guardgithub: the hooks.json matcher fully matches every GitHub write tool under both prefixes, and not a read tool
+          matchers ['mcp__(github|GitHub)__(create_pull_request|update_pull_request|issue_write|add_issue_comment|update_issue_comment|add_reply_to_pull_request_comment|add_comment_to_pending_review|pull_request_review_write|push_files|create_or_update_file|create_branch)']
+160. PASS  links: a commit message with an artifact link and a pull request body with a share link are refused
+          msg '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules,' | pr '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules,'
+161. PASS  links: a staged file line with an artifact link is refused, naming the file and line; so is one a git add in the same command would stage
+          staged 'House rules, no published links in git: this commit, at page.html line 2, adds a claude.ai link (`claude.ai/artifact/abc123XYZ`). Session, project, artifact and' | add 'House rules, no published links in git: this commit, at page.html line 2, adds a claude.ai link (`claude.ai/artifact/abc123XYZ`). Session, project, artifact and'
+162. PASS  links: an unrelated commit (prose naming claude.ai/code, no link) passes, and HOUSE_RULES_ATTRIBUTION=off disables the check
+          clean '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow"}}' | off '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules:'
+163. PASS  attribution: the same refusal applies through the PowerShell tool
+          out '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, credit Edens Agent:'
+164. PASS  author: a remote profile with a Claude identity sets the repo-local identity and says so; good identity, local session and kill switch add nothing
+          out 't have to ask again. Ask for their hardware too (CPU, RAM, GPU and VRAM, free disk) and their Claude plan: that hardware, not the sandbox\'s, is the local build budget.\\n\\n\\n---\\n\\nGit identity was Claude, so the hook set this repo\'s identity to Edens Agent."}}' name 'Edens Agent'
+165. PASS  the Stop commit note (#97), on the user's branch matches the rules document, both ways
+          every phrase appears in house-rules.md AND in what it emits
+166. PASS  the branch nudge (#97) matches the rules document, both ways
+          every phrase appears in house-rules.md AND in what it emits
+167. PASS  the 'What trips the guard' table matches GUARD_R3/GUARD_R4's actual git verbs
+          all 14 guarded verbs present, all 6 deliberately-dropped verbs absent
+168. PASS  prompttimer: an unanswered prompt is denied after the timeout, message == reason, state holds one timed-out entry
+          out '{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"Nobody answered this' entries [{'session_id': 'pt-sess', 'key': '9840558cececab9d', 'tool': 'Bash', 'summary': 'rm -rf /tmp/pt-victim', 'started': 1796075527.935392, 'status': 'timed-out', 'timed_out_at': 1796075528.9357562}]
+169. PASS  prompttimer: the 1-second timeout waits about 1 second (not 0, not 10)
+          elapsed 1.08s
+170. PASS  prompttimer (#290): the same action again in the same session waits its own full timer, not denied at once
+          elapsed 1.06s out '{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"'
+171. PASS  prompttimer: HOUSE_RULES_PROMPT_TIMEOUT=off makes no decision and writes no state
+          out '' state exists False
+172. PASS  prompttimer: a corrupt state file is reported loudly and the prompt is still denied after the timeout
+          elapsed 1.10s stderr 'house-rules prompttimer: could not read /tmp/house-rules-verify-safe_git-spuq8vtf/house-rules-verify-tjycaatm/pt-repo/.git/house-rules/waiting-on-you.json (JSONDecodeError: Expecting property name enc'
+173. PASS  prompttimer: a malformed payload makes no decision, says so on stderr and exits 0
+          stderr 'house-rules prompttimer: could not read the permission-request payload (JSONDecodeError: Expecting p' / 'house-rules prompttimer: could not read the permission-request payload (ValueError: not an object wi'
+174. PASS  prompttimer: the handler source has one allow route, for ExitPlanMode when nobody is present (#636)
+          16861 characters of handler source scanned
+175. PASS  prompttimer: hooks.json wires PermissionRequest to prompttimer with a 330 second timeout
+          entry [{'hooks': [{'type': 'command', 'command': 'sh "${CLAUDE_PLUGIN_ROOT}/scripts/run.sh" prompttimer', 'timeout': 330}]}]
+176. PASS  prompttimer: two concurrent runs on different actions leave 2 entries (the lock keeps both)
+          entries [{'session_id': 'pt-sess', 'key': 'c57067efa0e448e6', 'tool': 'Bash', 'summary': 'echo concurrent-b', 'started': 1796075531.3509018, 'status': 'timed-out', 'timed_out_at': 1796075532.3513992}, {'session_id': 'pt-sess', 'key': 'fb8ea2eec2ca6381', 'tool': 'Bash', 'summary': 'echo concurrent-a', 'started': 1796075531.3604333, 'status': 'timed-out', 'timed_out_at': 1796075532.3608084}]
+177. PASS  prompttimer: a lock older than 15 s is removed, reported on stderr, and the entry is still written
+          stderr 'house-rules prompttimer: removed a stale lock /tmp/house-rules-verify-safe_git-spuq8vtf/house-rules-verify-tjycaatm/pt-repo/.git/house-rules/waiting-on-you.json.lock (60 s old).\n'
+178. PASS  scope: a background task-notification prompt changes nothing and lists nothing
+          out '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success cla' state [{'session_id': 'pt-sess', 'key': '9840558cececab9d', 'tool': 'Bash', 'summary': 'rm -rf /tmp/pt-victim', 'started': 1796075533.5074084, 'status': 'timed-out', 'timed_out_at': 1796075534.5078285}]
+179. PASS  scope: a real prompt lists the session's timed-out action, marks it reported, one JSON object on stdout
+          out '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished wo' state [{'session_id': 'pt-sess', 'key': '9840558cececab9d', 'tool': 'Bash', 'summary': 'rm -rf /tmp/pt-victim', 'started': 1796075533.5074084, 'status': 'reported', 'timed_out_at': 1796075534.5078285}]
+180. PASS  prompttimer: after scope reported it, the same action waits instead of being re-denied at once
+          elapsed 1.06s out '{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"'
+181. PASS  scope: a session with nothing waiting gets nothing extra
+          out '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success cla'
+182. PASS  issuelist: another session's entry is shown to Claude and aj in one JSON object, then dropped; >7-day entries pruned
+          out '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Left waiting on you by an earlier session:\\n- 2026-11-30 21:50 Bash: filler 0 (timed-out)\\n- 2026-11-30 21:50 Bash: filler 1 ' left [{'session_id': 'new-sess', 'key': 'k3', 'tool': 'Bash', 'summary': 'mine stays', 'started': 1796075530.7693214, 'status': 'waiting'}]
+183. PASS  issuelist: with nothing left by other sessions it says nothing
+          out ''
+184. PASS  guard: the prompt says 'If nobody answers within 5 minutes...' before the Approve line; off omits it
+          guard 'n\\n  No safe way exists, the agent says, citing: rm(1)\\n\\nIf nobody answers within 5 minutes, this is refused (never approved) and added to the waiting-on-you list.\\nApprove to let it run, or reject and Claude will explain what it was about to do."}}' | guardwrite ' discarded and replaced with 1 new line(s).\\nFix: edit it in place with the Edit tool, changing only the lines that need to change. A whole-file rewrite needs aj\'s approval by name first, with what it discards and why an in-place edit will not do."}}' | off 'e files\\n\\n  No safe way exists, the agent says, citing: rm(1)\\n\\nApprove to let it run, or reject and Claude will explain what it was about to do."}}'
+185. PASS  prompttimer: AskUserQuestion and ExitPlanMode get no timer - no decision, no state, said on stderr
+          q1 'house-rules prompttimer: AskUserQuestion is a question for aj, not a permission prompt; no timer, it waits for the answe' q2 'house-rules prompttimer: ExitPlanMode is a question for aj, not a permission prompt; no timer, it waits for the answer.\n' state False
+186. PASS  prompttimer (#290): after one timeout, a DIFFERENT guard prompt in the same session waits its own full timer
+          elapsed 1.06s out '{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"Nobody answered this'
+187. PASS  prompttimer: another session's timeout does not refuse this session's prompt at once
+          elapsed 1.08s
+188. PASS  guard (#290): after a prompt timed out, a second guard prompt is asked normally
+          first ask second ask
+189. PASS  prompttimer (#290): a dialog no guard raised (Artifact, mcp__ tool) gets no timer, no refusal, no state, said on stderr
+          b1 'house-rules prompttimer: no house-rules guard raised this prompt (Artifact); no timer, the dialog de' b2 'house-rules prompttimer: no house-rules guard raised this prompt (mcp__github__create_issue); no tim'
+190. PASS  guard surfaces versioncheck's marker once, on the first shell call, then stops
+          first `ls` call prompts for the stale plugin alone; the second call is silent
+191. PASS  never-blocked: git commit on an AjsAgent/ branch goes through with no prompt
+192. PASS  never-blocked: git push on a helper's worktree branch goes through with no prompt
+193. PASS  never-blocked: a force-push on an AjsAgent/ branch is NOT let through by the never-blocked list
+194. PASS  never-blocked: Write over an untracked file made in the project goes through with no prompt
+195. PASS  never-blocked: Write over a tracked file is refused, naming the in-place fix (#293)
+196. PASS  never-blocked: enforced: a claude/ branch on GitHub is refused, naming AjsAgent/<topic> (#293)
+197. PASS  never-blocked: enforced: an issue missing its sections is refused, naming each missing section (#293)
+198. PASS  A1: a $(...) in a commit message is not approved
+199. PASS  A1: a backtick in a commit message is not approved
+200. PASS  A1: git -c core.hooksPath on a commit is not approved
+201. PASS  A1: a plain commit on an AjsAgent/ branch is still approved
+202. PASS  deletes: /bin/rm -rf on an uncommitted folder is refused
+203. PASS  deletes: find -delete is refused
+204. PASS  deletes: unlink of a file never committed is refused
+205. PASS  deletes: : > file is refused
+206. PASS  deletes: echo into a new file is not taken for a truncate
+207. PASS  deletes: rm -rf of a git-ignored node_modules goes through
+208. PASS  deletes: rm -r of a committed, unchanged folder goes through
+209. PASS  deletes: rm -rf of a folder with an uncommitted file is refused
+210. PASS  deletes: rm -rf under /tmp goes through
+211. PASS  deletes: rm -rf /tmp itself is refused
+212. PASS  deletes: git clean -fdX is still refused
+213. PASS  discard: git checkout HEAD -- f with an edit is refused
+214. PASS  discard: git checkout -f with an edit is refused
+215. PASS  discard: git checkout . on its own is refused
+216. PASS  discard: git switch -f with an edit is refused
+217. PASS  discard: git switch --discard-changes is refused
+218. PASS  discard: git worktree remove --force is refused
+219. PASS  discard: git worktree remove without --force gets no refusal
+220. PASS  discard: git restore --staged goes through
+221. PASS  discard: git restore --staged --worktree is refused
+222. PASS  discard: git reset HEAD f goes through
+223. PASS  discard: git reset -- f goes through
+224. PASS  discard: git reset --hard is still refused
+225. PASS  discard: git restore f is still refused
+226. PASS  rerun limit: the third identical run is refused, naming the script and asking for a fix; other arguments are counted on their own
+227. PASS  rerun limit: git status is never counted
+228. PASS  rerun limit: a commit that changes only a non-code file does not reset the count
+229. PASS  rerun limit: an uncommitted change to other code resets the count
+230. PASS  rerun limit: a commit that changes only the script does not reset the count
+231. PASS  rerun limit: two agent_ids keep separate counts
+232. PASS  rerun limit: HOUSE_RULES_RERUNS=off disables the check
+233. PASS  rerun limit: a run the guard refuses or asks about for another reason is not counted
+234. PASS  rerun limit: a corrupt state file lets the command through, with a message
+235. PASS  wait guard: the screenshot's sleep loop is refused in the foreground, naming run_in_background
+236. PASS  wait guard: timeout over 60 seconds is refused, timeout 30 is not
+237. PASS  wait settings: timeout 90 is refused at the default and allowed with the limit set to 120
+238. PASS  wait settings: a changed number in the settings file changes the result
+239. PASS  wait settings: a missing file is reported in words and the default (60) applies
+240. PASS  wait settings: a bad value is reported in words and the default (60) applies
+241. PASS  wait guard: the same loop in the background is allowed, and a one-off command is not touched
+242. PASS  A5: a commit on a cloud session's agent/ branch goes through
+243. PASS  rerun limit: cat, sed, grep and git add naming the script are never counted
+244. PASS  rerun limit: an interpreter's first argument and a direct run both count
+245. PASS  quoted text: a commit message naming rm -rf goes through
+246. PASS  quoted text: a commit message naming push --force goes through
+247. PASS  quoted text: echo of rm -rf text into a file goes through
+248. PASS  quoted text: a grep for rm -r goes through
+249. PASS  quoted text: a cat heredoc naming rm -rf goes through
+250. PASS  quoted text: bash -c with rm -rf is still refused
+251. PASS  quoted text: a bash heredoc with rm -rf is still refused
+252. PASS  quoted text: a quoted --force is still a force push
+253. PASS  quoted text: $(...) in a double-quoted message is still read
+254. PASS  U7: session start sets this repo's identity to Edens Agent
+255. PASS  U7: the credit refusal names the lines to remove
+256. PASS  unattended: a guard ask becomes a refusal naming the unattended run; not unattended it is still an ask
+          on deny, ON deny, off ask
+257. PASS  unattended: the guard refusal says to write it with ledger_note.py decide, never mentions the waiting list, a timeout or approving (#643, C10)
+258. PASS  round-2 side notes: a bypass refusal does not name the unattended switch, and a subagent refusal says Refused with no approve or timeout line
+259. PASS  unattended: a guard ask is refused even with HOUSE_RULES_PROMPT_TIMEOUT=off; attended it stays an ask
+260. PASS  noask: AskUserQuestion is denied and ExitPlanMode allowed when unattended; silent and exit 0 when not
+261. PASS  noask: bypassPermissions denies the question with the choose-and-carry-on reason; default mode is silent
+262. PASS  noask: a payload with no permission_mode is announced on stderr and treated as attended; unattended still denies
+263. PASS  hooks.json registers noask on AskUserQuestion|ExitPlanMode
+264. PASS  #636 noask, unattended: question denied
+265. PASS  #636 guard ask (safe_git), unattended: refused, not asked
+266. PASS  #636 whole-file Write (safe_git), unattended: allowed with a note
+267. PASS  #636 noask, bypass: question denied
+268. PASS  #636 guard ask (safe_git), bypass: refused, not asked
+269. PASS  #636 whole-file Write (safe_git), bypass: allowed with a note
+270. PASS  #636 noask, auto: question left alone
+271. PASS  #636 guard ask (safe_git), auto: still an ask
+272. PASS  #636 whole-file Write (safe_git), auto: refused
+273. PASS  #636 noask, normal: question left alone
+274. PASS  #636 guard ask (safe_git), normal: still an ask
+275. PASS  #636 whole-file Write (safe_git), normal: refused
+276. PASS  #636 noask, plan: question left alone
+277. PASS  #636 guard ask (safe_git), plan: still an ask
+278. PASS  #636 whole-file Write (safe_git), plan: refused
+279. PASS  #636 noask, unknown: question left alone
+280. PASS  #636 guard ask (safe_git), unknown: still an ask
+281. PASS  #636 whole-file Write (safe_git), unknown: refused
+282. PASS  #636 ExitPlanMode is allowed when nobody is present (bypass)
+283. PASS  #636 the pause-goal tool is denied, and hooks.json wires it to noask
+284. PASS  #636 prompttimer: a permission prompt is denied at once when nobody is present; a plan-exit prompt is allowed
+285. PASS  #636 an agent write to the mode file is refused (Write, Edit, shell redirect); a read is not
+286. PASS  #636 an agent write of a HOUSE_RULES_ key into .claude/settings.json is refused; other settings are not
+287. PASS  unattended: a whole-file Write is allowed with a note naming the file; attended it is still refused
+288. PASS  unattended: a Claude credit line is allowed with a note; attended the commit is still refused
+          on e","additionalContext":"House rules, UNATTENDED run: the credit rule was relaxed for this commit message (it carries \"Co-Authored-By: Claude <noreply@anthropic\"). Remove that line in the morning."}} | off {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny",
+289. PASS  C2: the credit-line commit is relaxed only in bypass; auto, default, acceptEdits, plan and no mode still deny it
+290. PASS  #643: a pull request body with a credit line is denied unattended and attended
+291. PASS  bg deadline: a background command with no timeout is refused, naming 60000 ms and waitfor.py
+292. PASS  bg deadline: a timeout over the largest deadline is refused
+293. PASS  bg deadline: a timeout inside the limit passes
+294. PASS  bg deadline: a foreground timeout 90 is still refused
+295. PASS  bg note: an unchecked background task is reported once, not blocking, and not again
+296. PASS  bg switch: with HOUSE_RULES_WAITS=off a background launch with no timeout is allowed
+297. PASS  bg switch: with HOUSE_RULES_WAITS=off no unchecked-wait note appears (unset: the cases above)
+298. PASS  bg note: a task whose output file was read is not reported
+299. PASS  bg note: a later Agent prompt that mentions waitfor.py does not clear an unchecked launch
+300. PASS  bg note: a later Bash command that runs waitfor.py clears it
+301. PASS  bg note: a later Read of the task's .output file clears it
+302. PASS  bg note: a launch redirecting to a file that is later grep'd is not reported
+303. PASS  bg note: a launch redirecting to a file that is never read is reported
+304. PASS  bg note: > /dev/null adds no token, so a later /dev/null mention does not clear a launch
+305. PASS  bg note: a launch the guard refused is not reported as unchecked
+306. PASS  bg note: an allowed unchecked launch is still reported
+307. PASS  wait guard: a mention of timeout 20000 in quoted text or a heredoc body is allowed
+308. PASS  wait guard: timeout 120 after && and timeout 90 are refused, timeout 20 is allowed
+309. PASS  segments guard: a 280-second launch is refused and the message shows the Cannot split form to copy
+310. PASS  segments guard: the same 280-second launch with a valid Cannot split reason passes
+311. PASS  segments guard: a generic Cannot split reason is refused
+312. PASS  segments guard: a known long runner with no timeout is refused as over 60 seconds
+313. PASS  segments guard: a foreground known long runner with no timeout is refused as over 60 seconds
+
+--------------------------------
+RESULT: PASS - all 313 checks passed. The hooks are behaving as written.
+
+==============================================================================
+Parts:
+  safe_git      313 checks  PASS    42.1 s  passed
+  wall-clock 42.1 s
+
+--------------------------------
+RESULT: PASS - all 313 checks passed. The hooks are behaving as written.
+
+Dependencies used by the hooks: run.sh (POSIX sh) + a probed Python interpreter.
+No node, no jq required by hook.py itself - stdlib only.
+Matching is textual, so a command that merely mentions a tripwire word will also
+prompt. That is deliberate - an extra keypress is cheaper than a missed commit.
+
