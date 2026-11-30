@@ -40,7 +40,9 @@ image. It stops when all pass or after 4 rounds and writes what still fails; it 
 mid-loop. The end-of-turn check requires a `report.json` written this turn and a ledger.
 
 **Page sending (choice 5A).** A page made, rebuilt or edited in a turn is sent with the file-send
-tool as the last action, and sent again after any later change; a published artifact link counts.
+tool as the last action, and sent again after any later change; a published artifact link counts. Since
+2026-11-30, in a cloud session the page is published as a private artifact instead (the desktop app shows a
+sent HTML file as raw code or a download); see `docs/6-decisions/Decisions.md`.
 `make_page.py` ends a build with a line saying to send it. A new end-of-turn check reads the turn
 and blocks once, naming the page, if no send or publish followed its last change. Where no
 file-send tool exists, a link in the reply counts.

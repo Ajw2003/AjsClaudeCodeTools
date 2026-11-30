@@ -7,6 +7,13 @@ pointer, when a later entry replaces it.
 
 ---
 
+## 2026-11-30 - Cloud pages are published as artifacts, not only sent as files
+
+**Context.** aj reported that pages sent with the file-send tool cannot be read in the desktop app and must be downloaded, while the mobile app shows them fine. The same symptom was logged on 2026-10-19 ("tapping a page's HTML file in the Claude app shows its raw code").
+**Decision.** Applying aj's standing answer "Grilling round 5 answers 1C" (2026-10-19), which had never reached the rule text: in a cloud session every page is published as a private artifact with `publish_files` and the reply links it; the file stays under `docs/plans/`. Local sessions keep the file-send tool. Rule text: `rules/show-dont-tell.md` and `rules/detail/show-dont-tell.md`. The first page published this way: the per-task design loop proposal.
+**Not changed (held by the design-loop lock, needs "approved" or "skip design"):** the line `make_page.py build` prints ("send it to aj with the file-send tool") and the send check in `house_rules/design_loop.py`, which already counts a published artifact as sent.
+**Status.** Rule text live; not yet confirmed by aj that the artifact link opens in the desktop app.
+
 ## 2026-11-24 - Speed first: hook speed and easy test wins before code quality
 
 **Decision.** aj approved "Design approved: speed first 1A 2A 3A 4*" on `docs/plans/speed-first-proposal.html`: all five hook-speed steps, label reads run at the same time (GitHub still read every call), the reply judge left alone for now and timed, and, in aj's own answer, the test suite sped up now where easy wins are feasible with the rest left for the code-quality phase.

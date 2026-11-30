@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Pages now open in the desktop app: in a cloud session the rule says to publish each page as a private artifact and link it, instead of only sending the HTML file, which the desktop app showed as raw code or a download (aj's 2026-10-19 round 5 answer 1C, never applied until now). Rule text and docs changed; the build line in `make_page.py` still says "file-send tool" until the design-loop lock is lifted.
+
 Per-task design loop off, proposal only (nothing built): a page at `docs/plans/2026-11-30-per-task-design-loop.html` proposes turning the design loop off for one message by adding "design loop off" to a task message, with it back on at the next message. It reuses the existing switch layers in `core.py`; three picks wait on aj.
 
 Quiet unattended mode, fifth fix (#634): in a fresh repo there is no stage file until a reviewer's verdict is stored, so the launcher read a run waiting on its first reviewer as finished. `ledger_note.py steps-status` now counts a feature as open (Design) when a QA ledger exists under `docs/qa/` even with no stage file. Tools suite 73 checks pass. Trial 4 was killed by a restart and is resumed by id.
