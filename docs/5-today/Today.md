@@ -1,6 +1,6 @@
 # Today — 2026-11-30
 
-Autosave cloud-only is built (#652 to #655, plugin 2.95.1): on by default only in cloud sessions, mid-turn saves wait 5 minutes after a commit. Delegation 218, core 281, docs 176, safe_git 313, writing 24 and design_loop 562 checks pass; make_page did not finish in 60 s. Acceptance round 1 is with a reviewer; then the stamp, QA page and label swap.
+Autosave cloud-only is built (#652 to #655, plugin 2.95.1): on by default only in cloud sessions, mid-turn saves wait 5 minutes after a commit. Delegation 218, core 281, docs 176, safe_git 313, writing 24 and design_loop 562 checks pass; make_page did not finish in 60 s. Acceptance passed 6 of 6 (stamped); a reviewer-found no-commit-repo error is fixed. Issues #652 to #655 say `needs review`; the QA page is `docs/plans/qa.html`. Waiting on aj's QA.
 
 Autosave design is approved (1A, 2A); issues #652 to #655 and the build plan page are written. Waiting on "Build plan approved: autosave cloud only" before any code.
 
