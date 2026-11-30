@@ -663,7 +663,7 @@ def build(args):
         record_qa_page(project, out)
     if "sweep" in page:
         record_sweep(project, page)
-    print("make_page: SEND THIS PAGE NOW: %s - send it to aj with the file-send tool (display render) as the last action of the turn." % out)
+    print("make_page: SEND THIS PAGE NOW: %s - in a cloud session (CLAUDE_CODE_REMOTE set) publish it as a private artifact with publish_files and link it, because the desktop app shows a sent HTML file as raw code; otherwise send it to aj with the file-send tool (display render). Do it as the last action of the turn." % out)
 
 
 def start_cmd(args):
