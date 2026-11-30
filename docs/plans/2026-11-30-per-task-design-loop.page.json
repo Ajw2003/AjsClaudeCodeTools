@@ -26,7 +26,7 @@
  },
  "changes": [
   ["new", "A per-task off switch for the design loop", "One message, then back on by default.", null,
-   "Today there are two ways past the design loop. Typing \"design loop off\" on its own line switches it off for the whole repo, and it stays off across sessions until you type \"design loop on\". Typing \"skip design\" lets one code edit through. Nothing sits between them, so a quick fix means either leaving the loop off for everything after it or asking for a single edit. This adds the missing middle: put the phrase inside a task message, and the loop is off for that message only. When you send your next message, the hook deletes the marker and the loop is on again.",
+   "Today, typing \"design loop off\" on its own line switches it off for the whole repo until you undo it, and \"skip design\" lets through one code edit. This adds the middle: put the phrase inside a task message, and the loop is off for that message only. Your next message turns it back on.",
    ["The standalone line \"design loop off\" is saved in the folder's typed switch file under .claude/ and lasts until you undo it. \"skip design\" covers one code edit.",
     "A third lifetime: this message. It is a marker file in your Claude config folder, keyed to the session, written by the prompt hook and cleared by your next prompt.",
     "Quick fixes need no setup and leave nothing behind. Everywhere else the loop stays on without you remembering to turn it back on, in this session or the next."],
