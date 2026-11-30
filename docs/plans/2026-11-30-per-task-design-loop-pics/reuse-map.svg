@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 450" width="360" height="450" role="img" aria-label="Reuse map: five existing parts reused as they are, two adapted, one new.">
+<style>.bg{fill:#f6f8fc}.t{fill:#1b2330;font:600 15px system-ui,sans-serif}.b{fill:#1b2330;font:600 13px system-ui,sans-serif}.s{fill:#4a5668;font:13px system-ui,sans-serif}.on{fill:#2e8b57}.off{fill:#c9731a}.new{fill:#3b6fd4}.bx{fill:#fff;stroke:#8a94a6;stroke-width:1.5}@media (prefers-color-scheme:dark){.bg{fill:#161b24}.t,.b{fill:#e6ebf3}.s{fill:#a9b4c6}.bx{fill:#1f2733;stroke:#5b6678}}</style>
+<rect class="bg" width="360" height="450"/>
+<text class="t" x="20" y="28">What exists, what changes</text>
+<rect class="on" x="20" y="42" width="12" height="12" rx="3"/><text class="s" x="38" y="53">reused</text>
+<rect class="off" x="110" y="42" width="12" height="12" rx="3"/><text class="s" x="128" y="53">adapted</text>
+<rect class="new" x="220" y="42" width="12" height="12" rx="3"/><text class="s" x="238" y="53">new</text>
+<g class="bx"><rect x="20" y="68" width="320" height="40" rx="8"/><rect x="20" y="114" width="320" height="40" rx="8"/><rect x="20" y="160" width="320" height="40" rx="8"/><rect x="20" y="206" width="320" height="40" rx="8"/><rect x="20" y="252" width="320" height="40" rx="8"/><rect x="20" y="298" width="320" height="40" rx="8"/><rect x="20" y="344" width="320" height="40" rx="8"/><rect x="20" y="390" width="320" height="40" rx="8"/></g>
+<g class="on"><rect x="20" y="68" width="6" height="40" rx="3"/><rect x="20" y="114" width="6" height="40" rx="3"/><rect x="20" y="160" width="6" height="40" rx="3"/><rect x="20" y="206" width="6" height="40" rx="3"/><rect x="20" y="252" width="6" height="40" rx="3"/></g>
+<g class="off"><rect x="20" y="298" width="6" height="40" rx="3"/><rect x="20" y="344" width="6" height="40" rx="3"/></g>
+<g class="new"><rect x="20" y="390" width="6" height="40" rx="3"/></g>
+<g class="b"><text x="38" y="86">Design-loop switch group</text><text x="38" y="132">Edit lock and issue gate</text><text x="38" y="178">Pages and editor pass</text><text x="38" y="224">End-of-reply checks</text><text x="38" y="270">Relayed-message test</text><text x="38" y="316">Phrase reader</text><text x="38" y="362">Switch layers</text><text x="38" y="408">One-message marker</text></g>
+<g class="s"><text x="38" y="102">already maps to two settings</text><text x="38" y="148">obey the setting, no edits</text><text x="38" y="194">obey the setting, no edits</text><text x="38" y="240">obey the setting, no edits</text><text x="38" y="286">a pasted message never flips it</text><text x="38" y="332">learns the in-task phrase</text><text x="38" y="378">gains one layer: this message</text><text x="38" y="424">a file, cleared by next message</text></g>
+</svg>
