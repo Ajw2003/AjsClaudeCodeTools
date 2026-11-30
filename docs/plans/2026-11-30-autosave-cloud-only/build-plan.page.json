@@ -1,0 +1,99 @@
+{
+ "title": "Build plan: autosave cloud only",
+ "eyebrow": "Build plan \u00b7 nothing built yet",
+ "pageType": "build-plan",
+ "approval": "Build plan approved: autosave cloud only",
+ "short": {
+  "lead": "Build plan: three steps change the autosave default, add the 5-minute wait, update the tests and the docs; each step is a GitHub issue under #652.",
+  "hint": "Tap a step to see it.",
+  "key": [
+   [
+    "We work on it",
+    ""
+   ],
+   [
+    "You act on it",
+    "you"
+   ]
+  ],
+  "items": [
+   [
+    "list",
+    "Step 1",
+    "<replace: first step>",
+    "",
+    "<replace: what it builds>",
+    "Nothing from you.",
+    {
+     "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect width=%22320%22 height=%22180%22 fill=%22%23e3eafc%22/%3E%3C/svg%3E",
+     "alt": "<replace: what the picture shows>",
+     "caption": "<replace: what the picture shows>"
+    }
+   ],
+   [
+    "hammer",
+    "Step 2",
+    "<replace: second step>",
+    "",
+    "<replace: what it builds>",
+    "Nothing from you."
+   ],
+   [
+    "lock",
+    "Approve",
+    "You approve the plan",
+    "you",
+    "The build starts.",
+    "Send the approval line."
+   ]
+  ]
+ },
+ "changes": [
+  [
+   "chg",
+   "Step 1, #653: delegation.py",
+   "Default on in the cloud only; skip a save within 5 minutes of a commit",
+   null,
+   "Done when: a local call saves nothing by default, a cloud call within 5 minutes of a commit saves nothing, and the end-of-turn save still runs.",
+   null,
+   null
+  ],
+  [
+   "chg",
+   "Step 2, #654: checks/delegation.py",
+   "Fixtures follow the new rules, plus four new cases",
+   null,
+   "Done when: `verify.py` exits 0 and the four new cases (off locally, on in the cloud, skipped inside 5 minutes, saved after it) pass.",
+   null,
+   null
+  ],
+  [
+   "chg",
+   "Step 3, #655: docs, changelog, version",
+   "Say cloud-only and 5 minutes everywhere",
+   null,
+   "Done when: `commit-branches.md`, `mode.md`, `hook-engine.md`, `autosave.md`, the changelog and the version agree, and the docs checks pass.",
+   null,
+   null
+  ],
+  [
+   "chg",
+   "Acceptance tests",
+   "One run per design item",
+   null,
+   "Run the real hook in a temp repo: unset env means no save; `CLAUDE_CODE_REMOTE=true` saves; a fresh commit blocks a mid-turn save; Stop still saves.",
+   null,
+   null
+  ]
+ ],
+ "wrapup": {
+  "summary": "This plan builds the approved autosave change in three steps and runs the real hook to prove each design item.",
+  "changing": "`delegation.py`, `checks/delegation.py`, four docs, the changelog and the plugin version.",
+  "blocking": "Your approval line below.",
+  "next": "After you approve, I build step 1.",
+  "todo": [
+   "Read the steps in order.",
+   "Tap <b>Copy my reply</b> and send it."
+  ]
+ }
+}
