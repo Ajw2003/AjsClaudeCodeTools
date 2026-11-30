@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- house-rules make_page 2.95.0 -->
 <meta charset="utf-8">
-<meta name="house-rules-reviewed" content="0997f651cf070389f19689b5b4a280c871f625a77ab1969078417d2cc5e3ed95;open-risks;1">
+<meta name="house-rules-reviewed" content="674a5da5bc4a65e5f011a8941f84d5d5fad65c9bd52c01c40fe0148fad46ab9e;open-risks;1">
 <meta name="house-rules-page" content="build-plan">
 <title>Per-task design loop off: build plan</title><!-- also set this to PAGE.title: galleries read this tag, not the script -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
@@ -239,7 +239,7 @@ dialog.lightbox button{margin-top:10px}
   <section class="panel" data-part="short" aria-labelledby="h-short">
     <h2 id="h-short" tabindex="-1">In short</h2>
     <div class="card">
-      <p class="lead" id="lead" data-basic="summary">Five steps in the plugin's switch code, each with its own check, make "design loop off" work for one message only.</p>
+      <p class="lead" id="lead" data-basic="summary">Five steps, mostly in the plugin's switch code (step 5 is docs), each with its own check, make "design loop off" work for one message only.</p>
       <div class="key" id="key"></div>
       <div class="glance" id="glance" role="group" aria-label="Tap an item for detail."></div>
       <p class="muted" style="font-size:.85rem" id="hint"></p>
@@ -260,7 +260,7 @@ dialog.lightbox button{margin-top:10px}
     <h2 id="h-wrapup" tabindex="-1">Wrap-up</h2>
     <div class="wrapup" id="wrapup"></div>
     <div class="wu do"><span class="c" style="background:var(--you-soft);color:var(--you)"><svg class="ico"><use href="#i-hand"/></svg></span><div><h3>What you need to do</h3><div data-basic="checklist"><ol id="todo" data-basic="steps"><li><label><input type="checkbox"> Read the steps in order.</label></li><li><label><input type="checkbox"> Tap <b>Copy my reply</b> and send it: "Build plan approved: per-task design loop off", or say what to change.</label></li></ol></div></div></div>
-    <div class="wrapup" id="facts"><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Step 1: the one-message marker</h3><p data-basic="done-when">Done when: a marker written at one prompt is read by a later tool call with the same session id, and the next prompt from you clears it. A relayed message does not clear it. Depends on nothing. Step 2, 3 and 4 depend on it.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Step 2: reading the phrase</h3><p data-basic="done-when">Done when: the phrase at the start or end of a line with task words is read; a whole sentence holding only the phrase stays repo-wide; a question, quote, relayed message or cancelling word does nothing. Depends on step 1.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Step 3: guard and notes</h3><p data-basic="done-when">Done when: a Write and a shell write to the marker are refused, the note says it is off for this message, and the lock's refusal holds the exact phrase. Depends on step 1. Step 5 depends on it.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Step 4: cleanup</h3><p data-basic="done-when">Done when: a marker older than a day is deleted and a fresh one is kept. Depends on step 1. Step 5 depends on it.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Step 5: docs and version</h3><p data-basic="done-when">Done when: the docs part of verify.py passes and the docs name the phrase, the marker and its limits. Depends on steps 1 to 4.</p></div></div></div>
+    <div class="wrapup" id="facts"><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Step 1: the one-message marker</h3><details><summary>Show</summary><p data-basic="done-when">Done when: a marker for session S is read by later calls in S, not in S2. Your next prompt clears it before the switches are applied, so the loop is on for that message; a relayed message does not clear it. A live check logs a helper's session id. Steps 2 to 4 depend on it.</p></details></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Step 2: reading the phrase</h3><details><summary>Show</summary><p data-basic="done-when">Done when: the prompt hook writes the marker for the phrase at the start or end of a line with task words. A whole sentence holding only the phrase stays repo-wide. A question (tested before the line is split), a quote, a relayed message or a cancelling word does nothing. Depends on step 1.</p></details></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Step 3: guard and notes</h3><details><summary>Show</summary><p data-basic="done-when">Done when: a Write and a shell write to the marker are refused, the note says it is off for this message, and your refusal holds the exact phrase. That one string is the only edit in design_loop.py, recorded as an exception to the design. Depends on steps 1 and 2; step 5 depends on it.</p></details></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Step 4: cleanup</h3><p data-basic="done-when">Done when: a marker older than a day is deleted, a fresh one is kept, and a resumed session keeps its marker. The cases run under a temporary Claude config folder, never the real one. Depends on step 1. Step 5 depends on it.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Step 5: docs and version</h3><p data-basic="done-when">Done when: a docs case confirms speed-switches.md, design-loop.md and commands/mode.md each name the phrase and house-rules-once-, and the full verify.py passes, which checks the version bump. Depends on steps 1 to 4.</p></div></div></div>
     <div class="reply">
       <pre id="out" aria-live="polite"></pre>
       <p class="status" id="miss"></p>
@@ -287,7 +287,7 @@ const PAGE = {
   "approval": "Build plan approved: per-task design loop off",
   "test_command": "python3 claude-house-rules/plugins/house-rules/scripts/verify.py --parts design_loop --only \"per-task\"",
   "short": {
-    "lead": "Five steps in the plugin's switch code, each with its own check, make \"design loop off\" work for one message only.",
+    "lead": "Five steps, mostly in the plugin's switch code (step 5 is docs), each with its own check, make \"design loop off\" work for one message only.",
     "hint": "Tap a step to see what it builds and what it needs from you. Issues 656 to 661 hold the same steps.",
     "key": [
       [
@@ -359,61 +359,62 @@ const PAGE = {
     [
       "chg",
       "Step 1: the one-message marker",
-      "core.py: write, read and clear the marker.",
+      "core.py: read the marker as a switch layer; clear it at hook start.",
       null,
-      "Done when: a marker written at one prompt is read by a later tool call with the same session id, and the next prompt from you clears it. A relayed message does not clear it. Depends on nothing. Step 2, 3 and 4 depend on it.",
+      "Done when: a marker for session S is read by later calls in S, not in S2. Your next prompt clears it before the switches are applied, so the loop is on for that message; a relayed message does not clear it. A live check logs a helper's session id. Steps 2 to 4 depend on it.",
       null,
       null,
-      "python3 claude-house-rules/plugins/house-rules/scripts/verify.py --parts design_loop --only \"per-task marker\""
+      "python3 claude-house-rules/plugins/house-rules/scripts/verify.py --parts design_loop --only \"per-task marker\" && python3 claude-house-rules/plugins/house-rules/scripts/verify.py --parts core,design_loop"
     ],
     [
       "chg",
       "Step 2: reading the phrase",
       "core.py: the phrase rule beside the repo-wide line.",
       null,
-      "Done when: the phrase at the start or end of a line with task words is read; a whole sentence holding only the phrase stays repo-wide; a question, quote, relayed message or cancelling word does nothing. Depends on step 1.",
+      "Done when: the prompt hook writes the marker for the phrase at the start or end of a line with task words. A whole sentence holding only the phrase stays repo-wide. A question (tested before the line is split), a quote, a relayed message or a cancelling word does nothing. Depends on step 1.",
       null,
       null,
-      "python3 claude-house-rules/plugins/house-rules/scripts/verify.py --parts design_loop --only \"per-task phrase\""
+      "python3 claude-house-rules/plugins/house-rules/scripts/verify.py --parts design_loop --only \"per-task phrase\" && python3 claude-house-rules/plugins/house-rules/scripts/verify.py --parts core,design_loop"
     ],
     [
       "chg",
       "Step 3: guard and notes",
-      "core.py and design_loop.py: protect the marker, say where the off came from.",
+      "core.py, plus one refusal string in design_loop.py.",
       null,
-      "Done when: a Write and a shell write to the marker are refused, the note says it is off for this message, and the lock's refusal holds the exact phrase. Depends on step 1. Step 5 depends on it.",
+      "Done when: a Write and a shell write to the marker are refused, the note says it is off for this message, and your refusal holds the exact phrase. That one string is the only edit in design_loop.py, recorded as an exception to the design. Depends on steps 1 and 2; step 5 depends on it.",
       null,
       null,
-      "python3 claude-house-rules/plugins/house-rules/scripts/verify.py --parts design_loop --only \"per-task guard\""
+      "python3 claude-house-rules/plugins/house-rules/scripts/verify.py --parts design_loop --only \"per-task guard\" && python3 claude-house-rules/plugins/house-rules/scripts/verify.py --parts core,design_loop"
     ],
     [
       "chg",
       "Step 4: cleanup",
       "core.py: session start deletes old markers.",
       null,
-      "Done when: a marker older than a day is deleted and a fresh one is kept. Depends on step 1. Step 5 depends on it.",
+      "Done when: a marker older than a day is deleted, a fresh one is kept, and a resumed session keeps its marker. The cases run under a temporary Claude config folder, never the real one. Depends on step 1. Step 5 depends on it.",
       null,
       null,
-      "python3 claude-house-rules/plugins/house-rules/scripts/verify.py --parts design_loop --only \"per-task cleanup\""
+      "python3 claude-house-rules/plugins/house-rules/scripts/verify.py --parts design_loop --only \"per-task cleanup\" && python3 claude-house-rules/plugins/house-rules/scripts/verify.py --parts core,design_loop"
     ],
     [
       "chg",
       "Step 5: docs and version",
       "Docs, command text, changelog, plugin version.",
       null,
-      "Done when: the docs part of verify.py passes and the docs name the phrase, the marker and its limits. Depends on steps 1 to 4.",
+      "Done when: a docs case confirms speed-switches.md, design-loop.md and commands/mode.md each name the phrase and house-rules-once-, and the full verify.py passes, which checks the version bump. Depends on steps 1 to 4.",
       null,
       null,
-      "python3 claude-house-rules/plugins/house-rules/scripts/verify.py --parts docs"
+      "python3 claude-house-rules/plugins/house-rules/scripts/verify.py"
     ],
     [
       "chg",
       "Acceptance tests",
       "One test per design item, run before QA.",
       null,
-      "Item 1, per-message off: a task message with the phrase lets a source edit through and the next message locks it again. Item 2, reuse: no check outside core.py and the lock's refusal text is edited. Item 3, safe: a pasted message, a question and a Write to the marker each do nothing or are refused.",
+      "Item 1: the marker and phrase cases show a source edit goes through, then locks again at the next message. Item 2: git diff --stat against origin/main for scripts/house_rules/ shows core.py plus one refusal string in design_loop.py. Item 3: the phrase and guard cases cover a pasted message, a question and a write to the marker.",
       null,
-      null
+      null,
+      "git diff --stat origin/main -- claude-house-rules/plugins/house-rules/scripts/house_rules/"
     ]
   ],
   "wrapup": {

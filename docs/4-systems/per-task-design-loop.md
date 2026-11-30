@@ -22,10 +22,16 @@ Per-message works for off only; there is no per-message "on". "skip design" is u
 - **One more switch layer.** `core.py` already sets the design group's two values (the loop and issue switches) before
   each hook call from the typed files (`_mode_typed`, `apply_switches`). The marker is read there as a layer
   above the folder file: this message, then this folder, then everywhere, then settings, then on. No check in
-  `design_loop.py`, `writing.py` or `delegation.py` is edited.
+  `design_loop.py`, `writing.py` or `delegation.py` is edited. One exception, found in the plan review: the lock's
+  refusal text for aj (`design_loop.py`, the attended refusal) gains the exact phrase to type, a one-string edit.
 - **The marker.** One small file in the Claude config folder (`house-rules-once-<session id>.json`), written by the
   prompt hook from aj's own words. Any later prompt that passes the relayed-message test as aj's own clears it first,
   then writes a new one if that prompt holds the phrase. A pasted or relayed message does not clear it.
+- **Clearing happens at hook start (plan review, 2026-11-30).** `hook.py` runs `apply_switches()` before any prompt hook,
+  and that function never switches a group back on, so clearing the marker later would leave the loop off for the very
+  message that should turn it on. The clear therefore runs before `apply_switches()`, only on a prompt that is aj's own.
+- **One reader, three callers.** `_mode_typed` takes the payload (it has the session id), so `apply_switches`,
+  `_mode_state` and the note builder all see the marker.
 - **Protection.** The file-write guard (`switch_file_refusal`) refuses tool writes to any file matching
   `house-rules-once-*`, in its Write and shell branches. Session start deletes markers older than a day. A resumed
   session keeps its id, so its marker still applies.
@@ -36,4 +42,8 @@ Per-message works for off only; there is no per-message "on". "skip design" is u
 
 - A fix that takes two messages needs the phrase twice (pick 1A). A "for this session" form was offered and not chosen.
 - The prompt hook's payload has no model or message count, so expiry rests on the next prompt clearing the marker, not on
-  a transcript count. Whether a helper's tool calls carry the same session id is tested in step 1 (#657).
+  a transcript count. Whether a helper's tool calls carry the same session id cannot be proved with made-up payloads; step 1
+  (#657) logs it live in a real session. If the ids differ, the off does not reach helpers' edits and the design is revisited.
+- A question is detected on the whole line before the message is split into sentences, so "Should I fix X, design loop off?"
+  does nothing (the splitter would otherwise drop the question mark).
+- Step 4's cleanup cases run under a temporary Claude config folder, never the real one.
