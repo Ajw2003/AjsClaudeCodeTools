@@ -1,0 +1,13 @@
+== x3 age=old remote=0 HOUSE_RULES_AUTOSAVE=unset event=autosavefinal branch=ajsagent/x
+-- hook stdout:
+-- hook exit: 0
+-- local log:
+e42770e base
+-- local refs:
+refs/heads/ajsagent/x
+refs/remotes/origin/ajsagent/x
+-- origin refs:
+refs/heads/ajsagent/x base
+-- status:
+ M a.txt
+?? b.txt
