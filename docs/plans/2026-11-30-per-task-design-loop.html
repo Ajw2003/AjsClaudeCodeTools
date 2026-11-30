@@ -1,6 +1,7 @@
 <!doctype html>
 <!-- house-rules make_page 2.95.0 -->
 <meta charset="utf-8">
+<meta name="house-rules-reviewed" content="d3c3e2a3f87d6fce238683713913a83e8d9b4a9eee366c409d6f50b4c67a7a38;open-risks;1">
 <meta name="house-rules-page" content="proposal">
 <title>Design loop off, for one task</title><!-- also set this to PAGE.title: galleries read this tag, not the script -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
@@ -238,7 +239,7 @@ dialog.lightbox button{margin-top:10px}
   <section class="panel" data-part="short" aria-labelledby="h-short">
     <h2 id="h-short" tabindex="-1">In short</h2>
     <div class="card">
-      <p class="lead" id="lead" data-basic="summary">You add "design loop off" to a task message, the loop is off for that one message, and it comes back on at your next message with nothing to remember; I need three picks from you.</p>
+      <p class="lead" id="lead" data-basic="summary">Add "design loop off" to a task message and the loop is off for that one message only. It comes back on at your next message, with nothing for you to remember. I need three picks from you.</p>
       <div class="key" id="key"></div>
       <div class="glance" id="glance" role="group" aria-label="Tap an item for detail."></div>
       <p class="muted" style="font-size:.85rem" id="hint"></p>
@@ -285,7 +286,7 @@ const PAGE = {
   "pageType": "proposal",
   "approval": "Design approved: per-task design loop off",
   "short": {
-    "lead": "You add \"design loop off\" to a task message, the loop is off for that one message, and it comes back on at your next message with nothing to remember; I need three picks from you.",
+    "lead": "Add \"design loop off\" to a task message and the loop is off for that one message only. It comes back on at your next message, with nothing for you to remember. I need three picks from you.",
     "hint": "Tap a step to see what it produces and what it needs from you. The choices at the end are yours.",
     "key": [
       [
@@ -306,7 +307,7 @@ const PAGE = {
         "A message such as \"fix the typo in the README, design loop off\".",
         "Write the phrase in the same message as the task. Nothing else.",
         {
-          "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMzMwIiB3aWR0aD0iMzYwIiBoZWlnaHQ9IjMzMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJUb2RheSBhIHR5cGVkIGRlc2lnbiBsb29wIG9mZiBsYXN0cyBhY3Jvc3MgZXZlcnkgbWVzc2FnZSBhbmQgc2Vzc2lvbiBpbiB0aGUgcmVwby4gVGhlIHByb3Bvc2FsIHR1cm5zIGl0IG9mZiBmb3IgbWVzc2FnZSAzIG9ubHkuIj4KPHN0eWxlPi5iZ3tmaWxsOiNmNmY4ZmN9LnR7ZmlsbDojMWIyMzMwO2ZvbnQ6NjAwIDE1cHggc3lzdGVtLXVpLHNhbnMtc2VyaWZ9LmJ7ZmlsbDojMWIyMzMwO2ZvbnQ6NjAwIDEzcHggc3lzdGVtLXVpLHNhbnMtc2VyaWZ9LnN7ZmlsbDojNGE1NjY4O2ZvbnQ6MTNweCBzeXN0ZW0tdWksc2Fucy1zZXJpZn0ub257ZmlsbDojMmU4YjU3fS5vZmZ7ZmlsbDojYzk3MzFhfS5sbntzdHJva2U6IzhhOTRhNjtzdHJva2Utd2lkdGg6MS41O2ZpbGw6bm9uZX0ud3tmaWxsOiNmZmY7Zm9udDo2MDAgMTNweCBzeXN0ZW0tdWksc2Fucy1zZXJpZn1AbWVkaWEgKHByZWZlcnMtY29sb3Itc2NoZW1lOmRhcmspey5iZ3tmaWxsOiMxNjFiMjR9LnQsLmJ7ZmlsbDojZTZlYmYzfS5ze2ZpbGw6I2E5YjRjNn0ubG57c3Ryb2tlOiM1YjY2Nzh9fTwvc3R5bGU+CjxyZWN0IGNsYXNzPSJiZyIgd2lkdGg9IjM2MCIgaGVpZ2h0PSIzMzAiLz4KPHRleHQgY2xhc3M9InQiIHg9IjIwIiB5PSIyOCI+SG93IGxvbmcgImRlc2lnbiBsb29wIG9mZiIgbGFzdHM8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJzIiB4PSIyMCIgeT0iNTAiPllvdXIgbWVzc2FnZXMgMSB0byA4LiBEYXNoZWQgbGluZSA9IG5ldyBzZXNzaW9uLjwvdGV4dD4KPGcgY2xhc3M9InMiPjx0ZXh0IHg9IjMwIiB5PSI4MCI+MTwvdGV4dD48dGV4dCB4PSI3MCIgeT0iODAiPjI8L3RleHQ+PHRleHQgeD0iMTEwIiB5PSI4MCI+MzwvdGV4dD48dGV4dCB4PSIxNTAiIHk9IjgwIj40PC90ZXh0Pjx0ZXh0IHg9IjE5MCIgeT0iODAiPjU8L3RleHQ+PHRleHQgeD0iMjMwIiB5PSI4MCI+NjwvdGV4dD48dGV4dCB4PSIyNzAiIHk9IjgwIj43PC90ZXh0Pjx0ZXh0IHg9IjMxMCIgeT0iODAiPjg8L3RleHQ+PC9nPgo8ZyBjbGFzcz0ibG4iPjxwYXRoIGQ9Ik0xMzAgODhWMjcyIiBzdHJva2UtZGFzaGFycmF5PSI0IDQiLz48cGF0aCBkPSJNMjUwIDg4VjI3MiIgc3Ryb2tlLWRhc2hhcnJheT0iNCA0Ii8+PC9nPgo8dGV4dCBjbGFzcz0iYiIgeD0iMjAiIHk9IjExNiI+VG9kYXk8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJzIiB4PSIyMCIgeT0iMTM0Ij50eXBlZCBvbiBpdHMgb3duIGxpbmU8L3RleHQ+CjxyZWN0IGNsYXNzPSJvZmYiIHg9IjIwIiB5PSIxNDQiIHdpZHRoPSIzMjAiIGhlaWdodD0iMzAiIHJ4PSI2Ii8+Cjx0ZXh0IGNsYXNzPSJ3IiB4PSIzMiIgeT0iMTY0Ij5PRkYgZm9yIHRoZSB3aG9sZSByZXBvIHVudGlsIHVuZG9uZTwvdGV4dD4KPHRleHQgY2xhc3M9ImIiIHg9IjIwIiB5PSIyMDgiPlByb3Bvc2VkPC90ZXh0Pgo8dGV4dCBjbGFzcz0icyIgeD0iMjAiIHk9IjIyNiI+dHlwZWQgaW5zaWRlIHRoZSB0YXNrIGluIG1lc3NhZ2UgMzwvdGV4dD4KPHJlY3QgY2xhc3M9Im9uIiB4PSIyMCIgeT0iMjM2IiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjMwIiByeD0iNiIgb3BhY2l0eT0iLjMiLz4KPHJlY3QgY2xhc3M9Im9mZiIgeD0iMTAwIiB5PSIyMzYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIzMCIgcng9IjYiLz4KPHRleHQgY2xhc3M9InciIHg9IjEwNyIgeT0iMjU2Ij5PRkY8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJzIiB4PSIyMCIgeT0iMjkwIj5PTiBhZ2FpbiBmcm9tIG1lc3NhZ2UgNCwgYnkgZGVmYXVsdCw8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJzIiB4PSIyMCIgeT0iMzA4Ij53aXRoIG5vdGhpbmcgZm9yIHlvdSB0byByZW1lbWJlci48L3RleHQ+Cjwvc3ZnPgo=",
+          "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMzMwIiB3aWR0aD0iMzYwIiBoZWlnaHQ9IjMzMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJUb2RheSBhIHR5cGVkIGRlc2lnbiBsb29wIG9mZiBsYXN0cyBhY3Jvc3MgZXZlcnkgbWVzc2FnZSBhbmQgc2Vzc2lvbiBpbiB0aGUgcmVwby4gVGhlIHByb3Bvc2FsIHR1cm5zIGl0IG9mZiBmb3IgbWVzc2FnZSAzIG9ubHkuIj4KPHN0eWxlPi5iZ3tmaWxsOiNmNmY4ZmN9LnR7ZmlsbDojMWIyMzMwO2ZvbnQ6NjAwIDE1cHggc3lzdGVtLXVpLHNhbnMtc2VyaWZ9LmJ7ZmlsbDojMWIyMzMwO2ZvbnQ6NjAwIDEzcHggc3lzdGVtLXVpLHNhbnMtc2VyaWZ9LnN7ZmlsbDojNGE1NjY4O2ZvbnQ6MTNweCBzeXN0ZW0tdWksc2Fucy1zZXJpZn0ub257ZmlsbDojMmU4YjU3fS5vZmZ7ZmlsbDojYzk3MzFhfS5sbntzdHJva2U6IzhhOTRhNjtzdHJva2Utd2lkdGg6MS41O2ZpbGw6bm9uZX0ud3tmaWxsOiNmZmY7Zm9udDo2MDAgMTNweCBzeXN0ZW0tdWksc2Fucy1zZXJpZn1AbWVkaWEgKHByZWZlcnMtY29sb3Itc2NoZW1lOmRhcmspey5iZ3tmaWxsOiMxNjFiMjR9LnQsLmJ7ZmlsbDojZTZlYmYzfS5ze2ZpbGw6I2E5YjRjNn0ubG57c3Ryb2tlOiM1YjY2Nzh9fTwvc3R5bGU+CjxyZWN0IGNsYXNzPSJiZyIgd2lkdGg9IjM2MCIgaGVpZ2h0PSIzMzAiLz4KPHRleHQgY2xhc3M9InQiIHg9IjIwIiB5PSIyOCI+SG93IGxvbmcgImRlc2lnbiBsb29wIG9mZiIgbGFzdHM8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJzIiB4PSIyMCIgeT0iNTAiPllvdXIgbWVzc2FnZXMsIDEgdG8gOCwgaW4gYW55IHNlc3Npb25zLjwvdGV4dD4KPGcgY2xhc3M9InMiPjx0ZXh0IHg9IjMwIiB5PSI4MCI+MTwvdGV4dD48dGV4dCB4PSI3MCIgeT0iODAiPjI8L3RleHQ+PHRleHQgeD0iMTEwIiB5PSI4MCI+MzwvdGV4dD48dGV4dCB4PSIxNTAiIHk9IjgwIj40PC90ZXh0Pjx0ZXh0IHg9IjE5MCIgeT0iODAiPjU8L3RleHQ+PHRleHQgeD0iMjMwIiB5PSI4MCI+NjwvdGV4dD48dGV4dCB4PSIyNzAiIHk9IjgwIj43PC90ZXh0Pjx0ZXh0IHg9IjMxMCIgeT0iODAiPjg8L3RleHQ+PC9nPgo8dGV4dCBjbGFzcz0iYiIgeD0iMjAiIHk9IjExNiI+VG9kYXk8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJzIiB4PSIyMCIgeT0iMTM0Ij50eXBlZCBvbiBpdHMgb3duIGxpbmU8L3RleHQ+CjxyZWN0IGNsYXNzPSJvZmYiIHg9IjIwIiB5PSIxNDQiIHdpZHRoPSIzMjAiIGhlaWdodD0iMzAiIHJ4PSI2Ii8+Cjx0ZXh0IGNsYXNzPSJ3IiB4PSIzMiIgeT0iMTY0Ij5PRkYgZm9yIHRoZSB3aG9sZSByZXBvIHVudGlsIHVuZG9uZTwvdGV4dD4KPHRleHQgY2xhc3M9ImIiIHg9IjIwIiB5PSIyMDgiPlByb3Bvc2VkPC90ZXh0Pgo8dGV4dCBjbGFzcz0icyIgeD0iMjAiIHk9IjIyNiI+dHlwZWQgaW5zaWRlIHRoZSB0YXNrIGluIG1lc3NhZ2UgMzwvdGV4dD4KPHJlY3QgY2xhc3M9Im9uIiB4PSIyMCIgeT0iMjM2IiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjMwIiByeD0iNiIgb3BhY2l0eT0iLjMiLz4KPHJlY3QgY2xhc3M9Im9mZiIgeD0iMTAwIiB5PSIyMzYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIzMCIgcng9IjYiLz4KPHRleHQgY2xhc3M9InciIHg9IjEwNyIgeT0iMjU2Ij5PRkY8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJzIiB4PSIyMCIgeT0iMjkwIj5PTiBhZ2FpbiBmcm9tIG1lc3NhZ2UgNCwgYnkgZGVmYXVsdCw8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJzIiB4PSIyMCIgeT0iMzA4Ij53aXRoIG5vdGhpbmcgZm9yIHlvdSB0byByZW1lbWJlci48L3RleHQ+Cjwvc3ZnPgo=",
           "alt": "Two timelines: today's switch stays off for every message, the proposed one is off for one message",
           "caption": "Today the switch stays off across messages and sessions. The proposal turns it off for one message and back on at the next."
         }
@@ -329,7 +330,7 @@ const PAGE = {
         "Work runs",
         "Edits go through, checks stay quiet",
         "",
-        "The same things that go quiet today with the loop off: edit lock, issue gate, pages, editor pass, end-of-reply checks.",
+        "The same checks that go quiet today when the loop is off: the edit lock, the issue gate, the page rule, the editor pass and the end-of-reply checks.",
         "Nothing from you."
       ],
       [
@@ -338,7 +339,7 @@ const PAGE = {
         "Your next message turns it back on",
         "you",
         "The loop is on again with no step from you.",
-        "Notice whether a fix that takes two messages is annoying. If it is, pick option B under the first choice."
+        "Notice whether it annoys you that a fix taking two messages needs the phrase twice. If it does, pick option B under \"How long should a per-task off last?\""
       ]
     ]
   },
@@ -348,14 +349,14 @@ const PAGE = {
       "A per-task off switch for the design loop",
       "One message, then back on by default.",
       null,
-      "Today there are two ways past the design loop. Typing \"design loop off\" on its own line switches it off for the whole repo, and it stays off across sessions until you type \"design loop on\". Typing \"skip design\" lets one code edit through. Nothing sits between them, so a quick fix means either leaving the loop off for everything after it or asking for a single edit. This adds the missing middle: put the phrase inside a task message, and the loop is off for that message only. When you send your next message, the hook deletes the marker and the loop is on again.",
+      "Today, typing \"design loop off\" on its own line switches it off for the whole repo until you undo it, and \"skip design\" lets through one code edit. This adds the middle: put the phrase inside a task message, and the loop is off for that message only. Your next message turns it back on.",
       [
         "The standalone line \"design loop off\" is saved in the folder's typed switch file under .claude/ and lasts until you undo it. \"skip design\" covers one code edit.",
         "A third lifetime: this message. It is a marker file in your Claude config folder, keyed to the session, written by the prompt hook and cleared by your next prompt.",
-        "Quick fixes need no setup and leave nothing behind. Everywhere else the loop stays on without you remembering to turn it back on, in this session or the next."
+        "Quick fixes need no setup. Everywhere else the loop stays on without you remembering to turn it back on. Per-message works for off only; there is no per-message on."
       ],
       {
-        "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMzMwIiB3aWR0aD0iMzYwIiBoZWlnaHQ9IjMzMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJUb2RheSBhIHR5cGVkIGRlc2lnbiBsb29wIG9mZiBsYXN0cyBhY3Jvc3MgZXZlcnkgbWVzc2FnZSBhbmQgc2Vzc2lvbiBpbiB0aGUgcmVwby4gVGhlIHByb3Bvc2FsIHR1cm5zIGl0IG9mZiBmb3IgbWVzc2FnZSAzIG9ubHkuIj4KPHN0eWxlPi5iZ3tmaWxsOiNmNmY4ZmN9LnR7ZmlsbDojMWIyMzMwO2ZvbnQ6NjAwIDE1cHggc3lzdGVtLXVpLHNhbnMtc2VyaWZ9LmJ7ZmlsbDojMWIyMzMwO2ZvbnQ6NjAwIDEzcHggc3lzdGVtLXVpLHNhbnMtc2VyaWZ9LnN7ZmlsbDojNGE1NjY4O2ZvbnQ6MTNweCBzeXN0ZW0tdWksc2Fucy1zZXJpZn0ub257ZmlsbDojMmU4YjU3fS5vZmZ7ZmlsbDojYzk3MzFhfS5sbntzdHJva2U6IzhhOTRhNjtzdHJva2Utd2lkdGg6MS41O2ZpbGw6bm9uZX0ud3tmaWxsOiNmZmY7Zm9udDo2MDAgMTNweCBzeXN0ZW0tdWksc2Fucy1zZXJpZn1AbWVkaWEgKHByZWZlcnMtY29sb3Itc2NoZW1lOmRhcmspey5iZ3tmaWxsOiMxNjFiMjR9LnQsLmJ7ZmlsbDojZTZlYmYzfS5ze2ZpbGw6I2E5YjRjNn0ubG57c3Ryb2tlOiM1YjY2Nzh9fTwvc3R5bGU+CjxyZWN0IGNsYXNzPSJiZyIgd2lkdGg9IjM2MCIgaGVpZ2h0PSIzMzAiLz4KPHRleHQgY2xhc3M9InQiIHg9IjIwIiB5PSIyOCI+SG93IGxvbmcgImRlc2lnbiBsb29wIG9mZiIgbGFzdHM8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJzIiB4PSIyMCIgeT0iNTAiPllvdXIgbWVzc2FnZXMgMSB0byA4LiBEYXNoZWQgbGluZSA9IG5ldyBzZXNzaW9uLjwvdGV4dD4KPGcgY2xhc3M9InMiPjx0ZXh0IHg9IjMwIiB5PSI4MCI+MTwvdGV4dD48dGV4dCB4PSI3MCIgeT0iODAiPjI8L3RleHQ+PHRleHQgeD0iMTEwIiB5PSI4MCI+MzwvdGV4dD48dGV4dCB4PSIxNTAiIHk9IjgwIj40PC90ZXh0Pjx0ZXh0IHg9IjE5MCIgeT0iODAiPjU8L3RleHQ+PHRleHQgeD0iMjMwIiB5PSI4MCI+NjwvdGV4dD48dGV4dCB4PSIyNzAiIHk9IjgwIj43PC90ZXh0Pjx0ZXh0IHg9IjMxMCIgeT0iODAiPjg8L3RleHQ+PC9nPgo8ZyBjbGFzcz0ibG4iPjxwYXRoIGQ9Ik0xMzAgODhWMjcyIiBzdHJva2UtZGFzaGFycmF5PSI0IDQiLz48cGF0aCBkPSJNMjUwIDg4VjI3MiIgc3Ryb2tlLWRhc2hhcnJheT0iNCA0Ii8+PC9nPgo8dGV4dCBjbGFzcz0iYiIgeD0iMjAiIHk9IjExNiI+VG9kYXk8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJzIiB4PSIyMCIgeT0iMTM0Ij50eXBlZCBvbiBpdHMgb3duIGxpbmU8L3RleHQ+CjxyZWN0IGNsYXNzPSJvZmYiIHg9IjIwIiB5PSIxNDQiIHdpZHRoPSIzMjAiIGhlaWdodD0iMzAiIHJ4PSI2Ii8+Cjx0ZXh0IGNsYXNzPSJ3IiB4PSIzMiIgeT0iMTY0Ij5PRkYgZm9yIHRoZSB3aG9sZSByZXBvIHVudGlsIHVuZG9uZTwvdGV4dD4KPHRleHQgY2xhc3M9ImIiIHg9IjIwIiB5PSIyMDgiPlByb3Bvc2VkPC90ZXh0Pgo8dGV4dCBjbGFzcz0icyIgeD0iMjAiIHk9IjIyNiI+dHlwZWQgaW5zaWRlIHRoZSB0YXNrIGluIG1lc3NhZ2UgMzwvdGV4dD4KPHJlY3QgY2xhc3M9Im9uIiB4PSIyMCIgeT0iMjM2IiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjMwIiByeD0iNiIgb3BhY2l0eT0iLjMiLz4KPHJlY3QgY2xhc3M9Im9mZiIgeD0iMTAwIiB5PSIyMzYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIzMCIgcng9IjYiLz4KPHRleHQgY2xhc3M9InciIHg9IjEwNyIgeT0iMjU2Ij5PRkY8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJzIiB4PSIyMCIgeT0iMjkwIj5PTiBhZ2FpbiBmcm9tIG1lc3NhZ2UgNCwgYnkgZGVmYXVsdCw8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJzIiB4PSIyMCIgeT0iMzA4Ij53aXRoIG5vdGhpbmcgZm9yIHlvdSB0byByZW1lbWJlci48L3RleHQ+Cjwvc3ZnPgo=",
+        "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMzMwIiB3aWR0aD0iMzYwIiBoZWlnaHQ9IjMzMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJUb2RheSBhIHR5cGVkIGRlc2lnbiBsb29wIG9mZiBsYXN0cyBhY3Jvc3MgZXZlcnkgbWVzc2FnZSBhbmQgc2Vzc2lvbiBpbiB0aGUgcmVwby4gVGhlIHByb3Bvc2FsIHR1cm5zIGl0IG9mZiBmb3IgbWVzc2FnZSAzIG9ubHkuIj4KPHN0eWxlPi5iZ3tmaWxsOiNmNmY4ZmN9LnR7ZmlsbDojMWIyMzMwO2ZvbnQ6NjAwIDE1cHggc3lzdGVtLXVpLHNhbnMtc2VyaWZ9LmJ7ZmlsbDojMWIyMzMwO2ZvbnQ6NjAwIDEzcHggc3lzdGVtLXVpLHNhbnMtc2VyaWZ9LnN7ZmlsbDojNGE1NjY4O2ZvbnQ6MTNweCBzeXN0ZW0tdWksc2Fucy1zZXJpZn0ub257ZmlsbDojMmU4YjU3fS5vZmZ7ZmlsbDojYzk3MzFhfS5sbntzdHJva2U6IzhhOTRhNjtzdHJva2Utd2lkdGg6MS41O2ZpbGw6bm9uZX0ud3tmaWxsOiNmZmY7Zm9udDo2MDAgMTNweCBzeXN0ZW0tdWksc2Fucy1zZXJpZn1AbWVkaWEgKHByZWZlcnMtY29sb3Itc2NoZW1lOmRhcmspey5iZ3tmaWxsOiMxNjFiMjR9LnQsLmJ7ZmlsbDojZTZlYmYzfS5ze2ZpbGw6I2E5YjRjNn0ubG57c3Ryb2tlOiM1YjY2Nzh9fTwvc3R5bGU+CjxyZWN0IGNsYXNzPSJiZyIgd2lkdGg9IjM2MCIgaGVpZ2h0PSIzMzAiLz4KPHRleHQgY2xhc3M9InQiIHg9IjIwIiB5PSIyOCI+SG93IGxvbmcgImRlc2lnbiBsb29wIG9mZiIgbGFzdHM8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJzIiB4PSIyMCIgeT0iNTAiPllvdXIgbWVzc2FnZXMsIDEgdG8gOCwgaW4gYW55IHNlc3Npb25zLjwvdGV4dD4KPGcgY2xhc3M9InMiPjx0ZXh0IHg9IjMwIiB5PSI4MCI+MTwvdGV4dD48dGV4dCB4PSI3MCIgeT0iODAiPjI8L3RleHQ+PHRleHQgeD0iMTEwIiB5PSI4MCI+MzwvdGV4dD48dGV4dCB4PSIxNTAiIHk9IjgwIj40PC90ZXh0Pjx0ZXh0IHg9IjE5MCIgeT0iODAiPjU8L3RleHQ+PHRleHQgeD0iMjMwIiB5PSI4MCI+NjwvdGV4dD48dGV4dCB4PSIyNzAiIHk9IjgwIj43PC90ZXh0Pjx0ZXh0IHg9IjMxMCIgeT0iODAiPjg8L3RleHQ+PC9nPgo8dGV4dCBjbGFzcz0iYiIgeD0iMjAiIHk9IjExNiI+VG9kYXk8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJzIiB4PSIyMCIgeT0iMTM0Ij50eXBlZCBvbiBpdHMgb3duIGxpbmU8L3RleHQ+CjxyZWN0IGNsYXNzPSJvZmYiIHg9IjIwIiB5PSIxNDQiIHdpZHRoPSIzMjAiIGhlaWdodD0iMzAiIHJ4PSI2Ii8+Cjx0ZXh0IGNsYXNzPSJ3IiB4PSIzMiIgeT0iMTY0Ij5PRkYgZm9yIHRoZSB3aG9sZSByZXBvIHVudGlsIHVuZG9uZTwvdGV4dD4KPHRleHQgY2xhc3M9ImIiIHg9IjIwIiB5PSIyMDgiPlByb3Bvc2VkPC90ZXh0Pgo8dGV4dCBjbGFzcz0icyIgeD0iMjAiIHk9IjIyNiI+dHlwZWQgaW5zaWRlIHRoZSB0YXNrIGluIG1lc3NhZ2UgMzwvdGV4dD4KPHJlY3QgY2xhc3M9Im9uIiB4PSIyMCIgeT0iMjM2IiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjMwIiByeD0iNiIgb3BhY2l0eT0iLjMiLz4KPHJlY3QgY2xhc3M9Im9mZiIgeD0iMTAwIiB5PSIyMzYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIzMCIgcng9IjYiLz4KPHRleHQgY2xhc3M9InciIHg9IjEwNyIgeT0iMjU2Ij5PRkY8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJzIiB4PSIyMCIgeT0iMjkwIj5PTiBhZ2FpbiBmcm9tIG1lc3NhZ2UgNCwgYnkgZGVmYXVsdCw8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJzIiB4PSIyMCIgeT0iMzA4Ij53aXRoIG5vdGhpbmcgZm9yIHlvdSB0byByZW1lbWJlci48L3RleHQ+Cjwvc3ZnPgo=",
         "alt": "Two timelines: today's switch stays off for every message, the proposed one is off for one message",
         "caption": "The bar is the time the loop is off: the whole repo today, one message in the proposal."
       }
@@ -365,10 +366,10 @@ const PAGE = {
       "Reuse: every check already obeys one setting",
       "No check needs editing.",
       null,
-      "The speed-switch layer already turns the design loop off by setting two values before each hook call, and every check reads those values. The new marker is read in the same place as the typed file, so it becomes one more layer: this message, then this folder, then everywhere, then your settings file, then on. The edit lock, issue gate, page rule, editor pass and end-of-reply checks obey it without being touched. The test that tells a pasted or relayed message from your own words, and the guard that stops me writing the switch file, are reused as they are, with the marker file's name added to the guard.",
+      "The speed-switch layer already turns the design loop off by setting two values before each hook call, and every check reads them. The marker becomes one more layer: this message, then this folder, then everywhere, then your settings file, then on. The edit lock, issue gate, page rule, editor pass and end-of-reply checks obey it unedited.",
       [
-        "The design-loop group, the phrase reader (_mode_apply), the layers (_mode_typed), the relayed-message test (_is_relayed_prompt) and the file-write guard (switch_file_refusal), all in core.py.",
-        "One new layer and one new reader rule in core.py, and one new name in the guard. No change to design_loop.py, writing.py or delegation.py.",
+        "All in core.py: the design-loop setting group, the phrase reader (_mode_apply), the layers (_mode_typed), the relayed-message test (_is_relayed_prompt) and the file-write guard (switch_file_refusal).",
+        "One new layer and one phrase rule in core.py. The write guard gains a name pattern (house-rules-once-*) in its Write and shell branches, and _mode_where gains a \"for this message\" case so the note says where the off came from. design_loop.py, writing.py and delegation.py are untouched.",
         "A smaller change means fewer places for the lock to break. The destructive-command guard, main-branch guard and credit check are not switchable and stay so."
       ],
       {
@@ -382,13 +383,17 @@ const PAGE = {
       "Safe by design: only your words flip it",
       "Nothing I write can switch the loop off.",
       null,
-      "The phrase counts only when it sits in a message that is yours. A pasted or relayed message does not flip it. Neither does a question (\"what does design loop off do?\"), a negation (\"don't use design loop off\"), a line inside a quote, or the phrase inside a bigger word. The marker file's name goes into the file-write guard, so a write to it from a tool call is refused exactly as the typed switch file is today. A marker from a crashed session cannot linger: your next message deletes it, and a new session starts with none.",
+      "The phrase counts only in a message that is yours. A pasted or relayed message, a question, a quoted line, or a cancelling word before it (don't, not, never, no) does not flip it. A tool write to the marker file is refused, as it is for the typed switch file.",
       [
-        "The typed switch file is already refused to tool writes (#636), and the standalone line already ignores quoted mentions.",
-        "The same two protections, applied to the marker, plus a test for each false trigger listed above.",
-        "You never have to wonder whether I turned it off myself. Each turn that has it off starts with a note that says so."
+        "Tool writes to the typed switch file are already refused, and the standalone line already ignores quoted mentions and questions.",
+        "The same protections for the marker, a cancelling-word list, and a test for each false trigger. Only a message that passes the relayed-message test as yours clears the marker.",
+        "You never have to wonder whether I turned it off myself: each turn with it off starts with a note. A crashed session's marker is ignored by other sessions and deleted a day later at session start. Resuming a session keeps the same marker."
       ],
-      null
+      {
+        "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgNDAwIiB3aWR0aD0iMzYwIiBoZWlnaHQ9IjQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTaXggZXhhbXBsZSBtZXNzYWdlczogdHdvIHN3aXRjaCB0aGUgbG9vcCBvZmYgZm9yIHRoaXMgbWVzc2FnZSwgb25lIHNhdmVzIHRoZSByZXBvLXdpZGUgc3dpdGNoIGFzIHRvZGF5LCB0aHJlZSBhcmUgaWdub3JlZC4iPgo8c3R5bGU+LmJne2ZpbGw6I2Y2ZjhmY30udHtmaWxsOiMxYjIzMzA7Zm9udDo2MDAgMTVweCBzeXN0ZW0tdWksc2Fucy1zZXJpZn0uYntmaWxsOiMxYjIzMzA7Zm9udDo2MDAgMTNweCBzeXN0ZW0tdWksc2Fucy1zZXJpZn0uc3tmaWxsOiM0YTU2Njg7Zm9udDoxM3B4IHN5c3RlbS11aSxzYW5zLXNlcmlmfS5vbntmaWxsOiMyZThiNTd9Lm9mZntmaWxsOiNjOTczMWF9Lmlne2ZpbGw6IzhhOTRhNn0uYnh7ZmlsbDojZmZmO3N0cm9rZTojOGE5NGE2O3N0cm9rZS13aWR0aDoxLjV9QG1lZGlhIChwcmVmZXJzLWNvbG9yLXNjaGVtZTpkYXJrKXsuYmd7ZmlsbDojMTYxYjI0fS50LC5ie2ZpbGw6I2U2ZWJmM30uc3tmaWxsOiNhOWI0YzZ9LmJ4e2ZpbGw6IzFmMjczMztzdHJva2U6IzViNjY3OH19PC9zdHlsZT4KPHJlY3QgY2xhc3M9ImJnIiB3aWR0aD0iMzYwIiBoZWlnaHQ9IjQwMCIvPgo8dGV4dCBjbGFzcz0idCIgeD0iMjAiIHk9IjI4Ij5XaGF0IHlvdSB0eXBlLCBhbmQgd2hhdCBoYXBwZW5zPC90ZXh0Pgo8ZyBjbGFzcz0iYngiPjxyZWN0IHg9IjIwIiB5PSI0NCIgd2lkdGg9IjMyMCIgaGVpZ2h0PSI1MCIgcng9IjgiLz48cmVjdCB4PSIyMCIgeT0iMTAyIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjUwIiByeD0iOCIvPjxyZWN0IHg9IjIwIiB5PSIxNjAiIHdpZHRoPSIzMjAiIGhlaWdodD0iNTAiIHJ4PSI4Ii8+PHJlY3QgeD0iMjAiIHk9IjIxOCIgd2lkdGg9IjMyMCIgaGVpZ2h0PSI1MCIgcng9IjgiLz48cmVjdCB4PSIyMCIgeT0iMjc2IiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjUwIiByeD0iOCIvPjxyZWN0IHg9IjIwIiB5PSIzMzQiIHdpZHRoPSIzMjAiIGhlaWdodD0iNTAiIHJ4PSI4Ii8+PC9nPgo8ZyBjbGFzcz0ib24iPjxyZWN0IHg9IjIwIiB5PSI0NCIgd2lkdGg9IjYiIGhlaWdodD0iNTAiIHJ4PSIzIi8+PHJlY3QgeD0iMjAiIHk9IjEwMiIgd2lkdGg9IjYiIGhlaWdodD0iNTAiIHJ4PSIzIi8+PC9nPgo8ZyBjbGFzcz0ib2ZmIj48cmVjdCB4PSIyMCIgeT0iMTYwIiB3aWR0aD0iNiIgaGVpZ2h0PSI1MCIgcng9IjMiLz48L2c+CjxnIGNsYXNzPSJpZyI+PHJlY3QgeD0iMjAiIHk9IjIxOCIgd2lkdGg9IjYiIGhlaWdodD0iNTAiIHJ4PSIzIi8+PHJlY3QgeD0iMjAiIHk9IjI3NiIgd2lkdGg9IjYiIGhlaWdodD0iNTAiIHJ4PSIzIi8+PHJlY3QgeD0iMjAiIHk9IjMzNCIgd2lkdGg9IjYiIGhlaWdodD0iNTAiIHJ4PSIzIi8+PC9nPgo8ZyBjbGFzcz0iYiI+PHRleHQgeD0iMzgiIHk9IjY0Ij5GaXggdGhlIHR5cG8gaW4gdGhlIFJFQURNRSwgZGVzaWduIGxvb3Agb2ZmPC90ZXh0Pjx0ZXh0IHg9IjM4IiB5PSIxMjIiPmRlc2lnbiBsb29wIG9mZjogZml4IHRoZSB0eXBvPC90ZXh0Pjx0ZXh0IHg9IjM4IiB5PSIxODAiPmRlc2lnbiBsb29wIG9mZiAgKG9uIGl0cyBvd24gbGluZSk8L3RleHQ+PHRleHQgeD0iMzgiIHk9IjIzOCI+d2hhdCBkb2VzIGRlc2lnbiBsb29wIG9mZiBkbz88L3RleHQ+PHRleHQgeD0iMzgiIHk9IjI5NiI+ZG9uJ3QgdXNlIGRlc2lnbiBsb29wIG9mZjwvdGV4dD48dGV4dCB4PSIzOCIgeT0iMzU0Ij4mZ3Q7IGRlc2lnbiBsb29wIG9mZiAgKGEgcXVvdGVkIGxpbmUpPC90ZXh0PjwvZz4KPGcgY2xhc3M9InMiPjx0ZXh0IHg9IjM4IiB5PSI4MiI+b2ZmIGZvciB0aGlzIG1lc3NhZ2Ugb25seTwvdGV4dD48dGV4dCB4PSIzOCIgeT0iMTQwIj5vZmYgZm9yIHRoaXMgbWVzc2FnZSBvbmx5PC90ZXh0Pjx0ZXh0IHg9IjM4IiB5PSIxOTgiPnJlcG8td2lkZSBzd2l0Y2ggc2F2ZWQsIGFzIHRvZGF5PC90ZXh0Pjx0ZXh0IHg9IjM4IiB5PSIyNTYiPmlnbm9yZWQ6IGEgcXVlc3Rpb248L3RleHQ+PHRleHQgeD0iMzgiIHk9IjMxNCI+aWdub3JlZDogYSBjYW5jZWxsaW5nIHdvcmQ8L3RleHQ+PHRleHQgeD0iMzgiIHk9IjM3MiI+aWdub3JlZDogcXVvdGVkLCBub3QgeW91ciB3b3JkczwvdGV4dD48L2c+Cjwvc3ZnPgo=",
+        "alt": "Six example messages, each marked as flipping the switch or being ignored",
+        "caption": "The first two turn it off for this message only. The third saves the repo-wide switch, as today. The last three are ignored."
+      }
     ]
   ],
   "choices": [
@@ -400,19 +405,13 @@ const PAGE = {
           "A",
           "This message only",
           1,
-          "The loop is back on at your very next message. It is the simplest rule and matches \"per task\" exactly. The cost: a fix that takes two messages needs the phrase twice."
+          "The loop is back on at your very next message, and a mid-task refusal names the exact phrase to type. It is the simplest rule and matches \"per task\" exactly. The cost: a fix that takes two messages needs the phrase twice."
         ],
         [
           "B",
           "This message and its follow-ups, until the session ends",
           0,
           "A second phrase, \"design loop off for this session\", keeps it off across follow-ups and clears itself at the next session. More convenient for long quick-fix runs, but it brings back the \"forgot to turn it back on\" risk within one session."
-        ],
-        [
-          "C",
-          "A only, and the refusal tells you the phrase",
-          0,
-          "Same as A, plus the lock's refusal text names the exact phrase to type, so a mid-task block is one copy-paste away."
         ]
       ],
       "A is the smallest rule that does what you asked, and \"back on by default\" is guaranteed by your next message rather than by anyone's memory. If follow-ups prove annoying, B can be added later without undoing A."
@@ -434,7 +433,7 @@ const PAGE = {
           "Matches \"instead of the whole repo\" literally. A standalone line would then mean this task only. It also silently drops any switch you saved earlier, and the overnight launcher and mode command need edits."
         ]
       ],
-      "A keeps your \"unless specified\" and breaks nothing. The two forms are told apart by shape: a line holding only the phrase is repo-wide, and a line with task words beside it is this message only."
+      "A keeps your \"unless specified\" and breaks nothing. The two forms are told apart by shape, sentence by sentence: a sentence or line holding only the phrase is repo-wide, so \"Fix the typo. Design loop off.\" stays repo-wide. A line with task words beside the phrase is this message only."
     ],
     [
       "phrase",
@@ -453,7 +452,7 @@ const PAGE = {
           "\"Design loop off for this task\". Unmistakable and never confused with the repo-wide line, but longer to type every time."
         ]
       ],
-      "A matches how you phrased the request. The standalone-line rule in the previous choice removes the one ambiguity: \"turn design loop off\" alone stays repo-wide."
+      "A matches how you phrased the request. Questions and cancelling words (don't, not, never, no) are ignored. Note that \"turn design loop off\" has task words beside the phrase, so it would count as this message only, not repo-wide."
     ]
   ],
   "wrapup": {

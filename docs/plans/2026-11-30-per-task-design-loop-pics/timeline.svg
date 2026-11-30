@@ -2,9 +2,8 @@
 <style>.bg{fill:#f6f8fc}.t{fill:#1b2330;font:600 15px system-ui,sans-serif}.b{fill:#1b2330;font:600 13px system-ui,sans-serif}.s{fill:#4a5668;font:13px system-ui,sans-serif}.on{fill:#2e8b57}.off{fill:#c9731a}.ln{stroke:#8a94a6;stroke-width:1.5;fill:none}.w{fill:#fff;font:600 13px system-ui,sans-serif}@media (prefers-color-scheme:dark){.bg{fill:#161b24}.t,.b{fill:#e6ebf3}.s{fill:#a9b4c6}.ln{stroke:#5b6678}}</style>
 <rect class="bg" width="360" height="330"/>
 <text class="t" x="20" y="28">How long "design loop off" lasts</text>
-<text class="s" x="20" y="50">Your messages 1 to 8. Dashed line = new session.</text>
+<text class="s" x="20" y="50">Your messages, 1 to 8, in any sessions.</text>
 <g class="s"><text x="30" y="80">1</text><text x="70" y="80">2</text><text x="110" y="80">3</text><text x="150" y="80">4</text><text x="190" y="80">5</text><text x="230" y="80">6</text><text x="270" y="80">7</text><text x="310" y="80">8</text></g>
-<g class="ln"><path d="M130 88V272" stroke-dasharray="4 4"/><path d="M250 88V272" stroke-dasharray="4 4"/></g>
 <text class="b" x="20" y="116">Today</text>
 <text class="s" x="20" y="134">typed on its own line</text>
 <rect class="off" x="20" y="144" width="320" height="30" rx="6"/>
