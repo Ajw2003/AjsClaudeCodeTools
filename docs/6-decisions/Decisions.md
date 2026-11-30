@@ -7,6 +7,12 @@ pointer, when a later entry replaces it.
 
 ---
 
+## 2026-11-30 - Build plan approved: per-task design loop off
+
+**Context.** aj approved the design as "Design approved: per-task design loop off 1A 2A 3A" and then "Build plan approved: per-task design loop off". Plan page: `docs/plans/2026-11-30-per-task-design-loop-plan.html`; systems doc: `docs/4-systems/per-task-design-loop.md`; issues #656 (parent) and #657 to #661 (steps).
+**Decision.** Build the five steps in order, one helper per issue, one at a time: marker (#657), phrase reader (#658), guard and notes (#659), cleanup (#660), docs and version (#661). Steps 1 to 4 all edit `core.py`, so they run one after another in the main checkout, not in separate worktrees (logged deviation from the worktree rule: a worktree per step would split the step bookkeeping, which fingerprints one tree). The send-check fix (a published artifact counts as sent) was offered as an extra step; aj's approval line did not say "yes, add it", so it is not built and stays an open offer.
+**Status.** Build stage started 2026-11-30.
+
 ## 2026-11-30 - Cloud pages are published as artifacts, not only sent as files
 
 **Context.** aj reported that pages sent with the file-send tool cannot be read in the desktop app and must be downloaded, while the mobile app shows them fine. The same symptom was logged on 2026-10-19 ("tapping a page's HTML file in the Claude app shows its raw code").
