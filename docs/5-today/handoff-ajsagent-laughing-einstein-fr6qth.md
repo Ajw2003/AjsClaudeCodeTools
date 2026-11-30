@@ -4,7 +4,7 @@
 aj wants to switch the design loop off for one task only, by typing "design loop off" inside a task message, with the loop back on by default at the next message. Today the typed switch lasts for the whole repo until undone, and "skip design" covers only one code edit.
 
 ## Where it stands
-Design stage. A proposal page exists at `docs/plans/2026-11-30-per-task-design-loop.html` (content in the `.page.json` beside it, pictures in the `-pics` folder). No code is changed. An editor pass and a reviewer round were started on the page.
+Design stage. The proposal page at `docs/plans/2026-11-30-per-task-design-loop.html` is built, sent to aj, committed and pushed (content in the `.page.json` beside it, pictures in the `-pics` folder). No code is changed. The editor pass and one reviewer round (11 findings) are applied; there was no second review round, so the page carries an "open risks" stamp.
 
 ## The next step
 aj answers the page's three choices and sends the approval line "Design approved: per-task design loop off" with picks. Then a build plan follows: five steps in `core.py` (marker layer, phrase reader, file-write guard, tests in `checks/design_loop.py`, docs), the first proving a marker survives between hooks within one turn.
