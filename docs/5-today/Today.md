@@ -1,5 +1,7 @@
 # Today — 2026-11-30
 
+Autosave cloud-only is built (#652 to #655, plugin 2.95.1): on by default only in cloud sessions, mid-turn saves wait 5 minutes after a commit. Delegation 218, core 281, docs 176, safe_git 313, writing 24 and design_loop 562 checks pass; make_page did not finish in 60 s. Acceptance round 1 is with a reviewer; then the stamp, QA page and label swap.
+
 Autosave design is approved (1A, 2A); issues #652 to #655 and the build plan page are written. Waiting on "Build plan approved: autosave cloud only" before any code.
 
 Autosave change is proposed, not built: a page in `docs/plans/2026-11-30-autosave-cloud-only/` suggests autosave on only in cloud sessions and no save within 5 minutes of a commit. Waiting on aj's approval and two choices.
