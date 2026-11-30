@@ -5,7 +5,7 @@
  "approval": "Build plan approved: per-task design loop off",
  "test_command": "python3 claude-house-rules/plugins/house-rules/scripts/verify.py --parts design_loop --only \"per-task\"",
  "short": {
-  "lead": "Five steps in the plugin's switch code, each with its own check, make \"design loop off\" work for one message only.",
+  "lead": "Five steps, mostly in the plugin's switch code (step 5 is docs), each with its own check, make \"design loop off\" work for one message only.",
   "hint": "Tap a step to see what it builds and what it needs from you. Issues 656 to 661 hold the same steps.",
   "key": [["I build it", ""], ["You decide or test", "you"]],
   "items": [
