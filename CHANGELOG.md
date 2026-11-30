@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Per-task design loop off, step 1 of 5 (#657): the hook can now remember a one-message off in a small file named for the session, and aj's next own prompt clears it before the switches are applied. Nothing writes the file yet (step 2). `core.py` `_once_path`, `_once_read`, `once_clear`; `_mode_typed` now takes the payload; `hook.py` calls `once_clear` before `apply_switches`; four `per-task marker` cases in `checks/core.py`.
+
 Per-task design loop off is approved (picks 1A 2A 3A) and now has a systems doc, a five-step build plan page and issues #656 to #661; no code is changed yet. A review of the plan found 13 problems, all applied: the marker must be cleared before the switches are applied (or the loop stays off for the clearing message), one lock refusal string in `design_loop.py` is edited, and each step check also re-runs the existing core and design_loop cases. The plan waits on aj's "Build plan approved: per-task design loop off".
 
 Pages now open in the desktop app: in a cloud session the rule says to publish each page as a private artifact and link it, instead of only sending the HTML file, which the desktop app showed as raw code or a download (aj's 2026-10-19 round 5 answer 1C, never applied until now). Rule text, docs and the line `make_page.py build` prints changed; the end-of-turn send reminder in `design_loop.py` still says "file-send tool".

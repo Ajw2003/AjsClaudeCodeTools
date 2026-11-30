@@ -8,8 +8,11 @@ Plan stage. aj approved the design on 2026-11-30 as "Design approved: per-task d
 
 A second change was asked for first: pages were unreadable in the desktop app (they showed as raw code or a download; the phone app was fine). The rule text (`rules/show-dont-tell.md` and its detail file), `Decisions.md`, `wait-and-visual-checks.md` and `CHANGELOG.md` now say that a cloud session publishes each page as a private artifact and links it. The per-task page is published that way.
 
+## Update 2026-11-30 (build stage)
+Build plan approved. Step 1 (#657, marker) is built and pushed: `_once_path`, `_once_read`, `once_clear` in `core.py`, `_mode_typed(raw)`, `hook.py` clears before `apply_switches`; 4 `per-task marker` cases pass. The design_loop part did not finish in 60 s (unverified; CI runs it), and the helper-session-id live check is still open.
+
 ## The next step
-aj sends "Build plan approved: per-task design loop off". Build the five steps in order, each closed by its check (`verify.py --parts design_loop --only "per-task <name>"`): marker, phrase reader, guard and notes, cleanup, docs and version bump.
+Build step 2 (phrase reader, #658), then 3 to 5. The five steps are in order, each closed by its check (`verify.py --parts design_loop --only "per-task <name>"`): marker, phrase reader, guard and notes, cleanup, docs and version bump.
 
 ## What is unverified
 That the prompt hook's own clearing of the marker on the next message is enough to expire it, and that subagent tool calls carry the same session id. Neither has been tested. Also unverified: that the artifact link opens in the desktop app (aj has not confirmed), and the second full `verify.py` run, started after the `make_page.py` edit, had not finished when this note was written (the first run, after the rule-text change, passed 313 checks). The `make_page.py` build line now tells cloud sessions to publish an artifact (aj typed "skip design" for that one edit); the end-of-turn send reminder text in `design_loop.py` still says "file-send tool". Also untested: that the guard's file-name check can match a session-named marker (it needs a name pattern, not one fixed name), and that "turn design loop off" reads as per-message under the proposed phrase rule.
