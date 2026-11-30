@@ -1,6 +1,6 @@
 # Today — 2026-11-25
 
-2026-11-30: pages unreadable in the desktop app: the rule now tells cloud sessions to publish each page as a private artifact (aj's 2026-10-19 round 5 answer 1C, never applied). The per-task design loop page is published as the first one. The `make_page.py` build line and a full `verify.py` run are still outstanding.
+2026-11-30: pages unreadable in the desktop app: the rule now tells cloud sessions to publish each page as a private artifact (aj's 2026-10-19 round 5 answer 1C, never applied). The per-task design loop page is published as the first one. After aj's "skip design", the `make_page.py` build line also says to publish an artifact (commit 7637918). The first full `verify.py` run passed 313 checks; a second run after the `make_page.py` edit was still going.
 
 2026-11-30: per-task design loop off is a proposal page only (`docs/plans/2026-11-30-per-task-design-loop.html`); no code changed. Waiting on aj's three picks (how long "off" lasts, the fate of the repo-wide line, where the phrase goes) and a review round.
 
