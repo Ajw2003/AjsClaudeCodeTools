@@ -615,7 +615,31 @@ def _expand_detail_paths(text, root=None):
     return "<plugin> in the paths below is the plugin root: %s\n\n%s" % (root, text)
 
 
+ONCE_MAX_AGE_SECONDS = 86400
+
+
+def _once_sweep():
+    """Delete one-message-off markers untouched for a day (a crashed session's leftover). A fresh one stays,
+    so a resumed session keeps its off. Only files named like a marker are looked at."""
+    config = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
+    try:
+        names = os.listdir(config)
+    except OSError as exc:
+        sys.stderr.write("house-rules: could not list %s to clean old one-message-off markers (%s).\n" % (config, exc))
+        return
+    for name in names:
+        if not _ONCE_NAME_RE.fullmatch(name):
+            continue
+        path = os.path.join(config, name)
+        try:
+            if time.time() - os.path.getmtime(path) > ONCE_MAX_AGE_SECONDS:
+                os.remove(path)
+        except OSError as exc:
+            sys.stderr.write("house-rules: could not clean the old marker %s (%s).\n" % (path, exc))
+
+
 def event_inject():
+    _once_sweep()
     root, note = _rules_root(("house-rules.md",))
     rules_path = os.path.join(root, "rules", "house-rules.md")
 
