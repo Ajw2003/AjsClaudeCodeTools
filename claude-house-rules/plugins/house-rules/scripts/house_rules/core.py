@@ -2796,7 +2796,14 @@ def _once_read(raw):
 
 
 def once_clear(payload):
-    """aj's own prompt (not a relayed one) ends the session's one-message off: delete its marker."""
+    """aj's own prompt (not a relayed one) ends the session's one-message off: delete its marker. Only a
+    UserPromptSubmit event counts: a tool call that carries a "prompt" field (a helper's task) must not clear it."""
+    try:
+        if json.loads(payload or "{}").get("hook_event_name") != "UserPromptSubmit":
+            return
+    except (ValueError, AttributeError) as exc:
+        sys.stderr.write("house-rules: could not read the hook event (%s), so a one-message off was not cleared.\n" % exc)
+        return
     m = _PROMPT_VALUE_RE.search(payload or "")
     if not m:
         return
