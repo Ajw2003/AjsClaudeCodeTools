@@ -4495,4 +4495,34 @@ report("PASS" if _po_seen(_d, _sid) == "off" and _po_seen(_d, _sid, "next messag
        and not os.path.exists(os.path.join(_po_cfg, "house-rules-once-%s.json" % _sid)) else "FAIL",
        "per-task phrase: a later call in the session sees it off and the next ordinary prompt clears it")
 
+# --- per-task guard: agents cannot write the marker; the note and the lock refusal say how to use it (#659) ---
+def _pg_py(code, payload):
+    proc = subprocess.run([sys.executable, "-c", "import sys, json; sys.path.insert(0, %r); %s" % (os.path.dirname(HOOK), code)],
+                          input=json.dumps(payload).encode(), env=_po_env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    return proc.stdout.decode().strip() or proc.stderr.decode()[-300:]
+
+
+def _pg_refusal(tool, **ti):
+    out = _pg_py("from house_rules import core; print(json.dumps(core.switch_file_refusal(sys.stdin.read())))",
+                 {"tool_name": tool, "tool_input": ti})
+    return json.loads(out) if out[:1] in "n\"" else out
+
+
+_pg_m = os.path.join(_po_cfg, "house-rules-once-X.json")
+_pg = _pg_refusal("Write", file_path=_pg_m, content="{}")
+report("PASS" if isinstance(_pg, str) and "one-message off" in _pg else "FAIL", "per-task guard: a Write to the marker file is refused")
+_pg = _pg_refusal("Bash", command="echo '{}' > ~/.claude/house-rules-once-X.json")
+report("PASS" if isinstance(_pg, str) and "one-message off" in _pg else "FAIL", "per-task guard: a shell write to the marker is refused")
+report("PASS" if _pg_refusal("Write", file_path=os.path.join(_po_cfg, "notes.txt"), content="{}") is None else "FAIL",
+       "per-task guard: an ordinary Write is not refused")
+report("PASS" if _pg_refusal("Bash", command="ls ~/.claude/house-rules-once-X.json") is None else "FAIL",
+       "per-task guard: a read-only command that names the marker is not refused")
+_pg_mark = _po_mark("pgS")
+_pg = _pg_py("from house_rules import core; core.keep_payload(); core.apply_switches(); print(core._mode_note(core._PAYLOAD_CACHE))",
+             {"session_id": "pgS", "cwd": _po_d, "hook_event_name": "UserPromptSubmit", "prompt": "x"})
+report("PASS" if "for this message only" in _pg else "FAIL", "per-task guard: the standing note says the off is for this message only")
+_pg = _pg_py("from house_rules import design_loop as dl; print(dl._lock_text({'stage': 'design'}, 'F', False))", {})
+report("PASS" if '"design loop off"' in _pg and "this message only" in _pg else "FAIL",
+       "per-task guard: the attended lock refusal names the phrase design loop off")
+
 finish()
