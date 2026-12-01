@@ -4446,6 +4446,36 @@ with open(os.path.join(_po_f, ".claude", "house-rules-mode.json"), "w") as _f:
 report("PASS" if _po_seen(_po_f, "poS") == "off" and _po_seen(_po_f, "poS2") == "on" else "FAIL",
        "per-task marker (d): a folder file saying design on is beaten by the marker in S")
 
+# --- per-task marker (f)/(g): the other UserPromptSubmit hooks of the same message must not clear the marker (#657) ---
+def _pf_ev(sid, d, prompt):
+    return json.dumps({"hook_event_name": "UserPromptSubmit", "session_id": sid, "cwd": d, "prompt": prompt})
+
+
+def _pf_run(sid, prompt, order):
+    d = tempfile.mkdtemp(prefix="pf-proj-", dir=_FIXTURE_ROOT)
+    for h in order:
+        run_hook(h, _pf_ev(sid, d, prompt), env=_po_env)
+    mk = os.path.join(_po_cfg, "house-rules-once-%s.json" % sid)
+    _, out, _ = run_hook("commitgate", json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Edit", "session_id": sid,
+                         "cwd": d, "tool_input": {"file_path": os.path.join(d, "a.txt")}}), env=_po_env)
+    try:
+        dec = json.loads(out)["hookSpecificOutput"].get("permissionDecision") or "allow"
+    except Exception:
+        dec = "allow"
+    return mk, d, dec
+
+
+for _pf_n, _pf_order in (("scope first", ["scope", "userpromptaudit", "worktreesweep"]),
+                         ("scope last", ["userpromptaudit", "worktreesweep", "scope"])):
+    _pf_sid = "pfS" + _pf_n.replace(" ", "")
+    _pf_mk, _pf_d, _pf_dec = _pf_run(_pf_sid, "Fix the typo, design loop off", _pf_order)
+    report("PASS" if os.path.exists(_pf_mk) and _pf_dec == "allow" else "FAIL",
+           "per-task marker (f): the marker survives the other prompt hooks of the same message (%s), and an Edit is allowed" % _pf_n)
+    for h in ["scope", "userpromptaudit", "worktreesweep"]:
+        run_hook(h, _pf_ev(_pf_sid, _pf_d, "thanks, now rename it"), env=_po_env)
+    report("PASS" if not os.path.exists(_pf_mk) else "FAIL",
+           "per-task marker (g): a different next prompt through all three hooks clears the marker (%s)" % _pf_n)
+
 # --- per-task phrase: "design loop off" inside a task message writes the marker (#658) ---
 def _pp_run(prompt, sid, d):
     """(marker exists, HOUSE_RULES_LOOP, returned note) after the prompt hook's clear + switch parse for one prompt."""
