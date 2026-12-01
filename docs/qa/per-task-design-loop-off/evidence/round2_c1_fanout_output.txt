@@ -1,0 +1,596 @@
+##### ordered round 1: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== ordered r1 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: 
+stderr: 
+##### ordered round 1: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=False
+=== ordered r1 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### ordered round 2: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== ordered r2 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: 
+stderr: 
+##### ordered round 2: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=False
+=== ordered r2 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### ordered round 3: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== ordered r3 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: 
+stderr: 
+##### ordered round 3: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=False
+=== ordered r3 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### ordered round 4: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== ordered r4 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: 
+stderr: 
+##### ordered round 4: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=False
+=== ordered r4 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### ordered round 5: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== ordered r5 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: 
+stderr: 
+##### ordered round 5: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=False
+=== ordered r5 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### ordered round 6: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== ordered r6 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: 
+stderr: 
+##### ordered round 6: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=False
+=== ordered r6 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### ordered round 7: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== ordered r7 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: 
+stderr: 
+##### ordered round 7: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=False
+=== ordered r7 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### ordered round 8: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== ordered r8 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: 
+stderr: 
+##### ordered round 8: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=False
+=== ordered r8 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### ordered round 9: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== ordered r9 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: 
+stderr: 
+##### ordered round 9: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=False
+=== ordered r9 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### ordered round 10: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== ordered r10 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: 
+stderr: 
+##### ordered round 10: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=False
+=== ordered r10 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### ordered round 11: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== ordered r11 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: 
+stderr: 
+##### ordered round 11: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=False
+=== ordered r11 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### ordered round 12: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== ordered r12 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: 
+stderr: 
+##### ordered round 12: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/config/house-rules-once-sessFordered.json exists=False
+=== ordered r12 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFordered", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-ordered/proj/src/app.py", "old_string": "hi", "new_string":
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### concurrent round 1: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== concurrent r1 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: 
+stderr: 
+##### concurrent round 1: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=False
+=== concurrent r1 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### concurrent round 2: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== concurrent r2 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: 
+stderr: 
+##### concurrent round 2: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=False
+=== concurrent r2 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### concurrent round 3: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== concurrent r3 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: 
+stderr: 
+##### concurrent round 3: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=False
+=== concurrent r3 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### concurrent round 4: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== concurrent r4 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: 
+stderr: 
+##### concurrent round 4: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=False
+=== concurrent r4 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### concurrent round 5: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== concurrent r5 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: 
+stderr: 
+##### concurrent round 5: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=False
+=== concurrent r5 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### concurrent round 6: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== concurrent r6 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: 
+stderr: 
+##### concurrent round 6: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=False
+=== concurrent r6 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### concurrent round 7: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== concurrent r7 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: 
+stderr: 
+##### concurrent round 7: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=False
+=== concurrent r7 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### concurrent round 8: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== concurrent r8 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: 
+stderr: 
+##### concurrent round 8: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=False
+=== concurrent r8 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### concurrent round 9: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== concurrent r9 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: 
+stderr: 
+##### concurrent round 9: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=False
+=== concurrent r9 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### concurrent round 10: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== concurrent r10 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: 
+stderr: 
+##### concurrent round 10: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=False
+=== concurrent r10 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### concurrent round 11: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== concurrent r11 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: 
+stderr: 
+##### concurrent round 11: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=False
+=== concurrent r11 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+##### concurrent round 12: phrase prompt through all three hooks
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== concurrent r12 edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: 
+stderr: 
+##### concurrent round 12: next ordinary prompt through all three hooks
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/config/house-rules-once-sessFconcurrent.json exists=False
+=== concurrent r12 edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessFconcurrent", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-concurrent/proj/src/app.py", "old_string": "hi", "new
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/config/house-rules-once-sessRace.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== race r1 edit: hook.py pretool rc=0
+payload: {"session_id": "sessRace", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/config/house-rules-once-sessRace.json exists=True content={ "design": "off", "prompt": "31ecedbe96c7575127641b5162d38000d2f1d9a7"}
+=== race r2 edit: hook.py pretool rc=0
+payload: {"session_id": "sessRace", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/config/house-rules-once-sessRace.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== race r3 edit: hook.py pretool rc=0
+payload: {"session_id": "sessRace", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/config/house-rules-once-sessRace.json exists=True content={ "design": "off", "prompt": "31ecedbe96c7575127641b5162d38000d2f1d9a7"}
+=== race r4 edit: hook.py pretool rc=0
+payload: {"session_id": "sessRace", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/config/house-rules-once-sessRace.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== race r5 edit: hook.py pretool rc=0
+payload: {"session_id": "sessRace", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/config/house-rules-once-sessRace.json exists=True content={ "design": "off", "prompt": "31ecedbe96c7575127641b5162d38000d2f1d9a7"}
+=== race r6 edit: hook.py pretool rc=0
+payload: {"session_id": "sessRace", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/config/house-rules-once-sessRace.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== race r7 edit: hook.py pretool rc=0
+payload: {"session_id": "sessRace", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/config/house-rules-once-sessRace.json exists=True content={ "design": "off", "prompt": "31ecedbe96c7575127641b5162d38000d2f1d9a7"}
+=== race r8 edit: hook.py pretool rc=0
+payload: {"session_id": "sessRace", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/config/house-rules-once-sessRace.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== race r9 edit: hook.py pretool rc=0
+payload: {"session_id": "sessRace", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/config/house-rules-once-sessRace.json exists=True content={ "design": "off", "prompt": "31ecedbe96c7575127641b5162d38000d2f1d9a7"}
+=== race r10 edit: hook.py pretool rc=0
+payload: {"session_id": "sessRace", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/config/house-rules-once-sessRace.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== race r11 edit: hook.py pretool rc=0
+payload: {"session_id": "sessRace", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/config/house-rules-once-sessRace.json exists=True content={ "design": "off", "prompt": "31ecedbe96c7575127641b5162d38000d2f1d9a7"}
+=== race r12 edit: hook.py pretool rc=0
+payload: {"session_id": "sessRace", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/config/house-rules-once-sessRace.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== race r13 edit: hook.py pretool rc=0
+payload: {"session_id": "sessRace", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/config/house-rules-once-sessRace.json exists=True content={ "design": "off", "prompt": "31ecedbe96c7575127641b5162d38000d2f1d9a7"}
+=== race r14 edit: hook.py pretool rc=0
+payload: {"session_id": "sessRace", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/config/house-rules-once-sessRace.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== race r15 edit: hook.py pretool rc=0
+payload: {"session_id": "sessRace", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/config/house-rules-once-sessRace.json exists=False
+=== race final edit: hook.py pretool rc=0
+payload: {"session_id": "sessRace", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-race/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-repeat/config/house-rules-once-sessRep.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== repeat: msg1 edit: hook.py pretool rc=0
+payload: {"session_id": "sessRep", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-repeat/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-repeat/proj/src/app.py", "old_string": "hi", "new_string": "hello
+stdout: 
+stderr: 
+   scope rc=0 once-note=True stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-repeat/config/house-rules-once-sessRep.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== repeat: msg2 (same text) edit: hook.py pretool rc=0
+payload: {"session_id": "sessRep", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-repeat/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-repeat/proj/src/app.py", "old_string": "hi", "new_string": "hello
+stdout: 
+stderr: 
+   scope rc=0 once-note=False stderr=''
+   userpromptaudit rc=0 once-note=False stderr=''
+   worktreesweep rc=0 once-note=False stderr=''
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-repeat/config/house-rules-once-sessRep.json exists=False
+=== repeat: msg3 (different) edit: hook.py pretool rc=0
+payload: {"session_id": "sessRep", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-repeat/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/r2fan-repeat/proj/src/app.py", "old_string": "hi", "new_string": "hello
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+repeat marker content after msg1: { "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+
+##### RESULTS
+OK  12/12 ordered: edit allowed after phrase fan-out
+OK  12/12 ordered: marker gone, no OFF note, edit denied after next fan-out
+OK  12/12 concurrent: edit allowed after phrase fan-out
+OK  12/12 concurrent: marker gone, no OFF note, edit denied after next fan-out
+OK  15/15 race: phrase prompt right after a different phrase prompt, marker kept and edit allowed
+OK  1/1 race: then ordinary prompt clears
+OK  1/1 repeat: msg1 marker+allowed
+OK  1/1 repeat: msg2 same text has its own OFF note, marker, allowed
+OK  1/1 repeat: msg3 different text clears, denied
