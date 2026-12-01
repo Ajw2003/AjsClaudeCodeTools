@@ -2,7 +2,7 @@
 
 **Owns:** turning the design loop off for one message only, by typing "design loop off" inside a task
 message. Status: design approved 2026-11-30 as "Design approved: per-task design loop off 1A 2A 3A" (see
-`docs/6-decisions/Decisions.md`); not built yet. Issue #656, steps #657 to #661. Design page:
+`docs/6-decisions/Decisions.md`); built 2026-12-01. Issue #656, steps #657 to #661. Design page:
 `docs/plans/2026-11-30-per-task-design-loop.html`. Sits beside the repo-wide switch described in
 [speed-switches.md](speed-switches.md).
 
@@ -35,6 +35,10 @@ Per-message works for off only; there is no per-message "on". "skip design" is u
 - **Protection.** The file-write guard (`switch_file_refusal`) refuses tool writes to any file matching
   `house-rules-once-*`, in its Write and shell branches. Session start deletes markers older than a day. A resumed
   session keeps its id, so its marker still applies.
+- **As built (2026-12-01).** The clear is `once_clear` in `hook.py` main (line 495), before `apply_switches()`;
+  `_once_sweep` runs first in `event_inject` at every SessionStart; the lock refusal sentence is in `_lock_text`.
+  Not verified live: whether a helper's tool calls carry the same session id (ledger entry K1,
+  `docs/qa/per-task-design-loop-off/ledger.md`).
 - **The note and the refusal.** `_mode_where` gains a "for this message" case so the standing note says where the off came
   from. The design-loop lock's refusal names the exact phrase to type.
 

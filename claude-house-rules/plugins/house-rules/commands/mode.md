@@ -5,6 +5,7 @@ argument-hint: "[design loop|pages|builders|issues|writing checks|autosave|waits
 
 The feature switches (docs/4-systems/speed-switches.md in the house-rules repo) are saved by the
 plugin's prompt hook as soon as aj's message holds a line such as `pages off` or `builders on everywhere`.
+To turn the design loop off for one message only, type "design loop off" inside a task message (for example "Fix the typo, design loop off"); the next message turns it back on, and a line holding only the phrase stays the repo-wide switch.
 The groups are design loop, pages, builders, issues, writing checks, autosave, waits (the guard's no-timeout refusal of background launches and the
 unchecked-wait note), house rules and unattended
 (`unattended on` turns every other group off except autosave, refuses questions and prompts, and tells you to use

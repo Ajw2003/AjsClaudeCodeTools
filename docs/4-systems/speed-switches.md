@@ -53,6 +53,22 @@ was not enough, because a test reaches code through subprocesses its imports don
 (`verify.py` runs `hook.py` that way), so any code change stands in for it. Docs, pages and state
 files never reset the count. See `rerun-limit.md` for the rest.
 
+## Per-message design loop off (2026-12-01)
+
+Type "design loop off" at the start or end of a line that also holds task words (`Fix the typo, design loop off`,
+`design loop off: fix the typo`) and the loop is off for that message only; the next real prompt turns it back on.
+It is off-only: there is no per-message "on". A sentence or line holding only the phrase stays the repo-wide switch.
+Nothing happens for a question, a quoted line, a pasted or relayed message, or a cancelling word before the phrase
+(don't, not, never, no).
+
+- **Marker.** `house-rules-once-<session id>.json` in the Claude config folder, written by the prompt hook (not the
+  agent) from aj's own words: `_once_path` (core.py:2804), `_once_read` (2812), `_once_write` (2825), `_once_apply`
+  (2846, called at 2230). `_mode_typed(raw)` (2892) reads it as the top layer above the folder and everywhere files.
+- **Clearing.** `once_clear` (core.py:2865) runs in `hook.py:495`, before `apply_switches()`, only on aj's own prompt.
+  `_once_sweep` (core.py:621, called first in `event_inject` at every SessionStart) deletes markers older than a day.
+- **Protection.** `switch_file_refusal` (core.py:2909) refuses tool writes to `house-rules-once-*`.
+- Design and limits: [per-task-design-loop.md](per-task-design-loop.md).
+
 ## Feature switches anywhere (built 2026-11-16, "Design approved: Feature switches 1A 2A 3A")
 
 A stop-gap aj asked for while pages cannot yet fit each project: any feature group can be switched off or on by

@@ -13,6 +13,10 @@ is now a to-do for the agent in the same turn; only an unknown feature name and 
 any build still move nothing. The loop can be switched off per repo by typing "design loop off"
 on its own line. See `speed-switches.md`.
 
+**Per-message off (2026-12-01, #656):** typing "design loop off" inside a task message turns the loop off for that
+message only (marker `house-rules-once-<session>.json`; see `per-task-design-loop.md`). The attended lock refusal
+(`design_loop.py` `_lock_text`) now names that exact phrase.
+
 ## How it works
 
 | Piece | Where | What it does |

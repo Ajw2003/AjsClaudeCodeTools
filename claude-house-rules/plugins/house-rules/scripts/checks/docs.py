@@ -2346,4 +2346,15 @@ else:
 
 shutil.rmtree(_rv_tmp, ignore_errors=True)  # our own mkdtemp folder; cases above only record FAILs, they do not raise
 
+_pt_f = []
+for _pt_rel, _pt_need in (("docs/4-systems/speed-switches.md", ("design loop off", "house-rules-once-")),
+                          ("docs/4-systems/design-loop.md", ("design loop off", "house-rules-once-")),
+                          ("claude-house-rules/plugins/house-rules/commands/mode.md", ("design loop off",))):
+    _pt_t = read(os.path.join(ROOT, _pt_rel))
+    _pt_f += [f"{_pt_rel} lacks {n!r}" for n in _pt_need if n not in _pt_t]
+report("PASS" if not _pt_f else "FAIL",
+       "per-task docs: speed-switches.md, design-loop.md and commands/mode.md each name the phrase and house-rules-once-")
+for _x in _pt_f:
+    print(f"          {_x}")
+
 finish()

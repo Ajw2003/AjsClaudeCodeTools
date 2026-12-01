@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Per-task design loop off, step 5 of 5 (#661): docs, command text and the version bump; ships as plugin version 2.96.0.
+
 Per-task design loop off, step 1 of 5 (#657): the one-message marker is built. A small file named for the session is read as one more switch layer (`_mode_typed` now takes the payload), and aj's next real prompt deletes it before the switches are applied, so the loop is on for that message. A helper's task prompt and a relayed message do not clear it. Five new `per-task marker` cases pass; core and design_loop together pass 848 checks. Not seen live: that a helper's tool calls carry the same session id (logged as K1 in the ledger).
 
 Per-task design loop off, step 1 of 5 (#657): the hook can now remember a one-message off in a small file named for the session, and aj's next own prompt clears it before the switches are applied. Nothing writes the file yet (step 2). `core.py` `_once_path`, `_once_read`, `once_clear`; `_mode_typed` now takes the payload; `hook.py` calls `once_clear` before `apply_switches`; four `per-task marker` cases in `checks/core.py`.
