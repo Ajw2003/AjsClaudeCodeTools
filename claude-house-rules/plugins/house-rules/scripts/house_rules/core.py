@@ -2901,7 +2901,8 @@ def once_clear(payload):
             if not mine or json.loads(_read_text(path)).get("prompt") != mine:
                 os.remove(path)
     except (OSError, ValueError, AttributeError) as exc:
-        sys.stderr.write("house-rules: could not delete %s (%s), so the one-message off stays.\n" % (path, exc))
+        sys.stderr.write("house-rules: could not read or delete %s (%s); an unreadable marker is ignored, so the loop is not "
+                         "held off, and the file is deleted by the day-old sweep at session start.\n" % (path, exc))
 
 
 def _mode_typed(raw):
