@@ -2822,6 +2822,18 @@ def _once_read(raw):
         return {}
 
 
+def _once_prompt_id(payload):
+    """sha1 of this payload's prompt text, so a marker says which message wrote it; "" without a readable prompt."""
+    m = _PROMPT_VALUE_RE.search(payload or "")
+    if not m:
+        return ""
+    try:
+        return hashlib.sha1(json.loads('"%s"' % m.group(1)).encode("utf-8")).hexdigest()
+    except ValueError as exc:
+        sys.stderr.write("house-rules: could not read the prompt text (%s), so the marker has no prompt id.\n" % exc)
+        return ""
+
+
 def _once_write(raw, group):
     """Mark `group` off for this session's current message. "" when written, else why it was not (said on stderr)."""
     path = _once_path(_vc_session_id(raw))
@@ -2830,7 +2842,7 @@ def _once_write(raw, group):
     else:
         try:
             os.makedirs(os.path.dirname(path), exist_ok=True)
-            _write_atomic(path, json.dumps(dict(_once_read(raw), **{group: "off"}), indent=1, sort_keys=True))
+            _write_atomic(path, json.dumps(dict(_once_read(raw), **{group: "off"}, prompt=_once_prompt_id(raw)), indent=1, sort_keys=True))
             return ""
         except OSError as exc:
             why = "could not write %s (%s)" % (path, exc)
@@ -2884,8 +2896,11 @@ def once_clear(payload):
     path = _once_path(_vc_session_id(payload))
     try:
         if path and os.path.isfile(path):
-            os.remove(path)
-    except OSError as exc:
+            # a sibling hook of this very prompt wrote it: keep it
+            mine = _once_prompt_id(payload)
+            if not mine or json.loads(_read_text(path)).get("prompt") != mine:
+                os.remove(path)
+    except (OSError, ValueError, AttributeError) as exc:
         sys.stderr.write("house-rules: could not delete %s (%s), so the one-message off stays.\n" % (path, exc))
 
 
