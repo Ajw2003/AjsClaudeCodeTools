@@ -4397,4 +4397,53 @@ _sp_cases.append(("#641: a verdict is stored only for VERDICT: clean from a revi
 for _t, _ok in _sp_cases:
     report("PASS" if _ok else "FAIL", "design loop: " + _t)
 
+# --- per-task marker: a one-message off kept between hook calls (#657) ---
+_po_cfg = tempfile.mkdtemp(prefix="po-cfg-", dir=_FIXTURE_ROOT)
+_po_env = {k: v for k, v in os.environ.items() if not k.startswith("HOUSE_RULES_")}
+_po_env.update(CLAUDE_CONFIG_DIR=_po_cfg, HOUSE_RULES_HANDOFF="off", HOUSE_RULES_MODE_IGNORE=os.path.join(_po_cfg, "none.json"))
+
+
+def _po_seen(d, sid, prompt=None, tool_prompt=None):
+    """HOUSE_RULES_LOOP after the hook's once_clear + switch layer ran for a payload in session sid."""
+    code = ("import sys, os; sys.path.insert(0, %r); from house_rules import core; core.keep_payload(); "
+            "core.once_clear(core._PAYLOAD_CACHE); core.apply_switches(); print(os.environ.get('HOUSE_RULES_LOOP', 'unset'))"
+            % os.path.dirname(HOOK))
+    payload = {"session_id": sid, "cwd": d}
+    if prompt is not None:
+        payload.update(hook_event_name="UserPromptSubmit", prompt=prompt)
+    if tool_prompt is not None:  # a helper's task: a PreToolUse payload that also carries a "prompt" field
+        payload.update(hook_event_name="PreToolUse", tool_name="Agent", tool_input={"prompt": tool_prompt})
+    proc = subprocess.run([sys.executable, "-c", code], input=json.dumps(payload).encode(), env=_po_env,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    return proc.stdout.decode().strip() or proc.stderr.decode()[-200:]
+
+
+def _po_mark(sid):
+    p = os.path.join(_po_cfg, "house-rules-once-%s.json" % sid)
+    with open(p, "w") as _f:
+        json.dump({"design": "off"}, _f)
+    return p
+
+
+_po_d = tempfile.mkdtemp(prefix="po-proj-", dir=_FIXTURE_ROOT)
+_po_p = _po_mark("poS")
+report("PASS" if _po_seen(_po_d, "poS") == "off" and _po_seen(_po_d, "poS2") != "off" else "FAIL",
+       "per-task marker (a): a marker for session S turns the loop off for S and not for S2")
+_po_seen(_po_d, "poS", "hello")
+report("PASS" if not os.path.exists(_po_p) and _po_seen(_po_d, "poS") != "off" else "FAIL",
+       "per-task marker (b): aj's own prompt in S clears the marker and the loop is on")
+_po_p = _po_mark("poS")
+_po_seen(_po_d, "poS", "<task-notification>done</task-notification>")
+report("PASS" if os.path.exists(_po_p) and _po_seen(_po_d, "poS") == "off" else "FAIL",
+       "per-task marker (c): a relayed prompt (task-notification) does not clear the marker")
+_po_seen(_po_d, "poS", None, "do the step")
+report("PASS" if os.path.exists(_po_p) and _po_seen(_po_d, "poS") == "off" else "FAIL",
+       "per-task marker (e): a helper's task prompt in a tool call does not clear the marker")
+_po_f = tempfile.mkdtemp(prefix="po-folder-", dir=_FIXTURE_ROOT)
+os.makedirs(os.path.join(_po_f, ".claude"))
+with open(os.path.join(_po_f, ".claude", "house-rules-mode.json"), "w") as _f:
+    json.dump({"design": "on"}, _f)
+report("PASS" if _po_seen(_po_f, "poS") == "off" and _po_seen(_po_f, "poS2") == "on" else "FAIL",
+       "per-task marker (d): a folder file saying design on is beaten by the marker in S")
+
 finish()
