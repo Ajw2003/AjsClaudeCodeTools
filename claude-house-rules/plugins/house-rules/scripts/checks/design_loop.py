@@ -4522,7 +4522,7 @@ _pg = _pg_py("from house_rules import core; core.keep_payload(); core.apply_swit
              {"session_id": "pgS", "cwd": _po_d, "hook_event_name": "UserPromptSubmit", "prompt": "x"})
 report("PASS" if "for this message only" in _pg else "FAIL", "per-task guard: the standing note says the off is for this message only")
 _pg = _pg_py("from house_rules import design_loop as dl; print(dl._lock_text({'stage': 'design'}, 'F', False))", {})
-report("PASS" if '"design loop off"' in _pg and "this message only" in _pg else "FAIL",
+report("PASS" if '"design loop off"' in _pg and "that message only" in _pg else "FAIL",
        "per-task guard: the attended lock refusal names the phrase design loop off")
 
 finish()
