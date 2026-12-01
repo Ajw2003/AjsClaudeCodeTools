@@ -3043,14 +3043,16 @@ finally:
     del _fs_env["HOUSE_RULES_MODE_IGNORE"]
 
 # --- per-task marker: a one-message off kept between hook calls (#657) ---
-def _po_seen(d, sid, prompt=None):
+def _po_seen(d, sid, prompt=None, tool_prompt=None):
     """HOUSE_RULES_LOOP after the hook's once_clear + switch layer ran for a payload in session sid."""
     code = ("import sys; sys.path.insert(0, %r); from house_rules import core; import os; core.keep_payload(); "
             "core.once_clear(core._PAYLOAD_CACHE); core.apply_switches(); print(os.environ.get('HOUSE_RULES_LOOP', 'unset'))"
             % os.path.dirname(HOOK))
     payload = {"session_id": sid, "cwd": d}
     if prompt is not None:
-        payload["prompt"] = prompt
+        payload.update(hook_event_name="UserPromptSubmit", prompt=prompt)
+    if tool_prompt is not None:  # a helper's task: a PreToolUse payload that also carries a "prompt" field
+        payload.update(hook_event_name="PreToolUse", tool_name="Agent", tool_input={"prompt": tool_prompt})
     proc = subprocess.run([sys.executable, "-c", code], input=json.dumps(payload).encode(), env=_fs_env,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     return proc.stdout.decode().strip() or proc.stderr.decode()[-200:]
@@ -3075,6 +3077,9 @@ _po_p = _po_mark("poS")
 _po_seen(_po_d, "poS", "<task-notification>done</task-notification>")
 report("PASS" if os.path.exists(_po_p) and _po_seen(_po_d, "poS") == "off" else "FAIL",
        "per-task marker (c): a relayed prompt (task-notification) does not clear the marker")
+_po_seen(_po_d, "poS", None, "do the step")
+report("PASS" if os.path.exists(_po_p) and _po_seen(_po_d, "poS") == "off" else "FAIL",
+       "per-task marker (e): a helper's task prompt in a tool call does not clear the marker")
 _po_f = _fs_dir("pertask-folder")
 os.makedirs(os.path.join(_po_f, ".claude"))
 with open(os.path.join(_po_f, ".claude", "house-rules-mode.json"), "w") as _f:
