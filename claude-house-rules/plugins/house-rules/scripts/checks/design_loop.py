@@ -4525,4 +4525,35 @@ _pg = _pg_py("from house_rules import design_loop as dl; print(dl._lock_text({'s
 report("PASS" if '"design loop off"' in _pg and "that message only" in _pg else "FAIL",
        "per-task guard: the attended lock refusal names the phrase design loop off")
 
+# --- per-task cleanup: SessionStart deletes one-message-off markers older than a day (#660); real hook run ---
+_pc_cfg = tempfile.mkdtemp(prefix="pc-cfg-", dir=_FIXTURE_ROOT)
+_pc_env = dict(_po_env, CLAUDE_CONFIG_DIR=_pc_cfg)
+
+
+def _pc_file(name, age_days):
+    p = os.path.join(_pc_cfg, name)
+    with open(p, "w") as _f:
+        json.dump({"design": "off"}, _f)
+    t = time.time() - age_days * 86400
+    os.utime(p, (t, t))
+    return p
+
+
+_pc_old = _pc_file("house-rules-once-oldS.json", 2)
+_pc_new = _pc_file("house-rules-once-newS.json", 0)
+_pc_res = _pc_file("house-rules-once-resumeS.json", 0.5)
+_pc_mode = _pc_file("house-rules-mode.json", 3)
+_pc_other = _pc_file("some-other-old.json", 3)
+_pc_rc, _pc_out, _pc_err = run_hook("inject", json.dumps({"hook_event_name": "SessionStart", "session_id": "resumeS",
+                                                        "source": "resume", "cwd": _po_d}), env=_pc_env)
+report("PASS" if not os.path.exists(_pc_old) else "FAIL", "per-task cleanup: a marker two days old is deleted at session start")
+report("PASS" if os.path.exists(_pc_new) else "FAIL", "per-task cleanup: a fresh marker is kept")
+report("PASS" if os.path.exists(_pc_res) else "FAIL", "per-task cleanup: a resumed session's fresh marker is kept")
+report("PASS" if os.path.exists(_pc_mode) and os.path.exists(_pc_other) else "FAIL",
+       "per-task cleanup: old files that are not markers are untouched")
+_pc_rc, _pc_out, _pc_err = run_hook("inject", json.dumps({"hook_event_name": "SessionStart", "session_id": "x", "cwd": _po_d}),
+                                    env=dict(_pc_env, CLAUDE_CONFIG_DIR=os.path.join(_pc_cfg, "missing")))
+report("PASS" if _pc_rc == 0 and "could not list" in _pc_err else "FAIL",
+       "per-task cleanup: a missing config folder exits cleanly and says so on stderr")
+
 finish()
