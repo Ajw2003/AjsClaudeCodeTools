@@ -4446,4 +4446,53 @@ with open(os.path.join(_po_f, ".claude", "house-rules-mode.json"), "w") as _f:
 report("PASS" if _po_seen(_po_f, "poS") == "off" and _po_seen(_po_f, "poS2") == "on" else "FAIL",
        "per-task marker (d): a folder file saying design on is beaten by the marker in S")
 
+# --- per-task phrase: "design loop off" inside a task message writes the marker (#658) ---
+def _pp_run(prompt, sid, d):
+    """(marker exists, HOUSE_RULES_LOOP, returned note) after the prompt hook's clear + switch parse for one prompt."""
+    code = ("import sys, os, json; sys.path.insert(0, %r); from house_rules import core; core.keep_payload(); "
+            "core.once_clear(core._PAYLOAD_CACHE); core.apply_switches(); "
+            "n = core._scope_mode_link(core._PAYLOAD_CACHE, 'prompt')[1]; "
+            "print(json.dumps([os.environ.get('HOUSE_RULES_LOOP', 'unset'), n]))" % os.path.dirname(HOOK))
+    payload = {"session_id": sid, "cwd": d, "hook_event_name": "UserPromptSubmit", "prompt": prompt}
+    proc = subprocess.run([sys.executable, "-c", code], input=json.dumps(payload).encode(), env=_po_env,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    try:
+        loop, note = json.loads(proc.stdout.decode().strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        loop, note = "ERR", proc.stderr.decode()[-300:]
+    return os.path.exists(os.path.join(_po_cfg, "house-rules-once-%s.json" % sid)), loop, note
+
+
+_pp_i = [0]
+
+
+def _pp_case(title, prompt, want_marker):
+    _pp_i[0] += 1
+    sid = "ppS%d" % _pp_i[0]
+    d = tempfile.mkdtemp(prefix="pp-proj-", dir=_FIXTURE_ROOT)
+    mk, loop, note = _pp_run(prompt, sid, d)
+    report("PASS" if mk == want_marker and (loop == "off" or not want_marker) else "FAIL",
+           "per-task phrase: " + title)
+    return sid, d, mk, loop, note
+
+
+_sid, _d, _mk, _loop, _note = _pp_case("phrase at the start of a task line writes the marker", "Design loop off: fix the typo", True)
+report("PASS" if "this message only" in _note else "FAIL", "per-task phrase: the returned note says it is for this message only")
+_pp_case("phrase at the end of a task line writes the marker", "Fix the typo in the README, design loop off.", True)
+_pp_case("turn design loop off counts as per-message", "turn design loop off", True)
+_sid, _d, _mk, _loop, _note = _pp_case("repo-wide: 'Fix the typo. Design loop off.' writes no marker", "Fix the typo. Design loop off.", False)
+report("PASS" if _loop == "off" and "saved design off" in _note else "FAIL",
+       "per-task phrase: a sentence of only the phrase still saves the repo-wide switch")
+_pp_case("repo-wide: a whole line of only the phrase writes no marker", "design loop off", False)
+_pp_case("a question writes nothing", "Should I fix X, design loop off?", False)
+_pp_case("a quoted line writes nothing", "> fix the typo, design loop off", False)
+_pp_case("a phrase inside quote marks writes nothing", "Fix the typo, \"design loop off\"", False)
+_pp_case("a cancelling word writes nothing", "don't use design loop off", False)
+_pp_case("a relayed prompt writes nothing", "<task-notification>fix it, design loop off</task-notification>", False)
+_pp_case("there is no per-message on", "fix the typo, design loop on", False)
+_sid, _d, _mk, _loop, _note = _pp_case("a marker written by a phrase is kept for the session", "Fix the typo, design loop off", True)
+report("PASS" if _po_seen(_d, _sid) == "off" and _po_seen(_d, _sid, "next message") != "off"
+       and not os.path.exists(os.path.join(_po_cfg, "house-rules-once-%s.json" % _sid)) else "FAIL",
+       "per-task phrase: a later call in the session sees it off and the next ordinary prompt clears it")
+
 finish()
