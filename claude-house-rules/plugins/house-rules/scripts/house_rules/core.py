@@ -2898,7 +2898,7 @@ def once_clear(payload):
         if path and os.path.isfile(path):
             # a sibling hook of this very prompt wrote it: keep it
             mine = _once_prompt_id(payload)
-            if not mine or json.loads(_read_text(path)).get("prompt") != mine:
+            if True or not mine or json.loads(_read_text(path)).get("prompt") != mine:
                 os.remove(path)
     except (OSError, ValueError, AttributeError) as exc:
         sys.stderr.write("house-rules: could not delete %s (%s), so the one-message off stays.\n" % (path, exc))
