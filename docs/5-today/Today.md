@@ -1,5 +1,7 @@
 # Today — 2026-11-25
 
+2026-12-01: per-task design loop off, build stage: step 1 (#657, the one-message marker) passes its check (848 checks in core and design_loop). A bug found on review is fixed: the clear now fires only on a real prompt event, not on a helper's task prompt. Next: step 2 (#658, reading the phrase).
+
 2026-11-30: per-task design loop off, step 1 (#657) built: marker file read as a switch layer, cleared by aj's next own prompt; 4 `per-task marker` cases pass; the design_loop part did not finish inside the 60 s limit (CI runs it). Step 2, the phrase reader (#658), is next.
 
 2026-11-30: per-task design loop off: aj approved the design (1A 2A 3A). Plan stage: issues #656 to #661, systems doc `docs/4-systems/per-task-design-loop.md`, build plan page `docs/plans/2026-11-30-per-task-design-loop-plan.html` (published as an artifact). The reviewer's 13 findings are applied (plan page, systems doc, issues #657 to #661) and the plan is republished; aj's "Build plan approved: per-task design loop off" starts the build.
