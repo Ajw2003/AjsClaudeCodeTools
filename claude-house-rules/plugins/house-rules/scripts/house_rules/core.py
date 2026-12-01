@@ -2879,6 +2879,7 @@ def unattended():
 _SWITCH_WRITE_RE = re.compile(r">|\btee\b|\bsed\b[^;|&]*\s-\w*i|\b(?:mv|cp|rm|truncate|dd|install|ln)\b"
                               r"|\b(?:python3?|py|node|perl|ruby|sh|bash)\b", re.IGNORECASE)
 _SETTINGS_NAME_RE = re.compile(r"settings(?:\.local)?\.json")
+_ONCE_NAME_RE = re.compile(r"house-rules-once-[\w-]+\.json")
 
 
 def switch_file_refusal(payload):
@@ -2897,14 +2898,19 @@ def switch_file_refusal(payload):
         text = " ".join(str(ti.get(k) or "") for k in ("content", "new_string", "new_source"))
         base = os.path.basename(path.replace("\\", "/"))
         mode_hit = base == MODE_FILE
+        once_hit = bool(_ONCE_NAME_RE.fullmatch(base))
         settings_hit = bool(_SETTINGS_NAME_RE.fullmatch(base)) and "HOUSE_RULES_" in text
     elif tool in ("Bash", "PowerShell") and isinstance(ti.get("command"), str):
         cmd = ti["command"]
         write = bool(_SWITCH_WRITE_RE.search(cmd))
         mode_hit = MODE_FILE in cmd and write
+        once_hit = "house-rules-once-" in cmd and write
         settings_hit = bool(_SETTINGS_NAME_RE.search(cmd)) and "HOUSE_RULES_" in cmd and write
     else:
         return None
+    if once_hit:
+        return ("House rules: house-rules-once-*.json holds aj's one-message off, so only aj's typed message "
+                "writes it. An agent write to it is refused.")
     if mode_hit:
         return ("House rules: %s holds aj's typed switches, so only aj's typed message changes it. An agent write "
                 "to it is refused." % MODE_FILE)
@@ -3029,6 +3035,8 @@ def _mode_state(payload=None):
 
 def _mode_where(group, raw):
     """", in this folder" / ", everywhere" for a typed group, "" when nothing typed it."""
+    if raw and group in _once_read(raw):
+        return ", for this message only"
     folder, everywhere = _mode_files(_payload_cwd(raw)) if raw else ("", "")
     return ", in this folder" if group in _mode_read(folder) else ", everywhere" if group in _mode_read(everywhere) else ""
 
