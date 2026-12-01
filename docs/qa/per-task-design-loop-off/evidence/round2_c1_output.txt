@@ -1,0 +1,70 @@
+=== edit before any phrase: hook.py pretool rc=0
+payload: {"session_id": "sessS", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+=== end-of-line phrase: hook.py scope rc=0
+payload: {"session_id": "sessS", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/proj", "hook_event_name": "UserPromptSubmit", "prompt": "Fix the typo in README, design loop off", "transcript_path": ""}
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it.\n\nHouse rules: Design loop OFF for this message only; it is back on at aj's next message. Design loop OFF (you typed \"design loop off\", for this message only): the \"Show, don't tell\" rule and the issue-before-code part of the issue rule do not apply. No design or build plan page, no approval wait, no editor pass, no page for long replies; just do the work. The destructive and main-branch guards and the evidence and commit checks still apply. Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders."}}
+stderr: 
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/config/house-rules-once-sessS.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== edit after phrase: hook.py pretool rc=0
+payload: {"session_id": "sessS", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+=== next ordinary prompt: hook.py scope rc=0
+payload: {"session_id": "sessS", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/proj", "hook_event_name": "UserPromptSubmit", "prompt": "thanks, now rename the function", "transcript_path": ""}
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it."}}
+stderr: 
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/config/house-rules-once-sessS.json exists=False
+=== edit after next prompt: hook.py pretool rc=0
+payload: {"session_id": "sessS", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Design stage. They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" to your task message; it is off for that message only."}}
+stderr: 
+=== start-of-line phrase: hook.py scope rc=0
+payload: {"session_id": "sessS", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/proj", "hook_event_name": "UserPromptSubmit", "prompt": "design loop off: fix the typo", "transcript_path": ""}
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it.\n\nHouse rules: Design loop OFF for this message only; it is back on at aj's next message. Design loop OFF (you typed \"design loop off\", for this message only): the \"Show, don't tell\" rule and the issue-before-code part of the issue rule do not apply. No design or build plan page, no approval wait, no editor pass, no page for long replies; just do the work. The destructive and main-branch guards and the evidence and commit checks still apply. Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders."}}
+stderr: 
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/config/house-rules-once-sessS.json exists=True content={ "design": "off", "prompt": "6f9641386eb37254be2a939e34c06175efbfa12e"}
+=== edit after start-of-line phrase: hook.py pretool rc=0
+payload: {"session_id": "sessS", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+=== clear again: hook.py scope rc=0
+payload: {"session_id": "sessS", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/proj", "hook_event_name": "UserPromptSubmit", "prompt": "ok next", "transcript_path": ""}
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it."}}
+stderr: 
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/config/house-rules-once-sessS.json exists=False
+
+##### Real UserPromptSubmit fan-out: all three hooks.json UserPromptSubmit commands, in file order
+=== fan-out: scope: hook.py scope rc=0
+payload: {"session_id": "sessS", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/proj", "hook_event_name": "UserPromptSubmit", "prompt": "Fix the typo in README, design loop off", "transcript_path": ""}
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it.\n\nHouse rules: Design loop OFF for this message only; it is back on at aj's next message. Design loop OFF (you typed \"design loop off\", for this message only): the \"Show, don't tell\" rule and the issue-before-code part of the issue rule do not apply. No design or build plan page, no approval wait, no editor pass, no page for long replies; just do the work. The destructive and main-branch guards and the evidence and commit checks still apply. Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders."}}
+stderr: 
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/config/house-rules-once-sessS.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== fan-out: userpromptaudit: hook.py userpromptaudit rc=0
+payload: {"session_id": "sessS", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/proj", "hook_event_name": "UserPromptSubmit", "prompt": "Fix the typo in README, design loop off", "transcript_path": ""}
+stdout: 
+stderr: 
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/config/house-rules-once-sessS.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== fan-out: worktreesweep: hook.py worktreesweep rc=0
+payload: {"session_id": "sessS", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/proj", "hook_event_name": "UserPromptSubmit", "prompt": "Fix the typo in README, design loop off", "transcript_path": ""}
+stdout: 
+stderr: 
+--- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/config/house-rules-once-sessS.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== edit after full fan-out: hook.py pretool rc=0
+payload: {"session_id": "sessS", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+
+##### RESULTS
+OK : 1 edit no marker denied
+OK : 2 marker written
+OK : 3 note says this message only
+OK : 4 edit allowed
+OK : 5 marker cleared
+OK : 5b clearing prompt sees loop on (no OFF note)
+OK : 6 edit denied again
+OK : 7 start-of-line marker
+OK : 8 start-of-line edit allowed
+OK : 9 marker survives the other UserPromptSubmit hooks
+OK : 10 edit allowed after full fan-out
