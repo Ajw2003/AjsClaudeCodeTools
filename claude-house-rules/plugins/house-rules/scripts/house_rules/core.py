@@ -2203,6 +2203,9 @@ def _scope_mode_link(payload, field):
             saved = _mode_apply(text, payload)
             if saved:
                 return "", saved
+            once = _once_apply(text, payload)
+            if once:
+                return "", once + " " + _mode_note(payload)
         return "", _mode_note(payload)
     except Exception as exc:
         return "", "House rules: the speed switches could not be read (%s: %s)." % (type(exc).__name__, exc)
@@ -2793,6 +2796,46 @@ def _once_read(raw):
     except (OSError, ValueError, AttributeError) as exc:
         sys.stderr.write("house-rules: could not read %s (%s), so its one-message off was ignored.\n" % (path, exc))
         return {}
+
+
+def _once_write(raw, group):
+    """Mark `group` off for this session's current message. "" when written, else why it was not (said on stderr)."""
+    path = _once_path(_vc_session_id(raw))
+    if not path:
+        why = "no session id in the payload"
+    else:
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            _write_atomic(path, json.dumps(dict(_once_read(raw), **{group: "off"}), indent=1, sort_keys=True))
+            return ""
+        except OSError as exc:
+            why = "could not write %s (%s)" % (path, exc)
+    sys.stderr.write("house-rules: design loop off for this message not saved: %s.\n" % why)
+    return why
+
+
+_ONCE_START_RE = re.compile(r"^\W*design\s+loop\s+off[\s.,!;:]*(?=\w)", re.IGNORECASE)
+_ONCE_END_RE = re.compile(r"(?<=\w)[\s.,!;:]*design\s+loop\s+off[\s.,!;:]*$", re.IGNORECASE)
+_ONCE_CANCEL_RE = re.compile(r"\b(?:don'?t|do\s+not|not|never|no)\b", re.IGNORECASE)
+
+
+def _once_apply(text, payload):
+    """"design loop off" at the start or end of a task line turns the loop off for this message only. Returns a note, or ""."""
+    hit = False
+    for line in (text or "").split("\n"):
+        if "?" in line or line.lstrip().startswith(">") or re.search(r"[\"'`“”]\s*design\s+loop|off\s*[\"'`“”]", line, re.IGNORECASE) or _ONCE_CANCEL_RE.search(line):
+            continue
+        for part in re.split(r"[.;!]\s", line + " "):  # a sentence of only the phrase stays the repo-wide switch
+            part = part.strip()
+            if part and not _MODE_LINE_RE.fullmatch(part) and (_ONCE_START_RE.search(part) or _ONCE_END_RE.search(part)):
+                hit = True
+    if not hit:
+        return ""
+    why = _once_write(payload, "design")
+    _MODE_CACHE.clear()
+    apply_switches()  # so this prompt's later hooks already see the loop off
+    return ("House rules: Design loop OFF for this message only; it is back on at aj's next message." if not why
+            else "House rules: design loop off for this message could not be saved (%s)." % why)
 
 
 def once_clear(payload):
