@@ -1,0 +1,50 @@
+{
+ "title": "No silent test waits",
+ "eyebrow": "Proposal · nothing built yet",
+ "pageType": "proposal",
+ "approval": "Design approved: no silent waits",
+ "short": {
+  "lead": "The guard will refuse the two moves that hid a test run in the screenshot, a wait loop and a test piped through tail, and its refusal will point at the visible way. Pick how strict it is, then approve.",
+  "hint": "Tap a step to see it.",
+  "key": [["We work on it", ""], ["You act on it", "you"]],
+  "items": [
+   ["search", "Cause", "The guard itself points into the trap", "",
+    "When the guard refuses a foreground wait loop, its message says to run the same loop with run_in_background set to true. That is the silent background wait from the screenshot. Since #292 the guard has also let any command pipe into tail or head, yet waits.md still says the guard prompts on that.",
+    "Nothing from you.",
+    {"src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect width=%22320%22 height=%22180%22 fill=%22%23fdecea%22/%3E%3Crect x=%2216%22 y=%2230%22 width=%2290%22 height=%2240%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%23c0392b%22/%3E%3Ctext x=%2261%22 y=%2255%22 font-size=%2212%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3Eloop refused%3C/text%3E%3Cpath d=%22M106 50h40%22 stroke=%22%23c0392b%22 stroke-width=%222%22/%3E%3Crect x=%22146%22 y=%2230%22 width=%22158%22 height=%2240%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%23c0392b%22/%3E%3Ctext x=%22225%22 y=%2255%22 font-size=%2212%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3E%22run it in background%22%3C/text%3E%3Crect x=%2216%22 y=%22110%22 width=%22288%22 height=%2240%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%23c0392b%22/%3E%3Ctext x=%22160%22 y=%22135%22 font-size=%2212%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3Esilent loop + tests %7C tail = nothing shows%3C/text%3E%3C/svg%3E",
+     "alt": "The refusal message sends the loop to the background, where it and a test piped through tail show nothing.",
+     "caption": "Today: the refusal sends the loop to the background, where nothing shows."}],
+   ["shield", "Fix", "Refuse both moves, in every mode", "",
+    "In safe_git.py, a wait loop that sleeps is refused in the foreground and the background alike, and the message points at scripts/waitfor.py, which prints a line per check. A test run or known long runner piped into tail, head or Select-Object -First/-Last is refused, and the message says to run it unpiped or send it to a log file. Reading a file, as in cat build.log | tail, stays allowed.",
+    "Nothing from you.",
+    {"src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect width=%22320%22 height=%22180%22 fill=%22%23e8f6ee%22/%3E%3Crect x=%2216%22 y=%2230%22 width=%22288%22 height=%2240%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%231e8449%22/%3E%3Ctext x=%22160%22 y=%2255%22 font-size=%2212%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3Eloop or test %7C tail: refused, everywhere%3C/text%3E%3Crect x=%2216%22 y=%22110%22 width=%22288%22 height=%2240%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%231e8449%22/%3E%3Ctext x=%22160%22 y=%22135%22 font-size=%2212%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3Esuggests: waitfor.py, or run unpiped%3C/text%3E%3C/svg%3E",
+     "alt": "Both moves are refused, and the refusal suggests waitfor.py or an unpiped run.",
+     "caption": "After: both moves are refused, and the refusal names the visible way."}],
+   ["lock", "Approve", "You approve it", "you", "A line in the decisions log.", "Pick an option, then send the approval line."]
+  ]
+ },
+ "changes": [
+  ["change", "Wait-loop refusal", "Refused in the background too, pointing at waitfor.py", null,
+   "Today only a foreground loop is refused, and the refusal recommends the background. After the change a loop that sleeps is refused in both, and the message names scripts/waitfor.py.",
+   ["Foreground loop refused; background loop allowed.", "Every sleeping loop refused, with waitfor.py named.", "A session can no longer stack a silent loop on a test run."], null],
+  ["change", "Test piped through tail or head", "Refused, with the unpiped form named", null,
+   "A test run (pytest, jest, vitest, npm test, go test, cargo test, a run_tests script, or any long_runners entry in rules/waits.json) piped into tail, head or Select-Object -First/-Last is refused. A command that only reads a file, such as cat or Get-Content, is not affected, and git log | head stays allowed.",
+   ["Allowed without a word since #292.", "Refused, naming the unpiped command.", "Test output streams as it runs."], null],
+  ["change", "waits.md, CHANGELOG and a Decisions entry", "The doc stops claiming a check that did not exist", null,
+   "waits.md said the guard prompts on a piped wait, which stopped being true in #292. A dated Decisions entry records that this change reverses that part of #292.",
+   ["The doc claimed a prompt that never fires.", "The doc matches the guard.", "Nothing for you to do."], null]
+ ],
+ "choices": [
+  ["first", "What should the guard do with a test piped through tail?",
+   [["A", "Refuse it outright", 1, "The screenshot shows a prompt-only rule being broken twice; a refusal cannot be clicked past."],
+    ["B", "Ask you each time", 0, "You would see a permission prompt and decide by hand."]],
+   "A is suggested because you asked for this to stop for good, and a prompt still needs you to catch it."]
+ ],
+ "wrapup": {
+  "summary": "A guard change that stops test runs from being hidden behind tail, head or a silent wait loop.",
+  "changing": "safe_git.py's wait check, its verify cases, waits.md, CHANGELOG and a Decisions entry.",
+  "blocking": "Your pick on the tail question and the approval line.",
+  "next": "After you approve, I build it on this branch, run verify.py, and send you the result.",
+  "todo": ["Read the two changes.", "Pick A or B under Your choices.", "Tap <b>Copy my reply</b> and send it."]
+ }
+}
