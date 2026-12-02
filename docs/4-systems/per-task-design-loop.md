@@ -7,6 +7,14 @@ message. Status: design approved 2026-11-30 as "Design approved: per-task design
 [speed-switches.md](speed-switches.md).
 
 > **Partly superseded 2026-12-02:** the phrase shapes (start or end of a line) and the message-only choice are replaced by one fixed phrase per span; see [switch-scopes.md](switch-scopes.md) and the dated entry in `docs/6-decisions/Decisions.md`.
+>
+> What is retired: the position rules (`_ONCE_START_RE`, `_ONCE_END_RE`, "a sentence on its own is repo-wide") and the message-only choice.
+> What is kept: the once marker `house-rules-once-<session id>.json`, `once_clear` before `apply_switches()`, the filters (question, quote, relayed message, cancelling word) and the lock sentence.
+> The this-turn phrase is now exactly `design loop off this turn`. The other spans are `design loop off this session`, `this folder`, `this repo` and `everywhere`.
+> A session is saved in `house-rules-session-<session id>.json`, a folder in `.claude/house-rules-mode-folder.json`.
+> The narrowest scope wins, `design loop on <scope>` undoes it, and a bare `design loop off` saves nothing.
+> Known limits: K1 (session id for helpers and resumed sessions is unproved) and K2 (a shell write that splits a file name is not caught).
+> The table below describes the 2026-12-01 build, not today's phrases.
 
 ## What it does
 
@@ -46,7 +54,7 @@ Per-message works for off only; there is no per-message "on". "skip design" is u
 
 ## Known limits
 
-- A fix that takes two messages needs the phrase twice (pick 1A). A "for this session" form was offered and not chosen.
+- A fix that takes two messages needs the phrase twice (pick 1A). A "for this session" form was offered and not chosen then; it was added on 2026-12-02 as `design loop off this session`.
 - The prompt hook's payload has no model or message count, so expiry rests on the next prompt clearing the marker, not on
   a transcript count. Whether a helper's tool calls carry the same session id cannot be proved with made-up payloads; step 1
   (#657) logs it live in a real session. If the ids differ, the off does not reach helpers' edits and the design is revisited.

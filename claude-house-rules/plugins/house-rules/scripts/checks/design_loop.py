@@ -4717,6 +4717,71 @@ _n = _sn_note("design loop off this session. unattended on this session", _sn_su
 report("PASS" if "UNATTENDED run" in _n and "stays ON" not in _n and "design loop is OFF because you typed it off" in _n else "FAIL",
        "switch scopes notes: the unattended note is right when a typed design loop off beats it")
 
+# --- switch scopes accept: one case per approved pick 1A to 7A (#672), under temp config and repo folders ---
+_sa_cfg = tempfile.mkdtemp(prefix="sa-cfg-", dir=_FIXTURE_ROOT)
+_sa_env = dict(_sp_env, CLAUDE_CONFIG_DIR=_sa_cfg)
+_sa_repo = tempfile.mkdtemp(prefix="sa-repo-", dir=_FIXTURE_ROOT)
+_sa_git = lambda *a: subprocess.run(["git", "-C", _sa_repo, "-c", "user.email=t@t", "-c", "user.name=t"] + list(a), check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+_sa_git("init", "-q")
+_sa_sub = os.path.join(_sa_repo, "sub")
+os.makedirs(_sa_sub)
+open(os.path.join(_sa_sub, "f.txt"), "w").write("x")
+_sa_git("add", "-A")
+_sa_git("commit", "-q", "-m", "init")
+_SA_FILES = {"session": os.path.join(_sa_cfg, "house-rules-session-saS.json"),
+             "folder": os.path.join(_sa_sub, ".claude", _FOLD_N),
+             "repo": os.path.join(_sa_repo, ".claude", _MODE_N),
+             "everywhere": os.path.join(_sa_cfg, _MODE_N)}
+# 1A: each phrase writes its own scope's file and no other
+_sa_ok = True
+for _scope, _phrase in (("session", "design loop off this session"), ("folder", "design loop off this folder"),
+                        ("repo", "design loop off this repo"), ("everywhere", "design loop off everywhere")):
+    for _q in _SA_FILES.values():
+        if os.path.exists(_q):
+            os.remove(_q)
+    _sp_say(_phrase, _sa_sub, "saS", env=_sa_env)
+    _sa_ok = _sa_ok and _sp_json(_SA_FILES[_scope]) == {"design": "off"} and not any(
+        os.path.exists(_q) for _s, _q in _SA_FILES.items() if _s != _scope)
+report("PASS" if _sa_ok else "FAIL", "switch scopes accept 1A: each phrase writes its own scope and no other")
+for _q in _SA_FILES.values():
+    if os.path.exists(_q):
+        os.remove(_q)
+# 2A: a bare phrase saves nothing and lists the phrases
+_r = _sp_say("design loop off", _sa_sub, "saB", env=_sa_env)
+report("PASS" if _r[3].get("saved") == [] and "Nothing saved" in _r[2] and "this session|this folder|this repo|everywhere" in _r[2]
+       and not any(os.path.exists(_q) for _q in _SA_FILES.values()) and _r[0] != "off" else "FAIL",
+       "switch scopes accept 2A: a bare phrase saves nothing and lists the phrases")
+# 3A: this folder works, including from a linked worktree (mapped to the main checkout's folder)
+_sa_wt = os.path.join(_FIXTURE_ROOT, "sa-wt-%d" % os.getpid())
+_sa_git("worktree", "add", "-q", "-b", "sa-wt", _sa_wt)
+_r = _sp_say("design loop off this folder", os.path.join(_sa_wt, "sub"), "saW", env=_sa_env)
+report("PASS" if _sp_json(_SA_FILES["folder"]) == {"design": "off"} and _r[0] == "off" else "FAIL",
+       "switch scopes accept 3A: this folder works, and a worktree's folder maps to the main checkout's")
+# 4B: on with a scope deletes only that key; the next wider scope applies
+_sp_put(_SA_FILES["folder"], {"design": "off", "builders": "off"})
+_sp_put(_SA_FILES["repo"], {"design": "off"})
+_r = _sp_say("design loop on this folder", _sa_sub, "saU", env=_sa_env)
+report("PASS" if _sp_json(_SA_FILES["folder"]) == {"builders": "off"} and _sp_json(_SA_FILES["repo"]) == {"design": "off"} and _r[0] == "off" else "FAIL",
+       "switch scopes accept 4B: on deletes only that key and the next wider scope applies")
+# 5A: unattended takes a session and wider, never this turn
+_r = _sp_say("unattended on this turn", _sa_sub, "saN", env=_sa_env)
+_ok_turn = _r[3].get("saved") == [] and not os.path.exists(os.path.join(_sa_cfg, "house-rules-once-saN.json")) and _r[1] != "on"
+_r = _sp_say("unattended on this session", _sa_sub, "saN", env=_sa_env)
+report("PASS" if _ok_turn and _r[1] == "on" else "FAIL", "switch scopes accept 5A: unattended takes no this-turn, but takes this session")
+# 6A: other switches keep their phrases; house rules off is unchanged
+_sa_hr = tempfile.mkdtemp(prefix="sa-hr-", dir=_FIXTURE_ROOT)
+subprocess.run(["git", "-C", _sa_hr, "init", "-q"], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+_r1 = _sp_say("pages off everywhere", _sa_hr, "saO", env=_sa_env)
+_r2 = _sp_say("house rules off", _sa_hr, "saO", env=_sa_env)
+_r3 = _sp_say("builders off this session", _sa_hr, "saO", env=_sa_env)
+report("PASS" if "pages" in (_sp_json(_SA_FILES["everywhere"]) or {}) and _sp_json(os.path.join(_sa_hr, ".claude", _MODE_N)) == {"house": "off"}
+       and _r2[0] == "off" and "only the design loop and unattended mode take scopes" in _r3[2] else "FAIL",
+       "switch scopes accept 6A: other switches keep their phrases and house rules off is unchanged")
+# 7A: the work ships in the branch's pull request, so the plugin version stays 2.96.0
+report("PASS" if json.loads(read(os.path.join(ROOT, "claude-house-rules", "plugins", "house-rules", ".claude-plugin", "plugin.json"))).get("version") == "2.96.0" else "FAIL",
+       "switch scopes accept 7A: the work is in this branch's pull request, so plugin.json stays at 2.96.0")
+shutil.rmtree(_sa_wt, ignore_errors=True)
+
 # --- per-task guard: agents cannot write the marker; the note and the lock refusal say how to use it (#659) ---
 def _pg_py(code, payload):
     proc = subprocess.run([sys.executable, "-c", "import sys, json; sys.path.insert(0, %r); %s" % (os.path.dirname(HOOK), code)],

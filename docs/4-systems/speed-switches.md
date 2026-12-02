@@ -53,21 +53,37 @@ was not enough, because a test reaches code through subprocesses its imports don
 (`verify.py` runs `hook.py` that way), so any code change stands in for it. Docs, pages and state
 files never reset the count. See `rerun-limit.md` for the rest.
 
-## Per-message design loop off (2026-12-01)
+## Switch scopes: one fixed phrase per scope (2026-12-02, #668)
 
-Type "design loop off" at the start or end of a line that also holds task words (`Fix the typo, design loop off`,
-`design loop off: fix the typo`) and the loop is off for that message only; the next real prompt turns it back on.
-It is off-only: there is no per-message "on". A sentence or line holding only the phrase stays the repo-wide switch.
-Nothing happens for a question, a quoted line, a pasted or relayed message, or a cancelling word before the phrase
-(don't, not, never, no).
+This replaces the 2026-12-01 position rules for "design loop off" (start or end of a line, "a sentence on its own is repo-wide").
+Design and reasons: [switch-scopes.md](switch-scopes.md).
+The scope is the last words of a fixed phrase. The phrases are case-insensitive and allow any run of spaces.
 
-- **Marker.** `house-rules-once-<session id>.json` in the Claude config folder, written by the prompt hook (not the
-  agent) from aj's own words: `_once_path` (core.py:2804), `_once_read` (2812), `_once_write` (2825), `_once_apply`
-  (2846, called at 2230). `_mode_typed(raw)` (2892) reads it as the top layer above the folder and everywhere files.
-- **Clearing.** `once_clear` (core.py:2865) runs in `hook.py:495`, before `apply_switches()`, only on aj's own prompt.
-  `_once_sweep` (core.py:621, called first in `event_inject` at every SessionStart) deletes markers older than a day.
-- **Protection.** `switch_file_refusal` (core.py:2909) refuses tool writes to `house-rules-once-*`.
-- Design and limits: [per-task-design-loop.md](per-task-design-loop.md).
+- **Design loop:** `design loop off this turn`, `design loop off this session`, `design loop off this folder`, `design loop off this repo`, `design loop off everywhere`.
+- **Undo:** `design loop on this session`, `... this folder`, `... this repo`, `... everywhere`. There is no `on this turn`, because a turn ends by itself.
+- **Unattended:** `unattended on` or `unattended off` followed by `this session`, `this folder`, `this repo` or `everywhere`. There is no this-turn form.
+- **A bare phrase saves nothing.** `design loop off`, `design loop on`, `unattended on` and `unattended off` change nothing, and the note lists the phrases.
+- **Where each is saved.** This turn: `house-rules-once-<session id>.json` in the Claude config folder.
+  This session: `house-rules-session-<session id>.json` in the Claude config folder.
+  This folder: `.claude/house-rules-mode-folder.json` in the working folder.
+  This repo: `.claude/house-rules-mode.json` in the main checkout. Everywhere: `house-rules-mode.json` in the Claude config folder.
+- **The winning order.** The narrowest scope wins: this turn, this session, this folder, this repo, everywhere, then the `HOUSE_RULES_*` setting in settings.json, then on.
+- **Undo.** `design loop on <scope>` deletes only the design key from that scope's file. The next wider scope then applies again.
+  If nothing was saved there, nothing changes and the note says so.
+  `unattended on <scope>` is a value to save, not an undo, so `unattended off <scope>` saves an off.
+- **The folder.** It is the hook's working folder. In a linked git worktree it maps to the same relative folder of the main checkout.
+  The search for the folder file walks up and stops at the repo root. Outside a repo, `this repo` is refused with a note and `this folder` works.
+- **Who writes.** Only the prompt hook, from aj's own words (`_scope_apply`, `_scope_lines` in `core.py`).
+  A question (any `?`), a quoted line, a phrase inside quote marks, a pasted or relayed message and a cancelling word (don't, not, never, no) save nothing.
+- **Clean-up.** `once_clear` (called in `hook.py` before `apply_switches()`) clears the this-turn marker on aj's next own prompt.
+  `_once_sweep` deletes once markers older than a day. `_session_sweep` refreshes this session's file at each SessionStart and deletes other session files unused for 7 days.
+- **Protection.** `switch_file_refusal` refuses tool writes to `house-rules-once-*`, `house-rules-session-*` and `house-rules-mode-folder.json`.
+- **Other switches.** `pages`, `builders`, `issues`, `writing checks`, `autosave` and `waits` keep their old phrases. A scope word after one saves nothing and gets a note.
+  `house rules off` is unchanged and still turns the design loop off for the repo.
+- **Known limits.** K1: it is unproved that a helper's tool calls and a resumed session carry the main session id, and what `/clear` does to a session file is unknown.
+  K2: the guard catches plain writes, so a shell write that splits a file name is not caught.
+- **Design versus code.** The design says `on <scope>` deletes the key for both groups. The code deletes the key for the design loop only; for unattended, `on` saves the value.
+- Earlier design: [per-task-design-loop.md](per-task-design-loop.md).
 
 ## Feature switches anywhere (built 2026-11-16, "Design approved: Feature switches 1A 2A 3A")
 

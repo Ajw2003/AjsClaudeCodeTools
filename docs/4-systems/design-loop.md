@@ -13,9 +13,14 @@ is now a to-do for the agent in the same turn; only an unknown feature name and 
 any build still move nothing. The loop can be switched off per repo by typing "design loop off"
 on its own line. See `speed-switches.md`.
 
-**Per-message off (2026-12-01, #656):** typing "design loop off" inside a task message turns the loop off for that
-message only (marker `house-rules-once-<session>.json`; see `per-task-design-loop.md`). The attended lock refusal
-(`design_loop.py` `_lock_text`) now names that exact phrase.
+**Switch scopes (2026-12-02, #668):** the loop is turned off by one fixed phrase per span: `design loop off this turn`,
+`design loop off this session`, `design loop off this folder`, `design loop off this repo` or `design loop off everywhere`.
+`design loop on <scope>` (not this turn) undoes it by deleting that scope's key, so the next wider scope applies.
+A bare `design loop off` saves nothing. The files are `house-rules-once-<session>.json` (this turn),
+`house-rules-session-<session>.json`, `.claude/house-rules-mode-folder.json`, `.claude/house-rules-mode.json` and the everywhere file.
+The narrowest scope wins. The attended lock refusal (`design_loop.py` `_lock_text`) names `design loop off this turn`.
+Known limits: K1, a helper's or resumed session's id is unproved; K2, a shell write that splits a file name is not caught.
+See [speed-switches.md](speed-switches.md) and [switch-scopes.md](switch-scopes.md).
 
 ## How it works
 
