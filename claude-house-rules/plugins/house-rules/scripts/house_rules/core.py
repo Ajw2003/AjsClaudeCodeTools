@@ -2225,12 +2225,12 @@ def _scope_mode_link(payload, field):
         m = _PROMPT_VALUE_RE.search(payload or "")
         text = _own_words(json.loads('"%s"' % m.group(1))) if m else None
         if text is not None and not _is_relayed_prompt(text, payload):
+            scoped = _scope_apply(text, payload)
             saved = _mode_apply(text, payload)
+            if scoped:
+                return "", scoped + " " + (saved or _mode_note(payload))
             if saved:
                 return "", saved
-            once = _once_apply(text, payload)
-            if once:
-                return "", once + " " + _mode_note(payload)
         return "", _mode_note(payload)
     except Exception as exc:
         return "", "House rules: the speed switches could not be read (%s: %s)." % (type(exc).__name__, exc)
@@ -2916,28 +2916,108 @@ def _once_write(raw, group):
     return why
 
 
-_ONCE_START_RE = re.compile(r"^\W*design\s+loop\s+off[\s.,!;:]*(?=\w)", re.IGNORECASE)
-_ONCE_END_RE = re.compile(r"(?<=\w)[\s.,!;:]*design\s+loop\s+off[\s.,!;:]*$", re.IGNORECASE)
 _ONCE_CANCEL_RE = re.compile(r"\b(?:don'?t|do\s+not|not|never|no)\b", re.IGNORECASE)
+# Switch scopes (#670): the scope is the last words of a fixed phrase; there is no position rule to guess.
+_SCOPE_RE = re.compile(r"\b(design\s+loop|unattended)\s+(on|off)\s+(this\s+(?:turn|session|folder|repo)|everywhere)\b", re.IGNORECASE)
+_SCOPE_BARE_RE = re.compile(r"\b(?:design\s+loop|unattended)\s+(?:on|off)\b", re.IGNORECASE)
+_QUOTE_MARKS = "\"'`“”‘’"
+SCOPE_PHRASES = ("design loop off this turn|this session|this folder|this repo|everywhere; design loop on this session|"
+                 "folder|repo|everywhere; unattended on|off this session|folder|repo|everywhere")
+_SCOPE_SIGNAL = {}  # what the last _scope_apply did: {"saved": [...], "bare": [...], "refused": [...], "failed": [...]}
 
 
-def _once_apply(text, payload):
-    """"design loop off" at the start or end of a task line turns the loop off for this message only. Returns a note, or ""."""
-    hit = False
+def _scope_lines(text):
+    """[(kind, group, value, scope)] aj's own words hold: kind "scoped" or "bare". A line counts only when it has no
+    "?", is not a quote, the phrase is not inside quote marks, and it holds no cancelling word."""
+    out = []
     for line in (text or "").split("\n"):
-        if "?" in line or line.lstrip().startswith(">") or re.search(r"[\"'`“”]\s*design\s+loop|off\s*[\"'`“”]", line, re.IGNORECASE) or _ONCE_CANCEL_RE.search(line):
+        if "?" in line or line.lstrip().startswith(">") or _ONCE_CANCEL_RE.search(line):
             continue
-        for part in re.split(r"[.;!]\s", line + " "):  # a sentence of only the phrase stays the repo-wide switch
+        for m in _SCOPE_RE.finditer(line):
+            before, after = line[:m.start()].rstrip(), line[m.end():].lstrip()
+            if (before and before[-1] in _QUOTE_MARKS) or (after and after[0] in _QUOTE_MARKS):
+                continue
+            group = "design" if m.group(1).lower().startswith("design") else "unattended"
+            out.append(("scoped", group, m.group(2).lower(), " ".join(m.group(3).lower().split()).replace("this ", "")))
+        if _SCOPE_RE.search(line):
+            continue
+        for part in re.split(r"[.;!]\s", line + " "):
             part = part.strip()
-            if part and not _MODE_LINE_RE.fullmatch(part) and (_ONCE_START_RE.search(part) or _ONCE_END_RE.search(part)):
-                hit = True
-    if not hit:
+            if part and _MODE_LINE_RE.fullmatch(part):
+                for bm in _SCOPE_BARE_RE.finditer(part):
+                    if not re.match(r"\s+everywhere", part[bm.end():], re.IGNORECASE):
+                        out.append(("bare", "design" if bm.group(0).lower().startswith("design") else "unattended", "", ""))
+    return out
+
+
+def _scope_path(scope, payload):
+    """(path, "") where `scope` is stored for this hook call, or ("", why) when it cannot be."""
+    cwd = _payload_cwd(payload)
+    if scope == "session":
+        p = _session_path(_vc_session_id(payload))
+        return (p, "") if p else ("", "no session id in the payload")
+    if scope == "folder":
+        return _mode_folder_file(cwd), ""
+    if scope == "repo":
+        top, _gd = _issues_locate(cwd)
+        return (_mode_files(cwd)[0], "") if top else ("", "this repo: not inside a git repo (say \"this folder\" instead)")
+    return _mode_files(cwd)[1], ""
+
+
+def _scope_apply(text, payload):
+    """The fixed phrases ("design loop off this session", "unattended on everywhere", ...) save the switch in that
+    scope's store; "on" with a scope deletes only that group's key there. A bare phrase, "design loop on this turn"
+    and any "unattended ... this turn" save nothing. Returns a note, or ""; what happened is in _SCOPE_SIGNAL."""
+    hits = _scope_lines(text)
+    _SCOPE_SIGNAL.clear()
+    _SCOPE_SIGNAL.update(saved=[], bare=[], refused=[], failed=[])
+    if not hits:
         return ""
-    why = _once_write(payload, "design")
+    notes = []
+    for kind, group, value, scope in hits:
+        label = "design loop" if group == "design" else "unattended"
+        if kind == "bare" or scope == "turn" and (group != "design" or value != "off"):
+            _SCOPE_SIGNAL["bare"].append((label, value, scope))
+            continue
+        if scope == "turn":
+            why = _once_write(payload, "design")
+            if why:
+                _SCOPE_SIGNAL["failed"].append((label, value, scope))
+                notes.append("design loop off for this message could not be saved (%s)." % why)
+            else:
+                _SCOPE_SIGNAL["saved"].append((label, value, scope))
+                notes.append("Design loop OFF for this message only; it is back on at aj's next message.")
+            continue
+        path, why = _scope_path(scope, payload)
+        if not path:
+            _SCOPE_SIGNAL["refused"].append((label, value, scope))
+            notes.append("%s %s this %s refused, nothing saved: %s." % (label, value, scope, why) if scope != "everywhere" else why)
+            continue
+        saved = _mode_read(path, _SESSION_GROUPS if scope == "session" else None)
+        if value == "on":
+            if group not in saved:
+                _SCOPE_SIGNAL["saved"].append((label, value, scope))
+                notes.append("%s on %s: nothing was saved there, so the next wider scope already applies." % (label, scope))
+                continue
+            del saved[group]
+        else:
+            saved[group] = "off"
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            _write_atomic(path, json.dumps(saved, indent=1, sort_keys=True))
+        except OSError as exc:
+            _SCOPE_SIGNAL["failed"].append((label, value, scope))
+            notes.append("could not save %s %s %s to %s (%s), so nothing changed." % (label, value, scope, path, exc))
+            continue
+        _SCOPE_SIGNAL["saved"].append((label, value, scope))
+        notes.append("saved %s %s for %s in %s%s." % (label, value, "everywhere" if scope == "everywhere" else "this " + scope, path,
+                     "; do NOT commit it while unattended is on" if group == "unattended" and value == "on" and scope == "repo" else ""))
+    if _SCOPE_SIGNAL["bare"]:
+        notes.append("Nothing saved for %s: a bare phrase or a this-turn unattended/on changes nothing. The phrases are: %s." % (
+            ", ".join(sorted({"%s %s" % (b[0], b[1]) for b in _SCOPE_SIGNAL["bare"]})), SCOPE_PHRASES))
     _MODE_CACHE.clear()
-    apply_switches()  # so this prompt's later hooks already see the loop off
-    return ("House rules: Design loop OFF for this message only; it is back on at aj's next message." if not why
-            else "House rules: design loop off for this message could not be saved (%s)." % why)
+    apply_switches()  # so this prompt's later hooks already see it
+    return "House rules: " + " ".join(notes)
 
 
 def once_clear(payload):
@@ -3168,7 +3248,7 @@ def _builders_enabled():
 def _mode_apply(text, payload):
     """aj's own message "pages off" / "builders on everywhere" saves the switch. Returns a note, or ""."""
     found = [m for part in re.split(r"[.\n;!?]", text or "") if _MODE_LINE_RE.fullmatch(part)
-             for m in _MODE_SWITCH_RE.findall(part)]
+             for m in _MODE_SWITCH_RE.findall(part) if _mode_key(m[0]) not in ("design", "unattended")]  # those two: _scope_apply
     if not found:
         return ""
     folder, everywhere = _mode_files(_payload_cwd(payload))

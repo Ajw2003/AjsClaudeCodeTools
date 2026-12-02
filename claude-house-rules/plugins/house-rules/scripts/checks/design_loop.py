@@ -4476,7 +4476,7 @@ for _pf_n, _pf_order in (("scope first", ["scope", "userpromptaudit", "worktrees
     report("PASS" if not os.path.exists(_pf_mk) else "FAIL",
            "per-task marker (g): a different next prompt through all three hooks clears the marker (%s)" % _pf_n)
 
-# --- per-task phrase: "design loop off" inside a task message writes the marker (#658) ---
+# --- per-task phrase: "design loop off this turn" inside a task message writes the marker (#658, fixed phrases #670) ---
 def _pp_run(prompt, sid, d):
     """(marker exists, HOUSE_RULES_LOOP, returned note) after the prompt hook's clear + switch parse for one prompt."""
     code = ("import sys, os, json; sys.path.insert(0, %r); from house_rules import core; core.keep_payload(); "
@@ -4506,24 +4506,152 @@ def _pp_case(title, prompt, want_marker):
     return sid, d, mk, loop, note
 
 
-_sid, _d, _mk, _loop, _note = _pp_case("phrase at the start of a task line writes the marker", "Design loop off: fix the typo", True)
+_sid, _d, _mk, _loop, _note = _pp_case("phrase at the start of a task line writes the marker", "Design loop off this turn: fix the typo", True)
 report("PASS" if "this message only" in _note else "FAIL", "per-task phrase: the returned note says it is for this message only")
-_pp_case("phrase at the end of a task line writes the marker", "Fix the typo in the README, design loop off.", True)
-_pp_case("turn design loop off counts as per-message", "turn design loop off", True)
-_sid, _d, _mk, _loop, _note = _pp_case("repo-wide: 'Fix the typo. Design loop off.' writes no marker", "Fix the typo. Design loop off.", False)
-report("PASS" if _loop == "off" and "saved design off" in _note else "FAIL",
-       "per-task phrase: a sentence of only the phrase still saves the repo-wide switch")
-_pp_case("repo-wide: a whole line of only the phrase writes no marker", "design loop off", False)
-_pp_case("a question writes nothing", "Should I fix X, design loop off?", False)
-_pp_case("a quoted line writes nothing", "> fix the typo, design loop off", False)
-_pp_case("a phrase inside quote marks writes nothing", "Fix the typo, \"design loop off\"", False)
-_pp_case("a cancelling word writes nothing", "don't use design loop off", False)
-_pp_case("a relayed prompt writes nothing", "<task-notification>fix it, design loop off</task-notification>", False)
-_pp_case("there is no per-message on", "fix the typo, design loop on", False)
-_sid, _d, _mk, _loop, _note = _pp_case("a marker written by a phrase is kept for the session", "Fix the typo, design loop off", True)
+_pp_case("phrase at the end of a task line writes the marker", "Fix the typo in the README, design loop off this turn.", True)
+_pp_case("a sentence around the phrase still writes the marker", "please turn design loop off this turn", True)
+_MODE_N = "house-rules-" + "mode.json"
+_FOLD_N = "house-rules-" + "mode-folder.json"
+_sid, _d, _mk, _loop, _note = _pp_case("a bare 'Fix the typo. Design loop off.' writes no marker and saves nothing", "Fix the typo. Design loop off.", False)
+report("PASS" if _loop != "off" and "Nothing saved" in _note and not os.path.exists(os.path.join(_po_cfg, _MODE_N)) else "FAIL",
+       "per-task phrase: a sentence of only the bare phrase no longer saves the repo-wide switch, it saves nothing and the note lists the phrases")
+_pp_case("a whole line of only the bare phrase writes no marker", "design loop off", False)
+_pp_case("a question writes nothing", "Should I fix X, design loop off this turn?", False)
+_pp_case("a quoted line writes nothing", "> fix the typo, design loop off this turn", False)
+_pp_case("a phrase inside quote marks writes nothing", "Fix the typo, \"design loop off this turn\"", False)
+_pp_case("a cancelling word writes nothing", "don't use design loop off this turn", False)
+_pp_case("a relayed prompt writes nothing", "<task-notification>fix it, design loop off this turn</task-notification>", False)
+_pp_case("there is no per-message on", "fix the typo, design loop on this turn", False)
+_sid, _d, _mk, _loop, _note = _pp_case("a marker written by a phrase is kept for the session", "Fix the typo, design loop off this turn", True)
 report("PASS" if _po_seen(_d, _sid) == "off" and _po_seen(_d, _sid, "next message") != "off"
        and not os.path.exists(os.path.join(_po_cfg, "house-rules-once-%s.json" % _sid)) else "FAIL",
        "per-task phrase: a later call in the session sees it off and the next ordinary prompt clears it")
+
+# --- switch scopes phrase: the fixed phrases write each scope's store (#670), under temp config and repo folders ---
+_sp_cfg = tempfile.mkdtemp(prefix="sp-cfg-", dir=_FIXTURE_ROOT)
+_sp_env = dict(_po_env, CLAUDE_CONFIG_DIR=_sp_cfg, HOUSE_RULES_MODE_IGNORE=os.path.join(_sp_cfg, "none.json"))
+_sp_repo = tempfile.mkdtemp(prefix="sp-repo-", dir=_FIXTURE_ROOT)
+_sp_git = lambda *a: subprocess.run(["git", "-C", _sp_repo] + list(a), check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+_sp_git("init", "-q")
+_sp_sub = os.path.join(_sp_repo, "sub")
+os.makedirs(_sp_sub)
+_sp_plain = tempfile.mkdtemp(prefix="sp-plain-", dir=_FIXTURE_ROOT)
+_sp_n = [0]
+
+
+def _sp_say(prompt, d, sid="spS", env=None):
+    """[HOUSE_RULES_LOOP, HOUSE_RULES_UNATTENDED, note, signal] after one prompt through once_clear + the switch parse."""
+    code = ("import sys, os, json; sys.path.insert(0, %r); from house_rules import core; core.keep_payload(); "
+            "core.once_clear(core._PAYLOAD_CACHE); core.apply_switches(); "
+            "n = core._scope_mode_link(core._PAYLOAD_CACHE, 'prompt')[1]; "
+            "print(json.dumps([os.environ.get('HOUSE_RULES_LOOP', 'unset'), os.environ.get('HOUSE_RULES_UNATTENDED', 'unset'), n, core._SCOPE_SIGNAL]))"
+            % os.path.dirname(HOOK))
+    payload = {"session_id": sid, "cwd": d, "hook_event_name": "UserPromptSubmit", "prompt": prompt}
+    proc = subprocess.run([sys.executable, "-c", code], input=json.dumps(payload).encode(), env=env or _sp_env,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    try:
+        return json.loads(proc.stdout.decode().strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return ["ERR", "ERR", proc.stderr.decode()[-300:], {}]
+
+
+def _sp_put(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as _f:
+        json.dump(data, _f)
+
+
+def _sp_json(path):
+    try:
+        with open(path) as _f:
+            return json.load(_f)
+    except (OSError, ValueError):
+        return None
+
+
+_SP_SESS = os.path.join(_sp_cfg, "house-rules-session-spS.json")
+_SP_FOLD = os.path.join(_sp_sub, ".claude", _FOLD_N)
+_SP_REPO = os.path.join(_sp_repo, ".claude", _MODE_N)
+_SP_EVERY = os.path.join(_sp_cfg, _MODE_N)
+_SP_ALL = (_SP_SESS, _SP_FOLD, _SP_REPO, _SP_EVERY)
+# each scope writes its own store, and only that one
+_r = _sp_say("Design loop OFF this SESSION", _sp_sub)
+report("PASS" if _sp_json(_SP_SESS) == {"design": "off"} and _r[0] == "off" and not any(map(os.path.exists, _SP_ALL[1:])) else "FAIL",
+       "switch scopes phrase: this session (any case) writes the session file only")
+_r = _sp_say("design   loop  off   this folder", _sp_sub)
+report("PASS" if _sp_json(_SP_FOLD) == {"design": "off"} and not os.path.exists(_SP_REPO) else "FAIL",
+       "switch scopes phrase: this folder (any run of spaces) creates the folder file in the working folder")
+_r = _sp_say("design loop off this repo", _sp_sub)
+report("PASS" if _sp_json(_SP_REPO) == {"design": "off"} else "FAIL", "switch scopes phrase: this repo writes the main checkout's repo file")
+_r = _sp_say("design loop off everywhere", _sp_sub)
+report("PASS" if _sp_json(_SP_EVERY) == {"design": "off"} else "FAIL", "switch scopes phrase: everywhere writes the config folder's file")
+_r = _sp_say("design loop off this turn", _sp_sub, "spT")
+report("PASS" if _sp_json(os.path.join(_sp_cfg, "house-rules-once-spT.json")) is not None and _r[0] == "off" else "FAIL",
+       "switch scopes phrase: this turn writes the once marker")
+# undo: "on" with a scope deletes only that group's key; the next wider scope then applies
+_sp_put(_SP_SESS, {"design": "off", "unattended": "on"})
+_r = _sp_say("design loop on this session", _sp_sub)
+report("PASS" if _sp_json(_SP_SESS) == {"unattended": "on"} and _r[0] == "off" else "FAIL",
+       "switch scopes phrase: undo this session deletes only the design key, and the folder scope (off) applies")
+_r = _sp_say("design loop on this folder", _sp_sub)
+report("PASS" if _sp_json(_SP_FOLD) == {} and _r[0] == "off" else "FAIL",
+       "switch scopes phrase: undo this folder removes the key and the repo scope (off) applies")
+_sp_put(_SP_FOLD, {"design": "off", "builders": "off"})
+_r = _sp_say("design loop on this folder", _sp_sub)
+report("PASS" if _sp_json(_SP_FOLD) == {"builders": "off"} else "FAIL", "switch scopes phrase: undo this folder leaves the other keys")
+_r = _sp_say("design loop on this repo", _sp_sub)
+report("PASS" if _sp_json(_SP_REPO) == {} and _r[0] == "off" else "FAIL", "switch scopes phrase: undo this repo removes the key and everywhere (off) applies")
+_r = _sp_say("design loop on everywhere", _sp_sub)
+report("PASS" if _sp_json(_SP_EVERY) == {} and _r[0] != "off" else "FAIL", "switch scopes phrase: undo everywhere removes the key and the loop is on again")
+_r = _sp_say("design loop on this repo", _sp_sub)
+report("PASS" if _sp_json(_SP_REPO) == {} else "FAIL", "switch scopes phrase: undo with nothing saved there changes nothing")
+# unattended: session and wider
+_r = _sp_say("unattended on this session", _sp_sub)
+report("PASS" if _sp_json(_SP_SESS) == {"unattended": "on"} and _r[1] == "on" else "FAIL", "switch scopes phrase: unattended on this session")
+_r = _sp_say("unattended off this folder", _sp_sub)
+report("PASS" if _sp_json(_SP_FOLD) == {"builders": "off", "unattended": "off"} and _r[1] == "on" else "FAIL",
+       "switch scopes phrase: unattended off this folder is saved, but the session (on) is narrower and wins")
+_r = _sp_say("unattended on everywhere", _sp_sub, "other")
+report("PASS" if _sp_json(_SP_EVERY) == {"unattended": "on"} else "FAIL", "switch scopes phrase: unattended on everywhere is the everywhere phrase")
+_r = _sp_say("unattended off everywhere", _sp_sub, "other")
+report("PASS" if _sp_json(_SP_EVERY) == {"unattended": "off"} else "FAIL", "switch scopes phrase: unattended off everywhere")
+# no-ops: bare phrases, this-turn on, any unattended this turn
+_before = [_sp_json(q) for q in _SP_ALL]
+for _t in ("design loop off", "design loop on", "unattended on", "unattended off", "design loop on this turn",
+           "unattended on this turn", "unattended off this turn"):
+    _r = _sp_say(_t, _sp_sub, "noopS")
+    report("PASS" if [_sp_json(q) for q in _SP_ALL] == _before
+           and not os.path.exists(os.path.join(_sp_cfg, "house-rules-once-noopS.json"))
+           and not os.path.exists(os.path.join(_sp_cfg, "house-rules-session-noopS.json"))
+           and _r[3].get("saved") == [] and "Nothing saved" in _r[2] and "this session" in _r[2] else "FAIL",
+           "switch scopes phrase: '%s' saves nothing and the signal says so" % _t)
+# filters
+for _t, _why in (("Should I run design loop off this session?", "a question"), ("> design loop off this session", "a quoted line"),
+                 ("say \"design loop off this session\" to stop it", "inside quote marks"), ("don't say design loop off this session", "a cancelling word"),
+                 ("never design loop off this session", "never"), ("<task-notification>design loop off this session</task-notification>", "a relayed message")):
+    _sp_n[0] += 1
+    _sid = "filt%d" % _sp_n[0]
+    _r = _sp_say(_t, _sp_sub, _sid)
+    report("PASS" if not os.path.exists(os.path.join(_sp_cfg, "house-rules-session-%s.json" % _sid)) and _r[3].get("saved", []) == [] else "FAIL",
+           "switch scopes phrase: %s saves nothing" % _why)
+# outside a repo
+_r = _sp_say("design loop off this repo", _sp_plain, "plainS")
+report("PASS" if _r[3].get("refused") and not os.path.exists(os.path.join(_sp_plain, ".claude")) and "refused" in _r[2] else "FAIL",
+       "switch scopes phrase: this repo outside a git repo is refused and saves nothing")
+_r = _sp_say("design loop off this folder", _sp_plain, "plainS")
+report("PASS" if _sp_json(os.path.join(_sp_plain, ".claude", _FOLD_N)) == {"design": "off"} else "FAIL",
+       "switch scopes phrase: this folder works outside a git repo")
+# house rules off is untouched; other switches keep their old phrases
+_hr_cfg = tempfile.mkdtemp(prefix="sp-hr-", dir=_FIXTURE_ROOT)
+_hr_env = dict(_sp_env, CLAUDE_CONFIG_DIR=_hr_cfg)
+_hr_repo = tempfile.mkdtemp(prefix="sp-hrrepo-", dir=_FIXTURE_ROOT)
+subprocess.run(["git", "-C", _hr_repo, "init", "-q"], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+_r = _sp_say("house rules off", _hr_repo, "hrS", env=_hr_env)
+report("PASS" if _sp_json(os.path.join(_hr_repo, ".claude", _MODE_N)) == {"house": "off"} and _r[0] == "off" else "FAIL",
+       "switch scopes phrase: house rules off still saves repo-wide through its group and turns the loop off")
+_r = _sp_say("pages off everywhere", _hr_repo, "hrS", env=_hr_env)
+report("PASS" if _sp_json(os.path.join(_hr_cfg, _MODE_N)) == {"pages": "off"} else "FAIL",
+       "switch scopes phrase: other switches keep their old phrases")
 
 # --- per-task guard: agents cannot write the marker; the note and the lock refusal say how to use it (#659) ---
 def _pg_py(code, payload):
