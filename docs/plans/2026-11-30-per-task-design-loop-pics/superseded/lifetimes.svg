@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" role="img" aria-label="Today a typed design loop off lasts across every message and session in the repo. The proposal turns it off for one message only."><style>.bg{fill:#f6f8fc}.t{fill:#1b2330;font:14px system-ui,sans-serif}.s{fill:#4a5668;font:12px system-ui,sans-serif}.on{fill:#2e8b57}.off{fill:#d98324}.new{fill:#3b6fd4}.old{fill:#8a94a6}.ln{stroke:#8a94a6;stroke-width:1.5;fill:none}.bx{fill:#fff;stroke:#8a94a6;stroke-width:1.5}.w{fill:#fff;font:12px system-ui,sans-serif;font-weight:600}@media (prefers-color-scheme:dark){.bg{fill:#161b24}.t{fill:#e6ebf3}.s{fill:#a9b4c6}.bx{fill:#1f2733;stroke:#5b6678}.ln{stroke:#5b6678}}</style>
+<rect class="bg" width="640" height="300"/>
+<text class="t" x="20" y="28" font-weight="600">How long "design loop off" lasts</text>
+<text class="s" x="20" y="60">Your messages, left to right (the dashed lines are new sessions)</text>
+<g class="ln"><path d="M150 72V282" stroke-dasharray="4 4"/><path d="M400 72V282" stroke-dasharray="4 4"/></g>
+<g class="t"><text x="20" y="100">Message</text></g>
+<g class="s"><text x="40" y="92">1</text><text x="90" y="92">2</text><text x="190" y="92">3</text><text x="250" y="92">4</text><text x="310" y="92">5</text><text x="440" y="92">6</text><text x="520" y="92">7</text><text x="580" y="92">8</text></g>
+<text class="t" x="20" y="130" font-weight="600">Today</text>
+<text class="s" x="20" y="148">typed on its own line</text>
+<rect class="off" x="60" y="160" width="560" height="26" rx="6"/>
+<text class="w" x="72" y="177">OFF for the whole repo: every message, every session, until you type "design loop on"</text>
+<text class="t" x="20" y="226" font-weight="600">Proposed</text>
+<text class="s" x="20" y="244">typed inside a task message</text>
+<rect class="old" x="60" y="256" width="560" height="26" rx="6" opacity=".35"/>
+<rect class="on" x="60" y="256" width="560" height="26" rx="6" opacity=".25"/>
+<rect class="off" x="170" y="256" width="60" height="26" rx="6"/>
+<text class="w" x="176" y="273">OFF</text>
+<text class="s" x="240" y="273">ON again from message 4, by default, with nothing to remember</text>
+</svg>

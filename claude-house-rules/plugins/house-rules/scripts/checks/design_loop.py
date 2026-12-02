@@ -3859,14 +3859,14 @@ _ss_hook("scope", prompt="Line 1: quote the sentence that starts with Design loo
 _ss_hook("scope", prompt="why did builders off not work last time?")
 report("PASS" if not os.path.isfile(_ss_mode) else "FAIL",
        "speed switches: a switch quoted or mentioned inside a longer sentence does not flip it")
-_ss_hook("scope", prompt="design loop on")
+_ss_hook("scope", prompt="design loop off this repo")
 _ss_saved = json.load(open(_ss_mode, encoding="utf-8")) if os.path.isfile(_ss_mode) else {}
-report("PASS" if _ss_saved == {"design": "on"} else "FAIL", "speed switches: \"design loop on\" on its own is saved for the repo")
+report("PASS" if _ss_saved == {"design": "off"} else "FAIL", "speed switches: \"design loop off this repo\" is saved for the repo")
 _ss_hook("scope", prompt="/house-rules:mode builders off")
 _ss_saved = json.load(open(_ss_mode, encoding="utf-8")) if os.path.isfile(_ss_mode) else {}
-report("PASS" if _ss_saved == {"design": "on", "builders": "off"} else "FAIL",
+report("PASS" if _ss_saved == {"design": "off", "builders": "off"} else "FAIL",
        "speed switches: /house-rules:mode builders off is saved")
-_ss_hook("scope", "claude-opus-5-5", prompt="builders off. design loop off")
+_ss_hook("scope", "claude-opus-5-5", prompt="builders off. design loop off this repo")
 _ss_opus_off = _ss_hook("scope", "claude-opus-5-5", prompt="hi")
 _ss_rule_off = _ss_hook("showrule")
 _ss_inject_off = _ss_hook("inject")
@@ -3874,15 +3874,15 @@ report("PASS" if "Design loop OFF (you typed" in _ss_opus_off and "Builders OFF 
        and "Show, don't tell" not in _ss_rule_off and "delegate the execution\n" not in _ss_inject_off
        and len(_ss_inject_off) < 10000
        else "FAIL", "speed switches: typed switches turn both off and leave their rule text out")
-_ss_relayed = _ss_hook("scope", prompt="<task-notification>design loop on</task-notification>")
+_ss_relayed = _ss_hook("scope", prompt="<task-notification>design loop on this repo</task-notification>")
 report("PASS" if json.load(open(_ss_mode, encoding="utf-8")).get("design") == "off" else "FAIL",
        "speed switches: a relayed message cannot flip a switch")
 os.remove(_ss_mode)
 # Feature switches #538: the note names each group that is off and where it was set.
 _ss_hook("scope", prompt="pages off")
 _ss_pages = _ss_hook("scope", prompt="hi")
-report("PASS" if "Pages OFF (you typed \"pages off\", in this folder)" in _ss_pages else "FAIL",
-       "feature switches: pages off in the folder file is named in the note with \"this folder\"")
+report("PASS" if "Pages OFF (you typed \"pages off\", in this repo)" in _ss_pages else "FAIL",
+       "feature switches: pages off in the folder file is named in the note with \"this repo\"")
 os.remove(_ss_mode)
 _ss_home = tempfile.mkdtemp(prefix="house-rules-cfg-", dir=_FIXTURE_ROOT)
 _ss_env["CLAUDE_CONFIG_DIR"] = _ss_home
@@ -4396,5 +4396,563 @@ _sp_cases.append(("#641: a verdict is stored only for VERDICT: clean from a revi
 
 for _t, _ok in _sp_cases:
     report("PASS" if _ok else "FAIL", "design loop: " + _t)
+
+# --- per-task marker: a one-message off kept between hook calls (#657) ---
+_po_cfg = tempfile.mkdtemp(prefix="po-cfg-", dir=_FIXTURE_ROOT)
+_po_env = {k: v for k, v in os.environ.items() if not k.startswith("HOUSE_RULES_")}
+_po_env.update(CLAUDE_CONFIG_DIR=_po_cfg, HOUSE_RULES_HANDOFF="off", HOUSE_RULES_MODE_IGNORE=os.path.join(_po_cfg, "none.json"))
+
+
+def _po_seen(d, sid, prompt=None, tool_prompt=None):
+    """HOUSE_RULES_LOOP after the hook's once_clear + switch layer ran for a payload in session sid."""
+    code = ("import sys, os; sys.path.insert(0, %r); from house_rules import core; core.keep_payload(); "
+            "core.once_clear(core._PAYLOAD_CACHE); core.apply_switches(); print(os.environ.get('HOUSE_RULES_LOOP', 'unset'))"
+            % os.path.dirname(HOOK))
+    payload = {"session_id": sid, "cwd": d}
+    if prompt is not None:
+        payload.update(hook_event_name="UserPromptSubmit", prompt=prompt)
+    if tool_prompt is not None:  # a helper's task: a PreToolUse payload that also carries a "prompt" field
+        payload.update(hook_event_name="PreToolUse", tool_name="Agent", tool_input={"prompt": tool_prompt})
+    proc = subprocess.run([sys.executable, "-c", code], input=json.dumps(payload).encode(), env=_po_env,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    return proc.stdout.decode().strip() or proc.stderr.decode()[-200:]
+
+
+def _po_mark(sid):
+    p = os.path.join(_po_cfg, "house-rules-once-%s.json" % sid)
+    with open(p, "w") as _f:
+        json.dump({"design": "off"}, _f)
+    return p
+
+
+_po_d = tempfile.mkdtemp(prefix="po-proj-", dir=_FIXTURE_ROOT)
+_po_p = _po_mark("poS")
+report("PASS" if _po_seen(_po_d, "poS") == "off" and _po_seen(_po_d, "poS2") != "off" else "FAIL",
+       "per-task marker (a): a marker for session S turns the loop off for S and not for S2")
+_po_seen(_po_d, "poS", "hello")
+report("PASS" if not os.path.exists(_po_p) and _po_seen(_po_d, "poS") != "off" else "FAIL",
+       "per-task marker (b): aj's own prompt in S clears the marker and the loop is on")
+_po_p = _po_mark("poS")
+_po_seen(_po_d, "poS", "<task-notification>done</task-notification>")
+report("PASS" if os.path.exists(_po_p) and _po_seen(_po_d, "poS") == "off" else "FAIL",
+       "per-task marker (c): a relayed prompt (task-notification) does not clear the marker")
+_po_seen(_po_d, "poS", None, "do the step")
+report("PASS" if os.path.exists(_po_p) and _po_seen(_po_d, "poS") == "off" else "FAIL",
+       "per-task marker (e): a helper's task prompt in a tool call does not clear the marker")
+_po_f = tempfile.mkdtemp(prefix="po-folder-", dir=_FIXTURE_ROOT)
+os.makedirs(os.path.join(_po_f, ".claude"))
+with open(os.path.join(_po_f, ".claude", "house-rules-mode.json"), "w") as _f:
+    json.dump({"design": "on"}, _f)
+report("PASS" if _po_seen(_po_f, "poS") == "off" and _po_seen(_po_f, "poS2") == "on" else "FAIL",
+       "per-task marker (d): a folder file saying design on is beaten by the marker in S")
+
+# --- per-task marker (f)/(g): the other UserPromptSubmit hooks of the same message must not clear the marker (#657) ---
+def _pf_ev(sid, d, prompt):
+    return json.dumps({"hook_event_name": "UserPromptSubmit", "session_id": sid, "cwd": d, "prompt": prompt})
+
+
+def _pf_run(sid, prompt, order):
+    d = tempfile.mkdtemp(prefix="pf-proj-", dir=_FIXTURE_ROOT)
+    for h in order:
+        run_hook(h, _pf_ev(sid, d, prompt), env=_po_env)
+    mk = os.path.join(_po_cfg, "house-rules-once-%s.json" % sid)
+    _, out, _ = run_hook("commitgate", json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Edit", "session_id": sid,
+                         "cwd": d, "tool_input": {"file_path": os.path.join(d, "a.txt")}}), env=_po_env)
+    try:
+        dec = json.loads(out)["hookSpecificOutput"].get("permissionDecision") or "allow"
+    except Exception:
+        dec = "allow"
+    return mk, d, dec
+
+
+for _pf_n, _pf_order in (("scope first", ["scope", "userpromptaudit", "worktreesweep"]),
+                         ("scope last", ["userpromptaudit", "worktreesweep", "scope"])):
+    _pf_sid = "pfS" + _pf_n.replace(" ", "")
+    _pf_mk, _pf_d, _pf_dec = _pf_run(_pf_sid, "Fix the typo, design loop off this turn", _pf_order)
+    report("PASS" if os.path.exists(_pf_mk) and _pf_dec == "allow" else "FAIL",
+           "per-task marker (f): the marker survives the other prompt hooks of the same message (%s), and an Edit is allowed" % _pf_n)
+    for h in ["scope", "userpromptaudit", "worktreesweep"]:
+        run_hook(h, _pf_ev(_pf_sid, _pf_d, "thanks, now rename it"), env=_po_env)
+    report("PASS" if not os.path.exists(_pf_mk) else "FAIL",
+           "per-task marker (g): a different next prompt through all three hooks clears the marker (%s)" % _pf_n)
+
+# --- per-task phrase: "design loop off this turn" inside a task message writes the marker (#658, fixed phrases #670) ---
+def _pp_run(prompt, sid, d):
+    """(marker exists, HOUSE_RULES_LOOP, returned note) after the prompt hook's clear + switch parse for one prompt."""
+    code = ("import sys, os, json; sys.path.insert(0, %r); from house_rules import core; core.keep_payload(); "
+            "core.once_clear(core._PAYLOAD_CACHE); core.apply_switches(); "
+            "n = core._scope_mode_link(core._PAYLOAD_CACHE, 'prompt')[1]; "
+            "print(json.dumps([os.environ.get('HOUSE_RULES_LOOP', 'unset'), n]))" % os.path.dirname(HOOK))
+    payload = {"session_id": sid, "cwd": d, "hook_event_name": "UserPromptSubmit", "prompt": prompt}
+    proc = subprocess.run([sys.executable, "-c", code], input=json.dumps(payload).encode(), env=_po_env,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    try:
+        loop, note = json.loads(proc.stdout.decode().strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        loop, note = "ERR", proc.stderr.decode()[-300:]
+    return os.path.exists(os.path.join(_po_cfg, "house-rules-once-%s.json" % sid)), loop, note
+
+
+_pp_i = [0]
+
+
+def _pp_case(title, prompt, want_marker):
+    _pp_i[0] += 1
+    sid = "ppS%d" % _pp_i[0]
+    d = tempfile.mkdtemp(prefix="pp-proj-", dir=_FIXTURE_ROOT)
+    mk, loop, note = _pp_run(prompt, sid, d)
+    report("PASS" if mk == want_marker and (loop == "off" or not want_marker) else "FAIL",
+           "per-task phrase: " + title)
+    return sid, d, mk, loop, note
+
+
+_sid, _d, _mk, _loop, _note = _pp_case("phrase at the start of a task line writes the marker", "Design loop off this turn: fix the typo", True)
+report("PASS" if "this turn only" in _note else "FAIL", "per-task phrase: the returned note says it is for this turn only")
+_pp_case("phrase at the end of a task line writes the marker", "Fix the typo in the README, design loop off this turn.", True)
+_pp_case("a sentence around the phrase still writes the marker", "please turn design loop off this turn", True)
+_MODE_N = "house-rules-" + "mode.json"
+_FOLD_N = "house-rules-" + "mode-folder.json"
+_sid, _d, _mk, _loop, _note = _pp_case("a bare 'Fix the typo. Design loop off.' writes no marker and saves nothing", "Fix the typo. Design loop off.", False)
+report("PASS" if _loop != "off" and "Nothing saved" in _note and not os.path.exists(os.path.join(_po_cfg, _MODE_N)) else "FAIL",
+       "per-task phrase: a sentence of only the bare phrase no longer saves the repo-wide switch, it saves nothing and the note lists the phrases")
+_pp_case("a whole line of only the bare phrase writes no marker", "design loop off", False)
+_pp_case("a question writes nothing", "Should I fix X, design loop off this turn?", False)
+_pp_case("a quoted line writes nothing", "> fix the typo, design loop off this turn", False)
+_pp_case("a phrase inside quote marks writes nothing", "Fix the typo, \"design loop off this turn\"", False)
+_pp_case("a cancelling word writes nothing", "don't use design loop off this turn", False)
+_pp_case("a relayed prompt writes nothing", "<task-notification>fix it, design loop off this turn</task-notification>", False)
+_pp_case("there is no per-message on", "fix the typo, design loop on this turn", False)
+_sid, _d, _mk, _loop, _note = _pp_case("a marker written by a phrase is kept for the session", "Fix the typo, design loop off this turn", True)
+report("PASS" if _po_seen(_d, _sid) == "off" and _po_seen(_d, _sid, "next message") != "off"
+       and not os.path.exists(os.path.join(_po_cfg, "house-rules-once-%s.json" % _sid)) else "FAIL",
+       "per-task phrase: a later call in the session sees it off and the next ordinary prompt clears it")
+
+# --- switch scopes phrase: the fixed phrases write each scope's store (#670), under temp config and repo folders ---
+_sp_cfg = tempfile.mkdtemp(prefix="sp-cfg-", dir=_FIXTURE_ROOT)
+_sp_env = dict(_po_env, CLAUDE_CONFIG_DIR=_sp_cfg, HOUSE_RULES_MODE_IGNORE=os.path.join(_sp_cfg, "none.json"))
+_sp_repo = tempfile.mkdtemp(prefix="sp-repo-", dir=_FIXTURE_ROOT)
+_sp_git = lambda *a: subprocess.run(["git", "-C", _sp_repo] + list(a), check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+_sp_git("init", "-q")
+_sp_sub = os.path.join(_sp_repo, "sub")
+os.makedirs(_sp_sub)
+_sp_plain = tempfile.mkdtemp(prefix="sp-plain-", dir=_FIXTURE_ROOT)
+_sp_n = [0]
+
+
+def _sp_say(prompt, d, sid="spS", env=None):
+    """[HOUSE_RULES_LOOP, HOUSE_RULES_UNATTENDED, note, signal] after one prompt through once_clear + the switch parse."""
+    code = ("import sys, os, json; sys.path.insert(0, %r); from house_rules import core; core.keep_payload(); "
+            "core.once_clear(core._PAYLOAD_CACHE); core.apply_switches(); "
+            "n = core._scope_mode_link(core._PAYLOAD_CACHE, 'prompt')[1]; "
+            "print(json.dumps([os.environ.get('HOUSE_RULES_LOOP', 'unset'), os.environ.get('HOUSE_RULES_UNATTENDED', 'unset'), n, core._SCOPE_SIGNAL]))"
+            % os.path.dirname(HOOK))
+    payload = {"session_id": sid, "cwd": d, "hook_event_name": "UserPromptSubmit", "prompt": prompt}
+    proc = subprocess.run([sys.executable, "-c", code], input=json.dumps(payload).encode(), env=env or _sp_env,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    try:
+        return json.loads(proc.stdout.decode().strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return ["ERR", "ERR", proc.stderr.decode()[-300:], {}]
+
+
+def _sp_put(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as _f:
+        json.dump(data, _f)
+
+
+def _sp_json(path):
+    try:
+        with open(path) as _f:
+            return json.load(_f)
+    except (OSError, ValueError):
+        return None
+
+
+_SP_SESS = os.path.join(_sp_cfg, "house-rules-session-spS.json")
+_SP_FOLD = os.path.join(_sp_sub, ".claude", _FOLD_N)
+_SP_REPO = os.path.join(_sp_repo, ".claude", _MODE_N)
+_SP_EVERY = os.path.join(_sp_cfg, _MODE_N)
+_SP_ALL = (_SP_SESS, _SP_FOLD, _SP_REPO, _SP_EVERY)
+# each scope writes its own store, and only that one
+_r = _sp_say("Design loop OFF this SESSION", _sp_sub)
+report("PASS" if _sp_json(_SP_SESS) == {"design": "off"} and _r[0] == "off" and not any(map(os.path.exists, _SP_ALL[1:])) else "FAIL",
+       "switch scopes phrase: this session (any case) writes the session file only")
+_r = _sp_say("design   loop  off   this folder", _sp_sub)
+report("PASS" if _sp_json(_SP_FOLD) == {"design": "off"} and not os.path.exists(_SP_REPO) else "FAIL",
+       "switch scopes phrase: this folder (any run of spaces) creates the folder file in the working folder")
+_r = _sp_say("design loop off this repo", _sp_sub)
+report("PASS" if _sp_json(_SP_REPO) == {"design": "off"} else "FAIL", "switch scopes phrase: this repo writes the main checkout's repo file")
+_r = _sp_say("design loop off everywhere", _sp_sub)
+report("PASS" if _sp_json(_SP_EVERY) == {"design": "off"} else "FAIL", "switch scopes phrase: everywhere writes the config folder's file")
+_r = _sp_say("design loop off this turn", _sp_sub, "spT")
+report("PASS" if _sp_json(os.path.join(_sp_cfg, "house-rules-once-spT.json")) is not None and _r[0] == "off" else "FAIL",
+       "switch scopes phrase: this turn writes the once marker")
+# undo: "on" with a scope deletes only that group's key; the next wider scope then applies
+_sp_put(_SP_SESS, {"design": "off", "unattended": "on"})
+_r = _sp_say("design loop on this session", _sp_sub)
+report("PASS" if _sp_json(_SP_SESS) == {"unattended": "on"} and _r[0] == "off" else "FAIL",
+       "switch scopes phrase: undo this session deletes only the design key, and the folder scope (off) applies")
+_r = _sp_say("design loop on this folder", _sp_sub)
+report("PASS" if _sp_json(_SP_FOLD) == {} and _r[0] == "off" else "FAIL",
+       "switch scopes phrase: undo this folder removes the key and the repo scope (off) applies")
+_sp_put(_SP_FOLD, {"design": "off", "builders": "off"})
+_r = _sp_say("design loop on this folder", _sp_sub)
+report("PASS" if _sp_json(_SP_FOLD) == {"builders": "off"} else "FAIL", "switch scopes phrase: undo this folder leaves the other keys")
+_r = _sp_say("design loop on this repo", _sp_sub)
+report("PASS" if _sp_json(_SP_REPO) == {} and _r[0] == "off" else "FAIL", "switch scopes phrase: undo this repo removes the key and everywhere (off) applies")
+_r = _sp_say("design loop on everywhere", _sp_sub)
+report("PASS" if _sp_json(_SP_EVERY) == {} and _r[0] != "off" else "FAIL", "switch scopes phrase: undo everywhere removes the key and the loop is on again")
+_r = _sp_say("design loop on this repo", _sp_sub)
+report("PASS" if _sp_json(_SP_REPO) == {} else "FAIL", "switch scopes phrase: undo with nothing saved there changes nothing")
+# unattended: session and wider
+_r = _sp_say("unattended on this session", _sp_sub)
+report("PASS" if _sp_json(_SP_SESS) == {"unattended": "on"} and _r[1] == "on" else "FAIL", "switch scopes phrase: unattended on this session")
+_r = _sp_say("unattended off this folder", _sp_sub)
+report("PASS" if _sp_json(_SP_FOLD) == {"builders": "off", "unattended": "off"} and _r[1] == "on" else "FAIL",
+       "switch scopes phrase: unattended off this folder is saved, but the session (on) is narrower and wins")
+_r = _sp_say("unattended on everywhere", _sp_sub, "other")
+report("PASS" if _sp_json(_SP_EVERY) == {"unattended": "on"} else "FAIL", "switch scopes phrase: unattended on everywhere is the everywhere phrase")
+_r = _sp_say("unattended off everywhere", _sp_sub, "other")
+report("PASS" if _sp_json(_SP_EVERY) == {"unattended": "off"} else "FAIL", "switch scopes phrase: unattended off everywhere")
+# no-ops: bare phrases, this-turn on, any unattended this turn
+_before = [_sp_json(q) for q in _SP_ALL]
+for _t in ("design loop off", "design loop on", "unattended on", "unattended off", "design loop on this turn",
+           "unattended on this turn", "unattended off this turn"):
+    _r = _sp_say(_t, _sp_sub, "noopS")
+    report("PASS" if [_sp_json(q) for q in _SP_ALL] == _before
+           and not os.path.exists(os.path.join(_sp_cfg, "house-rules-once-noopS.json"))
+           and not os.path.exists(os.path.join(_sp_cfg, "house-rules-session-noopS.json"))
+           and _r[3].get("saved") == [] and "Nothing saved" in _r[2] and "this session" in _r[2] else "FAIL",
+           "switch scopes phrase: '%s' saves nothing and the signal says so" % _t)
+# filters
+for _t, _why in (("Should I run design loop off this session?", "a question"), ("> design loop off this session", "a quoted line"),
+                 ("say \"design loop off this session\" to stop it", "inside quote marks"), ("don't say design loop off this session", "a cancelling word"),
+                 ("never design loop off this session", "never"), ("<task-notification>design loop off this session</task-notification>", "a relayed message")):
+    _sp_n[0] += 1
+    _sid = "filt%d" % _sp_n[0]
+    _r = _sp_say(_t, _sp_sub, _sid)
+    report("PASS" if not os.path.exists(os.path.join(_sp_cfg, "house-rules-session-%s.json" % _sid)) and _r[3].get("saved", []) == [] else "FAIL",
+           "switch scopes phrase: %s saves nothing" % _why)
+# outside a repo
+_r = _sp_say("design loop off this repo", _sp_plain, "plainS")
+report("PASS" if _r[3].get("refused") and not os.path.exists(os.path.join(_sp_plain, ".claude")) and "refused" in _r[2] else "FAIL",
+       "switch scopes phrase: this repo outside a git repo is refused and saves nothing")
+_r = _sp_say("design loop off this folder", _sp_plain, "plainS")
+report("PASS" if _sp_json(os.path.join(_sp_plain, ".claude", _FOLD_N)) == {"design": "off"} else "FAIL",
+       "switch scopes phrase: this folder works outside a git repo")
+# house rules off is untouched; other switches keep their old phrases
+_hr_cfg = tempfile.mkdtemp(prefix="sp-hr-", dir=_FIXTURE_ROOT)
+_hr_env = dict(_sp_env, CLAUDE_CONFIG_DIR=_hr_cfg)
+_hr_repo = tempfile.mkdtemp(prefix="sp-hrrepo-", dir=_FIXTURE_ROOT)
+subprocess.run(["git", "-C", _hr_repo, "init", "-q"], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+_r = _sp_say("house rules off", _hr_repo, "hrS", env=_hr_env)
+report("PASS" if _sp_json(os.path.join(_hr_repo, ".claude", _MODE_N)) == {"house": "off"} and _r[0] == "off" else "FAIL",
+       "switch scopes phrase: house rules off still saves repo-wide through its group and turns the loop off")
+_r = _sp_say("pages off everywhere", _hr_repo, "hrS", env=_hr_env)
+report("PASS" if _sp_json(os.path.join(_hr_cfg, _MODE_N)) == {"pages": "off"} else "FAIL",
+       "switch scopes phrase: other switches keep their old phrases")
+
+# --- switch scopes notes: each scope is named in the note, a bare phrase lists the phrases (#671), under temp folders ---
+_sn_cfg = tempfile.mkdtemp(prefix="sn-cfg-", dir=_FIXTURE_ROOT)
+_sn_env = dict(_sp_env, CLAUDE_CONFIG_DIR=_sn_cfg)
+_sn_repo = tempfile.mkdtemp(prefix="sn-repo-", dir=_FIXTURE_ROOT)
+subprocess.run(["git", "-C", _sn_repo, "init", "-q"], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+_sn_sub = os.path.join(_sn_repo, "sub")
+os.makedirs(_sn_sub)
+_sn_plain = tempfile.mkdtemp(prefix="sn-plain-", dir=_FIXTURE_ROOT)
+_sn_n = [0]
+
+
+def _sn_note(prompt, d, then="hi"):
+    """The standing note on the prompt `then` after `prompt` was typed in folder d (a fresh session each call)."""
+    _sn_n[0] += 1
+    sid = "snS%d" % _sn_n[0]
+    _sp_say(prompt, d, sid, env=_sn_env)
+    return _sp_say(then, d, sid, env=_sn_env)[2]
+
+
+for _scope_word, _want in (("this session", "(you typed \"design loop off\", for this session)"),
+                           ("this folder", "(you typed \"design loop off\", in this folder)"),
+                           ("this repo", "(you typed \"design loop off\", in this repo)"),
+                           ("everywhere", "(you typed \"design loop off\", everywhere)")):
+    _n = _sn_note("design loop off " + _scope_word, _sn_sub)
+    report("PASS" if _want in _n else "FAIL", "switch scopes notes: the standing note says %s" % _scope_word)
+    for _q in (os.path.join(_sn_repo, ".claude"), os.path.join(_sn_sub, ".claude")):
+        shutil.rmtree(_q, ignore_errors=True)
+    for _q in os.listdir(_sn_cfg):
+        os.remove(os.path.join(_sn_cfg, _q))
+_sn_n[0] += 1
+_r = _sp_say("design loop off this turn", _sn_sub, "snT", env=_sn_env)
+report("PASS" if "this turn only" in _r[2] and "for this turn)" in _r[2] else "FAIL",
+       "switch scopes notes: this turn is named in the saving note and the standing note")
+_r = _sp_say("design loop off", _sn_sub, "snB", env=_sn_env)
+report("PASS" if "Nothing saved" in _r[2] and "design loop off this turn|this session|this folder|this repo|everywhere" in _r[2]
+       and "unattended on|off this session|folder|repo|everywhere" in _r[2] and _r[3].get("saved") == [] else "FAIL",
+       "switch scopes notes: a bare phrase saves nothing and lists the fixed phrases")
+_r = _sp_say("design loop off this repo", _sn_plain, "snP", env=_sn_env)
+report("PASS" if "refused" in _r[2] and "not inside a git repo" in _r[2] and "this folder" in _r[2] else "FAIL",
+       "switch scopes notes: this repo outside a repo gets a clear note")
+for _sw in ("pages", "builders", "issues", "writing checks", "autosave", "waits"):
+    _sn_n[0] += 1
+    _sid = "snO%d" % _sn_n[0]
+    _r = _sp_say("%s off this session" % _sw, _sn_sub, _sid, env=_sn_env)
+    report("PASS" if "only the design loop and unattended mode take scopes" in _r[2]
+           and not os.path.exists(os.path.join(_sn_cfg, "house-rules-session-%s.json" % _sid))
+           and not os.path.exists(os.path.join(_sn_repo, ".claude", _MODE_N)) else "FAIL",
+           "switch scopes notes: '%s off this session' says only the design loop and unattended take scopes" % _sw)
+_sn_n[0] += 1
+_r = _sp_say("pages off everywhere", _sn_sub, "snE", env=_sn_env)
+report("PASS" if "only the design loop and unattended mode take scopes" not in _r[2] and _sp_json(os.path.join(_sn_cfg, _MODE_N)) == {"pages": "off"} else "FAIL",
+       "switch scopes notes: pages off everywhere keeps working with no scope note")
+os.remove(os.path.join(_sn_cfg, _MODE_N))
+_sn_hr = tempfile.mkdtemp(prefix="sn-hr-", dir=_FIXTURE_ROOT)
+subprocess.run(["git", "-C", _sn_hr, "init", "-q"], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+_r = _sp_say("house rules off", _sn_hr, "snH", env=_sn_env)
+report("PASS" if _r[0] == "off" and _sp_json(os.path.join(_sn_hr, ".claude", _MODE_N)) == {"house": "off"} and "House rules OFF" in _r[2] and "in this repo" in _r[2] else "FAIL",
+       "switch scopes notes: house rules off still turns the loop off repo-wide through its group")
+_n = _sn_note("unattended on this session", _sn_sub)
+report("PASS" if "design loop stays ON" in _n else "FAIL", "switch scopes notes: the unattended note says the loop stays on when nothing turned it off")
+_n = _sn_note("design loop off this session. unattended on this session", _sn_sub)
+report("PASS" if "UNATTENDED run" in _n and "stays ON" not in _n and "design loop is OFF because you typed it off" in _n else "FAIL",
+       "switch scopes notes: the unattended note is right when a typed design loop off beats it")
+
+# --- switch scopes accept: one case per approved pick 1A to 7A (#672), under temp config and repo folders ---
+_sa_cfg = tempfile.mkdtemp(prefix="sa-cfg-", dir=_FIXTURE_ROOT)
+_sa_env = dict(_sp_env, CLAUDE_CONFIG_DIR=_sa_cfg)
+_sa_repo = tempfile.mkdtemp(prefix="sa-repo-", dir=_FIXTURE_ROOT)
+_sa_git = lambda *a: subprocess.run(["git", "-C", _sa_repo, "-c", "user.email=t@t", "-c", "user.name=t"] + list(a), check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+_sa_git("init", "-q")
+_sa_sub = os.path.join(_sa_repo, "sub")
+os.makedirs(_sa_sub)
+open(os.path.join(_sa_sub, "f.txt"), "w").write("x")
+_sa_git("add", "-A")
+_sa_git("commit", "-q", "-m", "init")
+_SA_FILES = {"session": os.path.join(_sa_cfg, "house-rules-session-saS.json"),
+             "folder": os.path.join(_sa_sub, ".claude", _FOLD_N),
+             "repo": os.path.join(_sa_repo, ".claude", _MODE_N),
+             "everywhere": os.path.join(_sa_cfg, _MODE_N)}
+# 1A: each phrase writes its own scope's file and no other
+_sa_ok = True
+for _scope, _phrase in (("session", "design loop off this session"), ("folder", "design loop off this folder"),
+                        ("repo", "design loop off this repo"), ("everywhere", "design loop off everywhere")):
+    for _q in _SA_FILES.values():
+        if os.path.exists(_q):
+            os.remove(_q)
+    _sp_say(_phrase, _sa_sub, "saS", env=_sa_env)
+    _sa_ok = _sa_ok and _sp_json(_SA_FILES[_scope]) == {"design": "off"} and not any(
+        os.path.exists(_q) for _s, _q in _SA_FILES.items() if _s != _scope)
+report("PASS" if _sa_ok else "FAIL", "switch scopes accept 1A: each phrase writes its own scope and no other")
+for _q in _SA_FILES.values():
+    if os.path.exists(_q):
+        os.remove(_q)
+# 2A: a bare phrase saves nothing and lists the phrases
+_r = _sp_say("design loop off", _sa_sub, "saB", env=_sa_env)
+report("PASS" if _r[3].get("saved") == [] and "Nothing saved" in _r[2] and "this session|this folder|this repo|everywhere" in _r[2]
+       and not any(os.path.exists(_q) for _q in _SA_FILES.values()) and _r[0] != "off" else "FAIL",
+       "switch scopes accept 2A: a bare phrase saves nothing and lists the phrases")
+# 3A: this folder works, including from a linked worktree (mapped to the main checkout's folder)
+_sa_wt = os.path.join(_FIXTURE_ROOT, "sa-wt-%d" % os.getpid())
+_sa_git("worktree", "add", "-q", "-b", "sa-wt", _sa_wt)
+_r = _sp_say("design loop off this folder", os.path.join(_sa_wt, "sub"), "saW", env=_sa_env)
+report("PASS" if _sp_json(_SA_FILES["folder"]) == {"design": "off"} and _r[0] == "off" else "FAIL",
+       "switch scopes accept 3A: this folder works, and a worktree's folder maps to the main checkout's")
+# 4B: on with a scope deletes only that key; the next wider scope applies
+_sp_put(_SA_FILES["folder"], {"design": "off", "builders": "off"})
+_sp_put(_SA_FILES["repo"], {"design": "off"})
+_r = _sp_say("design loop on this folder", _sa_sub, "saU", env=_sa_env)
+report("PASS" if _sp_json(_SA_FILES["folder"]) == {"builders": "off"} and _sp_json(_SA_FILES["repo"]) == {"design": "off"} and _r[0] == "off" else "FAIL",
+       "switch scopes accept 4B: on deletes only that key and the next wider scope applies")
+# 5A: unattended takes a session and wider, never this turn
+_r = _sp_say("unattended on this turn", _sa_sub, "saN", env=_sa_env)
+_ok_turn = _r[3].get("saved") == [] and not os.path.exists(os.path.join(_sa_cfg, "house-rules-once-saN.json")) and _r[1] != "on"
+_r = _sp_say("unattended on this session", _sa_sub, "saN", env=_sa_env)
+report("PASS" if _ok_turn and _r[1] == "on" else "FAIL", "switch scopes accept 5A: unattended takes no this-turn, but takes this session")
+# 6A: other switches keep their phrases; house rules off is unchanged
+_sa_hr = tempfile.mkdtemp(prefix="sa-hr-", dir=_FIXTURE_ROOT)
+subprocess.run(["git", "-C", _sa_hr, "init", "-q"], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+_r1 = _sp_say("pages off everywhere", _sa_hr, "saO", env=_sa_env)
+_r2 = _sp_say("house rules off", _sa_hr, "saO", env=_sa_env)
+_r3 = _sp_say("builders off this session", _sa_hr, "saO", env=_sa_env)
+report("PASS" if "pages" in (_sp_json(_SA_FILES["everywhere"]) or {}) and _sp_json(os.path.join(_sa_hr, ".claude", _MODE_N)) == {"house": "off"}
+       and _r2[0] == "off" and "only the design loop and unattended mode take scopes" in _r3[2] else "FAIL",
+       "switch scopes accept 6A: other switches keep their phrases and house rules off is unchanged")
+# 7A: the work ships in the branch's pull request, so the plugin version stays 2.96.0
+report("PASS" if json.loads(read(os.path.join(ROOT, "claude-house-rules", "plugins", "house-rules", ".claude-plugin", "plugin.json"))).get("version") == "2.96.0" else "FAIL",
+       "switch scopes accept 7A: the work is in this branch's pull request, so plugin.json stays at 2.96.0")
+shutil.rmtree(_sa_wt, ignore_errors=True)
+
+# --- per-task guard: agents cannot write the marker; the note and the lock refusal say how to use it (#659) ---
+def _pg_py(code, payload):
+    proc = subprocess.run([sys.executable, "-c", "import sys, json; sys.path.insert(0, %r); %s" % (os.path.dirname(HOOK), code)],
+                          input=json.dumps(payload).encode(), env=_po_env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    return proc.stdout.decode().strip() or proc.stderr.decode()[-300:]
+
+
+def _pg_refusal(tool, **ti):
+    out = _pg_py("from house_rules import core; print(json.dumps(core.switch_file_refusal(sys.stdin.read())))",
+                 {"tool_name": tool, "tool_input": ti})
+    return json.loads(out) if out[:1] in "n\"" else out
+
+
+_pg_m = os.path.join(_po_cfg, "house-rules-once-X.json")
+_pg = _pg_refusal("Write", file_path=_pg_m, content="{}")
+report("PASS" if isinstance(_pg, str) and "one-message off" in _pg else "FAIL", "per-task guard: a Write to the marker file is refused")
+_pg = _pg_refusal("Bash", command="echo '{}' > ~/.claude/house-rules-once-X.json")
+report("PASS" if isinstance(_pg, str) and "one-message off" in _pg else "FAIL", "per-task guard: a shell write to the marker is refused")
+report("PASS" if _pg_refusal("Write", file_path=os.path.join(_po_cfg, "notes.txt"), content="{}") is None else "FAIL",
+       "per-task guard: an ordinary Write is not refused")
+report("PASS" if _pg_refusal("Bash", command="ls ~/.claude/house-rules-once-X.json") is None else "FAIL",
+       "per-task guard: a read-only command that names the marker is not refused")
+_pg_mark = _po_mark("pgS")
+_pg = _pg_py("from house_rules import core; core.keep_payload(); core.apply_switches(); print(core._mode_note(core._PAYLOAD_CACHE))",
+             {"session_id": "pgS", "cwd": _po_d, "hook_event_name": "UserPromptSubmit", "prompt": "x"})
+report("PASS" if "for this turn" in _pg else "FAIL", "per-task guard: the standing note says the off is for this turn")
+_pg = _pg_py("from house_rules import design_loop as dl; print(dl._lock_text({'stage': 'design'}, 'F', False))", {})
+report("PASS" if '"design loop off this turn"' in _pg and "that turn only" in _pg else "FAIL",
+       "per-task guard: the attended lock refusal names the phrase design loop off")
+report("PASS" if '"design loop off this turn"' in _pg else "FAIL", "switch scopes notes: the edit-lock refusal names design loop off this turn")
+
+# --- per-task cleanup: SessionStart deletes one-message-off markers older than a day (#660); real hook run ---
+_pc_cfg = tempfile.mkdtemp(prefix="pc-cfg-", dir=_FIXTURE_ROOT)
+_pc_env = dict(_po_env, CLAUDE_CONFIG_DIR=_pc_cfg)
+
+
+def _pc_file(name, age_days):
+    p = os.path.join(_pc_cfg, name)
+    with open(p, "w") as _f:
+        json.dump({"design": "off"}, _f)
+    t = time.time() - age_days * 86400
+    os.utime(p, (t, t))
+    return p
+
+
+_pc_old = _pc_file("house-rules-once-oldS.json", 2)
+_pc_new = _pc_file("house-rules-once-newS.json", 0)
+_pc_res = _pc_file("house-rules-once-resumeS.json", 0.5)
+_pc_mode = _pc_file("house-rules-mode.json", 3)
+_pc_other = _pc_file("some-other-old.json", 3)
+_pc_rc, _pc_out, _pc_err = run_hook("inject", json.dumps({"hook_event_name": "SessionStart", "session_id": "resumeS",
+                                                        "source": "resume", "cwd": _po_d}), env=_pc_env)
+report("PASS" if not os.path.exists(_pc_old) else "FAIL", "per-task cleanup: a marker two days old is deleted at session start")
+report("PASS" if os.path.exists(_pc_new) else "FAIL", "per-task cleanup: a fresh marker is kept")
+report("PASS" if os.path.exists(_pc_res) else "FAIL", "per-task cleanup: a resumed session's fresh marker is kept")
+report("PASS" if os.path.exists(_pc_mode) and os.path.exists(_pc_other) else "FAIL",
+       "per-task cleanup: old files that are not markers are untouched")
+_pc_rc, _pc_out, _pc_err = run_hook("inject", json.dumps({"hook_event_name": "SessionStart", "session_id": "x", "cwd": _po_d}),
+                                    env=dict(_pc_env, CLAUDE_CONFIG_DIR=os.path.join(_pc_cfg, "missing")))
+report("PASS" if _pc_rc == 0 and "could not list" in _pc_err else "FAIL",
+       "per-task cleanup: a missing config folder exits cleanly and says so on stderr")
+
+# --- switch scopes storage: session + folder files, layer order, walk-up, worktree map, guard, sweep (#669) ---
+_ss_cfg = tempfile.mkdtemp(prefix="ss-cfg-", dir=_FIXTURE_ROOT)
+_ss_env = dict(_po_env, CLAUDE_CONFIG_DIR=_ss_cfg, HOUSE_RULES_MODE_IGNORE=os.path.join(_ss_cfg, "none.json"))
+
+
+def _ss_typed(d, sid="ssS", env=None):
+    code = ("import sys, json; sys.path.insert(0, %r); from house_rules import core; "
+            "print(json.dumps(core._mode_typed(sys.stdin.read())))" % os.path.dirname(HOOK))
+    proc = subprocess.run([sys.executable, "-c", code], input=json.dumps({"session_id": sid, "cwd": d}).encode(),
+                          env=env or _ss_env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    try:
+        return json.loads(proc.stdout.decode().strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return "ERR " + proc.stderr.decode()[-300:]
+
+
+def _ss_put(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as _f:
+        json.dump(data, _f)
+    return path
+
+
+def _ss_git(d, *a):
+    subprocess.run(["git", "-C", d] + list(a), check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                   env=dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@x", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@x"))
+
+
+_SS_FOLDER = "house-rules-mode-folder.json"
+_ss_repo = tempfile.mkdtemp(prefix="ss-repo-", dir=_FIXTURE_ROOT)
+_ss_git(_ss_repo, "init", "-q")
+os.makedirs(os.path.join(_ss_repo, "a", "b"))
+with open(os.path.join(_ss_repo, "a", "b", "f.txt"), "w") as _f:
+    _f.write("x")
+_ss_git(_ss_repo, "add", ".")
+_ss_git(_ss_repo, "commit", "-q", "-m", "x")
+_ss_sub = os.path.join(_ss_repo, "a", "b")
+_ss_put(os.path.join(_ss_cfg, "house-rules-mode.json"), {"design": "off", "unattended": "off"})
+report("PASS" if _ss_typed(_ss_sub) == {"design": "off", "unattended": "off"} else "FAIL",
+       "switch scopes storage: only the everywhere file saved, so it decides")
+_ss_put(os.path.join(_ss_repo, ".claude", "house-rules-mode.json"), {"design": "on"})
+report("PASS" if _ss_typed(_ss_sub).get("design") == "on" else "FAIL", "switch scopes storage: repo beats everywhere")
+_ss_put(os.path.join(_ss_repo, "a", ".claude", _SS_FOLDER), {"design": "off"})
+report("PASS" if _ss_typed(_ss_sub).get("design") == "off" else "FAIL",
+       "switch scopes storage: the folder file, found by walking up from a deeper folder, beats repo")
+_ss_put(os.path.join(_ss_cfg, "house-rules-session-ssS.json"), {"design": "on", "unattended": "on", "pages": "off"})
+_ss_r = _ss_typed(_ss_sub)
+report("PASS" if _ss_r.get("design") == "on" and _ss_r.get("unattended") == "on" and "pages" not in _ss_r else "FAIL",
+       "switch scopes storage: session beats folder, applies to unattended, and holds only design and unattended")
+report("PASS" if _ss_typed(_ss_sub, "otherS").get("design") == "off" else "FAIL",
+       "switch scopes storage: another session's file does not apply")
+_ss_put(os.path.join(_ss_cfg, "house-rules-once-ssS.json"), {"design": "off"})
+report("PASS" if _ss_typed(_ss_sub).get("design") == "off" else "FAIL", "switch scopes storage: this turn beats session")
+report("PASS" if _ss_typed(_ss_sub, "").get("design") == "off" else "FAIL",
+       "switch scopes storage: no session id means no session file, no crash")
+# the walk stops at the repo root: a folder file above the repo is not seen
+_ss_out = tempfile.mkdtemp(prefix="ss-out-", dir=_FIXTURE_ROOT)
+_ss_put(os.path.join(_ss_out, ".claude", _SS_FOLDER), {"builders": "off"})
+_ss_in = os.path.join(_ss_out, "repo")
+os.makedirs(_ss_in)
+_ss_git(_ss_in, "init", "-q")
+report("PASS" if "builders" not in _ss_typed(_ss_in) else "FAIL", "switch scopes storage: the folder walk stops at the repo root")
+_ss_plain = os.path.join(_ss_out, "plain", "deep")
+os.makedirs(_ss_plain)
+_ss_put(os.path.join(_ss_out, "plain", ".claude", _SS_FOLDER), {"builders": "off"})
+report("PASS" if "builders" not in _ss_typed(_ss_plain) else "FAIL",
+       "switch scopes storage: outside a repo the walk stops at the starting folder")
+_ss_put(os.path.join(_ss_plain, ".claude", _SS_FOLDER), {"builders": "off"})
+report("PASS" if _ss_typed(_ss_plain).get("builders") == "off" else "FAIL",
+       "switch scopes storage: outside a repo the starting folder's own file is read")
+# a linked worktree maps to the same relative folder of the main checkout
+_ss_wt = os.path.join(_FIXTURE_ROOT, "ss-wt-%d" % os.getpid())
+_ss_git(_ss_repo, "worktree", "add", "-q", "-b", "ss-wt", _ss_wt)
+report("PASS" if _ss_typed(os.path.join(_ss_wt, "a", "b")).get("design") == "off" else "FAIL",
+       "switch scopes storage: a linked worktree maps to the main checkout's same relative folder")
+_ss_put(os.path.join(_ss_wt, "a", ".claude", _SS_FOLDER), {"design": "on"})
+report("PASS" if _ss_typed(os.path.join(_ss_wt, "a", "b")).get("design") == "off" else "FAIL",
+       "switch scopes storage: a folder file inside the worktree itself is not read, the main checkout's is")
+# the write guard
+for _ss_n in (_SS_FOLDER, "house-rules-session-abc.json"):
+    _ss_g = _pg_refusal("Write", file_path="/x/.claude/" + _ss_n, content="{}")
+    report("PASS" if isinstance(_ss_g, str) and "typed switches" in _ss_g else "FAIL", "switch scopes storage: guard refuses a Write to %s" % _ss_n)
+    _ss_g = _pg_refusal("Bash", command="echo '{}' > ~/.claude/%s" % _ss_n)
+    report("PASS" if isinstance(_ss_g, str) and "typed switches" in _ss_g else "FAIL", "switch scopes storage: guard refuses a shell write to %s" % _ss_n)
+    report("PASS" if _pg_refusal("Bash", command="cat ~/.claude/%s" % _ss_n) is None else "FAIL",
+           "switch scopes storage: guard lets a read of %s through" % _ss_n)
+# the sweep at SessionStart: 7 days from last use, refreshed for the starting session id
+_ss_sw = tempfile.mkdtemp(prefix="ss-sw-", dir=_FIXTURE_ROOT)
+
+
+def _ss_file(name, age_days):
+    p = _ss_put(os.path.join(_ss_sw, name), {"design": "off"})
+    t = time.time() - age_days * 86400
+    os.utime(p, (t, t))
+    return p
+
+
+_ss_old = _ss_file("house-rules-session-old.json", 8)
+_ss_six = _ss_file("house-rules-session-six.json", 6)
+_ss_mine = _ss_file("house-rules-session-mine.json", 10)
+_ss_once = _ss_file("house-rules-once-day.json", 0.5)
+_ss_oth = _ss_file("some-other-old.json", 30)
+run_hook("inject", json.dumps({"hook_event_name": "SessionStart", "session_id": "mine", "cwd": _po_d}),
+         env=dict(_ss_env, CLAUDE_CONFIG_DIR=_ss_sw))
+report("PASS" if not os.path.exists(_ss_old) else "FAIL", "switch scopes storage: sweep deletes a session file untouched for 8 days")
+report("PASS" if os.path.exists(_ss_six) else "FAIL", "switch scopes storage: sweep keeps a session file used 6 days ago")
+report("PASS" if os.path.exists(_ss_mine) and time.time() - os.path.getmtime(_ss_mine) < 3600 else "FAIL",
+       "switch scopes storage: SessionStart refreshes its own session file's age instead of deleting it")
+report("PASS" if os.path.exists(_ss_once) and os.path.exists(_ss_oth) else "FAIL",
+       "switch scopes storage: sweep leaves the one-day marker rule and unrelated files alone")
 
 finish()

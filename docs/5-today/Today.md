@@ -1,10 +1,38 @@
 # Today — 2026-11-30
 
+2026-12-02: switch scopes is in QA (issues #668 to #672 `needs review`, acceptance round 1 passed, QA page built and published as a private artifact). At aj's request the description of pull request 663 now covers switch scopes too (`Refs #668` to `Refs #672`, what changed, checks, the deviation D1, what is not verified). My first edit blanked the old description; it was restored from the earlier text. Waiting on aj's "QA passed: switch scopes" or "QA failed: switch scopes".
+
+2026-12-02: switch scopes is built: steps #669 to #672 each built by one helper and checked (22 storage, 32 phrase, 18 notes, 3 docs and 7 acceptance cases; full verify 1817 checks passed on the docs tree). One deviation from the design (D1: `unattended on <scope>` saves on rather than deleting the key). Next: the finish checks, a QA page, and swapping the issues to `needs review`.
+
+2026-12-02: switch scopes, Plan stage done: build plan page (published as a private artifact), parent #668, steps #669 to #672, Decisions entry. Waiting on aj's "Build plan approved: switch scopes"; no code until then.
+
+2026-12-02: aj approved "switch scopes" (1A 2A 3A 4B 5A 6A 7A). The systems doc `docs/4-systems/switch-scopes.md` holds the approved design; the build plan, issues and build are handed to a new session on this branch (the start-here section of the handoff note lists what is owed).
+
+2026-12-02: the scopes proposal (one phrase per scope for the design loop, plus unattended mode) was reviewed and rewritten (`docs/plans/2026-12-02-switch-scopes-v2.html`, seven picks, published as an artifact). Nothing is built; waiting on aj's "Design approved: switch scopes" with picks.
+
+2026-12-02: aj asked for a different phrase per scope for "design loop off" (this turn, this session, this folder, this repo). A proposal page with five picks is written (`docs/plans/2026-12-02-switch-scopes.html`) and is with a reviewer; nothing is built. Pull request 663 (per-task off) is in QA and CI passed.
+
+2026-12-02: per-task design loop off is in QA (pull request 663, issues #656 to #661 `needs review`). CI had not run on it because it conflicted with `main`. `main` is merged into the branch (stage file and version 2.96.0 kept, autosave changelog lines re-added) and the full suite passes on the merged tree (1735 checks); next the push, then the CI result.
+
 Autosave cloud-only is built (#652 to #655, plugin 2.95.1): on by default only in cloud sessions, mid-turn saves wait 5 minutes after a commit. Delegation 218, core 281, docs 176, safe_git 313, writing 24 and design_loop 562 checks pass; make_page did not finish in 60 s. Acceptance passed 6 of 6 (stamped); a reviewer-found no-commit-repo error is fixed. Issues #652 to #655 say `needs review`; the QA page is `docs/plans/qa.html`. Waiting on aj's QA.
 
 Autosave design is approved (1A, 2A); issues #652 to #655 and the build plan page are written. Waiting on "Build plan approved: autosave cloud only" before any code.
 
 Autosave change is proposed, not built: a page in `docs/plans/2026-11-30-autosave-cloud-only/` suggests autosave on only in cloud sessions and no save within 5 minutes of a commit. Waiting on aj's approval and two choices.
+
+2026-12-02: per-task design loop off is in QA: the QA page is built and published, issues #656 to #661 say `needs review`, and pull request 663 is open. Waiting on aj's "QA passed" or "QA failed".
+
+2026-12-02: per-task design loop off: acceptance round 2 passed and is stamped; the QA page content is written (`docs/plans/2026-12-01-per-task-design-loop-qa.page.json`); the step checks are being re-run on the final tree before the page is built, the issues are set to `needs review` and the pull request is opened.
+
+2026-12-01: per-task design loop off, build stage: step 1 (#657, the one-message marker) passes its check (848 checks in core and design_loop). A bug found on review is fixed: the clear now fires only on a real prompt event, not on a helper's task prompt. Next: step 2 (#658, reading the phrase).
+
+2026-11-30: per-task design loop off, step 1 (#657) built: marker file read as a switch layer, cleared by aj's next own prompt; 4 `per-task marker` cases pass; the design_loop part did not finish inside the 60 s limit (CI runs it). Step 2, the phrase reader (#658), is next.
+
+2026-11-30: per-task design loop off: aj approved the design (1A 2A 3A). Plan stage: issues #656 to #661, systems doc `docs/4-systems/per-task-design-loop.md`, build plan page `docs/plans/2026-11-30-per-task-design-loop-plan.html` (published as an artifact). The reviewer's 13 findings are applied (plan page, systems doc, issues #657 to #661) and the plan is republished; aj's "Build plan approved: per-task design loop off" starts the build.
+
+2026-11-30: pages unreadable in the desktop app: the rule now tells cloud sessions to publish each page as a private artifact (aj's 2026-10-19 round 5 answer 1C, never applied). The per-task design loop page is published as the first one. After aj's "skip design", the `make_page.py` build line also says to publish an artifact (commit 7637918). The first full `verify.py` run passed 313 checks; a second run after the `make_page.py` edit was still going.
+
+2026-11-30: per-task design loop off is a proposal page only (`docs/plans/2026-11-30-per-task-design-loop.html`); no code changed. Waiting on aj's three picks (how long "off" lasts, the fate of the repo-wide line, where the phrase goes) and a review round.
 
 Quiet unattended mode on a real project: your Canada party repo (`Ajw2003/AjsCanadaPrty`, a Unity sword-fighting game with a phone-controller web app) is attached and cloned at `/home/user/ajscanadaprty`. A throwaway copy of its `controller/` folder, with no remote and no `gh`, is running a full unattended trial in `/home/user/canada-trial` (a throw-power meter); a scheduled check reads it back. Nothing was pushed to your repo.
 

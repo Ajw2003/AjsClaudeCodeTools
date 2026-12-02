@@ -7,6 +7,27 @@ pointer, when a later entry replaces it.
 
 ---
 
+## 2026-12-02 - Design approved: switch scopes (reverses message-only over a session form)
+
+**Context.** aj asked for one distinct phrase per span for turning the design loop off: this turn, this session, this folder, this repo, everywhere. Until now only three spans existed (this message, the repo-wide switch, everywhere); folder and repo were the same place and there was no session span. Proposal page: `docs/plans/2026-12-02-switch-scopes-v2.html`.
+**Decision.** aj approved "Design approved: switch scopes 1A 2A 3A 4B 5A 6A 7A". The span is the last words of a fixed phrase (1A); a bare "design loop off" changes nothing and the note lists the phrases (2A); "this folder" is a real span and "everywhere" stays (3A); "on" with a span deletes that span's saved value so the next wider span applies again (4B); unattended mode takes session and wider, no this-turn (5A); pages, builders, issues, writing checks, autosave and waits keep today's phrases and a span word after one gets a note (6A); built on this branch in pull request 663 with plugin 2.96.0 and no new bump (7A). Design: `docs/4-systems/switch-scopes.md`.
+**Reverses.** The 2026-11-30 choice of a message-only off over a session form (pick 1A of "per-task design loop off"). A session span now exists as a typed phrase, `design loop off this session`, kept in a session file. The 2026-11-30 position rules (phrase at the start or end of a line) are retired: a fixed phrase has no shape to guess. Pointer left in `docs/4-systems/per-task-design-loop.md`.
+**Assumption (logged for the build).** The existing form `unattended on everywhere` becomes the new `everywhere` phrase; the old bare `unattended on` (repo-wide) retires like the bare design-loop form.
+**Status.** Plan stage 2026-12-02. Nothing built until aj sends "Build plan approved: switch scopes".
+
+## 2026-11-30 - Build plan approved: per-task design loop off
+
+**Context.** aj approved the design as "Design approved: per-task design loop off 1A 2A 3A" and then "Build plan approved: per-task design loop off". Plan page: `docs/plans/2026-11-30-per-task-design-loop-plan.html`; systems doc: `docs/4-systems/per-task-design-loop.md`; issues #656 (parent) and #657 to #661 (steps).
+**Decision.** Build the five steps in order, one helper per issue, one at a time: marker (#657), phrase reader (#658), guard and notes (#659), cleanup (#660), docs and version (#661). Steps 1 to 4 all edit `core.py`, so they run one after another in the main checkout, not in separate worktrees (logged deviation from the worktree rule: a worktree per step would split the step bookkeeping, which fingerprints one tree). The send-check fix (a published artifact counts as sent) was offered as an extra step; aj's approval line did not say "yes, add it", so it is not built and stays an open offer.
+**Status.** Build stage started 2026-11-30.
+
+## 2026-11-30 - Cloud pages are published as artifacts, not only sent as files
+
+**Context.** aj reported that pages sent with the file-send tool cannot be read in the desktop app and must be downloaded, while the mobile app shows them fine. The same symptom was logged on 2026-10-19 ("tapping a page's HTML file in the Claude app shows its raw code").
+**Decision.** Applying aj's standing answer "Grilling round 5 answers 1C" (2026-10-19), which had never reached the rule text: in a cloud session every page is published as a private artifact with `publish_files` and the reply links it; the file stays under `docs/plans/`. Local sessions keep the file-send tool. Rule text: `rules/show-dont-tell.md` and `rules/detail/show-dont-tell.md`. The first page published this way: the per-task design loop proposal.
+**Also changed (aj typed "skip design", 2026-11-30):** the line `make_page.py build` prints now tells cloud sessions to publish an artifact. **Not changed:** the end-of-turn send reminder text in `house_rules/design_loop.py:3114`, which still says "file-send tool" (the check itself already counts a published artifact as sent).
+**Status.** Rule text live; not yet confirmed by aj that the artifact link opens in the desktop app.
+
 ## 2026-11-24 - Speed first: hook speed and easy test wins before code quality
 
 **Decision.** aj approved "Design approved: speed first 1A 2A 3A 4*" on `docs/plans/speed-first-proposal.html`: all five hook-speed steps, label reads run at the same time (GitHub still read every call), the reply judge left alone for now and timed, and, in aj's own answer, the test suite sped up now where easy wins are feasible with the rest left for the code-quality phase.

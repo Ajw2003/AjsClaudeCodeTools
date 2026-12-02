@@ -1,0 +1,207 @@
+command: python3 docs/qa/switch-scopes/drive.py C3
+exit code: 1
+--- stdout ---
+drive.py C3; hook /home/user/AjsClaudeCodeTools/claude-house-rules/plugins/house-rules/scripts/hook.py; temp base /tmp/qa-switch-scopes-bzdmgs88
+--- hook scope | {"session_id": "C3n0", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "prompt": "design loop off"}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it.\n\nHouse rules: Nothing saved for design loop : it needs a scope (this turn only works for design loop off). The phrases are: design loop off this turn|this session|this folder|this repo|everywhere; design loop on this session|folder|repo|everywhere; unattended on|off this session|folder|repo|everywhere. Issues OFF (HOUSE_RULES_ISSUES=off in settings.json): no issue-before-code gate. Autosave OFF (HOUSE_RULES_AUTOSAVE=off in settings.json): no autosave or handoff. Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders."}}
+stderr: (empty)
+CHECK PASS: bare off: writes nothing (no change)
+--- hook pretool | {"session_id": "C3n0", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/qa-switch-scopes-bzdmgs88/repo3/src/a.py", "old_string": "x", "new_string": "y"}}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Plan stage of \"demo\". They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off this turn\" to your task message; it is off for that turn only."}}
+stderr: (empty)
+=> Edit REFUSED
+CHECK PASS: bare off: edit still refused
+CHECK FAIL: bare off: the note lists the phrases
+--- hook scope | {"session_id": "C3n1", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "prompt": "design loop on"}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it.\n\nHouse rules: Nothing saved for design loop : it needs a scope (this turn only works for design loop off). The phrases are: design loop off this turn|this session|this folder|this repo|everywhere; design loop on this session|folder|repo|everywhere; unattended on|off this session|folder|repo|everywhere. Issues OFF (HOUSE_RULES_ISSUES=off in settings.json): no issue-before-code gate. Autosave OFF (HOUSE_RULES_AUTOSAVE=off in settings.json): no autosave or handoff. Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders."}}
+stderr: (empty)
+CHECK PASS: bare on: writes nothing (no change)
+--- hook pretool | {"session_id": "C3n1", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/qa-switch-scopes-bzdmgs88/repo3/src/a.py", "old_string": "x", "new_string": "y"}}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Plan stage of \"demo\". They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off this turn\" to your task message; it is off for that turn only."}}
+stderr: (empty)
+=> Edit REFUSED
+CHECK PASS: bare on: edit still refused
+CHECK FAIL: bare on: the note lists the phrases
+--- hook scope | {"session_id": "C3n2", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "prompt": "design loop on this turn"}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it.\n\nHouse rules: Nothing saved for design loop on: it needs a scope (this turn only works for design loop off). The phrases are: design loop off this turn|this session|this folder|this repo|everywhere; design loop on this session|folder|repo|everywhere; unattended on|off this session|folder|repo|everywhere. Issues OFF (HOUSE_RULES_ISSUES=off in settings.json): no issue-before-code gate. Autosave OFF (HOUSE_RULES_AUTOSAVE=off in settings.json): no autosave or handoff. Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders."}}
+stderr: (empty)
+CHECK PASS: on this turn: writes nothing (no change)
+--- hook pretool | {"session_id": "C3n2", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/qa-switch-scopes-bzdmgs88/repo3/src/a.py", "old_string": "x", "new_string": "y"}}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Plan stage of \"demo\". They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off this turn\" to your task message; it is off for that turn only."}}
+stderr: (empty)
+=> Edit REFUSED
+CHECK PASS: on this turn: edit still refused
+CHECK FAIL: on this turn: the note lists the phrases
+--- hook scope | {"session_id": "C3n3", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "prompt": "unattended on this turn"}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it.\n\nHouse rules: Nothing saved for unattended on: it needs a scope (this turn only works for design loop off). The phrases are: design loop off this turn|this session|this folder|this repo|everywhere; design loop on this session|folder|repo|everywhere; unattended on|off this session|folder|repo|everywhere. Issues OFF (HOUSE_RULES_ISSUES=off in settings.json): no issue-before-code gate. Autosave OFF (HOUSE_RULES_AUTOSAVE=off in settings.json): no autosave or handoff. Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders."}}
+stderr: (empty)
+CHECK PASS: unattended this turn: writes nothing (no change)
+--- hook pretool | {"session_id": "C3n3", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/qa-switch-scopes-bzdmgs88/repo3/src/a.py", "old_string": "x", "new_string": "y"}}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Plan stage of \"demo\". They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off this turn\" to your task message; it is off for that turn only."}}
+stderr: (empty)
+=> Edit REFUSED
+CHECK PASS: unattended this turn: edit still refused
+CHECK FAIL: unattended this turn: the note lists the phrases
+--- hook scope | {"session_id": "C3n4", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "prompt": "unattended on"}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it.\n\nHouse rules: Nothing saved for unattended : it needs a scope (this turn only works for design loop off). The phrases are: design loop off this turn|this session|this folder|this repo|everywhere; design loop on this session|folder|repo|everywhere; unattended on|off this session|folder|repo|everywhere. Issues OFF (HOUSE_RULES_ISSUES=off in settings.json): no issue-before-code gate. Autosave OFF (HOUSE_RULES_AUTOSAVE=off in settings.json): no autosave or handoff. Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders."}}
+stderr: (empty)
+CHECK PASS: bare unattended: writes nothing (no change)
+--- hook pretool | {"session_id": "C3n4", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/qa-switch-scopes-bzdmgs88/repo3/src/a.py", "old_string": "x", "new_string": "y"}}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Plan stage of \"demo\". They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off this turn\" to your task message; it is off for that turn only."}}
+stderr: (empty)
+=> Edit REFUSED
+CHECK PASS: bare unattended: edit still refused
+CHECK FAIL: bare unattended: the note lists the phrases
+--- hook scope | {"session_id": "C3n5", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "prompt": "Should I say design loop off this session?"}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it.\n\nIssues OFF (HOUSE_RULES_ISSUES=off in settings.json): no issue-before-code gate. Autosave OFF (HOUSE_RULES_AUTOSAVE=off in settings.json): no autosave or handoff. Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders."}}
+stderr: (empty)
+CHECK PASS: question: writes nothing (no change)
+--- hook pretool | {"session_id": "C3n5", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/qa-switch-scopes-bzdmgs88/repo3/src/a.py", "old_string": "x", "new_string": "y"}}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Plan stage of \"demo\". They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off this turn\" to your task message; it is off for that turn only."}}
+stderr: (empty)
+=> Edit REFUSED
+CHECK PASS: question: edit still refused
+--- hook scope | {"session_id": "C3n6", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "prompt": "> design loop off this session"}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it.\n\nIssues OFF (HOUSE_RULES_ISSUES=off in settings.json): no issue-before-code gate. Autosave OFF (HOUSE_RULES_AUTOSAVE=off in settings.json): no autosave or handoff. Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders."}}
+stderr: (empty)
+CHECK PASS: quoted line: writes nothing (no change)
+--- hook pretool | {"session_id": "C3n6", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/qa-switch-scopes-bzdmgs88/repo3/src/a.py", "old_string": "x", "new_string": "y"}}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Plan stage of \"demo\". They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off this turn\" to your task message; it is off for that turn only."}}
+stderr: (empty)
+=> Edit REFUSED
+CHECK PASS: quoted line: edit still refused
+--- hook scope | {"session_id": "C3n7", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "prompt": "type \"design loop off this session\" to stop it"}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it.\n\nIssues OFF (HOUSE_RULES_ISSUES=off in settings.json): no issue-before-code gate. Autosave OFF (HOUSE_RULES_AUTOSAVE=off in settings.json): no autosave or handoff. Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders."}}
+stderr: (empty)
+CHECK PASS: inside quote marks: writes nothing (no change)
+--- hook pretool | {"session_id": "C3n7", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/qa-switch-scopes-bzdmgs88/repo3/src/a.py", "old_string": "x", "new_string": "y"}}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Plan stage of \"demo\". They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off this turn\" to your task message; it is off for that turn only."}}
+stderr: (empty)
+=> Edit REFUSED
+CHECK PASS: inside quote marks: edit still refused
+--- hook scope | {"session_id": "C3n8", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "prompt": "<task-notification>design loop off this session</task-notification>"}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it.\n\nDesign loop: this message is a helper's report or a notification, not aj, so it moved nothing.\n\nIssues OFF (HOUSE_RULES_ISSUES=off in settings.json): no issue-before-code gate. Autosave OFF (HOUSE_RULES_AUTOSAVE=off in settings.json): no autosave or handoff. Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders."}}
+stderr: (empty)
+CHECK PASS: relayed message: writes nothing (no change)
+--- hook pretool | {"session_id": "C3n8", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/qa-switch-scopes-bzdmgs88/repo3/src/a.py", "old_string": "x", "new_string": "y"}}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Plan stage of \"demo\". They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off this turn\" to your task message; it is off for that turn only."}}
+stderr: (empty)
+=> Edit REFUSED
+CHECK PASS: relayed message: edit still refused
+--- hook scope | {"session_id": "C3n9", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "prompt": "don't design loop off this session"}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it.\n\nIssues OFF (HOUSE_RULES_ISSUES=off in settings.json): no issue-before-code gate. Autosave OFF (HOUSE_RULES_AUTOSAVE=off in settings.json): no autosave or handoff. Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders."}}
+stderr: (empty)
+CHECK PASS: don't: writes nothing (no change)
+--- hook pretool | {"session_id": "C3n9", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/qa-switch-scopes-bzdmgs88/repo3/src/a.py", "old_string": "x", "new_string": "y"}}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Plan stage of \"demo\". They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off this turn\" to your task message; it is off for that turn only."}}
+stderr: (empty)
+=> Edit REFUSED
+CHECK PASS: don't: edit still refused
+--- hook scope | {"session_id": "C3n10", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "prompt": "design loop off this session is not what I want"}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it.\n\nIssues OFF (HOUSE_RULES_ISSUES=off in settings.json): no issue-before-code gate. Autosave OFF (HOUSE_RULES_AUTOSAVE=off in settings.json): no autosave or handoff. Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders."}}
+stderr: (empty)
+CHECK PASS: not: writes nothing (no change)
+--- hook pretool | {"session_id": "C3n10", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/qa-switch-scopes-bzdmgs88/repo3/src/a.py", "old_string": "x", "new_string": "y"}}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Plan stage of \"demo\". They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off this turn\" to your task message; it is off for that turn only."}}
+stderr: (empty)
+=> Edit REFUSED
+CHECK PASS: not: edit still refused
+--- hook scope | {"session_id": "C3n11", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "prompt": "never design loop off this session"}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it.\n\nIssues OFF (HOUSE_RULES_ISSUES=off in settings.json): no issue-before-code gate. Autosave OFF (HOUSE_RULES_AUTOSAVE=off in settings.json): no autosave or handoff. Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders."}}
+stderr: (empty)
+CHECK PASS: never: writes nothing (no change)
+--- hook pretool | {"session_id": "C3n11", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/qa-switch-scopes-bzdmgs88/repo3/src/a.py", "old_string": "x", "new_string": "y"}}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Plan stage of \"demo\". They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off this turn\" to your task message; it is off for that turn only."}}
+stderr: (empty)
+=> Edit REFUSED
+CHECK PASS: never: edit still refused
+--- hook scope | {"session_id": "C3n12", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "prompt": "no design loop off this session"}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it.\n\nIssues OFF (HOUSE_RULES_ISSUES=off in settings.json): no issue-before-code gate. Autosave OFF (HOUSE_RULES_AUTOSAVE=off in settings.json): no autosave or handoff. Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders."}}
+stderr: (empty)
+CHECK PASS: no: writes nothing (no change)
+--- hook pretool | {"session_id": "C3n12", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/qa-switch-scopes-bzdmgs88/repo3/src/a.py", "old_string": "x", "new_string": "y"}}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Plan stage of \"demo\". They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off this turn\" to your task message; it is off for that turn only."}}
+stderr: (empty)
+=> Edit REFUSED
+CHECK PASS: no: edit still refused
+--- hook scope | {"session_id": "C3t", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "prompt": "design loop off this turn\nfix the typo in a.py"}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it.\n\nHouse rules: Design loop OFF for this turn only; it is back on at your next message. Design loop OFF (you typed \"design loop off\", for this turn): the \"Show, don't tell\" rule and the issue-before-code part of the issue rule do not apply. No design or build plan page, no approval wait, no editor pass, no page for long replies; just do the work. The destructive and main-branch guards and the evidence and commit checks still apply. Autosave OFF (HOUSE_RULES_AUTOSAVE=off in settings.json): no autosave or handoff. Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders."}}
+stderr: (empty)
+--- hook pretool | {"session_id": "C3t", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/qa-switch-scopes-bzdmgs88/repo3/src/a.py", "old_string": "x", "new_string": "y"}}
+exit=0
+stdout: (empty)
+stderr: (empty)
+=> Edit ALLOWED
+CHECK PASS: 'design loop off this turn': edit allowed in that turn
+--- hook pretool | {"session_id": "C3t", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/qa-switch-scopes-bzdmgs88/repo3/src/a.py", "old_string": "x", "new_string": "y"}}
+exit=0
+stdout: (empty)
+stderr: (empty)
+=> Edit ALLOWED
+CHECK PASS: a second tool call in the same turn: still allowed
+--- hook scope | {"session_id": "C3t", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "prompt": "thanks, now look at the next thing"}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it.\n\nIssues OFF (HOUSE_RULES_ISSUES=off in settings.json): no issue-before-code gate. Autosave OFF (HOUSE_RULES_AUTOSAVE=off in settings.json): no autosave or handoff. Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders."}}
+stderr: (empty)
+--- hook pretool | {"session_id": "C3t", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/qa-switch-scopes-bzdmgs88/repo3/src/a.py", "old_string": "x", "new_string": "y"}}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Plan stage of \"demo\". They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off this turn\" to your task message; it is off for that turn only."}}
+stderr: (empty)
+=> Edit REFUSED
+CHECK PASS: aj's next real prompt ends it: edit refused
+--- hook scope | {"session_id": "C3p", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "prompt": "pages off this session"}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it.\n\nHouse rules: nothing was saved for pages: only the design loop and unattended mode take scopes (this turn, this session, this folder, this repo, everywhere) yet. The other switches keep their own phrases: \"<switch> off\" for this repo, \"<switch> off everywhere\". Issues OFF (HOUSE_RULES_ISSUES=off in settings.json): no issue-before-code gate. Autosave OFF (HOUSE_RULES_AUTOSAVE=off in settings.json): no autosave or handoff. Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders."}}
+stderr: (empty)
+CHECK PASS: a scope word after 'pages off' gets the only-design-loop-and-unattended note
+--- hook scope | {"session_id": "C3h", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "prompt": "house rules off"}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it.\n\nHouse rules: saved house off for this repo in /tmp/qa-switch-scopes-bzdmgs88/repo3/.claude/house-rules-mode.json; commit it with the next commit. Design loop OFF (HOUSE_RULES_LOOP=off): the \"Show, don't tell\" rule and the issue-before-code part of the issue rule do not apply. No design or build plan page, no approval wait, no editor pass, no page for long replies; just do the work. The destructive and main-branch guards and the evidence and commit checks still apply. Builders OFF (HOUSE_RULES_DELEGATION=off): the \"delegate the execution\" rule does not apply; build it yourself in this conversation. House rules OFF (you typed \"house rules off\", in this repo): everything is off except the destructive-command guard, the main-branch guard and the credit check, which still apply. Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders."}}
+stderr: (empty)
+CHECK FAIL: 'house rules off' saves design off in the repo file: {'house': 'off'}
+--- hook pretool | {"session_id": "C3h", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/qa-switch-scopes-bzdmgs88/repo3/src/a.py", "old_string": "x", "new_string": "y"}}
+exit=0
+stdout: (empty)
+stderr: (empty)
+=> Edit ALLOWED
+--- hook pretool | {"session_id": "C3h2", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/qa-switch-scopes-bzdmgs88/repo3/src/a.py", "old_string": "x", "new_string": "y"}}
+exit=0
+stdout: (empty)
+stderr: (empty)
+=> Edit ALLOWED
+CHECK PASS: 'house rules off': edit allowed repo-wide (any session)
+--- hook scope | {"session_id": "C3h", "cwd": "/tmp/qa-switch-scopes-bzdmgs88/repo3", "prompt": "house rules on"}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it.\n\nHouse rules: saved house on for this repo in /tmp/qa-switch-scopes-bzdmgs88/repo3/.claude/house-rules-mode.json; commit it with the next commit. "}}
+stderr: (empty)
+RESULT: FAIL (6 failed: bare off: the note lists the phrases; bare on: the note lists the phrases; on this turn: the note lists the phrases; unattended this turn: the note lists the phrases; bare unattended: the note lists the phrases; 'house rules off' saves design off in the repo file: {'house': 'off'})
+
+--- stderr ---
+

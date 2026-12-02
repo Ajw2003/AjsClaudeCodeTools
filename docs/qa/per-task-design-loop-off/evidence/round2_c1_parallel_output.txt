@@ -1,0 +1,52 @@
+round 1: --- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1par/config/house-rules-once-sessP.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== round 1 edit: hook.py pretool rc=0
+payload: {"session_id": "sessP", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1par/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1par/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+round 1 edit ALLOWED
+=== reset: hook.py scope rc=0
+payload: {"session_id": "sessP", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1par/proj", "hook_event_name": "UserPromptSubmit", "prompt": "next", "transcript_path": ""}
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it."}}
+stderr: 
+round 2: --- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1par/config/house-rules-once-sessP.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== round 2 edit: hook.py pretool rc=0
+payload: {"session_id": "sessP", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1par/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1par/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+round 2 edit ALLOWED
+=== reset: hook.py scope rc=0
+payload: {"session_id": "sessP", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1par/proj", "hook_event_name": "UserPromptSubmit", "prompt": "next", "transcript_path": ""}
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it."}}
+stderr: 
+round 3: --- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1par/config/house-rules-once-sessP.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== round 3 edit: hook.py pretool rc=0
+payload: {"session_id": "sessP", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1par/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1par/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+round 3 edit ALLOWED
+=== reset: hook.py scope rc=0
+payload: {"session_id": "sessP", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1par/proj", "hook_event_name": "UserPromptSubmit", "prompt": "next", "transcript_path": ""}
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it."}}
+stderr: 
+round 4: --- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1par/config/house-rules-once-sessP.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== round 4 edit: hook.py pretool rc=0
+payload: {"session_id": "sessP", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1par/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1par/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+round 4 edit ALLOWED
+=== reset: hook.py scope rc=0
+payload: {"session_id": "sessP", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1par/proj", "hook_event_name": "UserPromptSubmit", "prompt": "next", "transcript_path": ""}
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it."}}
+stderr: 
+round 5: --- marker /tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1par/config/house-rules-once-sessP.json exists=True content={ "design": "off", "prompt": "7df18bb9710fafd5de779427f596f43468da806e"}
+=== round 5 edit: hook.py pretool rc=0
+payload: {"session_id": "sessP", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1par/proj", "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1par/proj/src/app.py", "old_string": "hi", "new_string": "hello"}}
+stdout: 
+stderr: 
+round 5 edit ALLOWED
+=== reset: hook.py scope rc=0
+payload: {"session_id": "sessP", "cwd": "/tmp/claude-0/-home-user-AjsClaudeCodeTools/97bf831f-b13d-53d3-bfa1-a77abc6a05fc/scratchpad/qa2/c1par/proj", "hook_event_name": "UserPromptSubmit", "prompt": "next", "transcript_path": ""}
+stdout: {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"House rules reminder: update the docs tier that changed; no success claim without a run you can quote; commit finished work on your own branch. Never hand over a command you have not run. Build only what was asked - where it is ambiguous, decide and log it."}}
+stderr: 
+
+##### RESULT: marker survived 5 of 5 concurrent fan-outs

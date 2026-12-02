@@ -615,7 +615,32 @@ def _expand_detail_paths(text, root=None):
     return "<plugin> in the paths below is the plugin root: %s\n\n%s" % (root, text)
 
 
+ONCE_MAX_AGE_SECONDS = 86400
+
+
+def _once_sweep():
+    """Delete one-message-off markers untouched for a day (a crashed session's leftover). A fresh one stays,
+    so a resumed session keeps its off. Only files named like a marker are looked at."""
+    config = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
+    try:
+        names = os.listdir(config)
+    except OSError as exc:
+        sys.stderr.write("house-rules: could not list %s to clean old one-message-off markers (%s).\n" % (config, exc))
+        return
+    for name in names:
+        if not _ONCE_NAME_RE.fullmatch(name):
+            continue
+        path = os.path.join(config, name)
+        try:
+            if time.time() - os.path.getmtime(path) > ONCE_MAX_AGE_SECONDS:
+                os.remove(path)
+        except OSError as exc:
+            sys.stderr.write("house-rules: could not clean the old marker %s (%s).\n" % (path, exc))
+
+
 def event_inject():
+    _once_sweep()
+    _session_sweep(_PAYLOAD_CACHE)
     root, note = _rules_root(("house-rules.md",))
     rules_path = os.path.join(root, "rules", "house-rules.md")
 
@@ -2200,7 +2225,13 @@ def _scope_mode_link(payload, field):
         m = _PROMPT_VALUE_RE.search(payload or "")
         text = _own_words(json.loads('"%s"' % m.group(1))) if m else None
         if text is not None and not _is_relayed_prompt(text, payload):
+            scoped = _scope_apply(text, payload)
             saved = _mode_apply(text, payload)
+            other = _other_scope_note(text)
+            if other:
+                saved = other + " " + saved if saved else other + " " + _mode_note(payload)
+            if scoped:
+                return "", scoped + " " + (saved or _mode_note(payload))
             if saved:
                 return "", saved
         return "", _mode_note(payload)
@@ -2759,8 +2790,8 @@ def _mode_files(cwd):
     return folder, os.path.join(config, MODE_FILE)
 
 
-def _mode_read(path):
-    """{group: "on"|"off"} saved in one file; {} when none or unreadable (said on stderr)."""
+def _mode_read(path, allowed=None):
+    """{group: "on"|"off"} saved in one file; {} when none or unreadable (said on stderr). `allowed` narrows the groups."""
     # verify.py lists the real switch files here so aj's typed switches cannot leak into its checks (#546)
     if os.path.realpath(path) in [os.path.realpath(q) for q in os.environ.get("HOUSE_RULES_MODE_IGNORE", "").split(os.pathsep) if q]:
         return {}
@@ -2768,16 +2799,290 @@ def _mode_read(path):
         return {}
     try:
         data = json.loads(_read_text(path))
-        return {k: v for k, v in data.items() if k in MODE_SWITCHES and v in ("on", "off")}
+        return {k: v for k, v in data.items() if k in (allowed or MODE_SWITCHES) and v in ("on", "off")}
     except (OSError, ValueError, AttributeError) as exc:
         sys.stderr.write("house-rules: could not read %s (%s), so its switches were ignored.\n" % (path, exc))
         return {}
 
 
-def _mode_typed(cwd):
-    """{group: "on"|"off"} aj typed: this folder's file wins, then the everywhere file, group by group."""
-    folder, everywhere = _mode_files(cwd)
-    return dict(_mode_read(everywhere), **_mode_read(folder))
+MODE_FOLDER_FILE = "house-rules-mode-folder.json"  # <folder>/.claude/, aj's "this folder" scope (switch scopes, #669)
+_SESSION_GROUPS = ("design", "unattended")  # the groups a session file may hold
+SESSION_MAX_AGE_SECONDS = 7 * 86400
+_SESSION_NAME_RE = re.compile(r"house-rules-session-[\w-]+\.json")
+
+
+def _config_dir():
+    return os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
+
+
+def _mode_folder_file(cwd):
+    """The nearest house-rules-mode-folder.json for `cwd`: the hook's working folder, mapped to the same relative
+    folder of the main checkout in a linked worktree, searched upward to the repo root (outside a repo: the starting
+    folder only). When none exists, the path in the starting folder, where a save would go."""
+    top, _gd = _issues_locate(cwd)
+    common = _common_git_dir(top) if top else None
+    here = os.path.abspath(cwd)
+    if common:
+        main = os.path.dirname(common)
+        rel = os.path.relpath(here, os.path.abspath(top))
+        start = main if rel == "." or rel.startswith("..") else os.path.join(main, rel)
+        stop = main
+    else:
+        start = stop = here
+    first = os.path.join(start, ".claude", MODE_FOLDER_FILE)
+    d = start
+    while True:
+        cand = os.path.join(d, ".claude", MODE_FOLDER_FILE)
+        if os.path.isfile(cand):
+            return cand
+        if os.path.normcase(d) == os.path.normcase(stop) or os.path.dirname(d) == d:
+            return first
+        d = os.path.dirname(d)
+
+
+def _session_path(session_id):
+    """This session's saved design/unattended file in the config folder; "" without a session id."""
+    if not session_id:
+        return ""
+    return os.path.join(_config_dir(), "house-rules-session-%s.json" % re.sub(r"[^0-9A-Za-z_-]", "_", session_id)[:100])
+
+
+def _session_sweep(payload):
+    """SessionStart: touch this session's file (use refreshes its 7 days), delete other session files untouched
+    for 7 days. Only files named like a session file are looked at."""
+    config = _config_dir()
+    mine = _session_path(_vc_session_id(payload or ""))
+    try:
+        if mine and os.path.isfile(mine):
+            os.utime(mine, None)
+        names = os.listdir(config)
+    except OSError as exc:
+        sys.stderr.write("house-rules: could not refresh or list session files in %s (%s).\n" % (config, exc))
+        return
+    for name in names:
+        path = os.path.join(config, name)
+        if not _SESSION_NAME_RE.fullmatch(name) or path == mine:
+            continue
+        try:
+            if time.time() - os.path.getmtime(path) > SESSION_MAX_AGE_SECONDS:
+                os.remove(path)
+        except OSError as exc:
+            sys.stderr.write("house-rules: could not clean the old session file %s (%s).\n" % (path, exc))
+
+
+def _once_path(session_id):
+    """This session's one-message-off marker, beside the switch files; "" without a session id."""
+    if not session_id:
+        return ""
+    config = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
+    return os.path.join(config, "house-rules-once-%s.json" % re.sub(r"[^0-9A-Za-z_-]", "_", session_id)[:100])
+
+
+def _once_read(raw):
+    """{group: "off"} the session's marker holds for this message; {} when none or unreadable (said on stderr)."""
+    path = _once_path(_vc_session_id(raw))
+    if not path or not os.path.isfile(path):
+        return {}
+    try:
+        data = json.loads(_read_text(path))
+        return {k: v for k, v in data.items() if k in MODE_SWITCHES and v == "off"}
+    except (OSError, ValueError, AttributeError) as exc:
+        sys.stderr.write("house-rules: could not read %s (%s), so its one-message off was ignored.\n" % (path, exc))
+        return {}
+
+
+def _once_prompt_id(payload):
+    """sha1 of this payload's prompt text, so a marker says which message wrote it; "" without a readable prompt."""
+    m = _PROMPT_VALUE_RE.search(payload or "")
+    if not m:
+        return ""
+    try:
+        return hashlib.sha1(json.loads('"%s"' % m.group(1)).encode("utf-8")).hexdigest()
+    except ValueError as exc:
+        sys.stderr.write("house-rules: could not read the prompt text (%s), so the marker has no prompt id.\n" % exc)
+        return ""
+
+
+def _once_write(raw, group):
+    """Mark `group` off for this session's current message. "" when written, else why it was not (said on stderr)."""
+    path = _once_path(_vc_session_id(raw))
+    if not path:
+        why = "no session id in the payload"
+    else:
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            _write_atomic(path, json.dumps(dict(_once_read(raw), **{group: "off"}, prompt=_once_prompt_id(raw)), indent=1, sort_keys=True))
+            return ""
+        except OSError as exc:
+            why = "could not write %s (%s)" % (path, exc)
+    sys.stderr.write("house-rules: design loop off for this turn not saved: %s.\n" % why)
+    return why
+
+
+_ONCE_CANCEL_RE = re.compile(r"\b(?:don'?t|do\s+not|not|never|no)\b", re.IGNORECASE)
+# Switch scopes (#670): the scope is the last words of a fixed phrase; there is no position rule to guess.
+_SCOPE_RE = re.compile(r"\b(design\s+loop|unattended)\s+(on|off)\s+(this\s+(?:turn|session|folder|repo)|everywhere)\b", re.IGNORECASE)
+_SCOPE_BARE_RE = re.compile(r"\b(?:design\s+loop|unattended)\s+(?:on|off)\b", re.IGNORECASE)
+_QUOTE_MARKS = "\"'`“”‘’"
+SCOPE_PHRASES = ("design loop off this turn|this session|this folder|this repo|everywhere; design loop on this session|"
+                 "folder|repo|everywhere; unattended on|off this session|folder|repo|everywhere")
+_SCOPE_SIGNAL = {}  # what the last _scope_apply did: {"saved": [...], "bare": [...], "refused": [...], "failed": [...]}
+
+
+def _scope_lines(text):
+    """[(kind, group, value, scope)] aj's own words hold: kind "scoped" or "bare". A line counts only when it has no
+    "?", is not a quote, the phrase is not inside quote marks, and it holds no cancelling word."""
+    out = []
+    for line in (text or "").split("\n"):
+        if "?" in line or line.lstrip().startswith(">") or _ONCE_CANCEL_RE.search(line):
+            continue
+        for m in _SCOPE_RE.finditer(line):
+            before, after = line[:m.start()].rstrip(), line[m.end():].lstrip()
+            if (before and before[-1] in _QUOTE_MARKS) or (after and after[0] in _QUOTE_MARKS):
+                continue
+            group = "design" if m.group(1).lower().startswith("design") else "unattended"
+            out.append(("scoped", group, m.group(2).lower(), " ".join(m.group(3).lower().split()).replace("this ", "")))
+        if _SCOPE_RE.search(line):
+            continue
+        for part in re.split(r"[.;!]\s", line + " "):
+            part = part.strip()
+            if part and _MODE_LINE_RE.fullmatch(part):
+                for bm in _SCOPE_BARE_RE.finditer(part):
+                    if not re.match(r"\s+everywhere", part[bm.end():], re.IGNORECASE):
+                        out.append(("bare", "design" if bm.group(0).lower().startswith("design") else "unattended", "", ""))
+    return out
+
+
+_OTHER_SCOPE_RE = re.compile(r"\b(pages|builders|issues|writing\s+checks|autosave|waits)\s+(on|off)\s+this\s+(turn|session|folder|repo)\b", re.IGNORECASE)
+
+
+def _other_scope_note(text):
+    """A scope word after a switch that has no scopes yet: a note, and nothing is saved (the switch keeps today's phrase)."""
+    names = []
+    for line in (text or "").split("\n"):
+        if "?" in line or line.lstrip().startswith(">") or _ONCE_CANCEL_RE.search(line):
+            continue
+        names += [" ".join(m.group(1).lower().split()) for m in _OTHER_SCOPE_RE.finditer(line)]
+    if not names:
+        return ""
+    return ("House rules: nothing was saved for %s: only the design loop and unattended mode take scopes (this turn, this "
+            "session, this folder, this repo, everywhere) yet. The other switches keep their own phrases: \"<switch> off\" "
+            "for this repo, \"<switch> off everywhere\"." % ", ".join(sorted(set(names))))
+
+
+def _scope_path(scope, payload):
+    """(path, "") where `scope` is stored for this hook call, or ("", why) when it cannot be."""
+    cwd = _payload_cwd(payload)
+    if scope == "session":
+        p = _session_path(_vc_session_id(payload))
+        return (p, "") if p else ("", "no session id in the payload")
+    if scope == "folder":
+        return _mode_folder_file(cwd), ""
+    if scope == "repo":
+        top, _gd = _issues_locate(cwd)
+        return (_mode_files(cwd)[0], "") if top else ("", "this folder is not inside a git repo; say \"this folder\" instead")
+    return _mode_files(cwd)[1], ""
+
+
+def _scope_apply(text, payload):
+    """The fixed phrases ("design loop off this session", "unattended on everywhere", ...) save the switch in that
+    scope's store; "on" with a scope deletes only that group's key there. A bare phrase, "design loop on this turn"
+    and any "unattended ... this turn" save nothing. Returns a note, or ""; what happened is in _SCOPE_SIGNAL."""
+    hits = _scope_lines(text)
+    _SCOPE_SIGNAL.clear()
+    _SCOPE_SIGNAL.update(saved=[], bare=[], refused=[], failed=[])
+    if not hits:
+        return ""
+    notes, undone = [], set()
+    for kind, group, value, scope in hits:
+        label = "design loop" if group == "design" else "unattended"
+        if kind == "bare" or scope == "turn" and (group != "design" or value != "off"):
+            _SCOPE_SIGNAL["bare"].append((label, value, scope))
+            continue
+        if scope == "turn":
+            why = _once_write(payload, "design")
+            if why:
+                _SCOPE_SIGNAL["failed"].append((label, value, scope))
+                notes.append("design loop off for this turn could not be saved (%s)." % why)
+            else:
+                _SCOPE_SIGNAL["saved"].append((label, value, scope))
+                notes.append("Design loop OFF for this turn only; it is back on at your next message.")
+            continue
+        path, why = _scope_path(scope, payload)
+        if not path:
+            _SCOPE_SIGNAL["refused"].append((label, value, scope))
+            notes.append("%s %s %s was refused and nothing was saved: %s." % (label, value, "everywhere" if scope == "everywhere" else "this " + scope, why))
+            continue
+        saved = _mode_read(path, _SESSION_GROUPS if scope == "session" else None)
+        if value == "on" and group == "design":  # undo; "unattended on" is a value to save, not an undo
+            if group not in saved:
+                _SCOPE_SIGNAL["saved"].append((label, value, scope))
+                notes.append("%s on %s: nothing was saved there, so the wider scope already applies." % (label, "everywhere" if scope == "everywhere" else "this " + scope))
+                continue
+            del saved[group]
+            undone.add(group)
+        else:
+            saved[group] = value
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            _write_atomic(path, json.dumps(saved, indent=1, sort_keys=True))
+        except OSError as exc:
+            _SCOPE_SIGNAL["failed"].append((label, value, scope))
+            notes.append("could not save %s %s %s to %s (%s), so nothing changed." % (label, value, scope, path, exc))
+            continue
+        _SCOPE_SIGNAL["saved"].append((label, value, scope))
+        notes.append("saved %s %s for %s in %s%s." % (label, value, "everywhere" if scope == "everywhere" else "this " + scope, path,
+                     "; do NOT commit it while unattended is on" if group == "unattended" and value == "on" and scope == "repo" else ""))
+    if _SCOPE_SIGNAL["bare"]:
+        notes.append("Nothing saved for %s: it needs a scope (this turn only works for design loop off). The phrases are: %s." % (
+            ", ".join(sorted({"%s %s" % (b[0], b[1]) for b in _SCOPE_SIGNAL["bare"]})), SCOPE_PHRASES))
+    _MODE_CACHE.clear()
+    if "design" in undone and "design" not in _mode_typed(payload):  # apply_switches only sets: drop the value this process held
+        for var in ("HOUSE_RULES_LOOP", "HOUSE_RULES_ISSUES"):
+            os.environ.pop(var, None)
+    apply_switches()  # so this prompt's later hooks already see it
+    return "House rules: " + " ".join(notes)
+
+
+def once_clear(payload):
+    """aj's own prompt (not a relayed one) ends the session's one-message off: delete its marker. Only a
+    UserPromptSubmit event counts: a tool call that carries a "prompt" field (a helper's task) must not clear it."""
+    try:
+        if json.loads(payload or "{}").get("hook_event_name") != "UserPromptSubmit":
+            return
+    except (ValueError, AttributeError) as exc:
+        sys.stderr.write("house-rules: could not read the hook event (%s), so a one-message off was not cleared.\n" % exc)
+        return
+    m = _PROMPT_VALUE_RE.search(payload or "")
+    if not m:
+        return
+    try:
+        text = _own_words(json.loads('"%s"' % m.group(1)))
+    except ValueError as exc:
+        sys.stderr.write("house-rules: could not read the prompt text (%s), so a one-message off was not cleared.\n" % exc)
+        return
+    if text is None or _is_relayed_prompt(text, payload):
+        return
+    path = _once_path(_vc_session_id(payload))
+    try:
+        if path and os.path.isfile(path):
+            # a sibling hook of this very prompt wrote it: keep it
+            mine = _once_prompt_id(payload)
+            if not mine or json.loads(_read_text(path)).get("prompt") != mine:
+                os.remove(path)
+    except (OSError, ValueError, AttributeError) as exc:
+        sys.stderr.write("house-rules: could not read or delete %s (%s); an unreadable marker is ignored, so the loop is not "
+                         "held off, and the file is deleted by the day-old sweep at session start.\n" % (path, exc))
+
+
+def _mode_typed(raw):
+    """{group: "on"|"off"} aj typed, narrowest first: this message's one-off, this session, this folder, this repo,
+    everywhere (the plugin setting and "on" sit below, in the callers)."""
+    cwd = _payload_cwd(raw)
+    repo, everywhere = _mode_files(cwd)
+    sess = _session_path(_vc_session_id(raw))
+    return {**_mode_read(everywhere), **_mode_read(repo), **_mode_read(_mode_folder_file(cwd)),
+            **(_mode_read(sess, _SESSION_GROUPS) if sess else {}), **_once_read(raw)}
 
 
 def unattended():
@@ -2788,6 +3093,8 @@ def unattended():
 _SWITCH_WRITE_RE = re.compile(r">|\btee\b|\bsed\b[^;|&]*\s-\w*i|\b(?:mv|cp|rm|truncate|dd|install|ln)\b"
                               r"|\b(?:python3?|py|node|perl|ruby|sh|bash)\b", re.IGNORECASE)
 _SETTINGS_NAME_RE = re.compile(r"settings(?:\.local)?\.json")
+_ONCE_NAME_RE = re.compile(r"house-rules-once-[\w-]+\.json")
+_NEW_NAME_RE = re.compile(r"house-rules-(?:session-[\w-]+|mode-folder)\.json")
 
 
 def switch_file_refusal(payload):
@@ -2806,14 +3113,20 @@ def switch_file_refusal(payload):
         text = " ".join(str(ti.get(k) or "") for k in ("content", "new_string", "new_source"))
         base = os.path.basename(path.replace("\\", "/"))
         mode_hit = base == MODE_FILE
+        once_hit = bool(_ONCE_NAME_RE.fullmatch(base))
+        mode_hit = mode_hit or bool(_NEW_NAME_RE.fullmatch(base))
         settings_hit = bool(_SETTINGS_NAME_RE.fullmatch(base)) and "HOUSE_RULES_" in text
     elif tool in ("Bash", "PowerShell") and isinstance(ti.get("command"), str):
         cmd = ti["command"]
         write = bool(_SWITCH_WRITE_RE.search(cmd))
-        mode_hit = MODE_FILE in cmd and write
+        mode_hit = (MODE_FILE in cmd or MODE_FOLDER_FILE in cmd or "house-rules-session-" in cmd) and write
+        once_hit = "house-rules-once-" in cmd and write
         settings_hit = bool(_SETTINGS_NAME_RE.search(cmd)) and "HOUSE_RULES_" in cmd and write
     else:
         return None
+    if once_hit:
+        return ("House rules: house-rules-once-*.json holds aj's one-message off, so only aj's typed message "
+                "writes it. An agent write to it is refused.")
     if mode_hit:
         return ("House rules: %s holds aj's typed switches, so only aj's typed message changes it. An agent write "
                 "to it is refused." % MODE_FILE)
@@ -2903,7 +3216,7 @@ def apply_switches():
     """Set the mapped HOUSE_RULES_ values for this hook call from the typed groups (typed beats settings.json).
     "house rules" goes first so a more specific group typed beside it wins. Nothing typed: environment untouched."""
     raw = _PAYLOAD_CACHE
-    typed = _mode_typed(_payload_cwd(raw)) if raw else {}
+    typed = _mode_typed(raw) if raw else {}
     if "unattended" in typed:  # a typed `unattended on|off` decides before the presets below
         os.environ["HOUSE_RULES_UNATTENDED"] = typed["unattended"]
     if unattended():  # everything off but autosave, the design loop and the handover hook; a typed switch below still wins
@@ -2924,7 +3237,7 @@ def _mode_state(payload=None):
     raw = payload if payload is not None else _PAYLOAD_CACHE
     if raw in _MODE_CACHE:
         return _MODE_CACHE[raw]
-    typed = _mode_typed(_payload_cwd(raw)) if raw else {}
+    typed = _mode_typed(raw) if raw else {}
     state = {}
     for name in ("design", "builders"):
         if name in typed:
@@ -2937,9 +3250,21 @@ def _mode_state(payload=None):
 
 
 def _mode_where(group, raw):
-    """", in this folder" / ", everywhere" for a typed group, "" when nothing typed it."""
-    folder, everywhere = _mode_files(_payload_cwd(raw)) if raw else ("", "")
-    return ", in this folder" if group in _mode_read(folder) else ", everywhere" if group in _mode_read(everywhere) else ""
+    """", for this session" / ", in this folder" / ", everywhere" ... for a typed group: the narrowest scope that holds
+    it (the same order the saved phrases win in, _SCOPE_SIGNAL's saved entries say what was just written), "" when
+    nothing typed it."""
+    if not raw:
+        return ""
+    if group in _once_read(raw):
+        return ", for this turn"
+    cwd = _payload_cwd(raw)
+    repo, everywhere = _mode_files(cwd)
+    sess = _session_path(_vc_session_id(raw))
+    for text, path, groups in ((", for this session", sess, _SESSION_GROUPS), (", in this folder", _mode_folder_file(cwd), None),
+                               (", in this repo", repo, None), (", everywhere", everywhere, None)):
+        if path and group in _mode_read(path, groups):
+            return text
+    return ""
 
 
 def _switch_off(name, env_var):
@@ -2957,7 +3282,7 @@ def _builders_enabled():
 def _mode_apply(text, payload):
     """aj's own message "pages off" / "builders on everywhere" saves the switch. Returns a note, or ""."""
     found = [m for part in re.split(r"[.\n;!?]", text or "") if _MODE_LINE_RE.fullmatch(part)
-             for m in _MODE_SWITCH_RE.findall(part)]
+             for m in _MODE_SWITCH_RE.findall(part) if _mode_key(m[0]) not in ("design", "unattended")]  # those two: _scope_apply
     if not found:
         return ""
     folder, everywhere = _mode_files(_payload_cwd(payload))
@@ -2978,7 +3303,7 @@ def _mode_apply(text, payload):
         top, _gd = _issues_locate(_payload_cwd(payload))
         notes.append("saved %s %s in %s%s." % (
             ", ".join("%s %s" % (k, v) for k, v in sorted(saved.items())),
-            "everywhere" if wanted else "for this folder", path,
+            "everywhere" if wanted else "for this repo", path,
             ("; do NOT commit it while unattended is on (it would switch unattended on for other clones): type "
              "\"unattended off\" when you are back" if saved.get("unattended") == "on"
              else "; commit it with the next commit") if top and not wanted else ""))
@@ -3000,7 +3325,7 @@ def _mode_note(payload=None):
         parts.append("Builders OFF (%s): the \"delegate the execution\" rule does not apply; build it yourself in "
                      "this conversation." % (st["builders"][1] or "HOUSE_RULES_DELEGATION=off"))
     raw = payload if payload is not None else _PAYLOAD_CACHE
-    typed = _mode_typed(_payload_cwd(raw)) if raw else {}
+    typed = _mode_typed(raw) if raw else {}
     # settings.json only counts for a group nothing typed, and not once "house rules off" has set every value
     sj = lambda g, var: g not in typed and typed.get("house") != "off" and os.environ.get(var, "on").strip().lower() in _TOGGLE_OFF
     extra = (("pages", "HOUSE_RULES_PAGES", "Pages OFF (%s): no page, no 160-word page rule, no page editor pass; approvals still count."),
@@ -3014,7 +3339,7 @@ def _mode_note(payload=None):
             parts.append(text % ((("you typed \"%s off\"" % {"writing": "writing checks", "house": "house rules"}.get(g, g)) + _mode_where(g, raw))
                                  if g in typed else "%s=off in settings.json" % var))
     if unattended():
-        parts.append("UNATTENDED run (HOUSE_RULES_UNATTENDED=on): the design loop stays ON and runs itself "
+        parts.append("UNATTENDED run (HOUSE_RULES_UNATTENDED=on): the design loop " + ("is OFF because you typed it off (see above), so there is no loop to run; " if _switch_off("design", "HOUSE_RULES_LOOP") else "stays ON and runs itself ") +
                      "(no approval wait, no question hold); nobody can approve or answer; guard prompts are "
                      "refused instead of asked; write each refusal or choice to the ledger and keep going, with: python3 " + os.path.join(SCRIPTS_DIR, "ledger_note.py") + " decide <feature> --step <n> --choice ... --assumption ... --why ... --undo ... (a look or function choice too: decide it and state the assumption). For this run these "
                      "instructions are OVERRIDDEN: never stop or wait for the user (\"hand it over, then wait\", "

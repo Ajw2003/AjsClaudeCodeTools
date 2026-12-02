@@ -1,0 +1,47 @@
+{
+ "title": "Switch scopes: QA",
+ "eyebrow": "house-rules plugin 2.96.0 · QA · built and checked, waiting on your try",
+ "pageType": "qa",
+ "short": {
+  "lead": "You can now turn the design loop (and unattended mode) off or on at five scopes: this turn, this session, this folder, this repo or everywhere. Each scope has one fixed phrase. I ran the real hook against every phrase. I need you to try three of them on your own machine.",
+  "hint": "Tap a step to see what was checked and what is left for you.",
+  "key": [["Checked by me", ""], ["Your test", "you"]],
+  "items": [
+   ["flask", "Checked", "Real hook, four criteria", "", "A fresh reviewer fired the real hook with real payloads, using throwaway folders and a real git worktree. All four criteria passed in round 1. They were the session, the five scopes and their order, the filters, and the guard together with the docs.", "Nothing from you.", {"src": "docs/plans/2026-12-02-switch-scopes-pics/scopes.svg", "alt": "Five scopes from narrowest to widest: this turn, this session, this folder, this repo, everywhere", "caption": "The five scopes. The narrowest saved one wins."}],
+   ["bulb", "Checked", "A bare phrase does nothing", "", "Typing \"design loop off\" alone, or \"design loop on this turn\", saves nothing. The note lists the valid phrases instead, so a stray phrase never switches anything.", "Nothing from you.", {"src": "docs/plans/2026-12-02-switch-scopes-pics/bare-phrase.svg", "alt": "A bare phrase saves nothing and the note lists the phrases", "caption": "What a bare phrase does."}],
+   ["eye", "Known", "Two small wording slips", "", "Two wording slips remain. The standing note on later prompts says you typed \"design loop off\" for a scope you typed in full. The bare-phrase note also has a stray space. Neither changes what is saved. I left both so the checks that already passed stay valid.", "Say if you want them fixed."],
+   ["hand", "Your test", "Try three phrases", "you", "Type \"design loop off this session\" and edit a file. Then type \"design loop on this session\" and check that the lock returns. Finally, type \"design loop off this turn\".", "Follow the steps in Wrap-up."]
+  ]
+ },
+ "changes": [
+  ["chg", "Where each scope is saved", "core.py: a folder file, a session file, the winning order, the write guard, worktree mapping, the session clean-up.", null, "Each session's values live in their own file, and the file expires after 7 days unused. Folder values live in the folder's own file. Inside a worktree, they map back to the main checkout. The write guard refuses tool writes to both new file names.", null, null],
+  ["chg", "The fixed phrase reader", "core.py: one reader for the design loop and unattended mode.", null, "Each exact phrase writes its own scope. Saying \"on\" with a scope removes only that scope's saved value, so the next wider scope applies. A question, a quote, a relayed message or a cancelling word writes nothing. The old phrases that matched at the start or end of a line are retired.", null, null],
+  ["chg", "Notes and the lock refusal", "core.py notes; one sentence in design_loop.py.", null, "The note names the scope. If a scope word follows pages, builders, issues, writing checks, autosave or waits, the note says that only the design loop and unattended mode take scopes so far. The edit-lock refusal now names the phrase \"design loop off this turn\".", null, null],
+  ["chg", "Docs and the mode command", "speed-switches.md, design-loop.md, per-task-design-loop.md, commands/mode.md.", null, "The docs name the fixed phrases, the files, the winning order and the known limits. One logged difference from the design: \"unattended on\" with a scope saves the value \"on\" instead of deleting it, because deleting would not turn it on.", null, null]
+ ],
+ "qa": {
+  "feature": "switch scopes",
+  "base": "origin/main",
+  "unverified": [
+   "Whether a helper's own calls and a resumed session carry the main session id. If they do not, \"this session\" may not reach a helper's edits. Logged as K1.",
+   "What the /clear command does to a session file. No hook test can show it.",
+   "A shell write that splits a saved file's name across quotes is not refused; the existing switch-file guard has the same gap. Logged as K2.",
+   "Whether a live Claude Code window behaves like the scripted hooks; the reviewer fired the real hook, not a real window.",
+   "Whether the narrower scope wins for unattended mode. The runs proved the order only for the design loop."
+  ],
+  "files": {}
+ },
+ "wrapup": {
+  "summary": "One fixed phrase per scope for turning the design loop and unattended mode off or on, built in four steps and accepted in one review round.",
+  "changing": "core.py gains the folder and session files, the phrase reader, the guard and the notes. design_loop.py gains one refusal sentence. The docs and the mode command are updated. The plugin version stays 2.96.0.",
+  "blocking": "Your try of the three phrases on your own machine, and your QA answer (pass or fail).",
+  "next": "If QA passes, the issues close with your approval, and you merge pull request 663.",
+  "todo": [
+   "Switch the plugin to this branch build. This command is UNTESTED in your shell. From your clone of AjsClaudeCodeTools, run <code>python tools/use_branch.py ajsagent/laughing-einstein-fr6qth</code>, then start a new Claude Code session.",
+   "Send \"design loop off this session\". Expect a note saying it is saved for this session. Then ask for a source edit, and expect the edit to go through.",
+   "Send \"design loop on this session\". Expect the edit lock to return on the next source edit.",
+   "Send \"design loop off this turn\", then send any ordinary message. Expect the design loop to be back on at that second message.",
+   "Tap <b>Copy my reply</b> and send it: QA passed, or QA failed with what went wrong."
+  ]
+ }
+}

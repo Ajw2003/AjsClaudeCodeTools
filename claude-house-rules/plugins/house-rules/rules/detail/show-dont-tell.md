@@ -190,6 +190,8 @@ Every grilling, restructure or brainstorm summary page starts from
 
 ## A page is sent, not linked
 
-Any page made, rebuilt or edited in a turn is sent with the file-send tool as the last action, and sent again after a later change. A published artifact link counts as sent.
+Any page made, rebuilt or edited in a turn reaches aj as the last action, and again after a later change. A published artifact link counts as sent.
+
+**Cloud sessions publish (aj's round 5 answer 1C, 2026-10-19; applied 2026-11-30).** When `CLAUDE_CODE_REMOTE` is set, the page is published as a private artifact with `publish_files` (the built page is one self-contained file, pictures embedded; republish with the same slug and `base_version`) and the reply links the artifact url. The file stays under `docs/plans/` and is committed. Reason: the desktop app shows a sent `.html` file as raw code or only offers a download; the phone app renders it. Local sessions keep the file-send tool with `display: render`.
 
 **Why:** aj had to ask to see a page; a link in the text is not the page.

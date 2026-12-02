@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 400" width="360" height="400" role="img" aria-label="Six example messages: two switch the loop off for this message, one saves the repo-wide switch as today, three are ignored.">
+<style>.bg{fill:#f6f8fc}.t{fill:#1b2330;font:600 15px system-ui,sans-serif}.b{fill:#1b2330;font:600 13px system-ui,sans-serif}.s{fill:#4a5668;font:13px system-ui,sans-serif}.on{fill:#2e8b57}.off{fill:#c9731a}.ig{fill:#8a94a6}.bx{fill:#fff;stroke:#8a94a6;stroke-width:1.5}@media (prefers-color-scheme:dark){.bg{fill:#161b24}.t,.b{fill:#e6ebf3}.s{fill:#a9b4c6}.bx{fill:#1f2733;stroke:#5b6678}}</style>
+<rect class="bg" width="360" height="400"/>
+<text class="t" x="20" y="28">What you type, and what happens</text>
+<g class="bx"><rect x="20" y="44" width="320" height="50" rx="8"/><rect x="20" y="102" width="320" height="50" rx="8"/><rect x="20" y="160" width="320" height="50" rx="8"/><rect x="20" y="218" width="320" height="50" rx="8"/><rect x="20" y="276" width="320" height="50" rx="8"/><rect x="20" y="334" width="320" height="50" rx="8"/></g>
+<g class="on"><rect x="20" y="44" width="6" height="50" rx="3"/><rect x="20" y="102" width="6" height="50" rx="3"/></g>
+<g class="off"><rect x="20" y="160" width="6" height="50" rx="3"/></g>
+<g class="ig"><rect x="20" y="218" width="6" height="50" rx="3"/><rect x="20" y="276" width="6" height="50" rx="3"/><rect x="20" y="334" width="6" height="50" rx="3"/></g>
+<g class="b"><text x="38" y="64">Fix the typo in the README, design loop off</text><text x="38" y="122">design loop off: fix the typo</text><text x="38" y="180">design loop off  (on its own line)</text><text x="38" y="238">what does design loop off do?</text><text x="38" y="296">don't use design loop off</text><text x="38" y="354">&gt; design loop off  (a quoted line)</text></g>
+<g class="s"><text x="38" y="82">off for this message only</text><text x="38" y="140">off for this message only</text><text x="38" y="198">repo-wide switch saved, as today</text><text x="38" y="256">ignored: a question</text><text x="38" y="314">ignored: a cancelling word</text><text x="38" y="372">ignored: quoted, not your words</text></g>
+</svg>

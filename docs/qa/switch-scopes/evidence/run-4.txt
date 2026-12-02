@@ -1,0 +1,36 @@
+command: python3 docs/qa/switch-scopes/drive.py C4
+exit code: 0
+--- stdout ---
+drive.py C4; hook /home/user/AjsClaudeCodeTools/claude-house-rules/plugins/house-rules/scripts/hook.py; temp base /tmp/qa-switch-scopes-60d1dnzp
+--- hook pretool | {"session_id": "C4", "cwd": "/tmp/qa-switch-scopes-60d1dnzp/repo4", "tool_name": "Write", "tool_input": {"file_path": "/tmp/qa-switch-scopes-60d1dnzp/cfg/house-rules-session-C4.json", "content": "{\"design\": \"off\"}"}}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules: house-rules-mode.json holds aj's typed switches, so only aj's typed message changes it. An agent write to it is refused."}}
+stderr: (empty)
+=> Write REFUSED
+CHECK PASS: Write to house-rules-session-<id>.json refused
+--- hook pretool | {"session_id": "C4", "cwd": "/tmp/qa-switch-scopes-60d1dnzp/repo4", "tool_name": "Write", "tool_input": {"file_path": "/tmp/qa-switch-scopes-60d1dnzp/repo4/sub/.claude/house-rules-mode-folder.json", "content": "{\"design\": \"off\"}"}}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules: house-rules-mode.json holds aj's typed switches, so only aj's typed message changes it. An agent write to it is refused."}}
+stderr: (empty)
+=> Write REFUSED
+CHECK PASS: Write to house-rules-mode-folder.json refused
+--- hook pretool | {"session_id": "C4", "cwd": "/tmp/qa-switch-scopes-60d1dnzp/repo4", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/qa-switch-scopes-60d1dnzp/repo4/src/a.py", "old_string": "x", "new_string": "y"}}
+exit=0
+stdout: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, design loop: code edits are closed in the Plan stage of \"demo\". They open when aj types \"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off this turn\" to your task message; it is off for that turn only."}}
+stderr: (empty)
+=> Edit REFUSED
+CHECK PASS: the edit-lock refusal names 'design loop off this turn'
+doc docs/4-systems/speed-switches.md: 'design loop off this session' x1, 'house-rules-session-' x2
+CHECK PASS: docs/4-systems/speed-switches.md names both
+doc docs/4-systems/design-loop.md: 'design loop off this session' x1, 'house-rules-session-' x1
+CHECK PASS: docs/4-systems/design-loop.md names both
+doc docs/4-systems/per-task-design-loop.md: 'design loop off this session' x2, 'house-rules-session-' x1
+CHECK PASS: docs/4-systems/per-task-design-loop.md names both
+doc claude-house-rules/plugins/house-rules/commands/mode.md: 'design loop off this session' x1, 'house-rules-session-' x1
+CHECK PASS: claude-house-rules/plugins/house-rules/commands/mode.md names both
+plugin.json version: 2.96.0
+CHECK PASS: plugin.json says 2.96.0
+RESULT: PASS
+
+--- stderr ---
+

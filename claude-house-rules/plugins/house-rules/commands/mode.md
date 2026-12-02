@@ -1,10 +1,14 @@
 ---
 description: Switch a feature group on or off for this folder or everywhere, or show which are off
-argument-hint: "[design loop|pages|builders|issues|writing checks|autosave|waits|house rules|unattended] on|off [everywhere]"
+argument-hint: "[design loop|unattended] on|off this session|this folder|this repo|everywhere; design loop off this turn; [pages|builders|issues|writing checks|autosave|waits|house rules] on|off [everywhere]"
 ---
 
 The feature switches (docs/4-systems/speed-switches.md in the house-rules repo) are saved by the
 plugin's prompt hook as soon as aj's message holds a line such as `pages off` or `builders on everywhere`.
+The design loop and unattended mode take one fixed phrase per scope: `design loop off this turn` (one message, saved in `house-rules-once-<session>.json`), `design loop off this session` (`house-rules-session-<session>.json` in the Claude config folder), `design loop off this folder` (`.claude/house-rules-mode-folder.json`), `design loop off this repo` (`.claude/house-rules-mode.json`) and `design loop off everywhere` (the Claude config folder's file).
+`design loop on <scope>` (not this turn) undoes it by deleting that scope's key. The narrowest scope wins, in the order turn, session, folder, repo, everywhere, settings.json, on.
+`unattended on|off` takes this session, this folder, this repo or everywhere. A bare `design loop off` or `unattended on` saves nothing and lists these phrases.
+Known limits: it is unproved that a helper or a resumed session carries the same session id, and a shell write that splits a file name is not caught by the write guard.
 The groups are design loop, pages, builders, issues, writing checks, autosave, waits (the guard's no-timeout refusal of background launches and the
 unchecked-wait note), house rules and unattended
 (autosave defaults to on only in a cloud session and to off on a PC, and saves only when the newest commit is over 5 minutes old; `unattended on` turns every other group off except autosave, refuses questions and prompts, and tells you to use

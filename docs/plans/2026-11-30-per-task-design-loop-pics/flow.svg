@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 440" width="360" height="440" role="img" aria-label="Four steps down the page: you type, the prompt hook saves a marker, the edit lock reads it, your next message deletes it.">
+<style>.bg{fill:#f6f8fc}.t{fill:#1b2330;font:600 15px system-ui,sans-serif}.b{fill:#1b2330;font:600 13px system-ui,sans-serif}.s{fill:#4a5668;font:13px system-ui,sans-serif}.new{fill:#3b6fd4}.ln{stroke:#8a94a6;stroke-width:1.5;fill:none}.bx{fill:#fff;stroke:#8a94a6;stroke-width:1.5}@media (prefers-color-scheme:dark){.bg{fill:#161b24}.t,.b{fill:#e6ebf3}.s{fill:#a9b4c6}.bx{fill:#1f2733;stroke:#5b6678}.ln{stroke:#5b6678}}</style>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8a94a6"/></marker></defs>
+<rect class="bg" width="360" height="440"/>
+<text class="t" x="20" y="28">One message, start to finish</text>
+<g class="bx"><rect x="20" y="44" width="320" height="56" rx="8"/><rect x="20" y="124" width="320" height="56" rx="8"/><rect x="20" y="204" width="320" height="56" rx="8"/><rect x="20" y="284" width="320" height="56" rx="8"/></g>
+<g class="b"><text x="34" y="66">1. You type</text><text x="34" y="146">2. Prompt hook</text><text x="34" y="226">3. Edit lock</text><text x="34" y="306">4. Your next message</text></g>
+<g class="s"><text x="34" y="86">"fix the typo ... design loop off"</text><text x="34" y="166">sees the phrase, saves the marker</text><text x="34" y="246">reads the marker, lets edits through</text><text x="34" y="326">hook deletes the marker: loop is on</text></g>
+<g class="ln" marker-end="url(#a)"><path d="M180 100V122"/><path d="M180 180V202"/><path d="M180 260V282"/></g>
+<rect class="new" x="20" y="364" width="320" height="56" rx="8" opacity=".15"/>
+<rect class="new" x="20" y="364" width="6" height="56" rx="3"/>
+<text class="b" x="38" y="386">The marker (new)</text>
+<text class="s" x="38" y="406">One small file; only the hook writes it.</text>
+</svg>

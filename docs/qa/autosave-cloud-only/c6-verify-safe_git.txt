@@ -339,7 +339,7 @@ ls
 160. PASS  links: a commit message with an artifact link and a pull request body with a share link are refused
           msg '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules,' | pr '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules,'
 161. PASS  links: a staged file line with an artifact link is refused, naming the file and line; so is one a git add in the same command would stage
-          staged 'House rules, no published links in git: this commit, at page.html line 2, adds a claude.ai link (`claude.ai/artifact/abc123XYZ`). Session, project, artifact and' | add 'House rules, no published links in git: this commit, at page.html line 2, adds a claude.ai link (`claude.ai/artifact/abc123XYZ`). Session, project, artifact and'
+          staged 'House rules, no published links in git: this commit, at page.html line 2, adds a claude.ai link (`a sample artifact link`). Session, project, artifact and' | add 'House rules, no published links in git: this commit, at page.html line 2, adds a claude.ai link (`a sample artifact link`). Session, project, artifact and'
 162. PASS  links: an unrelated commit (prose naming claude.ai/code, no link) passes, and HOUSE_RULES_ATTRIBUTION=off disables the check
           clean '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow"}}' | off '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules:'
 163. PASS  attribution: the same refusal applies through the PowerShell tool

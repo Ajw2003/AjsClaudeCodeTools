@@ -1,0 +1,23 @@
+$ git fetch origin main  (origin/main now 946c3a3; the local ref was stale at b509fcb, which showed 5 files)
+946c3a3 Merge pull request #650 from Ajw2003/ccr-66fc3ae9-9oqn5d
+$ git diff --stat origin/main -- claude-house-rules/plugins/house-rules/scripts/house_rules/
+ .../house-rules/scripts/house_rules/core.py        | 137 +++++++++++++++++++--
+ .../house-rules/scripts/house_rules/design_loop.py |   3 +-
+ 2 files changed, 132 insertions(+), 8 deletions(-)
+$ git diff origin/main -- .../design_loop.py
+diff --git a/claude-house-rules/plugins/house-rules/scripts/house_rules/design_loop.py b/claude-house-rules/plugins/house-rules/scripts/house_rules/design_loop.py
+index ac519b0..b7d20e6 100644
+--- a/claude-house-rules/plugins/house-rules/scripts/house_rules/design_loop.py
++++ b/claude-house-rules/plugins/house-rules/scripts/house_rules/design_loop.py
+@@ -2047,7 +2047,8 @@ def _lock_text(state, feature, nobody, shell_files=""):
+         "House rules, design loop: code edits are closed in the %s stage%s. They open when aj types "
+         "\"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small "
+         "change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page "
+-        "now. To switch this off: HOUSE_RULES_LOOP=off." % (stage, of))
++        "now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" "
++        "to your task message; it is off for that message only." % (stage, of))
+ 
+ 
+ def _loop_gate(payload):
+$ git diff --stat origin/main -- .../writing.py .../delegation.py (empty = untouched)
+[end]

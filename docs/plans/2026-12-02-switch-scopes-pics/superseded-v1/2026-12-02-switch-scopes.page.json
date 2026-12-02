@@ -1,0 +1,80 @@
+{
+ "title": "Design loop off: one phrase per scope",
+ "eyebrow": "house-rules plugin · proposal · nothing built yet",
+ "pageType": "proposal",
+ "approval": "Design approved: switch scopes",
+ "short": {
+  "lead": "Each way of turning the design loop off gets its own words (this turn, this session, this folder, this repo, everywhere), so no two can be mixed up; I need five picks from you.",
+  "hint": "Tap a step to see what it shows and what is left for you. The choices at the end are yours.",
+  "key": [["I build it", ""], ["You decide or test", "you"]],
+  "items": [
+   ["bulb", "Today", "Three scopes that can be mixed up", "",
+    "A bare \"design loop off\" means the whole repo when it stands alone and one message when it sits beside task words. There is no session scope.",
+    "Nothing from you.",
+    {"src": "docs/plans/2026-12-02-switch-scopes-pics/bare-phrase.svg", "alt": "Today a bare phrase changes scope depending on where it sits; proposed, a bare phrase changes nothing and asks which scope", "caption": "Today the scope depends on where the phrase sits. Proposed: the scope is always in the words."}],
+   ["hammer", "Proposed", "Five scopes, one phrase each", "",
+    "The phrase names its scope: this turn, this session, this folder, this repo or everywhere. The narrowest scope wins.",
+    "Nothing from you.",
+    {"src": "docs/plans/2026-12-02-switch-scopes-pics/scopes.svg", "alt": "Five rows, one per scope, each with its phrase and how long it lasts", "caption": "The five phrases and how long each lasts."}],
+   ["lock", "Approve", "You pick five options", "you",
+    "Wording, the bare phrase, the folder scope, other switches, and where to build it.",
+    "Pick an option under each choice, then send the approval line."]
+  ]
+ },
+ "changes": [
+  ["adapted", "One literal phrase per scope", "The reader looks for fixed words, not for where the phrase sits.", null,
+   "Today the reader guesses the scope from the phrase's position (alone on a line, or beside task words). It would instead match one fixed phrase for each scope, so \"Fix the typo. Design loop off.\" can no longer mean the wrong thing.",
+   ["The phrase reader (_mode_apply), the typed switch files and the one-message marker, all in core.py.",
+    "Five fixed phrases, each with an \"on\" twin except this turn. The shape rules and the cancelling-word list go away because a fixed phrase has no shape to guess.",
+    "You always see which scope you chose. Switches you saved earlier keep working; only what you type changes."],
+   {"src": "docs/plans/2026-12-02-switch-scopes-pics/scopes.svg", "alt": "Five rows, one per scope, each with its phrase", "caption": "Each scope has exactly one phrase."}],
+  ["new", "This session", "Off until this conversation ends.", null,
+   "A second marker, named for the session like the one-message marker, written by the phrase \"design loop off this session\". A resumed session keeps its id, so it keeps the marker. Session start would delete session markers after seven days, not one day.",
+   ["No session scope exists. The one-message marker clears at your next message.",
+    "A session marker file, read as one more layer above the folder and repo switches.",
+    "A long quick-fix run stays off without repeating the phrase, and comes back on in your next session by itself."],
+   {"src": "docs/plans/2026-12-02-switch-scopes-pics/scopes.svg", "alt": "Five rows, one per scope", "caption": "This session sits between this turn and this folder."}],
+  ["new", "This folder, and this repo", "Two different places, two different words.", null,
+   "Today the saved switch lives in the repo's main checkout, so \"folder\" and \"repo\" are the same place. A real folder scope would save a switch in the folder you work in, and the nearest one found walking up to the repo root wins over the repo's.",
+   ["One saved switch per repo, or per plain folder outside a repo.",
+    "A folder-level switch file beside the repo-level one, and a walk up from the working folder to find the nearest.",
+    "You can switch the loop off for one subfolder, such as a prototype, and leave the rest of the repo guarded."],
+   {"src": "docs/plans/2026-12-02-switch-scopes-pics/scopes.svg", "alt": "Five rows, one per scope", "caption": "Folder is narrower than repo."}],
+  ["adapted", "The bare phrase changes nothing", "It tells you the five phrases instead of guessing.", null,
+   "A bare \"design loop off\" would save nothing and add a note listing the five phrases. This is the one place today's behaviour changes: it no longer saves the whole-repo switch, so you can never turn off more than you meant.",
+   ["A bare phrase saves the repo-wide switch, or a one-message off, depending on its position.",
+    "A note that names the five phrases, written by the prompt hook.",
+    "One wasted message if you type the short form out of habit, in exchange for never switching off more than you meant."],
+   {"src": "docs/plans/2026-12-02-switch-scopes-pics/bare-phrase.svg", "alt": "Today versus proposed for a bare phrase", "caption": "The bare phrase stops guessing."}]
+ ],
+ "choices": [
+  ["wording", "How should the five phrases be worded?", [
+    ["A", "The scope as the last words: \"design loop off this turn\", \"... this session\", \"... this folder\", \"... this repo\", \"... everywhere\"", 1, "It reads as a sentence and extends the existing \"design loop off everywhere\". Each phrase is its own fixed string, so none can stand in for another."],
+    ["B", "Keep today's position rule, add only the new words", 0, "Smallest change, but the overlap you asked to remove stays: the same words still mean different scopes depending on where they sit."]
+   ], "A removes the overlap completely, and it extends the form that already exists for everywhere."],
+  ["bare", "What should a bare \"design loop off\" do?", [
+    ["A", "Nothing, plus a note listing the five phrases", 1, "You can never turn off more than you meant. Costs one wasted message if you type the short form from habit."],
+    ["B", "Keep it as the whole-repo switch", 0, "Nothing changes for habits, but it overlaps with \"this repo\", so two phrases mean the same thing."]
+   ], "A is the only choice with no overlap, which is what you asked for."],
+  ["folder", "What should \"folder\" and \"everywhere\" mean?", [
+    ["A", "Folder is a real scope (the folder you work in, nearest wins); keep everywhere", 1, "Five scopes, as you described plus the existing everywhere. The most work: a new folder-level switch file and a walk up from the working folder."],
+    ["B", "Drop \"folder\", keep turn, session, repo and everywhere", 0, "Four scopes. Today folder and repo are the same place, so nothing is lost; less code."],
+    ["C", "Drop \"folder\" and \"everywhere\", keep turn, session and repo", 0, "Three scopes. Simplest, but the unattended launcher and your other machines use everywhere."]
+   ], "A matches what you described. B is the fallback if you only meant folder and repo as two names for one place."],
+  ["others", "Do the other switches (pages, builders, issues, writing checks, autosave) get the same scopes?", [
+    ["A", "Design loop only for now", 1, "Matches your request and keeps this change small. The other switches keep today's phrases."],
+    ["B", "All switches get the same five scopes", 0, "Consistent, but it changes phrases you may already use, and it is a larger build."]
+   ], "A does what you asked. B can follow later without undoing A."],
+  ["where", "Where should it be built?", [
+    ["A", "On this branch, in pull request 663, before it ships", 1, "Nothing has shipped, so the confusing phrases never reach you. QA of the changed parts restarts."],
+    ["B", "In a new pull request after 663 merges", 0, "663 reaches you as built and passes QA sooner, but you would use the overlapping phrases until the follow-up lands."]
+   ], "A avoids shipping phrases you already want changed."]
+ ],
+ "wrapup": {
+  "summary": "Five scopes for turning the design loop off, each with its own words, so no two can be mixed up.",
+  "changing": "Nothing is built. If you approve, core.py gains the session and folder scopes and one fixed phrase per scope, the bare phrase becomes a note, and the docs, the mode command and the plugin version are updated.",
+  "blocking": "Your five picks: wording, the bare phrase, what folder and everywhere mean, whether other switches change, and where to build it.",
+  "next": "I write a build plan with steps and issues, then build it and take it through QA.",
+  "todo": ["Pick your answers under Your choices.", "Tap <b>Copy my reply</b>.", "Send it, or tell me what to change."]
+ }
+}

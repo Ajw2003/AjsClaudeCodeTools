@@ -2346,4 +2346,32 @@ else:
 
 shutil.rmtree(_rv_tmp, ignore_errors=True)  # our own mkdtemp folder; cases above only record FAILs, they do not raise
 
+_pt_f = []
+for _pt_rel, _pt_need in (("docs/4-systems/speed-switches.md", ("design loop off", "house-rules-once-")),
+                          ("docs/4-systems/design-loop.md", ("design loop off", "house-rules-once-")),
+                          ("claude-house-rules/plugins/house-rules/commands/mode.md", ("design loop off",))):
+    _pt_t = read(os.path.join(ROOT, _pt_rel))
+    _pt_f += [f"{_pt_rel} lacks {n!r}" for n in _pt_need if n not in _pt_t]
+report("PASS" if not _pt_f else "FAIL",
+       "per-task docs: speed-switches.md, design-loop.md and commands/mode.md each name the phrase and house-rules-once-")
+for _x in _pt_f:
+    print(f"          {_x}")
+
+# --- switch scopes docs: the four docs and the mode command name the fixed phrase and files; the decision and version (#672) ---
+_ss_f = []
+for _ss_rel in ("docs/4-systems/speed-switches.md", "docs/4-systems/design-loop.md", "docs/4-systems/per-task-design-loop.md",
+                "claude-house-rules/plugins/house-rules/commands/mode.md"):
+    _ss_t = read(os.path.join(ROOT, _ss_rel))
+    _ss_f += [f"{_ss_rel} lacks {n!r}" for n in ("design loop off this session", "house-rules-session-") if n not in _ss_t]
+report("PASS" if not _ss_f else "FAIL",
+       "switch scopes docs: speed-switches.md, design-loop.md, per-task-design-loop.md and commands/mode.md name the fixed phrase and house-rules-session-")
+for _x in _ss_f:
+    print(f"          {_x}")
+_ss_dec = read(os.path.join(ROOT, "docs", "6-decisions", "Decisions.md"))
+_ss_m = re.search(r"^## 2026-12-02\b[^\n]*switch scopes[^\n]*\n(.*?)(?=^## |\Z)", _ss_dec, re.S | re.M | re.I)
+report("PASS" if _ss_m and "message-only" in _ss_m.group(0) and "Reverses" in _ss_m.group(0) else "FAIL",
+       "switch scopes docs: Decisions.md holds a dated 2026-12-02 switch scopes entry that reverses the message-only choice")
+_ss_v = json.loads(read(os.path.join(ROOT, "claude-house-rules", "plugins", "house-rules", ".claude-plugin", "plugin.json"))).get("version")
+report("PASS" if _ss_v == "2.96.0" else "FAIL", "switch scopes docs: plugin.json version is exactly 2.96.0 (got %r)" % _ss_v)
+
 finish()

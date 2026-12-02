@@ -4,11 +4,33 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
-Autosave is now on by default only in cloud sessions and off on your computer (`HOUSE_RULES_AUTOSAVE=on` turns it on locally), and a mid-turn save waits until the newest commit is 5 minutes old; the end-of-turn save still always runs (#652, #653 to #655, plugin 2.95.1). The commit gate, worktree sweep and subagent save cleanup follow the same default. `delegation.py` gets `AUTOSAVE_QUIET_MINUTES` and `_committed_recently`; 4 new cases and 5 fixture updates in `checks/delegation.py`, 218 delegation checks pass.
+Switch scopes is built (plugin stays 2.96.0, #668 to #672). The design loop and unattended mode now take one fixed phrase per scope: this turn, this session, this folder, this repo, everywhere; the narrowest saved scope wins. New saved files: a session file and a folder file; the write guard refuses both. A bare phrase saves nothing and lists the phrases, a scope word after the other switches gets a note, and the edit-lock refusal names `design loop off this turn`. One difference from the approved design: `unattended on <scope>` saves the value on instead of deleting the key (logged as deviation D1 in `docs/qa/switch-scopes/ledger.md`). Step checks passed; the full `verify.py` passed 1817 checks on the final docs tree. Docs: `speed-switches.md`, `design-loop.md`, `per-task-design-loop.md`, `commands/mode.md`.
 
-Autosave build plan (#652): three steps (#653 code, #654 tests, #655 docs) and a systems doc `docs/4-systems/autosave.md`, waiting for aj's build approval; design choices 1A and 2A were approved.
+Switch scopes, Plan stage finished: the build plan page `docs/plans/2026-12-02-switch-scopes-plan.html` (four steps, reviewed once, 15 findings applied, stamped open risks) is published as a private artifact, the parent issue #668 and steps #669 to #672 exist, and `docs/6-decisions/Decisions.md` records the approval and the reversal of the 2026-11-30 message-only choice. No source code is changed; waiting on "Build plan approved: switch scopes".
 
-Autosave proposal (no code yet): a page proposing autosave on by default only in cloud sessions and skipped within 5 minutes of a commit, waiting for aj's approval (`docs/plans/2026-11-30-autosave-cloud-only/`).
+Switch scopes is approved (picks 1A 2A 3A 4B 5A 6A 7A): one fixed phrase per scope for the design loop and unattended mode. The approved design is `docs/4-systems/switch-scopes.md`; the plan, issues and build follow in a new session on this branch. Nothing is built yet.
+
+The scopes proposal page was reviewed (19 findings) and rewritten as `docs/plans/2026-12-02-switch-scopes-v2.html`: it now states the reversal of the 2026-11-30 session choice, keeps the question and quote filters, defines folder and undo, and adds picks for unattended mode and the other switches (seven picks in all). The first draft is parked under `_to_delete/scopes-proposal-v1/`. Nothing is built.
+
+Proposal only (nothing built): `docs/plans/2026-12-02-switch-scopes.html` proposes one fixed phrase per scope for turning the design loop off (this turn, this session, this folder, this repo, everywhere), so no two can be mixed up, with a bare "design loop off" that changes nothing and lists the phrases. It waits on aj's five picks.
+
+Merged `main` into the per-task design loop off branch so pull request 663 can run CI: it conflicted in `CHANGELOG.md`, the plugin version and the stage file. Kept this branch's stage file and version 2.96.0 (main is 2.95.1), and re-added main's three autosave changelog lines. One sample link in `docs/qa/autosave-cloud-only/c6-verify-safe_git.txt` was replaced with words because the no-published-links check refuses a claude.ai artifact link in a commit.
+
+Per-task design loop off is in QA: pull request 663 is open, issues #656 to #661 say `needs review`, and the QA page is `docs/plans/2026-12-01-per-task-design-loop-qa.html`. Waiting on aj's "QA passed" or "QA failed".
+
+Per-task design loop off is built, accepted and ready for QA (plugin 2.96.0, #656 to #661). Adding "design loop off" inside a task message turns the loop off for that message only; the next real message turns it back on. Acceptance round 1 found that the other two prompt hooks of the same message deleted the marker; the marker now records its own prompt and the bug is fixed. The QA page is `docs/plans/2026-12-01-per-task-design-loop-qa.html`.
+
+Per-task design loop off, step 5 of 5 (#661): docs, command text and the version bump; ships as plugin version 2.96.0.
+
+Per-task design loop off, step 1 of 5 (#657): the one-message marker is built. A small file named for the session is read as one more switch layer (`_mode_typed` now takes the payload), and aj's next real prompt deletes it before the switches are applied, so the loop is on for that message. A helper's task prompt and a relayed message do not clear it. Five new `per-task marker` cases pass; core and design_loop together pass 848 checks. Not seen live: that a helper's tool calls carry the same session id (logged as K1 in the ledger).
+
+Per-task design loop off, step 1 of 5 (#657): the hook can now remember a one-message off in a small file named for the session, and aj's next own prompt clears it before the switches are applied. Nothing writes the file yet (step 2). `core.py` `_once_path`, `_once_read`, `once_clear`; `_mode_typed` now takes the payload; `hook.py` calls `once_clear` before `apply_switches`; four `per-task marker` cases in `checks/core.py`.
+
+Per-task design loop off is approved (picks 1A 2A 3A) and now has a systems doc, a five-step build plan page and issues #656 to #661; no code is changed yet. A review of the plan found 13 problems, all applied: the marker must be cleared before the switches are applied (or the loop stays off for the clearing message), one lock refusal string in `design_loop.py` is edited, and each step check also re-runs the existing core and design_loop cases. The plan waits on aj's "Build plan approved: per-task design loop off".
+
+Pages now open in the desktop app: in a cloud session the rule says to publish each page as a private artifact and link it, instead of only sending the HTML file, which the desktop app showed as raw code or a download (aj's 2026-10-19 round 5 answer 1C, never applied until now). Rule text, docs and the line `make_page.py build` prints changed; the end-of-turn send reminder in `design_loop.py` still says "file-send tool".
+
+Per-task design loop off, proposal only (nothing built): a page at `docs/plans/2026-11-30-per-task-design-loop.html` proposes turning the design loop off for one message by adding "design loop off" to a task message, with it back on at the next message. It reuses the existing switch layers in `core.py`; three picks wait on aj.
 
 Quiet unattended mode, fifth fix (#634): in a fresh repo there is no stage file until a reviewer's verdict is stored, so the launcher read a run waiting on its first reviewer as finished. `ledger_note.py steps-status` now counts a feature as open (Design) when a QA ledger exists under `docs/qa/` even with no stage file. Tools suite 73 checks pass. Trial 4 was killed by a restart and is resumed by id.
 
@@ -350,3 +372,9 @@ Plugin 2.79.0: roadmap phases 1 (#493) and 2 (#494). The session handoff (#406) 
 - The build plan reads its issues from GitHub: "Build plan approved" lists the feature issue and every open issue saying "Part of #N", falling back to the recorded list with a note (#503).
 - The page builder refuses a plan page whose copy-box line the loop would reject, and a bare "Approve" (the Approve button) is read as the one line offered (#502).
 - Approvals work in either word order: "Phase 1 design approved 1A" counts as well as "Design approved: Phase 1 1A" (#501).
+Autosave is now on by default only in cloud sessions and off on your computer (`HOUSE_RULES_AUTOSAVE=on` turns it on locally), and a mid-turn save waits until the newest commit is 5 minutes old; the end-of-turn save still always runs (#652, #653 to #655, plugin 2.95.1). The commit gate, worktree sweep and subagent save cleanup follow the same default. `delegation.py` gets `AUTOSAVE_QUIET_MINUTES` and `_committed_recently`; 4 new cases and 5 fixture updates in `checks/delegation.py`, 218 delegation checks pass.
+
+Autosave build plan (#652): three steps (#653 code, #654 tests, #655 docs) and a systems doc `docs/4-systems/autosave.md`, waiting for aj's build approval; design choices 1A and 2A were approved.
+
+Autosave proposal (no code yet): a page proposing autosave on by default only in cloud sessions and skipped within 5 minutes of a commit, waiting for aj's approval (`docs/plans/2026-11-30-autosave-cloud-only/`).
+
