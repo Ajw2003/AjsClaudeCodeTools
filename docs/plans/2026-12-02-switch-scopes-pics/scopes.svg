@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 430" width="360" height="430" role="img" aria-label="Five scopes, each with its own phrase: this turn, this session, this folder, this repo, everywhere. The narrowest scope wins.">
+<style>.bg{fill:#f6f8fc}.t{fill:#1b2330;font:600 15px system-ui,sans-serif}.b{fill:#1b2330;font:600 13px system-ui,sans-serif}.m{fill:#1b2330;font:13px ui-monospace,Menlo,Consolas,monospace}.s{fill:#4a5668;font:12px system-ui,sans-serif}.bx{fill:#fff;stroke:#8a94a6;stroke-width:1.5}.c1{fill:#c9731a}.c2{fill:#b08a1a}.c3{fill:#2e8b57}.c4{fill:#3b6fd4}.c5{fill:#7b5fc4}@media (prefers-color-scheme:dark){.bg{fill:#161b24}.t,.b,.m{fill:#e6ebf3}.s{fill:#a9b4c6}.bx{fill:#1f2733;stroke:#5b6678}}</style>
+<rect class="bg" width="360" height="430"/>
+<text class="t" x="20" y="28">Five scopes, five different phrases</text>
+<g class="bx"><rect x="20" y="42" width="320" height="58" rx="8"/><rect x="20" y="106" width="320" height="58" rx="8"/><rect x="20" y="170" width="320" height="58" rx="8"/><rect x="20" y="234" width="320" height="58" rx="8"/><rect x="20" y="298" width="320" height="58" rx="8"/></g>
+<rect class="c1" x="20" y="42" width="6" height="58" rx="3"/><rect class="c2" x="20" y="106" width="6" height="58" rx="3"/><rect class="c3" x="20" y="170" width="6" height="58" rx="3"/><rect class="c4" x="20" y="234" width="6" height="58" rx="3"/><rect class="c5" x="20" y="298" width="6" height="58" rx="3"/>
+<g class="b"><text x="38" y="60">This turn</text><text x="38" y="124">This session</text><text x="38" y="188">This folder</text><text x="38" y="252">This repo</text><text x="38" y="316">Everywhere</text></g>
+<g class="m"><text x="38" y="77">design loop off this turn</text><text x="38" y="141">design loop off this session</text><text x="38" y="205">design loop off this folder</text><text x="38" y="269">design loop off this repo</text><text x="38" y="333">design loop off everywhere</text></g>
+<g class="s"><text x="38" y="92">until your next message</text><text x="38" y="156">until the session ends</text><text x="38" y="220">this folder and below, until undone</text><text x="38" y="284">the whole repo, until undone</text><text x="38" y="348">every folder, until undone</text></g>
+<text class="s" x="20" y="382">Narrowest wins: turn, session, folder, repo, everywhere.</text>
+<text class="s" x="20" y="402">Undo any wider scope with "design loop on" plus the same words.</text>
+</svg>
