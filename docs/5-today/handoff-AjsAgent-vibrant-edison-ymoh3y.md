@@ -8,7 +8,7 @@ No silent test waits: stop a session hiding a test run behind `| tail`, `| head`
 ## Where it stands
 Built, accepted (6 of 6, stamped in `docs/qa/autosave-cloud-only/`) and in QA. #652 to #655 say `needs review`. The QA page is `docs/plans/qa.html`.
 
-No silent test waits: design approved (1A, refuse); plan in `docs/4-systems/wait-and-visual-checks.md`; build plan `docs/plans/2026-12-02-no-silent-waits-build-plan.html` waits on aj. No code has changed.
+No silent test waits: design approved (1A, refuse); plan in `docs/4-systems/wait-and-visual-checks.md`; build plan `docs/plans/2026-12-02-no-silent-waits-build-plan.html` (reviewed, 7 findings applied) waits on aj. No code has changed.
 
 ## The next step
 Wait for aj's "QA passed: autosave cloud only", then open a pull request that says `Refs #652`.

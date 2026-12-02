@@ -9,7 +9,7 @@
   "key": [["We work on it", ""], ["You act on it", "you"]],
   "items": [
    ["list", "Step 1", "Guard code (#665)", "",
-    "_wait_check in safe_git.py refuses a sleeping wait loop in the foreground and background, naming waitfor.py, and refuses a test run piped into tail, head or Select-Object -First/-Last. Quoted text and heredocs are ignored when matching the loop. A piped_runners list is added to rules/waits.json.",
+    "The guard refuses a sleeping wait loop in the foreground and background, naming waitfor.py, and refuses a test run piped into tail, head or Select-Object -First/-Last. Quoted text and heredocs are ignored when matching the loop. A piped_runners list is added to rules/waits.json.",
     "Nothing from you.",
     {"src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect width=%22320%22 height=%22180%22 fill=%22%23e3eafc%22/%3E%3Crect x=%2220%22 y=%2270%22 width=%2280%22 height=%2240%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%232c5fd8%22/%3E%3Ctext x=%2260%22 y=%2295%22 font-size=%2212%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3E1 code%3C/text%3E%3Crect x=%22120%22 y=%2270%22 width=%2280%22 height=%2240%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%232c5fd8%22/%3E%3Ctext x=%22160%22 y=%2295%22 font-size=%2212%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3E2 cases%3C/text%3E%3Crect x=%22220%22 y=%2270%22 width=%2280%22 height=%2240%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%232c5fd8%22/%3E%3Ctext x=%22260%22 y=%2295%22 font-size=%2212%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3E3 docs%3C/text%3E%3Cpath d=%22M100 90h20M200 90h20%22 stroke=%22%232c5fd8%22 stroke-width=%222%22/%3E%3C/svg%3E",
      "alt": "Three boxes in order: code, cases, docs.",
@@ -24,14 +24,14 @@
   ]
  },
  "changes": [
-  ["chg", "Guard code (#665)", "safe_git.py _wait_check, waits.py and waits.json", null,
-   "Done when: a background loop that sleeps is refused and names waitfor.py; pytest | tail -5 is refused; grep x verify.py | head, cat test.log | tail and a grep for loop text all pass.", null, null],
+  ["chg", "Guard code (#665)", "scripts/house_rules/safe_git.py, scripts/house_rules/waits.py, rules/waits.json", null,
+   "Done when: a background or foreground loop that sleeps is refused and names waitfor.py; pytest | tail -5 and ./test.ps1 | Select-Object -Last 5 are refused; grep x verify.py | head, cat test.log | tail, a grep for loop text and a heredoc that mentions a loop all pass.", null, null],
   ["chg", "Guard cases (#666)", "scripts/checks/safe_git.py", null,
-   "Done when: verify.py exits 0 with the new deny and pass cases in it.", null, null],
+   "Done when: verify.py exits 0 and has a deny case for each refuse and a pass case for each pass listed under Acceptance tests.", null, null],
   ["chg", "Docs, changelog and version (#667)", "waits.md, CHANGELOG.md, plugin.json", null,
-   "Done when: waits.md matches the guard, the CHANGELOG line exists, and verify.py exits 0.", null, null],
+   "Done when: waits.md says a sleeping loop and a piped test run are refused (not prompted), naming waitfor.py; the CHANGELOG line exists; and verify.py exits 0.", null, null],
   ["chg", "Acceptance tests", "One live guard run per design item, before QA", null,
-   "Each command is fed to the real installed-path guard (hook.py guard) as a PreToolUse payload: a background loop (expect refuse, naming waitfor.py), a foreground loop (refuse), pytest | tail (refuse), npm test | head (refuse), a PowerShell test piped to Select-Object -Last 5 (refuse), cat test.log | tail and git log | head (pass), a grep whose quoted text names a loop (pass), and a background pytest with a 30-second timeout (pass).", null, null]
+   "Each command is sent to the installed guard the way Claude Code sends it: a background loop (expect refuse, naming waitfor.py), a foreground loop (refuse), pytest | tail (refuse), npm test | head (refuse), a PowerShell test piped to Select-Object -Last 5 (refuse), cat test.log | tail and git log | head (pass), a grep whose quoted text names a loop (pass), a background pytest with a 30-second timeout (pass), a heredoc doc write that mentions a loop (pass), timeout 600 ./run_tests.sh (refuse with its old timeout message), python -m pytest | tail -5 (refuse) and grep x verify.py | head (pass). Every pipe refusal names the unpiped form or a log file.", null, null]
  ],
  "wrapup": {
   "summary": "Three steps that build the approved no-silent-waits guard change.",

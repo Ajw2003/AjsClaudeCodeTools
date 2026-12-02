@@ -1,6 +1,7 @@
 <!doctype html>
 <!-- house-rules make_page 2.95.1 -->
 <meta charset="utf-8">
+<meta name="house-rules-reviewed" content="0048c9033f202cbecaab969e9c0dc7b5e39a89d8e6605aeda4807273bb283584;clean;1">
 <meta name="house-rules-page" content="build-plan">
 <title>No silent waits: build plan</title><!-- also set this to PAGE.title: galleries read this tag, not the script -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
@@ -259,7 +260,7 @@ dialog.lightbox button{margin-top:10px}
     <h2 id="h-wrapup" tabindex="-1">Wrap-up</h2>
     <div class="wrapup" id="wrapup"></div>
     <div class="wu do"><span class="c" style="background:var(--you-soft);color:var(--you)"><svg class="ico"><use href="#i-hand"/></svg></span><div><h3>What you need to do</h3><div data-basic="checklist"><ol id="todo" data-basic="steps"><li><label><input type="checkbox"> Read the three steps.</label></li><li><label><input type="checkbox"> Tap <b>Copy my reply</b> and send it: "Build plan approved: no silent waits", or say what to change.</label></li></ol></div></div></div>
-    <div class="wrapup" id="facts"><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Guard code (#665)</h3><p data-basic="done-when">Done when: a background loop that sleeps is refused and names waitfor.py; pytest | tail -5 is refused; grep x verify.py | head, cat test.log | tail and a grep for loop text all pass.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Guard cases (#666)</h3><p data-basic="done-when">Done when: verify.py exits 0 with the new deny and pass cases in it.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Docs, changelog and version (#667)</h3><p data-basic="done-when">Done when: waits.md matches the guard, the CHANGELOG line exists, and verify.py exits 0.</p></div></div></div>
+    <div class="wrapup" id="facts"><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Guard code (#665)</h3><p data-basic="done-when">Done when: a background or foreground loop that sleeps is refused and names waitfor.py; pytest | tail -5 and ./test.ps1 | Select-Object -Last 5 are refused; grep x verify.py | head, cat test.log | tail, a grep for loop text and a heredoc that mentions a loop all pass.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Guard cases (#666)</h3><p data-basic="done-when">Done when: verify.py exits 0 and has a deny case for each refuse and a pass case for each pass listed under Acceptance tests.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Docs, changelog and version (#667)</h3><p data-basic="done-when">Done when: waits.md says a sleeping loop and a piped test run are refused (not prompted), naming waitfor.py; the CHANGELOG line exists; and verify.py exits 0.</p></div></div></div>
     <div class="reply">
       <pre id="out" aria-live="polite"></pre>
       <p class="status" id="miss"></p>
@@ -303,7 +304,7 @@ const PAGE = {
         "Step 1",
         "Guard code (#665)",
         "",
-        "_wait_check in safe_git.py refuses a sleeping wait loop in the foreground and background, naming waitfor.py, and refuses a test run piped into tail, head or Select-Object -First/-Last. Quoted text and heredocs are ignored when matching the loop. A piped_runners list is added to rules/waits.json.",
+        "The guard refuses a sleeping wait loop in the foreground and background, naming waitfor.py, and refuses a test run piped into tail, head or Select-Object -First/-Last. Quoted text and heredocs are ignored when matching the loop. A piped_runners list is added to rules/waits.json.",
         "Nothing from you.",
         {
           "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect width=%22320%22 height=%22180%22 fill=%22%23e3eafc%22/%3E%3Crect x=%2220%22 y=%2270%22 width=%2280%22 height=%2240%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%232c5fd8%22/%3E%3Ctext x=%2260%22 y=%2295%22 font-size=%2212%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3E1 code%3C/text%3E%3Crect x=%22120%22 y=%2270%22 width=%2280%22 height=%2240%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%232c5fd8%22/%3E%3Ctext x=%22160%22 y=%2295%22 font-size=%2212%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3E2 cases%3C/text%3E%3Crect x=%22220%22 y=%2270%22 width=%2280%22 height=%2240%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%232c5fd8%22/%3E%3Ctext x=%22260%22 y=%2295%22 font-size=%2212%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3E3 docs%3C/text%3E%3Cpath d=%22M100 90h20M200 90h20%22 stroke=%22%232c5fd8%22 stroke-width=%222%22/%3E%3C/svg%3E",
@@ -341,9 +342,9 @@ const PAGE = {
     [
       "chg",
       "Guard code (#665)",
-      "safe_git.py _wait_check, waits.py and waits.json",
+      "scripts/house_rules/safe_git.py, scripts/house_rules/waits.py, rules/waits.json",
       null,
-      "Done when: a background loop that sleeps is refused and names waitfor.py; pytest | tail -5 is refused; grep x verify.py | head, cat test.log | tail and a grep for loop text all pass.",
+      "Done when: a background or foreground loop that sleeps is refused and names waitfor.py; pytest | tail -5 and ./test.ps1 | Select-Object -Last 5 are refused; grep x verify.py | head, cat test.log | tail, a grep for loop text and a heredoc that mentions a loop all pass.",
       null,
       null
     ],
@@ -352,7 +353,7 @@ const PAGE = {
       "Guard cases (#666)",
       "scripts/checks/safe_git.py",
       null,
-      "Done when: verify.py exits 0 with the new deny and pass cases in it.",
+      "Done when: verify.py exits 0 and has a deny case for each refuse and a pass case for each pass listed under Acceptance tests.",
       null,
       null
     ],
@@ -361,7 +362,7 @@ const PAGE = {
       "Docs, changelog and version (#667)",
       "waits.md, CHANGELOG.md, plugin.json",
       null,
-      "Done when: waits.md matches the guard, the CHANGELOG line exists, and verify.py exits 0.",
+      "Done when: waits.md says a sleeping loop and a piped test run are refused (not prompted), naming waitfor.py; the CHANGELOG line exists; and verify.py exits 0.",
       null,
       null
     ],
@@ -370,7 +371,7 @@ const PAGE = {
       "Acceptance tests",
       "One live guard run per design item, before QA",
       null,
-      "Each command is fed to the real installed-path guard (hook.py guard) as a PreToolUse payload: a background loop (expect refuse, naming waitfor.py), a foreground loop (refuse), pytest | tail (refuse), npm test | head (refuse), a PowerShell test piped to Select-Object -Last 5 (refuse), cat test.log | tail and git log | head (pass), a grep whose quoted text names a loop (pass), and a background pytest with a 30-second timeout (pass).",
+      "Each command is sent to the installed guard the way Claude Code sends it: a background loop (expect refuse, naming waitfor.py), a foreground loop (refuse), pytest | tail (refuse), npm test | head (refuse), a PowerShell test piped to Select-Object -Last 5 (refuse), cat test.log | tail and git log | head (pass), a grep whose quoted text names a loop (pass), a background pytest with a 30-second timeout (pass), a heredoc doc write that mentions a loop (pass), timeout 600 ./run_tests.sh (refuse with its old timeout message), python -m pytest | tail -5 (refuse) and grep x verify.py | head (pass). Every pipe refusal names the unpiped form or a log file.",
       null,
       null
     ]
