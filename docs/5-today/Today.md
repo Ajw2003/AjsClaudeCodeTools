@@ -1,5 +1,7 @@
 # Today — 2026-11-30
 
+2026-12-02: per-task design loop off is in QA (pull request 663, issues #656 to #661 `needs review`). CI had not run on it because it conflicted with `main`. `main` is merged into the branch (stage file and version 2.96.0 kept, autosave changelog lines re-added) and the full suite passes on the merged tree (1735 checks); next the push, then the CI result.
+
 Autosave cloud-only is built (#652 to #655, plugin 2.95.1): on by default only in cloud sessions, mid-turn saves wait 5 minutes after a commit. Delegation 218, core 281, docs 176, safe_git 313, writing 24 and design_loop 562 checks pass; make_page did not finish in 60 s. Acceptance passed 6 of 6 (stamped); a reviewer-found no-commit-repo error is fixed. Issues #652 to #655 say `needs review`; the QA page is `docs/plans/qa.html`. Waiting on aj's QA.
 
 Autosave design is approved (1A, 2A); issues #652 to #655 and the build plan page are written. Waiting on "Build plan approved: autosave cloud only" before any code.
