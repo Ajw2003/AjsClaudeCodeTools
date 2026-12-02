@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Proposal only (nothing built): `docs/plans/2026-12-02-switch-scopes.html` proposes one fixed phrase per scope for turning the design loop off (this turn, this session, this folder, this repo, everywhere), so no two can be mixed up, with a bare "design loop off" that changes nothing and lists the phrases. It waits on aj's five picks.
+
 Merged `main` into the per-task design loop off branch so pull request 663 can run CI: it conflicted in `CHANGELOG.md`, the plugin version and the stage file. Kept this branch's stage file and version 2.96.0 (main is 2.95.1), and re-added main's three autosave changelog lines. One sample link in `docs/qa/autosave-cloud-only/c6-verify-safe_git.txt` was replaced with words because the no-published-links check refuses a claude.ai artifact link in a commit.
 
 Per-task design loop off is in QA: pull request 663 is open, issues #656 to #661 say `needs review`, and the QA page is `docs/plans/2026-12-01-per-task-design-loop-qa.html`. Waiting on aj's "QA passed" or "QA failed".
