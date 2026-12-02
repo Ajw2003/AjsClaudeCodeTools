@@ -1,5 +1,7 @@
 # Today — 2026-11-30
 
+2026-12-02: the scopes proposal (one phrase per scope for the design loop, plus unattended mode) was reviewed and rewritten (`docs/plans/2026-12-02-switch-scopes-v2.html`, seven picks, published as an artifact). Nothing is built; waiting on aj's "Design approved: switch scopes" with picks.
+
 2026-12-02: aj asked for a different phrase per scope for "design loop off" (this turn, this session, this folder, this repo). A proposal page with five picks is written (`docs/plans/2026-12-02-switch-scopes.html`) and is with a reviewer; nothing is built. Pull request 663 (per-task off) is in QA and CI passed.
 
 2026-12-02: per-task design loop off is in QA (pull request 663, issues #656 to #661 `needs review`). CI had not run on it because it conflicted with `main`. `main` is merged into the branch (stage file and version 2.96.0 kept, autosave changelog lines re-added) and the full suite passes on the merged tree (1735 checks); next the push, then the CI result.

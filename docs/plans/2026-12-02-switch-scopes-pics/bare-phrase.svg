@@ -4,8 +4,8 @@
 <text class="t" x="20" y="28">What the short phrase does</text>
 <text class="b" x="20" y="58">Today (can be mixed up)</text>
 <g class="bx"><rect x="20" y="68" width="320" height="82" rx="8"/></g><rect class="bad" x="20" y="68" width="6" height="82" rx="3"/>
-<text class="m" x="38" y="90">design loop off</text><text class="s" x="38" y="108">alone on a line: the whole repo</text>
-<text class="m" x="38" y="128">Fix it, design loop off</text><text class="s" x="38" y="144">beside task words: this message only</text>
+<text class="m" x="38" y="90">design loop off</text><text class="s" x="38" y="108">a sentence on its own: the whole repo</text>
+<text class="m" x="38" y="128">Fix it, design loop off</text><text class="s" x="38" y="144">in a sentence with task words: one message</text>
 <text class="b" x="20" y="184">Proposed (nothing to confuse)</text>
 <g class="bx"><rect x="20" y="194" width="320" height="120" rx="8"/></g><rect class="good" x="20" y="194" width="6" height="120" rx="3"/>
 <text class="m" x="38" y="216">design loop off</text>
