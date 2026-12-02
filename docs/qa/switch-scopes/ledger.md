@@ -16,6 +16,7 @@ Every change from the approved build plan, and every question parked instead of 
 
 | # | Step | The plan said | What was done | Why | How to undo |
 |---|---|---|---|---|---|
+| D1 | 2 | design says 'on' with a scope deletes that group's key, for the design loop and for unattended | design loop on <scope> deletes the key; unattended on <scope> saves the value on, unattended off <scope> saves off (docs describe the code) | deleting the unattended key would not turn it on when a wider scope or the plugin setting says off | make _scope_apply in core.py delete the unattended key for on, then update the docs and the two unattended phrase cases |
 
 ## Parked decisions
 
