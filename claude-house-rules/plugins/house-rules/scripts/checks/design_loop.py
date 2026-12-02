@@ -4586,4 +4586,115 @@ _pc_rc, _pc_out, _pc_err = run_hook("inject", json.dumps({"hook_event_name": "Se
 report("PASS" if _pc_rc == 0 and "could not list" in _pc_err else "FAIL",
        "per-task cleanup: a missing config folder exits cleanly and says so on stderr")
 
+# --- switch scopes storage: session + folder files, layer order, walk-up, worktree map, guard, sweep (#669) ---
+_ss_cfg = tempfile.mkdtemp(prefix="ss-cfg-", dir=_FIXTURE_ROOT)
+_ss_env = dict(_po_env, CLAUDE_CONFIG_DIR=_ss_cfg, HOUSE_RULES_MODE_IGNORE=os.path.join(_ss_cfg, "none.json"))
+
+
+def _ss_typed(d, sid="ssS", env=None):
+    code = ("import sys, json; sys.path.insert(0, %r); from house_rules import core; "
+            "print(json.dumps(core._mode_typed(sys.stdin.read())))" % os.path.dirname(HOOK))
+    proc = subprocess.run([sys.executable, "-c", code], input=json.dumps({"session_id": sid, "cwd": d}).encode(),
+                          env=env or _ss_env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    try:
+        return json.loads(proc.stdout.decode().strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return "ERR " + proc.stderr.decode()[-300:]
+
+
+def _ss_put(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as _f:
+        json.dump(data, _f)
+    return path
+
+
+def _ss_git(d, *a):
+    subprocess.run(["git", "-C", d] + list(a), check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                   env=dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@x", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@x"))
+
+
+_SS_FOLDER = "house-rules-mode-folder.json"
+_ss_repo = tempfile.mkdtemp(prefix="ss-repo-", dir=_FIXTURE_ROOT)
+_ss_git(_ss_repo, "init", "-q")
+os.makedirs(os.path.join(_ss_repo, "a", "b"))
+with open(os.path.join(_ss_repo, "a", "b", "f.txt"), "w") as _f:
+    _f.write("x")
+_ss_git(_ss_repo, "add", ".")
+_ss_git(_ss_repo, "commit", "-q", "-m", "x")
+_ss_sub = os.path.join(_ss_repo, "a", "b")
+_ss_put(os.path.join(_ss_cfg, "house-rules-mode.json"), {"design": "off", "unattended": "off"})
+report("PASS" if _ss_typed(_ss_sub) == {"design": "off", "unattended": "off"} else "FAIL",
+       "switch scopes storage: only the everywhere file saved, so it decides")
+_ss_put(os.path.join(_ss_repo, ".claude", "house-rules-mode.json"), {"design": "on"})
+report("PASS" if _ss_typed(_ss_sub).get("design") == "on" else "FAIL", "switch scopes storage: repo beats everywhere")
+_ss_put(os.path.join(_ss_repo, "a", ".claude", _SS_FOLDER), {"design": "off"})
+report("PASS" if _ss_typed(_ss_sub).get("design") == "off" else "FAIL",
+       "switch scopes storage: the folder file, found by walking up from a deeper folder, beats repo")
+_ss_put(os.path.join(_ss_cfg, "house-rules-session-ssS.json"), {"design": "on", "unattended": "on", "pages": "off"})
+_ss_r = _ss_typed(_ss_sub)
+report("PASS" if _ss_r.get("design") == "on" and _ss_r.get("unattended") == "on" and "pages" not in _ss_r else "FAIL",
+       "switch scopes storage: session beats folder, applies to unattended, and holds only design and unattended")
+report("PASS" if _ss_typed(_ss_sub, "otherS").get("design") == "off" else "FAIL",
+       "switch scopes storage: another session's file does not apply")
+_ss_put(os.path.join(_ss_cfg, "house-rules-once-ssS.json"), {"design": "off"})
+report("PASS" if _ss_typed(_ss_sub).get("design") == "off" else "FAIL", "switch scopes storage: this turn beats session")
+report("PASS" if _ss_typed(_ss_sub, "").get("design") == "off" else "FAIL",
+       "switch scopes storage: no session id means no session file, no crash")
+# the walk stops at the repo root: a folder file above the repo is not seen
+_ss_out = tempfile.mkdtemp(prefix="ss-out-", dir=_FIXTURE_ROOT)
+_ss_put(os.path.join(_ss_out, ".claude", _SS_FOLDER), {"builders": "off"})
+_ss_in = os.path.join(_ss_out, "repo")
+os.makedirs(_ss_in)
+_ss_git(_ss_in, "init", "-q")
+report("PASS" if "builders" not in _ss_typed(_ss_in) else "FAIL", "switch scopes storage: the folder walk stops at the repo root")
+_ss_plain = os.path.join(_ss_out, "plain", "deep")
+os.makedirs(_ss_plain)
+_ss_put(os.path.join(_ss_out, "plain", ".claude", _SS_FOLDER), {"builders": "off"})
+report("PASS" if "builders" not in _ss_typed(_ss_plain) else "FAIL",
+       "switch scopes storage: outside a repo the walk stops at the starting folder")
+_ss_put(os.path.join(_ss_plain, ".claude", _SS_FOLDER), {"builders": "off"})
+report("PASS" if _ss_typed(_ss_plain).get("builders") == "off" else "FAIL",
+       "switch scopes storage: outside a repo the starting folder's own file is read")
+# a linked worktree maps to the same relative folder of the main checkout
+_ss_wt = os.path.join(_FIXTURE_ROOT, "ss-wt-%d" % os.getpid())
+_ss_git(_ss_repo, "worktree", "add", "-q", "-b", "ss-wt", _ss_wt)
+report("PASS" if _ss_typed(os.path.join(_ss_wt, "a", "b")).get("design") == "off" else "FAIL",
+       "switch scopes storage: a linked worktree maps to the main checkout's same relative folder")
+_ss_put(os.path.join(_ss_wt, "a", ".claude", _SS_FOLDER), {"design": "on"})
+report("PASS" if _ss_typed(os.path.join(_ss_wt, "a", "b")).get("design") == "off" else "FAIL",
+       "switch scopes storage: a folder file inside the worktree itself is not read, the main checkout's is")
+# the write guard
+for _ss_n in (_SS_FOLDER, "house-rules-session-abc.json"):
+    _ss_g = _pg_refusal("Write", file_path="/x/.claude/" + _ss_n, content="{}")
+    report("PASS" if isinstance(_ss_g, str) and "typed switches" in _ss_g else "FAIL", "switch scopes storage: guard refuses a Write to %s" % _ss_n)
+    _ss_g = _pg_refusal("Bash", command="echo '{}' > ~/.claude/%s" % _ss_n)
+    report("PASS" if isinstance(_ss_g, str) and "typed switches" in _ss_g else "FAIL", "switch scopes storage: guard refuses a shell write to %s" % _ss_n)
+    report("PASS" if _pg_refusal("Bash", command="cat ~/.claude/%s" % _ss_n) is None else "FAIL",
+           "switch scopes storage: guard lets a read of %s through" % _ss_n)
+# the sweep at SessionStart: 7 days from last use, refreshed for the starting session id
+_ss_sw = tempfile.mkdtemp(prefix="ss-sw-", dir=_FIXTURE_ROOT)
+
+
+def _ss_file(name, age_days):
+    p = _ss_put(os.path.join(_ss_sw, name), {"design": "off"})
+    t = time.time() - age_days * 86400
+    os.utime(p, (t, t))
+    return p
+
+
+_ss_old = _ss_file("house-rules-session-old.json", 8)
+_ss_six = _ss_file("house-rules-session-six.json", 6)
+_ss_mine = _ss_file("house-rules-session-mine.json", 10)
+_ss_once = _ss_file("house-rules-once-day.json", 0.5)
+_ss_oth = _ss_file("some-other-old.json", 30)
+run_hook("inject", json.dumps({"hook_event_name": "SessionStart", "session_id": "mine", "cwd": _po_d}),
+         env=dict(_ss_env, CLAUDE_CONFIG_DIR=_ss_sw))
+report("PASS" if not os.path.exists(_ss_old) else "FAIL", "switch scopes storage: sweep deletes a session file untouched for 8 days")
+report("PASS" if os.path.exists(_ss_six) else "FAIL", "switch scopes storage: sweep keeps a session file used 6 days ago")
+report("PASS" if os.path.exists(_ss_mine) and time.time() - os.path.getmtime(_ss_mine) < 3600 else "FAIL",
+       "switch scopes storage: SessionStart refreshes its own session file's age instead of deleting it")
+report("PASS" if os.path.exists(_ss_once) and os.path.exists(_ss_oth) else "FAIL",
+       "switch scopes storage: sweep leaves the one-day marker rule and unrelated files alone")
+
 finish()
