@@ -2973,7 +2973,7 @@ def _scope_apply(text, payload):
     _SCOPE_SIGNAL.update(saved=[], bare=[], refused=[], failed=[])
     if not hits:
         return ""
-    notes = []
+    notes, undone = [], set()
     for kind, group, value, scope in hits:
         label = "design loop" if group == "design" else "unattended"
         if kind == "bare" or scope == "turn" and (group != "design" or value != "off"):
@@ -2994,14 +2994,15 @@ def _scope_apply(text, payload):
             notes.append("%s %s this %s refused, nothing saved: %s." % (label, value, scope, why) if scope != "everywhere" else why)
             continue
         saved = _mode_read(path, _SESSION_GROUPS if scope == "session" else None)
-        if value == "on":
+        if value == "on" and group == "design":  # undo; "unattended on" is a value to save, not an undo
             if group not in saved:
                 _SCOPE_SIGNAL["saved"].append((label, value, scope))
                 notes.append("%s on %s: nothing was saved there, so the next wider scope already applies." % (label, scope))
                 continue
             del saved[group]
+            undone.add(group)
         else:
-            saved[group] = "off"
+            saved[group] = value
         try:
             os.makedirs(os.path.dirname(path), exist_ok=True)
             _write_atomic(path, json.dumps(saved, indent=1, sort_keys=True))
@@ -3016,6 +3017,9 @@ def _scope_apply(text, payload):
         notes.append("Nothing saved for %s: a bare phrase or a this-turn unattended/on changes nothing. The phrases are: %s." % (
             ", ".join(sorted({"%s %s" % (b[0], b[1]) for b in _SCOPE_SIGNAL["bare"]})), SCOPE_PHRASES))
     _MODE_CACHE.clear()
+    if "design" in undone and "design" not in _mode_typed(payload):  # apply_switches only sets: drop the value this process held
+        for var in ("HOUSE_RULES_LOOP", "HOUSE_RULES_ISSUES"):
+            os.environ.pop(var, None)
     apply_switches()  # so this prompt's later hooks already see it
     return "House rules: " + " ".join(notes)
 
