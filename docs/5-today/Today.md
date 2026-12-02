@@ -1,5 +1,7 @@
 # Today — 2026-11-25
 
+2026-12-02: per-task design loop off: acceptance round 2 passed and is stamped; the QA page content is written (`docs/plans/2026-12-01-per-task-design-loop-qa.page.json`); the step checks are being re-run on the final tree before the page is built, the issues are set to `needs review` and the pull request is opened.
+
 2026-12-01: per-task design loop off, build stage: step 1 (#657, the one-message marker) passes its check (848 checks in core and design_loop). A bug found on review is fixed: the clear now fires only on a real prompt event, not on a helper's task prompt. Next: step 2 (#658, reading the phrase).
 
 2026-11-30: per-task design loop off, step 1 (#657) built: marker file read as a switch layer, cleared by aj's next own prompt; 4 `per-task marker` cases pass; the design_loop part did not finish inside the 60 s limit (CI runs it). Step 2, the phrase reader (#658), is next.
