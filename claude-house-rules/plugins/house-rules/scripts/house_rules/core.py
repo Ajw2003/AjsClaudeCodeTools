@@ -3350,7 +3350,7 @@ def _mode_note(payload=None):
                      "to your own AjsAgent/ branch, never to main or master (the main-branch guard refuses it); if "
                      "you are on main, branch off first with `git switch -c AjsAgent/<topic>`.")
     if parts:
-        parts.append("Type \"<group> on\" (pages, builders, issues, writing checks, autosave, waits, house rules) to switch back; add \"everywhere\" for all folders. Design loop and unattended take scopes: \"design loop on this session|folder|repo|everywhere\", \"unattended off this session|folder|repo|everywhere\".")
+        parts.append("Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders.")
     return " ".join(parts)
 
 
