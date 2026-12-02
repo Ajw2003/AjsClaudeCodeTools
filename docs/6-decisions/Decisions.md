@@ -7,6 +7,14 @@ pointer, when a later entry replaces it.
 
 ---
 
+## 2026-12-02 - Design approved: switch scopes (reverses message-only over a session form)
+
+**Context.** aj asked for one distinct phrase per span for turning the design loop off: this turn, this session, this folder, this repo, everywhere. Until now only three spans existed (this message, the repo-wide switch, everywhere); folder and repo were the same place and there was no session span. Proposal page: `docs/plans/2026-12-02-switch-scopes-v2.html`.
+**Decision.** aj approved "Design approved: switch scopes 1A 2A 3A 4B 5A 6A 7A". The span is the last words of a fixed phrase (1A); a bare "design loop off" changes nothing and the note lists the phrases (2A); "this folder" is a real span and "everywhere" stays (3A); "on" with a span deletes that span's saved value so the next wider span applies again (4B); unattended mode takes session and wider, no this-turn (5A); pages, builders, issues, writing checks, autosave and waits keep today's phrases and a span word after one gets a note (6A); built on this branch in pull request 663 with plugin 2.96.0 and no new bump (7A). Design: `docs/4-systems/switch-scopes.md`.
+**Reverses.** The 2026-11-30 choice of a message-only off over a session form (pick 1A of "per-task design loop off"). A session span now exists as a typed phrase, `design loop off this session`, kept in a session file. The 2026-11-30 position rules (phrase at the start or end of a line) are retired: a fixed phrase has no shape to guess. Pointer left in `docs/4-systems/per-task-design-loop.md`.
+**Assumption (logged for the build).** The existing form `unattended on everywhere` becomes the new `everywhere` phrase; the old bare `unattended on` (repo-wide) retires like the bare design-loop form.
+**Status.** Plan stage 2026-12-02. Nothing built until aj sends "Build plan approved: switch scopes".
+
 ## 2026-11-30 - Build plan approved: per-task design loop off
 
 **Context.** aj approved the design as "Design approved: per-task design loop off 1A 2A 3A" and then "Build plan approved: per-task design loop off". Plan page: `docs/plans/2026-11-30-per-task-design-loop-plan.html`; systems doc: `docs/4-systems/per-task-design-loop.md`; issues #656 (parent) and #657 to #661 (steps).

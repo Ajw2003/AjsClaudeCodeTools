@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Switch scopes, Plan stage finished: the build plan page `docs/plans/2026-12-02-switch-scopes-plan.html` (four steps, reviewed once, 15 findings applied, stamped open risks) is published as a private artifact, the parent issue #668 and steps #669 to #672 exist, and `docs/6-decisions/Decisions.md` records the approval and the reversal of the 2026-11-30 message-only choice. No source code is changed; waiting on "Build plan approved: switch scopes".
+
 Switch scopes is approved (picks 1A 2A 3A 4B 5A 6A 7A): one fixed phrase per scope for the design loop and unattended mode. The approved design is `docs/4-systems/switch-scopes.md`; the plan, issues and build follow in a new session on this branch. Nothing is built yet.
 
 The scopes proposal page was reviewed (19 findings) and rewritten as `docs/plans/2026-12-02-switch-scopes-v2.html`: it now states the reversal of the 2026-11-30 session choice, keeps the question and quote filters, defines folder and undo, and adds picks for unattended mode and the other switches (seven picks in all). The first draft is parked under `_to_delete/scopes-proposal-v1/`. Nothing is built.

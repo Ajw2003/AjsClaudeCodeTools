@@ -6,6 +6,8 @@ message. Status: design approved 2026-11-30 as "Design approved: per-task design
 `docs/plans/2026-11-30-per-task-design-loop.html`. Sits beside the repo-wide switch described in
 [speed-switches.md](speed-switches.md).
 
+> **Partly superseded 2026-12-02:** the phrase shapes (start or end of a line) and the message-only choice are replaced by one fixed phrase per span; see [switch-scopes.md](switch-scopes.md) and the dated entry in `docs/6-decisions/Decisions.md`.
+
 ## What it does
 
 | You type | What happens |

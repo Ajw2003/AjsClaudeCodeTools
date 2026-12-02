@@ -1,5 +1,7 @@
 # Today — 2026-11-30
 
+2026-12-02: switch scopes, Plan stage done: build plan page (published as a private artifact), parent #668, steps #669 to #672, Decisions entry. Waiting on aj's "Build plan approved: switch scopes"; no code until then.
+
 2026-12-02: aj approved "switch scopes" (1A 2A 3A 4B 5A 6A 7A). The systems doc `docs/4-systems/switch-scopes.md` holds the approved design; the build plan, issues and build are handed to a new session on this branch (the start-here section of the handoff note lists what is owed).
 
 2026-12-02: the scopes proposal (one phrase per scope for the design loop, plus unattended mode) was reviewed and rewritten (`docs/plans/2026-12-02-switch-scopes-v2.html`, seven picks, published as an artifact). Nothing is built; waiting on aj's "Design approved: switch scopes" with picks.
