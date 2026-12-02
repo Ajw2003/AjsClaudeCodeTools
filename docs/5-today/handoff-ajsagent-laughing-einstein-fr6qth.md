@@ -17,6 +17,8 @@ Update 2026-12-02: acceptance is stamped (`docs/qa/per-task-design-loop-off/acce
 
 Update 2026-12-02 (QA): the QA page is built (`docs/plans/2026-12-01-per-task-design-loop-qa.html`, published as an artifact), issues #656 to #661 say `needs review`, and pull request 663 is open (`Refs` only). The per-step checks were not re-run through the step tool on the final tree (a session restart killed the runs, and the rerun guard refuses a third identical run), so the same proof was run directly: `verify.py --parts core,design_loop,docs` on the final tree passed 1055 checks (281, 597, 177), plus acceptance round 2.
 
+Update 2026-12-02 (CI): CI had not run on pull request 663 because the branch conflicted with `main` (GitHub does not start `verify` on a conflicting PR). `main` was merged into this branch (merge commit e148b1b): this branch's stage file and version 2.96.0 kept, main's three autosave changelog lines re-added, one sample claude.ai link in `docs/qa/autosave-cloud-only/c6-verify-safe_git.txt` replaced with words. The merged tree's full verify was running when this note was written; push and the CI result are the next step. A hook asked for the merge commit to be re-credited to "Claude"; it was left as "Edens Agent" like every other commit, per the house rule.
+
 ## The next step (after QA)
 Wait for aj's "QA passed: per-task design loop off" or "QA failed: ...". On a pass, offer the close line for issues #656 to #661 only after the pull request (663) merges; never close an issue myself. On a fail, the words after the feature name are the fix list; move the issues back to `in progress`.
 

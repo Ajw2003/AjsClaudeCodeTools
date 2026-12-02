@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Merged `main` into the per-task design loop off branch so pull request 663 can run CI: it conflicted in `CHANGELOG.md`, the plugin version and the stage file. Kept this branch's stage file and version 2.96.0 (main is 2.95.1), and re-added main's three autosave changelog lines. One sample link in `docs/qa/autosave-cloud-only/c6-verify-safe_git.txt` was replaced with words because the no-published-links check refuses a claude.ai artifact link in a commit.
+
 Per-task design loop off is in QA: pull request 663 is open, issues #656 to #661 say `needs review`, and the QA page is `docs/plans/2026-12-01-per-task-design-loop-qa.html`. Waiting on aj's "QA passed" or "QA failed".
 
 Per-task design loop off is built, accepted and ready for QA (plugin 2.96.0, #656 to #661). Adding "design loop off" inside a task message turns the loop off for that message only; the next real message turns it back on. Acceptance round 1 found that the other two prompt hooks of the same message deleted the marker; the marker now records its own prompt and the bug is fixed. The QA page is `docs/plans/2026-12-01-per-task-design-loop-qa.html`.
