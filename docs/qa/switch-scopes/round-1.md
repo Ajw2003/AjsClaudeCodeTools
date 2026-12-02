@@ -1,6 +1,6 @@
 # Round 1
-C1: FAIL - not yet judged - 
-C2: FAIL - not yet judged - 
-C3: FAIL - not yet judged - 
-C4: FAIL - not yet judged - 
-STATUS: fail
+C1: PASS - real hook.py in a throwaway repo at stage plan: Edit refused; "design loop off this session" (session S1) saved {"design":"off"} to cfg/house-rules-session-S1.json and the note said "saved design loop off for this session"; Edit then allowed, still allowed after a later prompt of S1; session S2 refused; "design loop on this session" refused S1 again - docs/qa/switch-scopes/evidence/run-1.txt
+C2: PASS - folder, repo (from a subfolder) and everywhere phrases each changed only their own file; folder beat repo both ways, repo beat everywhere, session beat repo; "on this repo" then "on everywhere" removed only that key and the next wider scope applied; "this folder" in a linked worktree subfolder wrote the main checkout's sub/.claude/house-rules-mode-folder.json and its undo removed it; "this repo" outside a repo wrote nothing with the note "was refused and nothing was saved: this folder is not inside a git repo" - docs/qa/switch-scopes/evidence/run-2.txt
+C3: PASS - bare "design loop off"/"on", "design loop on this turn", "unattended on this turn", bare "unattended on", a question, a ">" line, a phrase in quote marks, a task-notification, and lines with don't/not/never/no each wrote no switch file and the lock held; the five bare/this-turn ones got the "The phrases are: ..." note (the filtered lines get no note, as the design page describes); "design loop off this turn" let two Edits through and the next real prompt locked it; "pages off this session" got the "only the design loop and unattended mode take scopes" note; "house rules off" saved {"house":"off"} in the repo file and unlocked edits for any session (run-3.txt is the first run, where two of the driver's own checks were written wrong; the feature was not at fault) - docs/qa/switch-scopes/evidence/run-5.txt
+C4: PASS - Write to cfg/house-rules-session-C4.json and to sub/.claude/house-rules-mode-folder.json both refused by pretool; the Plan-stage Edit refusal contains "design loop off this turn"; speed-switches.md, design-loop.md, per-task-design-loop.md and commands/mode.md each contain "design loop off this session" and "house-rules-session-"; plugin.json version 2.96.0 - docs/qa/switch-scopes/evidence/run-4.txt
+STATUS: pass

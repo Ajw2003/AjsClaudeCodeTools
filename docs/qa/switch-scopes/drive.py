@@ -238,7 +238,8 @@ def c3():
         check(now == before, "%s: writes nothing (%s)" % (why, sorted(set(now) ^ set(before)) or "no change"))
         check(not edit(r, sid, a)[0], "%s: edit still refused" % why)
         if why in ("bare off", "bare on", "on this turn", "unattended this turn", "bare unattended"):
-            check("design loop off this session" in out and "this folder" in out and "everywhere" in out,
+            check("The phrases are: design loop off this turn|this session|this folder|this repo|everywhere" in out
+                  and "unattended on|off this session|folder|repo|everywhere" in out,
                   "%s: the note lists the phrases" % why)
     sid = "C3t"
     say("design loop off this turn\nfix the typo in a.py", r, sid)
@@ -251,7 +252,8 @@ def c3():
           "a scope word after 'pages off' gets the only-design-loop-and-unattended note")
     repo_f = os.path.join(r, ".claude", "house-rules-mode.json")
     _, out, _ = say("house rules off", r, "C3h")
-    check((jread(repo_f) or {}).get("design") == "off", "'house rules off' saves design off in the repo file: %s" % jread(repo_f))
+    check((jread(repo_f) or {}).get("house") == "off" and "Design loop OFF" in out,
+          "'house rules off' saves its group key in the repo file and the note says the loop is off: %s" % jread(repo_f))
     check(edit(r, "C3h", a)[0] and edit(r, "C3h2", a)[0], "'house rules off': edit allowed repo-wide (any session)")
     say("house rules on", r, "C3h")
 
