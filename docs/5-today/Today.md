@@ -1,5 +1,7 @@
 # Today — 2026-12-02
 
+No silent test waits: design approved (1A, refuse). Issues #664 (parent) and #665 to #667 are open, the plan is in `docs/4-systems/wait-and-visual-checks.md`, and the build-plan page `docs/plans/2026-12-02-no-silent-waits-build-plan.html` waits on "Build plan approved: no silent waits".
+
 No silent test waits is proposed, not built: the guard's wait-loop refusal points the agent at a silent background loop, and a test piped through `tail` passes unchecked. The page `docs/plans/2026-12-02-no-silent-waits.html` waits on aj's approval and one choice (refuse, or ask each time).
 
 Autosave cloud-only is built (#652 to #655, plugin 2.95.1): on by default only in cloud sessions, mid-turn saves wait 5 minutes after a commit. Delegation 218, core 281, docs 176, safe_git 313, writing 24 and design_loop 562 checks pass; make_page did not finish in 60 s. Acceptance passed 6 of 6 (stamped); a reviewer-found no-commit-repo error is fixed. Issues #652 to #655 say `needs review`; the QA page is `docs/plans/qa.html`. Waiting on aj's QA.

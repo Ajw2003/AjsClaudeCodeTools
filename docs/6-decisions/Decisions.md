@@ -3920,3 +3920,13 @@ approval (`docs/4-systems/issue-closing.md`, "As built").
 **Why.** Local work stays on disk; cloud work is lost with the container.
 
 **Status.** Standing. Detail: [autosave.md](../4-systems/autosave.md).
+
+## 2026-12-02 - Reversed: a test run piped through tail and a background wait loop are refused again
+
+**Context.** #292 let a wait piped through `tail` or `head` run without a prompt, and the guard's refusal of a foreground sleep loop told the agent to rerun it in the background. A session then hid a test run behind both, and aj asked for it to stop for good (#664).
+
+**Decision.** The guard refuses a sleeping wait loop in the foreground and the background, naming `scripts/waitfor.py`, and refuses a test run or long runner piped into `tail`, `head` or `Select-Object -First/-Last` (design choice 1A: refuse, not ask). Reading a file through `tail` stays allowed. Quoted text and heredoc bodies are ignored when matching the loop (logged departure D1).
+
+**Why.** A prompt-only rule was broken twice in one turn; a refusal cannot be skipped, and its message names the visible way.
+
+**Status.** Standing; reverses that part of #292. Detail: [wait-and-visual-checks.md](../4-systems/wait-and-visual-checks.md).

@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+No silent test waits, design approved (choice 1A, refuse): plan in `docs/4-systems/wait-and-visual-checks.md`, issues #664 to #667, a dated Decisions entry reversing that part of #292, and a build-plan page waiting for approval.
+
 No silent test waits, proposal only (no code yet): a page suggests the guard refuse a sleeping wait loop in the background too, and refuse a test run piped into `tail` or `head`, because the current refusal tells the agent to move the loop into the background (`docs/plans/2026-12-02-no-silent-waits.html`, `_wait_check` in `scripts/house_rules/safe_git.py`).
 
 Autosave is now on by default only in cloud sessions and off on your computer (`HOUSE_RULES_AUTOSAVE=on` turns it on locally), and a mid-turn save waits until the newest commit is 5 minutes old; the end-of-turn save still always runs (#652, #653 to #655, plugin 2.95.1). The commit gate, worktree sweep and subagent save cleanup follow the same default. `delegation.py` gets `AUTOSAVE_QUIET_MINUTES` and `_committed_recently`; 4 new cases and 5 fixture updates in `checks/delegation.py`, 218 delegation checks pass.
