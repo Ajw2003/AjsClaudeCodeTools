@@ -640,6 +640,7 @@ def _once_sweep():
 
 def event_inject():
     _once_sweep()
+    _session_sweep(_PAYLOAD_CACHE)
     root, note = _rules_root(("house-rules.md",))
     rules_path = os.path.join(root, "rules", "house-rules.md")
 
@@ -2786,8 +2787,8 @@ def _mode_files(cwd):
     return folder, os.path.join(config, MODE_FILE)
 
 
-def _mode_read(path):
-    """{group: "on"|"off"} saved in one file; {} when none or unreadable (said on stderr)."""
+def _mode_read(path, allowed=None):
+    """{group: "on"|"off"} saved in one file; {} when none or unreadable (said on stderr). `allowed` narrows the groups."""
     # verify.py lists the real switch files here so aj's typed switches cannot leak into its checks (#546)
     if os.path.realpath(path) in [os.path.realpath(q) for q in os.environ.get("HOUSE_RULES_MODE_IGNORE", "").split(os.pathsep) if q]:
         return {}
@@ -2795,10 +2796,75 @@ def _mode_read(path):
         return {}
     try:
         data = json.loads(_read_text(path))
-        return {k: v for k, v in data.items() if k in MODE_SWITCHES and v in ("on", "off")}
+        return {k: v for k, v in data.items() if k in (allowed or MODE_SWITCHES) and v in ("on", "off")}
     except (OSError, ValueError, AttributeError) as exc:
         sys.stderr.write("house-rules: could not read %s (%s), so its switches were ignored.\n" % (path, exc))
         return {}
+
+
+MODE_FOLDER_FILE = "house-rules-mode-folder.json"  # <folder>/.claude/, aj's "this folder" scope (switch scopes, #669)
+_SESSION_GROUPS = ("design", "unattended")  # the groups a session file may hold
+SESSION_MAX_AGE_SECONDS = 7 * 86400
+_SESSION_NAME_RE = re.compile(r"house-rules-session-[\w-]+\.json")
+
+
+def _config_dir():
+    return os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
+
+
+def _mode_folder_file(cwd):
+    """The nearest house-rules-mode-folder.json for `cwd`: the hook's working folder, mapped to the same relative
+    folder of the main checkout in a linked worktree, searched upward to the repo root (outside a repo: the starting
+    folder only). When none exists, the path in the starting folder, where a save would go."""
+    top, _gd = _issues_locate(cwd)
+    common = _common_git_dir(top) if top else None
+    here = os.path.abspath(cwd)
+    if common:
+        main = os.path.dirname(common)
+        rel = os.path.relpath(here, os.path.abspath(top))
+        start = main if rel == "." or rel.startswith("..") else os.path.join(main, rel)
+        stop = main
+    else:
+        start = stop = here
+    first = os.path.join(start, ".claude", MODE_FOLDER_FILE)
+    d = start
+    while True:
+        cand = os.path.join(d, ".claude", MODE_FOLDER_FILE)
+        if os.path.isfile(cand):
+            return cand
+        if os.path.normcase(d) == os.path.normcase(stop) or os.path.dirname(d) == d:
+            return first
+        d = os.path.dirname(d)
+
+
+def _session_path(session_id):
+    """This session's saved design/unattended file in the config folder; "" without a session id."""
+    if not session_id:
+        return ""
+    return os.path.join(_config_dir(), "house-rules-session-%s.json" % re.sub(r"[^0-9A-Za-z_-]", "_", session_id)[:100])
+
+
+def _session_sweep(payload):
+    """SessionStart: touch this session's file (use refreshes its 7 days), delete other session files untouched
+    for 7 days. Only files named like a session file are looked at."""
+    config = _config_dir()
+    mine = _session_path(_vc_session_id(payload or ""))
+    try:
+        if mine and os.path.isfile(mine):
+            os.utime(mine, None)
+        names = os.listdir(config)
+    except OSError as exc:
+        sys.stderr.write("house-rules: could not refresh or list session files in %s (%s).\n" % (config, exc))
+        return
+    for name in names:
+        path = os.path.join(config, name)
+        if not _SESSION_NAME_RE.fullmatch(name) or path == mine:
+            continue
+        try:
+            if time.time() - os.path.getmtime(path) > SESSION_MAX_AGE_SECONDS:
+                os.remove(path)
+        except OSError as exc:
+            sys.stderr.write("house-rules: could not clean the old session file %s (%s).\n" % (path, exc))
 
 
 def _once_path(session_id):
@@ -2906,9 +2972,13 @@ def once_clear(payload):
 
 
 def _mode_typed(raw):
-    """{group: "on"|"off"} aj typed: this message's one-off wins, then this folder's file, then the everywhere file."""
-    folder, everywhere = _mode_files(_payload_cwd(raw))
-    return {**_mode_read(everywhere), **_mode_read(folder), **_once_read(raw)}
+    """{group: "on"|"off"} aj typed, narrowest first: this message's one-off, this session, this folder, this repo,
+    everywhere (the plugin setting and "on" sit below, in the callers)."""
+    cwd = _payload_cwd(raw)
+    repo, everywhere = _mode_files(cwd)
+    sess = _session_path(_vc_session_id(raw))
+    return {**_mode_read(everywhere), **_mode_read(repo), **_mode_read(_mode_folder_file(cwd)),
+            **(_mode_read(sess, _SESSION_GROUPS) if sess else {}), **_once_read(raw)}
 
 
 def unattended():
@@ -2920,6 +2990,7 @@ _SWITCH_WRITE_RE = re.compile(r">|\btee\b|\bsed\b[^;|&]*\s-\w*i|\b(?:mv|cp|rm|tr
                               r"|\b(?:python3?|py|node|perl|ruby|sh|bash)\b", re.IGNORECASE)
 _SETTINGS_NAME_RE = re.compile(r"settings(?:\.local)?\.json")
 _ONCE_NAME_RE = re.compile(r"house-rules-once-[\w-]+\.json")
+_NEW_NAME_RE = re.compile(r"house-rules-(?:session-[\w-]+|mode-folder)\.json")
 
 
 def switch_file_refusal(payload):
@@ -2939,11 +3010,12 @@ def switch_file_refusal(payload):
         base = os.path.basename(path.replace("\\", "/"))
         mode_hit = base == MODE_FILE
         once_hit = bool(_ONCE_NAME_RE.fullmatch(base))
+        mode_hit = mode_hit or bool(_NEW_NAME_RE.fullmatch(base))
         settings_hit = bool(_SETTINGS_NAME_RE.fullmatch(base)) and "HOUSE_RULES_" in text
     elif tool in ("Bash", "PowerShell") and isinstance(ti.get("command"), str):
         cmd = ti["command"]
         write = bool(_SWITCH_WRITE_RE.search(cmd))
-        mode_hit = MODE_FILE in cmd and write
+        mode_hit = (MODE_FILE in cmd or MODE_FOLDER_FILE in cmd or "house-rules-session-" in cmd) and write
         once_hit = "house-rules-once-" in cmd and write
         settings_hit = bool(_SETTINGS_NAME_RE.search(cmd)) and "HOUSE_RULES_" in cmd and write
     else:
