@@ -1,6 +1,7 @@
 <!doctype html>
 <!-- house-rules make_page 2.95.1 -->
 <meta charset="utf-8">
+<meta name="house-rules-reviewed" content="e4465cf9f90ebd85ae3fe01b0b56d3590ae5cb45c0ca7a955f1d8967def35b88;clean;1">
 <meta name="house-rules-page" content="proposal">
 <title>No silent test waits</title><!-- also set this to PAGE.title: galleries read this tag, not the script -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
@@ -238,7 +239,7 @@ dialog.lightbox button{margin-top:10px}
   <section class="panel" data-part="short" aria-labelledby="h-short">
     <h2 id="h-short" tabindex="-1">In short</h2>
     <div class="card">
-      <p class="lead" id="lead" data-basic="summary">The guard will refuse the two moves that hid a test run in the screenshot, a wait loop and a test piped through tail, and its refusal will point at the visible way. Pick how strict it is, then approve.</p>
+      <p class="lead" id="lead" data-basic="summary">The guard will refuse the two moves that hid the last test run, a wait loop and a test piped through tail, and its refusal will name a way that shows output as it runs. Pick A or B, then approve.</p>
       <div class="key" id="key"></div>
       <div class="glance" id="glance" role="group" aria-label="Tap an item for detail."></div>
       <p class="muted" style="font-size:.85rem" id="hint"></p>
@@ -285,7 +286,7 @@ const PAGE = {
   "pageType": "proposal",
   "approval": "Design approved: no silent waits",
   "short": {
-    "lead": "The guard will refuse the two moves that hid a test run in the screenshot, a wait loop and a test piped through tail, and its refusal will point at the visible way. Pick how strict it is, then approve.",
+    "lead": "The guard will refuse the two moves that hid the last test run, a wait loop and a test piped through tail, and its refusal will name a way that shows output as it runs. Pick A or B, then approve.",
     "hint": "Tap a step to see it.",
     "key": [
       [
@@ -303,7 +304,7 @@ const PAGE = {
         "Cause",
         "The guard itself points into the trap",
         "",
-        "When the guard refuses a foreground wait loop, its message says to run the same loop with run_in_background set to true. That is the silent background wait from the screenshot. Since #292 the guard has also let any command pipe into tail or head, yet waits.md still says the guard prompts on that.",
+        "When the guard refuses a foreground wait loop, its message says to run the same loop with run_in_background set to true. That is how the test run went silent: the loop ran in the background and printed nothing. Since #292 the guard has also let a command pipe into tail or head (the case python sleepy.py | tail passes, scripts/checks/safe_git.py:54), yet waits.md still says the guard prompts on that.",
         "Nothing from you.",
         {
           "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect width=%22320%22 height=%22180%22 fill=%22%23fdecea%22/%3E%3Crect x=%2216%22 y=%2230%22 width=%2290%22 height=%2240%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%23c0392b%22/%3E%3Ctext x=%2261%22 y=%2255%22 font-size=%2212%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3Eloop refused%3C/text%3E%3Cpath d=%22M106 50h40%22 stroke=%22%23c0392b%22 stroke-width=%222%22/%3E%3Crect x=%22146%22 y=%2230%22 width=%22158%22 height=%2240%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%23c0392b%22/%3E%3Ctext x=%22225%22 y=%2255%22 font-size=%2212%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3E%22run it in background%22%3C/text%3E%3Crect x=%2216%22 y=%22110%22 width=%22288%22 height=%2240%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%23c0392b%22/%3E%3Ctext x=%22160%22 y=%22135%22 font-size=%2212%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3Esilent loop + tests %7C tail = nothing shows%3C/text%3E%3C/svg%3E",
@@ -340,7 +341,7 @@ const PAGE = {
       "Wait-loop refusal",
       "Refused in the background too, pointing at waitfor.py",
       null,
-      "Today only a foreground loop is refused, and the refusal recommends the background. After the change a loop that sleeps is refused in both, and the message names scripts/waitfor.py.",
+      "Today only a foreground loop is refused, and the refusal recommends the background. After the change a loop that sleeps is refused in both, and the message names scripts/waitfor.py. The timeout N refusal keeps its own message.",
       [
         "Foreground loop refused; background loop allowed.",
         "Every sleeping loop refused, with waitfor.py named.",
@@ -353,7 +354,7 @@ const PAGE = {
       "Test piped through tail or head",
       "Refused, with the unpiped form named",
       null,
-      "A test run (pytest, jest, vitest, npm test, go test, cargo test, a run_tests script, or any long_runners entry in rules/waits.json) piped into tail, head or Select-Object -First/-Last is refused. A command that only reads a file, such as cat or Get-Content, is not affected, and git log | head stays allowed.",
+      "A test run (pytest, jest, vitest, npm test, go test, cargo test, a run_tests script, or any long_runners entry in rules/waits.json) piped into tail, head or Select-Object -First/-Last is refused. A command that only reads a file, such as cat or Get-Content, is not affected, and git log | head stays allowed. A runner counts only where a command starts, not inside a file name or a grep pattern, so grep x verify.py | head is allowed. The test-run names go in a new piped_runners list in rules/waits.json.",
       [
         "Allowed without a word since #292.",
         "Refused, naming the unpiped command.",
