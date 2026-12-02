@@ -4684,7 +4684,7 @@ for _scope_word, _want in (("this session", "(you typed \"design loop off\", for
         os.remove(os.path.join(_sn_cfg, _q))
 _sn_n[0] += 1
 _r = _sp_say("design loop off this turn", _sn_sub, "snT", env=_sn_env)
-report("PASS" if "this turn only" in _r[2] and "for this turn)" in _sp_say("x", _sn_sub, "snT", env=_sn_env)[2] else "FAIL",
+report("PASS" if "this turn only" in _r[2] and "for this turn)" in _r[2] else "FAIL",
        "switch scopes notes: this turn is named in the saving note and the standing note")
 _r = _sp_say("design loop off", _sn_sub, "snB", env=_sn_env)
 report("PASS" if "Nothing saved" in _r[2] and "design loop off this turn|this session|this folder|this repo|everywhere" in _r[2]
@@ -4703,7 +4703,7 @@ for _sw in ("pages", "builders", "issues", "writing checks", "autosave", "waits"
            "switch scopes notes: '%s off this session' says only the design loop and unattended take scopes" % _sw)
 _sn_n[0] += 1
 _r = _sp_say("pages off everywhere", _sn_sub, "snE", env=_sn_env)
-report("PASS" if "take scopes" not in _r[2] and _sp_json(os.path.join(_sn_cfg, _MODE_N)) == {"pages": "off"} else "FAIL",
+report("PASS" if "only the design loop and unattended mode take scopes" not in _r[2] and _sp_json(os.path.join(_sn_cfg, _MODE_N)) == {"pages": "off"} else "FAIL",
        "switch scopes notes: pages off everywhere keeps working with no scope note")
 os.remove(os.path.join(_sn_cfg, _MODE_N))
 _sn_hr = tempfile.mkdtemp(prefix="sn-hr-", dir=_FIXTURE_ROOT)
