@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Switch scopes is approved (picks 1A 2A 3A 4B 5A 6A 7A): one fixed phrase per scope for the design loop and unattended mode. The approved design is `docs/4-systems/switch-scopes.md`; the plan, issues and build follow in a new session on this branch. Nothing is built yet.
+
 The scopes proposal page was reviewed (19 findings) and rewritten as `docs/plans/2026-12-02-switch-scopes-v2.html`: it now states the reversal of the 2026-11-30 session choice, keeps the question and quote filters, defines folder and undo, and adds picks for unattended mode and the other switches (seven picks in all). The first draft is parked under `_to_delete/scopes-proposal-v1/`. Nothing is built.
 
 Proposal only (nothing built): `docs/plans/2026-12-02-switch-scopes.html` proposes one fixed phrase per scope for turning the design loop off (this turn, this session, this folder, this repo, everywhere), so no two can be mixed up, with a bare "design loop off" that changes nothing and lists the phrases. It waits on aj's five picks.

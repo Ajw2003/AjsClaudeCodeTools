@@ -1,5 +1,7 @@
 # Today — 2026-11-30
 
+2026-12-02: aj approved "switch scopes" (1A 2A 3A 4B 5A 6A 7A). The systems doc `docs/4-systems/switch-scopes.md` holds the approved design; the build plan, issues and build are handed to a new session on this branch (the start-here section of the handoff note lists what is owed).
+
 2026-12-02: the scopes proposal (one phrase per scope for the design loop, plus unattended mode) was reviewed and rewritten (`docs/plans/2026-12-02-switch-scopes-v2.html`, seven picks, published as an artifact). Nothing is built; waiting on aj's "Design approved: switch scopes" with picks.
 
 2026-12-02: aj asked for a different phrase per scope for "design loop off" (this turn, this session, this folder, this repo). A proposal page with five picks is written (`docs/plans/2026-12-02-switch-scopes.html`) and is with a reviewer; nothing is built. Pull request 663 (per-task off) is in QA and CI passed.
