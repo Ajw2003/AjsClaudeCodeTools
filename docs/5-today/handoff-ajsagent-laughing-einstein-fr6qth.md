@@ -15,6 +15,8 @@ Update 2026-12-01: all five steps are built (#657 to #661, plugin 2.96.0) and ea
 
 Update 2026-12-02: acceptance is stamped (`docs/qa/per-task-design-loop-off/acceptance-stamp.json`, tree 4ef70ff5), the pictures check (step 7) passed after the superseded plan-page drafts were moved under the plan pictures folder, and the QA page content is written. Steps 1 to 6 and 8 are being re-run on that final tree.
 
+Update 2026-12-02 (QA): the QA page is built (`docs/plans/2026-12-01-per-task-design-loop-qa.html`, published as an artifact), issues #656 to #661 say `needs review`, and pull request 663 is open (`Refs` only). The step checks 1 to 6 and 8 were NOT all re-run on the final tree before this (a session restart killed the runs); the last full proof is core and design_loop 878 checks plus acceptance round 2.
+
 ## The next step
 Finish re-running the step checks (1 to 5) and finish checks (6, 8) on the final tree, then `acceptance.py stamp` (the ledger says NEXT: done after round 2), run the pictures finish check (7), build the QA page with `make_page.py` QA mode and publish it as an artifact, swap every issue's `in progress` for `needs review`, and open the pull request.
 
