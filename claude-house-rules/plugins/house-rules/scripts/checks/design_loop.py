@@ -3881,8 +3881,8 @@ os.remove(_ss_mode)
 # Feature switches #538: the note names each group that is off and where it was set.
 _ss_hook("scope", prompt="pages off")
 _ss_pages = _ss_hook("scope", prompt="hi")
-report("PASS" if "Pages OFF (you typed \"pages off\", in this folder)" in _ss_pages else "FAIL",
-       "feature switches: pages off in the folder file is named in the note with \"this folder\"")
+report("PASS" if "Pages OFF (you typed \"pages off\", in this repo)" in _ss_pages else "FAIL",
+       "feature switches: pages off in the folder file is named in the note with \"this repo\"")
 os.remove(_ss_mode)
 _ss_home = tempfile.mkdtemp(prefix="house-rules-cfg-", dir=_FIXTURE_ROOT)
 _ss_env["CLAUDE_CONFIG_DIR"] = _ss_home
@@ -4507,7 +4507,7 @@ def _pp_case(title, prompt, want_marker):
 
 
 _sid, _d, _mk, _loop, _note = _pp_case("phrase at the start of a task line writes the marker", "Design loop off this turn: fix the typo", True)
-report("PASS" if "this message only" in _note else "FAIL", "per-task phrase: the returned note says it is for this message only")
+report("PASS" if "this turn only" in _note else "FAIL", "per-task phrase: the returned note says it is for this turn only")
 _pp_case("phrase at the end of a task line writes the marker", "Fix the typo in the README, design loop off this turn.", True)
 _pp_case("a sentence around the phrase still writes the marker", "please turn design loop off this turn", True)
 _MODE_N = "house-rules-" + "mode.json"
@@ -4653,6 +4653,70 @@ _r = _sp_say("pages off everywhere", _hr_repo, "hrS", env=_hr_env)
 report("PASS" if _sp_json(os.path.join(_hr_cfg, _MODE_N)) == {"pages": "off"} else "FAIL",
        "switch scopes phrase: other switches keep their old phrases")
 
+# --- switch scopes notes: each scope is named in the note, a bare phrase lists the phrases (#671), under temp folders ---
+_sn_cfg = tempfile.mkdtemp(prefix="sn-cfg-", dir=_FIXTURE_ROOT)
+_sn_env = dict(_sp_env, CLAUDE_CONFIG_DIR=_sn_cfg)
+_sn_repo = tempfile.mkdtemp(prefix="sn-repo-", dir=_FIXTURE_ROOT)
+subprocess.run(["git", "-C", _sn_repo, "init", "-q"], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+_sn_sub = os.path.join(_sn_repo, "sub")
+os.makedirs(_sn_sub)
+_sn_plain = tempfile.mkdtemp(prefix="sn-plain-", dir=_FIXTURE_ROOT)
+_sn_n = [0]
+
+
+def _sn_note(prompt, d, then="hi"):
+    """The standing note on the prompt `then` after `prompt` was typed in folder d (a fresh session each call)."""
+    _sn_n[0] += 1
+    sid = "snS%d" % _sn_n[0]
+    _sp_say(prompt, d, sid, env=_sn_env)
+    return _sp_say(then, d, sid, env=_sn_env)[2]
+
+
+for _scope_word, _want in (("this session", "(you typed \"design loop off\", for this session)"),
+                           ("this folder", "(you typed \"design loop off\", in this folder)"),
+                           ("this repo", "(you typed \"design loop off\", in this repo)"),
+                           ("everywhere", "(you typed \"design loop off\", everywhere)")):
+    _n = _sn_note("design loop off " + _scope_word, _sn_sub)
+    report("PASS" if _want in _n else "FAIL", "switch scopes notes: the standing note says %s" % _scope_word)
+    for _q in (os.path.join(_sn_repo, ".claude"), os.path.join(_sn_sub, ".claude")):
+        shutil.rmtree(_q, ignore_errors=True)
+    for _q in os.listdir(_sn_cfg):
+        os.remove(os.path.join(_sn_cfg, _q))
+_sn_n[0] += 1
+_r = _sp_say("design loop off this turn", _sn_sub, "snT", env=_sn_env)
+report("PASS" if "this turn only" in _r[2] and "for this turn)" in _sp_say("x", _sn_sub, "snT", env=_sn_env)[2] else "FAIL",
+       "switch scopes notes: this turn is named in the saving note and the standing note")
+_r = _sp_say("design loop off", _sn_sub, "snB", env=_sn_env)
+report("PASS" if "Nothing saved" in _r[2] and "design loop off this turn|this session|this folder|this repo|everywhere" in _r[2]
+       and "unattended on|off this session|folder|repo|everywhere" in _r[2] and _r[3].get("saved") == [] else "FAIL",
+       "switch scopes notes: a bare phrase saves nothing and lists the fixed phrases")
+_r = _sp_say("design loop off this repo", _sn_plain, "snP", env=_sn_env)
+report("PASS" if "refused" in _r[2] and "not inside a git repo" in _r[2] and "this folder" in _r[2] else "FAIL",
+       "switch scopes notes: this repo outside a repo gets a clear note")
+for _sw in ("pages", "builders", "issues", "writing checks", "autosave", "waits"):
+    _sn_n[0] += 1
+    _sid = "snO%d" % _sn_n[0]
+    _r = _sp_say("%s off this session" % _sw, _sn_sub, _sid, env=_sn_env)
+    report("PASS" if "only the design loop and unattended mode take scopes" in _r[2]
+           and not os.path.exists(os.path.join(_sn_cfg, "house-rules-session-%s.json" % _sid))
+           and not os.path.exists(os.path.join(_sn_repo, ".claude", _MODE_N)) else "FAIL",
+           "switch scopes notes: '%s off this session' says only the design loop and unattended take scopes" % _sw)
+_sn_n[0] += 1
+_r = _sp_say("pages off everywhere", _sn_sub, "snE", env=_sn_env)
+report("PASS" if "take scopes" not in _r[2] and _sp_json(os.path.join(_sn_cfg, _MODE_N)) == {"pages": "off"} else "FAIL",
+       "switch scopes notes: pages off everywhere keeps working with no scope note")
+os.remove(os.path.join(_sn_cfg, _MODE_N))
+_sn_hr = tempfile.mkdtemp(prefix="sn-hr-", dir=_FIXTURE_ROOT)
+subprocess.run(["git", "-C", _sn_hr, "init", "-q"], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+_r = _sp_say("house rules off", _sn_hr, "snH", env=_sn_env)
+report("PASS" if _r[0] == "off" and _sp_json(os.path.join(_sn_hr, ".claude", _MODE_N)) == {"house": "off"} and "House rules OFF" in _r[2] and "in this repo" in _r[2] else "FAIL",
+       "switch scopes notes: house rules off still turns the loop off repo-wide through its group")
+_n = _sn_note("unattended on this session", _sn_sub)
+report("PASS" if "design loop stays ON" in _n else "FAIL", "switch scopes notes: the unattended note says the loop stays on when nothing turned it off")
+_n = _sn_note("design loop off this session. unattended on this session", _sn_sub)
+report("PASS" if "UNATTENDED run" in _n and "stays ON" not in _n and "design loop is OFF because you typed it off" in _n else "FAIL",
+       "switch scopes notes: the unattended note is right when a typed design loop off beats it")
+
 # --- per-task guard: agents cannot write the marker; the note and the lock refusal say how to use it (#659) ---
 def _pg_py(code, payload):
     proc = subprocess.run([sys.executable, "-c", "import sys, json; sys.path.insert(0, %r); %s" % (os.path.dirname(HOOK), code)],
@@ -4678,10 +4742,11 @@ report("PASS" if _pg_refusal("Bash", command="ls ~/.claude/house-rules-once-X.js
 _pg_mark = _po_mark("pgS")
 _pg = _pg_py("from house_rules import core; core.keep_payload(); core.apply_switches(); print(core._mode_note(core._PAYLOAD_CACHE))",
              {"session_id": "pgS", "cwd": _po_d, "hook_event_name": "UserPromptSubmit", "prompt": "x"})
-report("PASS" if "for this message only" in _pg else "FAIL", "per-task guard: the standing note says the off is for this message only")
+report("PASS" if "for this turn" in _pg else "FAIL", "per-task guard: the standing note says the off is for this turn")
 _pg = _pg_py("from house_rules import design_loop as dl; print(dl._lock_text({'stage': 'design'}, 'F', False))", {})
-report("PASS" if '"design loop off"' in _pg and "that message only" in _pg else "FAIL",
+report("PASS" if '"design loop off"' in _pg and "that turn only" in _pg else "FAIL",
        "per-task guard: the attended lock refusal names the phrase design loop off")
+report("PASS" if '"design loop off this turn"' in _pg else "FAIL", "switch scopes notes: the edit-lock refusal names design loop off this turn")
 
 # --- per-task cleanup: SessionStart deletes one-message-off markers older than a day (#660); real hook run ---
 _pc_cfg = tempfile.mkdtemp(prefix="pc-cfg-", dir=_FIXTURE_ROOT)

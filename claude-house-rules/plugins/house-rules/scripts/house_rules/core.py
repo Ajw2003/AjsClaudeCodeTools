@@ -2227,6 +2227,9 @@ def _scope_mode_link(payload, field):
         if text is not None and not _is_relayed_prompt(text, payload):
             scoped = _scope_apply(text, payload)
             saved = _mode_apply(text, payload)
+            other = _other_scope_note(text)
+            if other:
+                saved = other + " " + saved if saved else other + " " + _mode_note(payload)
             if scoped:
                 return "", scoped + " " + (saved or _mode_note(payload))
             if saved:
@@ -2912,7 +2915,7 @@ def _once_write(raw, group):
             return ""
         except OSError as exc:
             why = "could not write %s (%s)" % (path, exc)
-    sys.stderr.write("house-rules: design loop off for this message not saved: %s.\n" % why)
+    sys.stderr.write("house-rules: design loop off for this turn not saved: %s.\n" % why)
     return why
 
 
@@ -2950,6 +2953,23 @@ def _scope_lines(text):
     return out
 
 
+_OTHER_SCOPE_RE = re.compile(r"\b(pages|builders|issues|writing\s+checks|autosave|waits)\s+(on|off)\s+this\s+(turn|session|folder|repo)\b", re.IGNORECASE)
+
+
+def _other_scope_note(text):
+    """A scope word after a switch that has no scopes yet: a note, and nothing is saved (the switch keeps today's phrase)."""
+    names = []
+    for line in (text or "").split("\n"):
+        if "?" in line or line.lstrip().startswith(">") or _ONCE_CANCEL_RE.search(line):
+            continue
+        names += [" ".join(m.group(1).lower().split()) for m in _OTHER_SCOPE_RE.finditer(line)]
+    if not names:
+        return ""
+    return ("House rules: nothing was saved for %s: only the design loop and unattended mode take scopes (this turn, this "
+            "session, this folder, this repo, everywhere) yet. The other switches keep their own phrases: \"<switch> off\" "
+            "for this repo, \"<switch> off everywhere\"." % ", ".join(sorted(set(names))))
+
+
 def _scope_path(scope, payload):
     """(path, "") where `scope` is stored for this hook call, or ("", why) when it cannot be."""
     cwd = _payload_cwd(payload)
@@ -2960,7 +2980,7 @@ def _scope_path(scope, payload):
         return _mode_folder_file(cwd), ""
     if scope == "repo":
         top, _gd = _issues_locate(cwd)
-        return (_mode_files(cwd)[0], "") if top else ("", "this repo: not inside a git repo (say \"this folder\" instead)")
+        return (_mode_files(cwd)[0], "") if top else ("", "this folder is not inside a git repo; say \"this folder\" instead")
     return _mode_files(cwd)[1], ""
 
 
@@ -2983,21 +3003,21 @@ def _scope_apply(text, payload):
             why = _once_write(payload, "design")
             if why:
                 _SCOPE_SIGNAL["failed"].append((label, value, scope))
-                notes.append("design loop off for this message could not be saved (%s)." % why)
+                notes.append("design loop off for this turn could not be saved (%s)." % why)
             else:
                 _SCOPE_SIGNAL["saved"].append((label, value, scope))
-                notes.append("Design loop OFF for this message only; it is back on at aj's next message.")
+                notes.append("Design loop OFF for this turn only; it is back on at your next message.")
             continue
         path, why = _scope_path(scope, payload)
         if not path:
             _SCOPE_SIGNAL["refused"].append((label, value, scope))
-            notes.append("%s %s this %s refused, nothing saved: %s." % (label, value, scope, why) if scope != "everywhere" else why)
+            notes.append("%s %s %s was refused and nothing was saved: %s." % (label, value, "everywhere" if scope == "everywhere" else "this " + scope, why))
             continue
         saved = _mode_read(path, _SESSION_GROUPS if scope == "session" else None)
         if value == "on" and group == "design":  # undo; "unattended on" is a value to save, not an undo
             if group not in saved:
                 _SCOPE_SIGNAL["saved"].append((label, value, scope))
-                notes.append("%s on %s: nothing was saved there, so the next wider scope already applies." % (label, scope))
+                notes.append("%s on %s: nothing was saved there, so the wider scope already applies." % (label, "everywhere" if scope == "everywhere" else "this " + scope))
                 continue
             del saved[group]
             undone.add(group)
@@ -3014,7 +3034,7 @@ def _scope_apply(text, payload):
         notes.append("saved %s %s for %s in %s%s." % (label, value, "everywhere" if scope == "everywhere" else "this " + scope, path,
                      "; do NOT commit it while unattended is on" if group == "unattended" and value == "on" and scope == "repo" else ""))
     if _SCOPE_SIGNAL["bare"]:
-        notes.append("Nothing saved for %s: a bare phrase or a this-turn unattended/on changes nothing. The phrases are: %s." % (
+        notes.append("Nothing saved for %s: it needs a scope (this turn only works for design loop off). The phrases are: %s." % (
             ", ".join(sorted({"%s %s" % (b[0], b[1]) for b in _SCOPE_SIGNAL["bare"]})), SCOPE_PHRASES))
     _MODE_CACHE.clear()
     if "design" in undone and "design" not in _mode_typed(payload):  # apply_switches only sets: drop the value this process held
@@ -3230,11 +3250,21 @@ def _mode_state(payload=None):
 
 
 def _mode_where(group, raw):
-    """", in this folder" / ", everywhere" for a typed group, "" when nothing typed it."""
-    if raw and group in _once_read(raw):
-        return ", for this message only"
-    folder, everywhere = _mode_files(_payload_cwd(raw)) if raw else ("", "")
-    return ", in this folder" if group in _mode_read(folder) else ", everywhere" if group in _mode_read(everywhere) else ""
+    """", for this session" / ", in this folder" / ", everywhere" ... for a typed group: the narrowest scope that holds
+    it (the same order the saved phrases win in, _SCOPE_SIGNAL's saved entries say what was just written), "" when
+    nothing typed it."""
+    if not raw:
+        return ""
+    if group in _once_read(raw):
+        return ", for this turn"
+    cwd = _payload_cwd(raw)
+    repo, everywhere = _mode_files(cwd)
+    sess = _session_path(_vc_session_id(raw))
+    for text, path, groups in ((", for this session", sess, _SESSION_GROUPS), (", in this folder", _mode_folder_file(cwd), None),
+                               (", in this repo", repo, None), (", everywhere", everywhere, None)):
+        if path and group in _mode_read(path, groups):
+            return text
+    return ""
 
 
 def _switch_off(name, env_var):
@@ -3273,7 +3303,7 @@ def _mode_apply(text, payload):
         top, _gd = _issues_locate(_payload_cwd(payload))
         notes.append("saved %s %s in %s%s." % (
             ", ".join("%s %s" % (k, v) for k, v in sorted(saved.items())),
-            "everywhere" if wanted else "for this folder", path,
+            "everywhere" if wanted else "for this repo", path,
             ("; do NOT commit it while unattended is on (it would switch unattended on for other clones): type "
              "\"unattended off\" when you are back" if saved.get("unattended") == "on"
              else "; commit it with the next commit") if top and not wanted else ""))
@@ -3309,7 +3339,7 @@ def _mode_note(payload=None):
             parts.append(text % ((("you typed \"%s off\"" % {"writing": "writing checks", "house": "house rules"}.get(g, g)) + _mode_where(g, raw))
                                  if g in typed else "%s=off in settings.json" % var))
     if unattended():
-        parts.append("UNATTENDED run (HOUSE_RULES_UNATTENDED=on): the design loop stays ON and runs itself "
+        parts.append("UNATTENDED run (HOUSE_RULES_UNATTENDED=on): the design loop " + ("is OFF because you typed it off (see above), so there is no loop to run; " if _switch_off("design", "HOUSE_RULES_LOOP") else "stays ON and runs itself ") +
                      "(no approval wait, no question hold); nobody can approve or answer; guard prompts are "
                      "refused instead of asked; write each refusal or choice to the ledger and keep going, with: python3 " + os.path.join(SCRIPTS_DIR, "ledger_note.py") + " decide <feature> --step <n> --choice ... --assumption ... --why ... --undo ... (a look or function choice too: decide it and state the assumption). For this run these "
                      "instructions are OVERRIDDEN: never stop or wait for the user (\"hand it over, then wait\", "
@@ -3320,7 +3350,7 @@ def _mode_note(payload=None):
                      "to your own AjsAgent/ branch, never to main or master (the main-branch guard refuses it); if "
                      "you are on main, branch off first with `git switch -c AjsAgent/<topic>`.")
     if parts:
-        parts.append("Type \"<group> on\" (design loop, pages, builders, issues, writing checks, autosave, waits, house rules, unattended) to switch back; add \"everywhere\" for all folders.")
+        parts.append("Type \"<group> on\" (pages, builders, issues, writing checks, autosave, waits, house rules) to switch back; add \"everywhere\" for all folders. Design loop and unattended take scopes: \"design loop on this session|folder|repo|everywhere\", \"unattended off this session|folder|repo|everywhere\".")
     return " ".join(parts)
 
 

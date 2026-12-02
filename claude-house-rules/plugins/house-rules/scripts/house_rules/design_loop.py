@@ -2047,8 +2047,8 @@ def _lock_text(state, feature, nobody, shell_files=""):
         "House rules, design loop: code edits are closed in the %s stage%s. They open when aj types "
         "\"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small "
         "change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page "
-        "now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off\" "
-        "to your task message; it is off for that message only." % (stage, of))
+        "now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off this turn\" "
+        "to your task message; it is off for that turn only." % (stage, of))
 
 
 def _loop_gate(payload):
