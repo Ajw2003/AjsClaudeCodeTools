@@ -1,0 +1,9 @@
+== x2 age=none remote=1 HOUSE_RULES_AUTOSAVE=unset event=autosavefinal branch=ajsagent/x
+-- hook stdout:
+{"systemMessage":"house-rules plugin: autosave hit an error (RuntimeError: git rev-parse HEAD failed: fatal: ambiguous argument 'HEAD': unknown revision or path not in the working tree.) and did not save at the end of the turn."}-- hook exit: 0
+-- local log:
+-- local refs:
+-- origin refs:
+-- status:
+?? a.txt
+?? b.txt

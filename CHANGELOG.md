@@ -360,3 +360,9 @@ Plugin 2.79.0: roadmap phases 1 (#493) and 2 (#494). The session handoff (#406) 
 - The build plan reads its issues from GitHub: "Build plan approved" lists the feature issue and every open issue saying "Part of #N", falling back to the recorded list with a note (#503).
 - The page builder refuses a plan page whose copy-box line the loop would reject, and a bare "Approve" (the Approve button) is read as the one line offered (#502).
 - Approvals work in either word order: "Phase 1 design approved 1A" counts as well as "Design approved: Phase 1 1A" (#501).
+Autosave is now on by default only in cloud sessions and off on your computer (`HOUSE_RULES_AUTOSAVE=on` turns it on locally), and a mid-turn save waits until the newest commit is 5 minutes old; the end-of-turn save still always runs (#652, #653 to #655, plugin 2.95.1). The commit gate, worktree sweep and subagent save cleanup follow the same default. `delegation.py` gets `AUTOSAVE_QUIET_MINUTES` and `_committed_recently`; 4 new cases and 5 fixture updates in `checks/delegation.py`, 218 delegation checks pass.
+
+Autosave build plan (#652): three steps (#653 code, #654 tests, #655 docs) and a systems doc `docs/4-systems/autosave.md`, waiting for aj's build approval; design choices 1A and 2A were approved.
+
+Autosave proposal (no code yet): a page proposing autosave on by default only in cloud sessions and skipped within 5 minutes of a commit, waiting for aj's approval (`docs/plans/2026-11-30-autosave-cloud-only/`).
+
