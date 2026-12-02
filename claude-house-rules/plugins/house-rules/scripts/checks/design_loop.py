@@ -3859,14 +3859,14 @@ _ss_hook("scope", prompt="Line 1: quote the sentence that starts with Design loo
 _ss_hook("scope", prompt="why did builders off not work last time?")
 report("PASS" if not os.path.isfile(_ss_mode) else "FAIL",
        "speed switches: a switch quoted or mentioned inside a longer sentence does not flip it")
-_ss_hook("scope", prompt="design loop on")
+_ss_hook("scope", prompt="design loop off this repo")
 _ss_saved = json.load(open(_ss_mode, encoding="utf-8")) if os.path.isfile(_ss_mode) else {}
-report("PASS" if _ss_saved == {"design": "on"} else "FAIL", "speed switches: \"design loop on\" on its own is saved for the repo")
+report("PASS" if _ss_saved == {"design": "off"} else "FAIL", "speed switches: \"design loop off this repo\" is saved for the repo")
 _ss_hook("scope", prompt="/house-rules:mode builders off")
 _ss_saved = json.load(open(_ss_mode, encoding="utf-8")) if os.path.isfile(_ss_mode) else {}
-report("PASS" if _ss_saved == {"design": "on", "builders": "off"} else "FAIL",
+report("PASS" if _ss_saved == {"design": "off", "builders": "off"} else "FAIL",
        "speed switches: /house-rules:mode builders off is saved")
-_ss_hook("scope", "claude-opus-5-5", prompt="builders off. design loop off")
+_ss_hook("scope", "claude-opus-5-5", prompt="builders off. design loop off this repo")
 _ss_opus_off = _ss_hook("scope", "claude-opus-5-5", prompt="hi")
 _ss_rule_off = _ss_hook("showrule")
 _ss_inject_off = _ss_hook("inject")
@@ -3874,7 +3874,7 @@ report("PASS" if "Design loop OFF (you typed" in _ss_opus_off and "Builders OFF 
        and "Show, don't tell" not in _ss_rule_off and "delegate the execution\n" not in _ss_inject_off
        and len(_ss_inject_off) < 10000
        else "FAIL", "speed switches: typed switches turn both off and leave their rule text out")
-_ss_relayed = _ss_hook("scope", prompt="<task-notification>design loop on</task-notification>")
+_ss_relayed = _ss_hook("scope", prompt="<task-notification>design loop on this repo</task-notification>")
 report("PASS" if json.load(open(_ss_mode, encoding="utf-8")).get("design") == "off" else "FAIL",
        "speed switches: a relayed message cannot flip a switch")
 os.remove(_ss_mode)
@@ -4468,7 +4468,7 @@ def _pf_run(sid, prompt, order):
 for _pf_n, _pf_order in (("scope first", ["scope", "userpromptaudit", "worktreesweep"]),
                          ("scope last", ["userpromptaudit", "worktreesweep", "scope"])):
     _pf_sid = "pfS" + _pf_n.replace(" ", "")
-    _pf_mk, _pf_d, _pf_dec = _pf_run(_pf_sid, "Fix the typo, design loop off", _pf_order)
+    _pf_mk, _pf_d, _pf_dec = _pf_run(_pf_sid, "Fix the typo, design loop off this turn", _pf_order)
     report("PASS" if os.path.exists(_pf_mk) and _pf_dec == "allow" else "FAIL",
            "per-task marker (f): the marker survives the other prompt hooks of the same message (%s), and an Edit is allowed" % _pf_n)
     for h in ["scope", "userpromptaudit", "worktreesweep"]:
