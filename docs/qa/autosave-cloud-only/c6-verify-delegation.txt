@@ -1,0 +1,108 @@
+
+house-rules hooks - verification (Python)
+===========================================
+Interpreter: /usr/local/bin/python
+hook.py:     /home/user/AjsClaudeCodeTools/claude-house-rules/plugins/house-rules/scripts/hook.py
+run.sh:      /home/user/AjsClaudeCodeTools/claude-house-rules/plugins/house-rules/scripts/run.sh
+--parts named: delegation.
+Ran: delegation (1 at once on 4 core(s))
+
+==============================================================================
+PART delegation - passed (48.7 s)
+==============================================================================
+
+house-rules hooks - verification (Python) - part: delegation
+===========================================
+
+ 1. PASS  autosave: an edit on a worktree-agent- branch saves an untracked file to the autosave ref and pushes it
+          local e3cf2ac4f, origin e3cf2ac4f, out ''
+ 2. PASS  autosave: the branch, the real index and the working tree are left exactly as they were
+          status '?? new.py'
+ 3. PASS  autosave: one edit stays well inside the 10 s hook budget
+          took 0.13s
+ 4. PASS  autosave: pushes at most once a minute; the local ref still moves, and the next push after the window catches up
+          second edit local-only: True; after the window origin matches: True
+ 5. PASS  autosave (#528): a cloud session on ajsagent/x makes one `wip: autosave` commit, pushes the branch, and pushes no saves ref
+          log ['wip: autosave', 'base'], origin saves ''
+ 6. PASS  autosave (#528): the cloud wip commit holds every new file git does not ignore (shell-made too) and not an ignored one
+          files 'new.py\nshell.txt'
+ 7. PASS  autosave (#528): a cloud session on main makes no commit and pushes nothing
+          origin refs ''
+ 8. PASS  autosavefinal (#529): a Stop payload inside the one-minute window pushes a fresh save
+          first 09d212acb, now 38cbe5e6a, origin 38cbe5e6a, out '2026-11-30T21:50:17Z house-rules autosave (end of turn): saved 1 changed file(s) on worktree-agent-fin-stop (a.py) and p'
+ 9. PASS  autosavefinal (#529): an unchanged folder pushes nothing and says so (Stop)
+          ref 38cbe5e6a -> 38cbe5e6a, out '2026-11-30T21:50:17Z house-rules autosave (end of turn): your work is saved on GitHub: 1 file(s) on worktree-agent-fin-s'
+10. PASS  autosavefinal (#529): a StopFailure payload inside the one-minute window pushes a fresh save
+          first 3b0243398, now 52a6ff255, origin 52a6ff255, out '2026-11-30T21:50:17Z house-rules autosave (end of turn): saved 1 changed file(s) on worktree-agent-fin-stopfailure (a.py'
+11. PASS  autosavefinal (#529): an unchanged folder pushes nothing and says so (StopFailure)
+          ref 52a6ff255 -> 52a6ff255, out '2026-11-30T21:50:17Z house-rules autosave (end of turn): your work is saved on GitHub: 1 file(s) on worktree-agent-fin-s'
+12. PASS  autosavefinal (#529): cloud Stop makes the wip commit on ajsagent/x and nothing on main
+          x log 'wip: autosave\nwip: autosave\nbase', main origin refs ''
+13. PASS  autosavefinal (#529) is wired to Stop and StopFailure in hooks.json
+          hooks.json entries
+14. PASS  autosave (#527): an edit on a non-helper branch saves to refs/house-rules/saves/<branch>/<folder id> on origin and adds no commit to the branch
+          local [('refs/house-rules/saves/AjsAgent/x/f0dc947c', '785311b930bca94360366a056b56ad3363a79ecd')], origin [('refs/house-rules/saves/AjsAgent/x/f0dc947c', '785311b930bca94360366a056b56ad3363a79ecd')]
+15. PASS  autosave (#527): a folder that still holds an old autosave/<branch> save saves under saves/<branch>/<folder id> on origin
+          origin [('refs/house-rules/saves/AjsAgent/old/cce8802f', 'aa4742999cc5dfce2f1efa24841e9b556d3ff2ac')], out ''
+16. PASS  autosave (#527): two clones on the same branch keep two separate saves on origin
+          origin saves [('refs/house-rules/saves/AjsAgent/x/855c0bb3', 'f1323797b6a8591f899f7f52e10e6986a4125a3c'), ('refs/house-rules/saves/AjsAgent/x/ce4b9572', '2af6ff03614bcbd83499f04cdc9c0030d5ee2a16')]
+17. PASS  autosave (#527): the snapshot holds .house-rules/handoff-facts.md and the working folder does not
+          tree ['.house-rules/handoff-facts.md', 'base.py', 'new.py']
+18. PASS  autosave: does nothing with HOUSE_RULES_AUTOSAVE=off
+          no ref and no output
+19. PASS  autosave (#652): with the setting unset, a local session saves nothing
+          local ref ''
+20. PASS  autosave (#652): with the setting unset, a cloud session saves once the last commit is over 5 minutes old
+          wip commits 1
+21. PASS  autosave (#652): a cloud edit within 5 minutes of a commit makes no save
+          wip commits 0, origin refs ''
+22. PASS  autosavefinal (#652): the end-of-turn save still commits and pushes inside the 5 minutes
+          wip commits 1
+23. PASS  autosave: a worktree-agent- branch still takes the full path after the fast check (unchanged behaviour)
+          21 spawns, autosave ref 'e4325e669'
+24. PASS  A11: the autosave holds every new file git does not ignore (shell-made too), never an ignored one, and names a big file it left out
+          tree ['.gitignore', '.house-rules/handoff-facts.md', 'a.txt', 'made.py', 'shell.txt'], out '{"systemMessage":"house-rules autosave: this repo has no `origin` remote, so refs/house-rules/saves/worktree-agent-a11/0701349c is local-only and would be lost with the container. (Said once.) | house'
+25. PASS  autosave: a detached HEAD spawns no git subprocess, saves nothing and says so once
+          0 spawns, out '{"systemMessage":"house-rules autosave: HEAD is detached, so'
+26. PASS  autosave: a linked worktree (.git is a file) is resolved for both branch kinds
+          .git file True; agent branch: 21 spawns, ref 'fd48050ce'; plain branch: 20 spawns
+27. PASS  autosave: an unreachable origin is said out loud, and the save is still kept locally
+          out '{"systemMessage":"house-rules autosave: could not push refs/house-rules/saves/worktree-agent-noreach/7fff2cb5 to origin (git push --force failed: fatal: \'/tmp/h'
+28. PASS  autosave: 10 minutes without a commit makes the hook commit for the subagent; a fresh commit does not
+          old: 'wip: checkpoint - 10 min without a commit', status ''; fresh: 'base'
+29. PASS  autosave: the hook's own commit ends with Committed by Edens Agent and carries no Claude credit
+          body 'wip: checkpoint - 10 min without a commit\n\nCommitted by Edens Agent', credit found []
+30. PASS  subagentcommit: a clean finish deletes the autosave ref locally and on origin
+          on origin before: True; after: local '' origin ''; out ''
+31. PASS  autosave, commitgate and worktreesweep each print exactly one JSON object per call
+          all six outputs parse as one object
+32. PASS  autosave, commitgate and worktreesweep are wired in hooks.json
+          hooks.json PostToolUse / PreToolUse / UserPromptSubmit entries
+33. PASS  pickup: an old autosave/<branch> save is still listed beside the per-folder saves
+          got 'house-rules pickup: loaded from refs/house-rules/remote-saves/AjsAgent/feat/cccc3333\nOnly in the save from folder bbbb2222 (5 min old), not in this folder: newer.txt.\nRestore command: git diff refs/house-rules/remote-saves/AjsAgent/feat/bbbb2222^ refs/house-rules/remote-saves/AjsAgent/feat/bbbb2222 -- newer.txt | git apply\nOnly in the save from folder aaaa1111 (30 min old), not in this folder: older.txt.\nRestore command: git diff refs/house-rules/remote-saves/AjsAgent/feat/aaaa1111^ refs/house-rules/remote-saves/AjsAgent/feat/aaaa1111 -- older.txt | git apply\nOnly in the save from an old single save (60 min old), not in this folder: legacy.txt.\nRestore command: git diff refs/house-rules/remote-autosave/AjsAgent/feat^ refs/house-rules/remote-autosave/AjsAgent/feat -- legacy.txt | git apply\nAsk aj before running any restore command; the hook never restores anything.\nFacts from the newest s'
+34. PASS  autosave: two snapshots started at once on one repo both succeed and leave no scratch index
+          exit [0, 0], left [], err b''
+35. PASS  autosave error: one short line the first time
+          '{"systemMessage":"house-rules plugin: autosave hit an error (RuntimeError: git status --porcelain failed: fatal: bad object HEAD) and did not run for this call."}'
+36. PASS  autosave error: an identical second error prints nothing, and both are in the hook log
+          out '', log '2026-11-30T21:51:02Z house-rules autosave error (run for this call): git status --porcelain failed: fatal: bad object HEAD\n2026-11-30T21:51:02Z house-rules autosave error (run for this call): git status --porcelain failed: fatal: bad object HEAD\n'
+37. PASS  autosave error: a different error text prints again
+          first '{"systemMessage":"house-rules plugin: autosave hit an error (RuntimeError: git status --porcelain failed: fatal: bad object HEAD) and did not run for this call."}', third '{"systemMessage":"house-rules plugin: autosave hit an error (RuntimeError: git log -1 failed: fatal: your current branch \'worktree-agent-x\' does not have any commits yet) and did not run for this call."}'
+
+--------------------------------
+RESULT: PASS - all 37 checks passed. The hooks are behaving as written.
+
+==============================================================================
+Parts:
+  delegation     37 checks  PASS    48.7 s  passed
+  wall-clock 48.7 s
+
+--------------------------------
+RESULT: PASS - all 37 checks passed. The hooks are behaving as written.
+
+Dependencies used by the hooks: run.sh (POSIX sh) + a probed Python interpreter.
+No node, no jq required by hook.py itself - stdlib only.
+Matching is textual, so a command that merely mentions a tripwire word will also
+prompt. That is deliberate - an extra keypress is cheaper than a missed commit.
+
+--only 'autosave' matched 37 check(s).

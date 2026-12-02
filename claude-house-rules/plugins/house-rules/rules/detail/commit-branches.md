@@ -95,8 +95,10 @@ remove them. Design: `docs/4-systems/guards.md`, "Credit on GitHub".
 
 ## Saves and pickup (#527 to #531)
 
-On a PC each folder's work is saved on every edit (at most once a minute) and at once when a turn ends or a usage
-limit cuts it off, to `refs/house-rules/saves/<branch>/<folder id>` on GitHub; nothing is committed. A cloud session
+Autosave is on by default only in a cloud session, where unpushed work is lost with the container; on a PC it is off
+unless `HOUSE_RULES_AUTOSAVE=on` or `autosave on` is set (#652). While it is on, a mid-turn save waits until the newest
+commit is 5 minutes old (`AUTOSAVE_QUIET_MINUTES`). On a PC each folder's work is saved on an edit (at most once a minute) and at once when a turn ends or a usage
+limit cuts it off (the end-of-turn save ignores the 5 minutes), to `refs/house-rules/saves/<branch>/<folder id>` on GitHub; nothing is committed. A cloud session
 cannot push that ref, so on my own branch it commits `wip: autosave` and pushes the branch instead. A new session
 shows `docs/5-today/handoff-<branch>.md`, the newest save's facts and the files other folders' saves hold, each with a
 restore command it never runs itself. See `docs/4-systems/usage-handoff.md` in this plugin's repo.

@@ -1,0 +1,332 @@
+
+house-rules hooks - verification (Python)
+===========================================
+Interpreter: /usr/local/bin/python
+hook.py:     /home/user/AjsClaudeCodeTools/claude-house-rules/plugins/house-rules/scripts/hook.py
+run.sh:      /home/user/AjsClaudeCodeTools/claude-house-rules/plugins/house-rules/scripts/run.sh
+--parts named: docs.
+Ran: docs (1 at once on 4 core(s))
+
+==============================================================================
+PART docs - passed (13.3 s)
+==============================================================================
+
+house-rules hooks - verification (Python) - part: docs
+===========================================
+
+ 1. PASS  docstiers stays under the per-hook additionalContext limit
+          799 chars <= 9500 margin (hard limit 10,000)
+ 2. PASS  docstiers: all six tiers present - silent
+          0 chars emitted
+ 3. PASS  docstiers: missing tiers, https remote owned by the configured account - no exclude instruction
+          760 chars emitted
+ 4. PASS  docstiers: missing tiers, https remote NOT owned - exclude instruction present
+          899 chars emitted
+ 5. PASS  docstiers: missing tiers, ssh-form remote owned by the configured account
+          760 chars emitted
+ 6. PASS  docstiers: not a git repository at all - no scaffolding note (#521)
+          200 chars emitted
+ 7. PASS  docstiers: missing tiers, garbage .git/config - falls to not-owned and says so
+          880 chars emitted
+ 8. PASS  docstiers: missing tiers, unreadable .git/config - falls to not-owned and says so
+          1014 chars emitted
+ 9. PASS  docstiers: old flat layout, all tiers present under it - reported as moves, not missing
+          712 chars emitted
+10. PASS  docstiers: a repo with every tier but no CHANGELOG.md is told to start one
+          297 chars emitted
+11. PASS  docstiers: OPTIONAL_TIER_FILES names Research.md and Vocabulary.md, neither is required
+12. PASS  docstiers: every tier and a CHANGELOG.md but no Research.md or Vocabulary.md gets no note
+13. PASS  project-docs SKILL.md describes the optional Research.md and Vocabulary.md
+14. PASS  docstiers's hardcoded tier list matches skills/project-docs/SKILL.md
+          all six tier paths docstiers checks are the ones SKILL.md names
+15. PASS  a design essay in a .cs file is flagged for porting into docs/4-systems/
+          expected remind+trace, got remind+trace
+16. PASS  a long Python docstring is flagged the same way as a // block
+          expected remind+trace, got remind+trace
+17. PASS  a short why-comment is left alone
+          expected trace, got trace
+18. PASS  many short comment lines are not an essay - characters decide, not line count
+          expected trace, got trace
+19. PASS  thirty lines of commented-out code is not an essay
+          expected trace, got trace
+20. PASS  a license header is not an essay
+          expected trace, got trace
+21. PASS  a markdown file is out of jurisdiction - the one fully silent path
+          expected silent, got silent
+22. PASS  a run that met the size threshold but was rejected (commented-out code) is not reported as 'none met'
+          commented-out code: no self-contradictory 'none met' phrasing in the trace
+23. PASS  a run that met the size threshold but was rejected (license header) is not reported as 'none met'
+          license header: no self-contradictory 'none met' phrasing in the trace
+24. PASS  the default trace names the measured longest run and the active threshold
+          expected trace, got trace
+25. PASS  HOUSE_RULES_DEBUG=1 adds the per-run rejection reasons on top of the default trace
+          expected remind+trace, got remind+trace
+26. PASS  raising HOUSE_RULES_HARVEST_MIN_CHARS stops the essay qualifying
+          expected trace, got trace
+27. PASS  a bad threshold override is named out loud and the default is used anyway
+          expected remind+trace, got remind+trace
+28. PASS  HOUSE_RULES_HARVEST=quiet keeps the reminder and drops the trace
+          expected remind, got remind
+29. PASS  HOUSE_RULES_HARVEST=off disables the reminder and the trace together
+          expected silent, got silent
+30. PASS  an Edit is flagged but reports no line range, because the fragment's offsets are not the file's
+          expected remind+trace, got remind+trace
+31. PASS  an Edit's reminder carries no file:line range at all
+          no fabricated line numbers in the Edit reminder
+32. PASS  an essay at the very start of an Edit's new_string is still flagged, not exempted as a file header
+          expected remind+trace, got remind+trace
+33. PASS  an Edit fragment starting on a comment is not classified as a file header
+          the fragment's line 1 was not mistaken for the file's line 1
+34. PASS  a real module docstring at the file's actual line 1 is still exempted as a file header
+          expected trace, got trace
+35. PASS  harvest given an empty payload says so out loud and still exits 0
+          never obstructs, never goes quiet
+36. PASS  harvest given a payload that will not parse says so out loud and still exits 0
+          never obstructs, never goes quiet
+37. PASS  harvest given a payload with no file_path says so out loud and still exits 0
+          never obstructs, never goes quiet
+38. PASS  harvest given a payload with a source path but no body says so out loud and still exits 0
+          never obstructs, never goes quiet
+39. PASS  harvest is silent by default when no comment block qualifies
+40. PASS  harvest still speaks by default when an override is bad
+41. PASS  harvest still speaks by default when blocks are found
+42. PASS  a multi-megabyte file is scanned, not skipped, and well inside the hook timeout
+          3660019 bytes scanned in 0.15s (hooks.json allows 10s)
+43. PASS  a scan that runs out of budget names the file and says it was not checked
+          loud and specific, rather than a silent skip or a harness timeout
+44. PASS  harvest is registered on PostToolUse with matcher Write|Edit
+          hooks.json wires Write|Edit to run.sh harvest
+45. PASS  harvest with no working Python says so rather than falling through silently
+          run.sh's per-event fallback covers harvest by name
+46. PASS  an internal crash in harvest is announced rather than swallowed
+          exits 0 without obstructing, but does not go quiet
+47. PASS  an internal crash in docstiers is announced rather than swallowed
+          exits 0 without obstructing, but does not go quiet
+48. PASS  the archivist subagent is shaped so the harvest delegation can happen
+          pinned to sonnet, marked proactive, and carries the digest it needs
+49. PASS  the harvest reminder (long-form comments) matches the rules document, both ways
+          every phrase appears in house-rules.md AND in what it emits
+50. PASS  /house-rules:harvest-scan exists and runs the installed harvest_scan.py
+          resolves via ${CLAUDE_PLUGIN_ROOT}, never a hand-built cache path
+51. PASS  the tiered-docs rule and the project-docs skill it names have not drifted
+          the rule names the skill, the skill exists, and it still specifies all six tiers
+52. PASS  docref check: a pointer whose id is in exactly one doc, at the recorded path, is ok
+          docref: OK
+53. PASS  docref check: a code file that opts out with 'docref: skip-file' is skipped and named, not scanned
+          docref: OK
+54. PASS  docref check: the opt-out only counts in a file's first lines, so a later mention changes nothing
+          docref: PROBLEMS (1)
+55. PASS  docref check: a pointer whose doc moved is reported stale, naming the doc it moved to
+          docref: PROBLEMS (1)
+56. PASS  docref check: a pointer whose id no doc carries is dangling, with file and line
+          docref: PROBLEMS (1)
+57. PASS  docref check: one id claimed by two markers is a duplicate, and pointers to it are ambiguous
+          docref: PROBLEMS (1)
+58. PASS  docref check: an uppercase pointer id is malformed, not silently ignored
+          docref: PROBLEMS (1)
+59. PASS  docref check: a marker with a 3-character id is malformed
+          docref: PROBLEMS (1)
+60. PASS  docref check: a marker inside a fenced code block is ignored
+          docref: PROBLEMS (1)
+61. PASS  docref check: a marker quoted inline in prose is not a marker
+          docref: PROBLEMS (1)
+62. PASS  docref check: a marker nobody points at is information, not a failure
+          docref: OK
+63. PASS  docref check: a project with no docs and no pointers says so and passes
+          docref: OK
+64. PASS  docref check: prose pointers are counted as legacy, not judged
+          docref: OK
+65. PASS  docref check: the words doc-ref in ordinary prose are not a pointer
+          docref: OK
+66. PASS  docref check: --exclude skips a matching file
+          docref: OK
+67. PASS  docref check: a binary file is counted as skipped, not read and not an error
+          docref: OK
+68. PASS  docref check: in a git work tree it reads tracked and untracked files and skips ignored ones
+          docref: PROBLEMS (1)
+69. PASS  docref check: a directory the walk cannot list is named UNREADABLE and forces exit 1
+70. PASS  docref fix: without --write it reports what it would change and writes nothing
+          docref: would rewrite 1 pointer(s); nothing written, pass --write to apply
+71. PASS  docref fix --write: repairs a stale path by id, and check is clean afterwards
+          docref: rewrote 1 pointer(s)
+72. PASS  docref fix --write: keeps CRLF line endings byte-for-byte
+          docref: rewrote 1 pointer(s)
+73. PASS  docref fix --write: keeps a trailing comment closer on the same line
+          docref: rewrote 1 pointer(s)
+74. PASS  docref fix --write: leaves a dangling pointer alone and says it is unresolved
+          docref: still unresolved: 1 dangling, 0 ambiguous (duplicate id), 0 malformed, 0 unreadable - run do
+75. PASS  docref fix --write: refuses to touch pointers to a duplicated id
+          docref: still unresolved: 0 dangling, 1 ambiguous (duplicate id), 0 malformed, 0 unreadable - run do
+76. PASS  docref fix: with nothing stale it says so and exits 0
+          docref: rewrote 0 pointer(s)
+77. PASS  docref new: prints a 4-hex id not used by any marker or pointer
+          printed 520e
+78. PASS  docref new_id: skips ids that are already used and returns the first free one
+79. PASS  docref new_id: says so when all 65536 ids are used
+          all 65536 ids are already in use
+80. PASS  docref check: an unreadable file is named and fails the check
+81. PASS  docref check: a --root that is not a directory exits 2 and says why on stderr
+82. PASS  docref fix: an unreadable file is named, the readable one is still repaired, exit stays 0
+83. PASS  docref new: an unreadable file is warned about on stderr and stdout stays one bare id
+84. PASS  docref fix: a file that fails on re-read is named, others are processed, exit 2, count reported
+85. PASS  docref check: a four-backtick block holding an unclosed three-backtick line ends at the four, so the marker after it is seen
+          docref: OK
+86. PASS  docref check: a marker inside a four-backtick block, after a nested three-backtick line, is not a marker
+          docref: PROBLEMS (1)
+87. PASS  docref check: a tilde fence is not closed by a backtick fence line inside it
+          docref: PROBLEMS (1)
+88. PASS  docref check: a fence indented four spaces is not a fence, so the marker after it is seen
+          docref: OK
+89. PASS  docref check: a doc that ends inside a fence is MALFORMED on the opening fence line
+          docref: PROBLEMS (1)
+90. PASS  docref fix --write: leaves no temp file behind after a successful write
+          docref: rewrote 1 pointer(s)
+91. PASS  docref check: a pointer path followed by a sentence period is a valid pointer
+          docref: OK
+92. PASS  docref fix --write: keeps the sentence period it did not use
+          docref: rewrote 1 pointer(s)
+93. PASS  docref check: --exclude that matches a file prints no note
+          docref: OK
+94. PASS  docref check: --exclude that matches nothing is noted and does not change the exit code
+          docref: OK
+95. PASS  docref check: --exclude is case-sensitive on every OS
+          docref: PROBLEMS (1)
+96. PASS  docref check: a file git lists but that is deleted is counted in a note, not silent
+          docref: OK
+97. PASS  docref check: a nested repo git lists as a directory is counted in a note, not silent
+          docref: OK
+98. PASS  docref check: an undecodable doc under docs/ is named UNDECODABLE and fails, not just counted
+          docref: PROBLEMS (2)
+99. PASS  docref check: an undecodable non-doc file is still only counted as binary skipped
+          docref: OK
+100. PASS  docref check: the fallback line says git did not list files, not that git is unavailable
+          docref: OK
+101. PASS  /house-rules:docref exists and runs the installed docref.py
+          resolves via ${CLAUDE_PLUGIN_ROOT}, never a hand-built cache path
+102. PASS  docref live check: failure detail names the flagged file:line and the exit code
+103. PASS  docref check passes on this repo's own docs and code
+          docref: 25 pointers found: 25 ok, 0 stale, 0 dangling, 0 ambiguous
+104. PASS  plain_docs_check: a well-formed plain copy passes clean
+          plain_docs_check: OK
+105. PASS  plain_docs_check: no docs/plain/ folder is reported plainly and still exits 0
+          plain_docs_check: no docs/plain/ folder under /tmp/house-rules-verify-docs-ulyy1atk/house-rules-stan
+106. PASS  plain_docs_check: an em dash fails
+          plain_docs_check: PROBLEMS
+107. PASS  plain_docs_check: a banned word fails
+          plain_docs_check: PROBLEMS
+108. PASS  plain_docs_check: a code block fails
+          plain_docs_check: PROBLEMS
+109. PASS  plain_docs_check: a file path in prose fails
+          plain_docs_check: PROBLEMS
+110. PASS  plain_docs_check: a file:line reference fails
+          plain_docs_check: PROBLEMS
+111. PASS  plain_docs_check: a missing header fails
+          plain_docs_check: PROBLEMS
+112. PASS  plain_docs_check: a missing full-doc link fails
+          plain_docs_check: PROBLEMS
+113. PASS  plain_docs_check: a source file that no longer exists fails
+          plain_docs_check: PROBLEMS
+114. PASS  plain_docs_check: a word count over a third of the source's fails
+          plain_docs_check: PROBLEMS
+115. PASS  plain_docs_check: a word count over a quarter (but not a third) only warns
+          plain_docs_check: OK
+116. PASS  plain_docs_check: a broken relative link fails
+          plain_docs_check: PROBLEMS
+117. PASS  plain_docs_check: a stale source blob hash warns, not fails
+          plain_docs_check: OK
+118. PASS  plain_docs_check: a related link to a doc that already has a plain copy fails
+          plain_docs_check: PROBLEMS
+119. PASS  plain_docs_check: an unupgraded '(no plain copy yet)' pointer fails once the plain copy exists
+          plain_docs_check: PROBLEMS
+120. PASS  plain_docs_check: '(no plain copy yet)' and '(needs a doc)' lines are listed as to-do items
+          plain_docs_check: OK
+121. PASS  plain_docs_check --queue: ordering, MISSING/STALE/CURRENT, and the summary line
+          plain_docs_check: queue: 2 missing, 0 stale, 1 current, 0 deferred
+122. PASS  plain_docs_check --queue: a plain copy with a stale header is STALE, not CURRENT
+          plain_docs_check: queue: 0 missing, 1 stale, 0 current, 0 deferred
+123. PASS  plain_docs_check --queue: docs/4-systems/README.md is never queued, itself an index
+          plain_docs_check: queue: 1 missing, 0 stale, 0 current, 0 deferred
+124. PASS  plain_docs_check --queue: docs/architecture.md is shown as DEFERRED, never queued
+          plain_docs_check: queue: 1 missing, 0 stale, 0 current, 1 deferred
+125. PASS  plain_docs_check --queue: excluded folders are named, not queued
+          plain_docs_check: queue: 1 missing, 0 stale, 0 current, 0 deferred
+126. PASS  plain_docs_check --queue: an unlisted docs/*.md is named in the EXCLUDED summary
+          plain_docs_check: queue: 1 missing, 0 stale, 0 current, 0 deferred
+127. PASS  plain_docs_check --queue: honours --root
+          plain_docs_check: queue: 1 missing, 0 stale, 0 current, 0 deferred
+128. PASS  plain_docs_check --queue: no docs/ folder is reported plainly and still exits 0
+          plain_docs_check: no docs/ folder under /tmp/house-rules-verify-docs-ulyy1atk/house-rules-standards-
+129. PASS  plain_docs_check: a single file path argument checks only that file
+          plain_docs_check: OK
+130. PASS  plain_docs_check --queue: a reader that stops early (| head) is not an internal error
+131. PASS  plain_docs_check: a reader that stops early still gets the real failing exit code
+132. PASS  docs_drift: a commit changing a.py names the doc citing a.py:10
+133. PASS  docs_drift: a citation in docs/6-decisions/ is never flagged at commit
+134. PASS  docs_drift: a commit touching no cited file adds nothing to the detail
+135. PASS  docs_drift: a doc citing a.py:999 in a 20-line file is flagged
+136. PASS  docs_drift: at commit, drift in a changed file's citation is reported
+137. PASS  docs_drift: a doc citing a deleted file by its path is flagged by the command
+138. PASS  docs_drift: a bare name that is no repo file (a runtime file like settings.json) is not flagged
+139. PASS  docs_drift: a shared basename whose line fits one of its files is skipped, and docs/6-decisions/ is never scanned
+140. PASS  docs_drift: a shared basename (hook.py) cited past the end of every file with that name is flagged
+141. PASS  docs_drift (#518): a citation on a dated log line is not drift
+142. PASS  docs_drift (#518): a citation on a line saying the file was deleted is not drift
+143. PASS  docs_drift (#518): a shell variable path ($HERE/hook.py) is not drift
+144. PASS  docs_drift (#518): a real drifted citation beside them is still flagged
+145. PASS  A15: one commit -a pattern, which sees -sam and -qa and not --amend
+146. PASS  #117: `speed = 5` added in a .py file is named by file:line
+          expected remind+trace, got remind+trace
+147. PASS  #117: `public float moveSpeed = 5f;` in a .cs file is named
+          expected remind+trace, got remind+trace
+148. PASS  #117: `SPEED = 5  # a starting value` is not named
+          expected trace, got trace
+149. PASS  #117: a value with a measured comment is not named
+          expected trace, got trace
+150. PASS  #117: a test file is not named
+          expected trace, got trace
+151. PASS  #117: a non-tuning name is not named
+          expected trace, got trace
+152. PASS  #117: only the first 3 hits are named
+          expected remind+trace, got remind+trace
+153. PASS  #301: a turn that wrote files in two repos gets the one-line report naming both
+154. PASS  #517: a Windows repo path from git (C:/...) and the same path written C:\... count as one repo, shown in Windows form
+155. PASS  #301: a turn in one repo gets no report
+156. PASS  #301: .claude/ paths and files outside any repo are ignored
+157. PASS  #228: every house-rules.md section has a check in rules/checks.json
+          23 sections, 9 named unenforced
+158. PASS  #228: a stand-in rules file with a new section missing from checks.json fails
+159. PASS  #228: an unknown handler, and a [] section outside the unenforced list, both fail
+160. PASS  verify.py --only runs just the matching check and exits non-zero when none match (#44)
+161. PASS  the agent checks no longer forbid hooks / mcpServers / permissionMode frontmatter (#46)
+162. PASS  example-environment.md has no bare `& "` command line without a PowerShell-only note (#137)
+163. PASS  handover-command.md says a handed-over command must not start with & (#137)
+164. PASS  guardgithub and commitgate with no working Python warn loudly and still exit 0 (#205)
+165. PASS  #563: house-rules.md has the wait-clock section with its waits.md pointer
+166. PASS  #563: the verify-a-wait text lives in waits.md and no longer in fails-silently.md
+167. PASS  #563: builder, reviewer and archivist prompts carry the waitfor.py line
+168. PASS  review command: all eight modes are in reviewer.md (description and bullet) and review-modes.md (heading)
+169. PASS  review command: commands/review.md has its frontmatter, braced plugin root, notice-before-sweep and one-at-a-time rules
+170. PASS  review command: review_plan.py mode picks diff, code, image, codebase, page, plan, style and exits 2 for a missing path
+171. PASS  review command: review_plan.py report line has no file extension and no leading date
+172. PASS  review command: review_plan.py units counts folders and prints the notice only above 12
+173. PASS  review command: review_plan.py batches never hold more than 6 files (20 files make 4 batches)
+174. PASS  review command: review_plan.py prints a non-ASCII folder name without quotes
+175. PASS  review command: review_plan.py finds designs by exact name, names folder-style reports, treats ./ and the repo path as codebase, exits 3 on a bad --root, estimates tokens per batch plus per file
+176. PASS  review command: --model and --effort are read from anywhere in the text, print default when absent, and an unknown value exits 2
+
+--------------------------------
+RESULT: PASS - all 176 checks passed. The hooks are behaving as written.
+
+==============================================================================
+Parts:
+  docs          176 checks  PASS    13.3 s  passed
+  wall-clock 13.3 s
+
+--------------------------------
+RESULT: PASS - all 176 checks passed. The hooks are behaving as written.
+
+Dependencies used by the hooks: run.sh (POSIX sh) + a probed Python interpreter.
+No node, no jq required by hook.py itself - stdlib only.
+Matching is textual, so a command that merely mentions a tripwire word will also
+prompt. That is deliberate - an extra keypress is cheaper than a missed commit.
+

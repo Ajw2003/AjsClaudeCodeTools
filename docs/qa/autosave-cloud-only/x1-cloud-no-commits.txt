@@ -1,0 +1,9 @@
+== x1 age=none remote=1 HOUSE_RULES_AUTOSAVE=unset event=autosave branch=ajsagent/x
+-- hook stdout:
+{"systemMessage":"house-rules plugin: autosave hit an error (RuntimeError: git log -1 failed: fatal: your current branch 'ajsagent/x' does not have any commits yet) and did not run for this call."}-- hook exit: 0
+-- local log:
+-- local refs:
+-- origin refs:
+-- status:
+?? a.txt
+?? b.txt

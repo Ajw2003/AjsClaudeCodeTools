@@ -1,0 +1,12 @@
+== c4 age=new remote=1 HOUSE_RULES_AUTOSAVE=unset event=autosavefinal branch=ajsagent/x
+-- hook stdout:
+-- hook exit: 0
+-- local log:
+82e55c0 wip: autosave
+7ae3a44 base
+-- local refs:
+refs/heads/ajsagent/x
+refs/remotes/origin/ajsagent/x
+-- origin refs:
+refs/heads/ajsagent/x wip: autosave
+-- status:

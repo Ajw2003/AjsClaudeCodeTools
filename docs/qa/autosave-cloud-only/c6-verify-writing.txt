@@ -1,0 +1,82 @@
+
+house-rules hooks - verification (Python)
+===========================================
+Interpreter: /usr/local/bin/python
+hook.py:     /home/user/AjsClaudeCodeTools/claude-house-rules/plugins/house-rules/scripts/hook.py
+run.sh:      /home/user/AjsClaudeCodeTools/claude-house-rules/plugins/house-rules/scripts/run.sh
+--parts named: writing.
+Ran: writing (1 at once on 4 core(s))
+
+==============================================================================
+PART writing - passed (2.7 s)
+==============================================================================
+
+house-rules hooks - verification (Python) - part: writing
+===========================================
+
+ 1. PASS  the clear-writing rule carries the voice and its hard constraint
+          tone is a preference; not softening a failure is not
+ 2. PASS  Stop: the same turn changed an .html file and looked at nothing, so it gets the visual note (#88)
+          visual=True
+ 3. PASS  Stop: a command that merely contains screenshot or browser no longer satisfies the visual check; the note names the capture
+          ctx='ger check, image read. Follow the visual-loop skill: run visualcheck.py (shots, video or frames), run ledger.py check or status on the docs/qa folder, and Read a captured image, then say what the images show. If nothing can render here, say what stops it and name the screenshot the user should take.'
+ 4. PASS  Stop: a capture and an image read but no ledger check is flagged naming the ledger
+          ctx='n ledger.py check or status on the docs/qa folder, and Read a captured image, then say what the images show. If nothing can render here, say what stops it and name the screenshot the user should take.'
+ 5. PASS  Stop: a capture and ledger check but no image read is flagged naming the look
+          ctx='n ledger.py check or status on the docs/qa folder, and Read a captured image, then say what the images show. If nothing can render here, say what stops it and name the screenshot the user should take.'
+ 6. PASS  Stop: capture, ledger check and image read after the visual write leave the turn silent
+          ctx=''
+ 7. PASS  Stop: evidence from before the last visual write does not count
+          ctx='n ledger.py check or status on the docs/qa folder, and Read a captured image, then say what the images show. If nothing can render here, say what stops it and name the screenshot the user should take.'
+ 8. PASS  Stop: an .svg write is a visual write
+          ctx='n ledger.py check or status on the docs/qa folder, and Read a captured image, then say what the images show. If nothing can render here, say what stops it and name the screenshot the user should take.'
+ 9. PASS  Stop: a .png write is an output, not a visual source, so it is silent
+          ctx=''
+10. PASS  Stop: HOUSE_RULES_VISUAL_CHECK=off switches the visual check off
+          visual=False
+11. PASS  Stop: a page built by make_page (carries the mark) is not flagged for the visual loop
+          ctx=''
+12. PASS  Stop: a hand-written page with the house-rules-page meta is not flagged
+          ctx=''
+13. PASS  Stop: a plain .html file with neither mark is still flagged
+          ctx='n ledger.py check or status on the docs/qa folder, and Read a captured image, then say what the images show. If nothing can render here, say what stops it and name the screenshot the user should take.'
+14. PASS  Stop: a turn with a page and a plain file is flagged for the plain file only
+          ctx='n ledger.py check or status on the docs/qa folder, and Read a captured image, then say what the images show. If nothing can render here, say what stops it and name the screenshot the user should take.'
+15. PASS  Stop: a missing page path is not exempt and is still flagged
+          ctx='n ledger.py check or status on the docs/qa folder, and Read a captured image, then say what the images show. If nothing can render here, say what stops it and name the screenshot the user should take.'
+16. PASS  Stop: HOUSE_RULES_VISUAL_CHECK=off still silences a plain .html file
+          visual=False
+17. PASS  Stop: a work report opening with a pile of code names is sent back to lead with a plain summary (#98)
+          fired=True
+18. PASS  Stop: a work report that opens plainly is left alone
+          fired=False
+19. PASS  Stop: a plain opening with a 4-column table still fires - too wide for a phone
+          fired=True
+20. PASS  Stop: a turn that only committed counts as reporting work
+          fired=True
+21. PASS  Stop: a turn that changed nothing is not a work report, so a technical answer is fine
+          fired=False
+22. PASS  Stop: HOUSE_RULES_PLAIN_SUMMARY=off switches it off
+          
+23. PASS  page text (#612): an inline picture whose data address has raw spaces, and an inline <svg>, give no findings or text
+          Plain words about the page here.
+
+Hi there all
+24. PASS  verify.py (#611): a fast part prints before a slower part that started earlier: ['fast', 'slow']
+
+--------------------------------
+RESULT: PASS - all 24 checks passed. The hooks are behaving as written.
+
+==============================================================================
+Parts:
+  writing        24 checks  PASS     2.7 s  passed
+  wall-clock 2.7 s
+
+--------------------------------
+RESULT: PASS - all 24 checks passed. The hooks are behaving as written.
+
+Dependencies used by the hooks: run.sh (POSIX sh) + a probed Python interpreter.
+No node, no jq required by hook.py itself - stdlib only.
+Matching is textual, so a command that merely mentions a tripwire word will also
+prompt. That is deliberate - an extra keypress is cheaper than a missed commit.
+

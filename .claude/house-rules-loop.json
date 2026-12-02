@@ -1,6 +1,6 @@
 {
-  "feature": "quiet unattended mode",
-  "stage": "qa",
+  "feature": "autosave cloud only",
+  "stage": "build",
   "skip": false,
   "approvals": [
     {
@@ -302,92 +302,21 @@
       "stage": "Build plan approved",
       "name": "quiet unattended mode",
       "at": 1795626123
+    },
+    {
+      "stage": "Design approved",
+      "name": "autosave cloud only",
+      "at": 1796074443
+    },
+    {
+      "stage": "Build plan approved",
+      "name": "autosave cloud only",
+      "at": 1796074563
     }
   ],
-  "log_mark": "e5fc98059f794495523a831cfb2c0e35bd44db9d2fe6ba21c63f9919266bfc83",
+  "log_mark": "5d9c13287d4463b56c3ae57602619ceb26465a5fad2d275943453f83bbde5485",
   "redo": false,
-  "issues": [
-    {
-      "repo": "Ajw2003/AjsClaudeCodeTools",
-      "number": 634,
-      "labelled": true
-    },
-    {
-      "repo": "Ajw2003/AjsClaudeCodeTools",
-      "number": 649,
-      "labelled": true
-    },
-    {
-      "repo": "Ajw2003/AjsClaudeCodeTools",
-      "number": 648,
-      "labelled": true
-    },
-    {
-      "repo": "Ajw2003/AjsClaudeCodeTools",
-      "number": 647,
-      "labelled": true
-    },
-    {
-      "repo": "Ajw2003/AjsClaudeCodeTools",
-      "number": 646,
-      "labelled": true
-    },
-    {
-      "repo": "Ajw2003/AjsClaudeCodeTools",
-      "number": 645,
-      "labelled": true
-    },
-    {
-      "repo": "Ajw2003/AjsClaudeCodeTools",
-      "number": 644,
-      "labelled": true
-    },
-    {
-      "repo": "Ajw2003/AjsClaudeCodeTools",
-      "number": 643,
-      "labelled": true
-    },
-    {
-      "repo": "Ajw2003/AjsClaudeCodeTools",
-      "number": 642,
-      "labelled": true
-    },
-    {
-      "repo": "Ajw2003/AjsClaudeCodeTools",
-      "number": 641,
-      "labelled": true
-    },
-    {
-      "repo": "Ajw2003/AjsClaudeCodeTools",
-      "number": 640,
-      "labelled": true
-    },
-    {
-      "repo": "Ajw2003/AjsClaudeCodeTools",
-      "number": 639,
-      "labelled": true
-    },
-    {
-      "repo": "Ajw2003/AjsClaudeCodeTools",
-      "number": 638,
-      "labelled": true
-    },
-    {
-      "repo": "Ajw2003/AjsClaudeCodeTools",
-      "number": 637,
-      "labelled": true
-    },
-    {
-      "repo": "Ajw2003/AjsClaudeCodeTools",
-      "number": 636,
-      "labelled": true
-    },
-    {
-      "repo": "Ajw2003/AjsClaudeCodeTools",
-      "number": 635,
-      "labelled": true
-    }
-  ],
+  "issues": [],
   "labels": {
     "Ajw2003/AjsClaudeCodeTools#289": [
       "AjsAgent created this",
@@ -3058,6 +2987,93 @@
       ],
       "stage": "build",
       "parent": 592
+    },
+    "quiet unattended mode": {
+      "name": "quiet unattended mode",
+      "issues": [
+        {
+          "repo": "Ajw2003/AjsClaudeCodeTools",
+          "number": 634,
+          "labelled": true
+        },
+        {
+          "repo": "Ajw2003/AjsClaudeCodeTools",
+          "number": 649,
+          "labelled": true
+        },
+        {
+          "repo": "Ajw2003/AjsClaudeCodeTools",
+          "number": 648,
+          "labelled": true
+        },
+        {
+          "repo": "Ajw2003/AjsClaudeCodeTools",
+          "number": 647,
+          "labelled": true
+        },
+        {
+          "repo": "Ajw2003/AjsClaudeCodeTools",
+          "number": 646,
+          "labelled": true
+        },
+        {
+          "repo": "Ajw2003/AjsClaudeCodeTools",
+          "number": 645,
+          "labelled": true
+        },
+        {
+          "repo": "Ajw2003/AjsClaudeCodeTools",
+          "number": 644,
+          "labelled": true
+        },
+        {
+          "repo": "Ajw2003/AjsClaudeCodeTools",
+          "number": 643,
+          "labelled": true
+        },
+        {
+          "repo": "Ajw2003/AjsClaudeCodeTools",
+          "number": 642,
+          "labelled": true
+        },
+        {
+          "repo": "Ajw2003/AjsClaudeCodeTools",
+          "number": 641,
+          "labelled": true
+        },
+        {
+          "repo": "Ajw2003/AjsClaudeCodeTools",
+          "number": 640,
+          "labelled": true
+        },
+        {
+          "repo": "Ajw2003/AjsClaudeCodeTools",
+          "number": 639,
+          "labelled": true
+        },
+        {
+          "repo": "Ajw2003/AjsClaudeCodeTools",
+          "number": 638,
+          "labelled": true
+        },
+        {
+          "repo": "Ajw2003/AjsClaudeCodeTools",
+          "number": 637,
+          "labelled": true
+        },
+        {
+          "repo": "Ajw2003/AjsClaudeCodeTools",
+          "number": 636,
+          "labelled": true
+        },
+        {
+          "repo": "Ajw2003/AjsClaudeCodeTools",
+          "number": 635,
+          "labelled": true
+        }
+      ],
+      "stage": "qa",
+      "parent": 634
     }
   },
   "offered": [],
@@ -3119,7 +3135,5 @@
     ]
   },
   "held": false,
-  "parent": 634,
-  "qa_page": "docs/plans/2026-11-25-quiet-unattended-mode-qa.html",
-  "qa_page_linked": true
+  "qa_page": "docs/plans/qa.html"
 }

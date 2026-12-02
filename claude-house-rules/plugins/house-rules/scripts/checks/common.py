@@ -434,7 +434,7 @@ _PS_TECH = ("`hook.py`: added `_dirty_paths`, `_uncommitted_among`, `branch_owne
 # Each case gets its own throwaway repo, so the branch and the dirty set are exactly what the
 # case says they are. The hook is pointed at it through CLAUDE_PROJECT_DIR, the same variable
 # Claude Code sets.
-def _commit_repo(branch, committed=(), dirty=()):
+def _commit_repo(branch, committed=(), dirty=(), backdate_minutes=0):
     d = tempfile.mkdtemp(prefix="house-rules-commit-", dir=_FIXTURE_ROOT)
     git = ["git", "-c", "user.name=verify", "-c", "user.email=verify@example.invalid", "-C", d]
     subprocess.run(git + ["init", "-q", "-b", branch], check=True)
@@ -443,7 +443,11 @@ def _commit_repo(branch, committed=(), dirty=()):
         with open(os.path.join(d, rel), "w", encoding="utf-8") as f:
             f.write("original\n")
     subprocess.run(git + ["add", "-A"], check=True)
-    subprocess.run(git + ["commit", "-q", "--allow-empty", "-m", "base"], check=True)
+    env = dict(os.environ)
+    if backdate_minutes:  # an old base commit, so the autosave 5-minute wait does not apply
+        when = "@%d +0000" % int(time.time() - backdate_minutes * 60)
+        env.update(GIT_COMMITTER_DATE=when, GIT_AUTHOR_DATE=when)
+    subprocess.run(git + ["commit", "-q", "--allow-empty", "-m", "base"], check=True, env=env)
     for rel in dirty:
         with open(os.path.join(d, rel), "w", encoding="utf-8") as f:
             f.write("changed\n")

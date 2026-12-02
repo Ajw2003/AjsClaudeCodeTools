@@ -3910,3 +3910,13 @@ approval (`docs/4-systems/issue-closing.md`, "As built").
 **Why.** aj asked that decisions arrive only after all the work is done and tested.
 
 **Status.** Standing. Detail: [quiet-unattended-mode.md](../4-systems/quiet-unattended-mode.md).
+
+## 2026-11-30 - Reversed: autosave is no longer on by default everywhere
+
+**Context.** Autosave defaulted to on on every machine. aj asked for it to be on only where lost work stays lost (#652).
+
+**Decision.** On by default only in cloud sessions (`CLAUDE_CODE_REMOTE=true`); off on a PC unless `HOUSE_RULES_AUTOSAVE=on`. A mid-turn save waits while the newest commit is under 5 minutes old; the end-of-turn save ignores that. Subagent protection (commit gate, worktree sweep, save cleanup) follows the same default (choices 1A and 2A).
+
+**Why.** Local work stays on disk; cloud work is lost with the container.
+
+**Status.** Standing. Detail: [autosave.md](../4-systems/autosave.md).

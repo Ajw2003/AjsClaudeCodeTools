@@ -1,0 +1,87 @@
+{
+ "title": "QA: autosave cloud only",
+ "eyebrow": "QA \u00b7 steps for you to follow",
+ "pageType": "qa",
+ "short": {
+  "lead": "Built: autosave is on by default only in cloud sessions and waits 5 minutes after a commit; you check one thing on your own computer.",
+  "hint": "Tap a step to see what to do.",
+  "key": [
+   [
+    "Checked by me",
+    ""
+   ],
+   [
+    "Your test",
+    "you"
+   ]
+  ],
+  "items": [
+   [
+    "flask",
+    "Checked",
+    "218 delegation checks and 4 other parts pass",
+    "",
+    "I ran the real autosave hook in temporary repos: a local session saves nothing, a cloud session saves, a cloud edit within 5 minutes of a commit saves nothing, and the end-of-turn save still commits. Parts run: delegation 218, core 281, docs 176, safe_git 313, writing 24, design_loop 562.",
+    "Nothing from you."
+   ],
+   [
+    "hand",
+    "Your test",
+    "Local session makes no autosave",
+    "you",
+    "1. Start a normal session on your own computer in any repo with the plugin updated to 2.95.1. 2. Ask Claude to edit a file. 3. Look at the branch history. Expect no `wip: autosave` commit and no autosave message. 4. Type `autosave on`, edit again: saves appear.",
+    "Follow the steps in Wrap-up."
+   ]
+  ]
+ },
+ "changes": [
+  [
+   "chg",
+   "delegation.py",
+   "Default on only in the cloud; 5-minute wait",
+   null,
+   "`_autosave_enabled`, `AUTOSAVE_QUIET_MINUTES`, `_committed_recently` and the skips in `_cloud_autosave` and `event_autosave`.",
+   null,
+   null
+  ],
+  [
+   "chg",
+   "checks/delegation.py and common.py",
+   "Fixtures and four new cases",
+   null,
+   "Base commits are 6 minutes old; local cases pass `HOUSE_RULES_AUTOSAVE=on`; `_commit_repo` takes `backdate_minutes`.",
+   null,
+   null
+  ],
+  [
+   "chg",
+   "Docs, changelog, version",
+   "Say cloud-only and 5 minutes",
+   null,
+   "Plugin 2.95.1, `autosave.md`, `commit-branches.md`, `mode.md`, README, Decisions, changelog.",
+   null,
+   null
+  ]
+ ],
+ "qa": {
+  "feature": "autosave cloud only",
+  "base": "origin/main",
+  "unverified": [
+   "The make_page part did not finish inside the 60-second command limit; it does not touch autosave.",
+   "The design_loop part printed 562 checks passed but its runner timed out at 56 seconds.",
+   "Not tried on a real local machine: tools/overnight.sh runs now need HOUSE_RULES_AUTOSAVE=on to autosave."
+  ],
+  "files": {}
+ },
+ "wrapup": {
+  "summary": "Autosave now defaults to on only in cloud sessions and skips a mid-turn save within 5 minutes of a commit.",
+  "changing": "`delegation.py`, its checks, five docs, the changelog and plugin 2.95.1.",
+  "blocking": "Your test on your computer, then a pass or fail message.",
+  "next": "On a pass, a pull request is opened.",
+  "todo": [
+   "Update the plugin to 2.95.1 and start a session on your computer.",
+   "Edit a file and look at the branch history: expect no `wip: autosave` commit.",
+   "Tap <b>Copy my reply</b> and send it."
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+== c5a age=old remote=0 HOUSE_RULES_AUTOSAVE=on event=autosave branch=ajsagent/x
+-- hook stdout:
+-- hook exit: 0
+-- local log:
+402a001 house-rules autosave: ajsagent/x 2026-11-30 21:49:48Z
+c8b208e base
+-- local refs:
+refs/heads/ajsagent/x
+refs/house-rules/saves/ajsagent/x/391fa6f7
+refs/remotes/origin/ajsagent/x
+-- origin refs:
+refs/heads/ajsagent/x base
+refs/house-rules/saves/ajsagent/x/391fa6f7 house-rules autosave: ajsagent/x 2026-11-30 21:49:48Z
+-- status:
+ M a.txt
+?? b.txt
