@@ -145,3 +145,29 @@ with what each depends on, are on #555.
 - Contact sheets sample frames; they do not show every frame.
 - aj's own machine, Unity and game capture, and the side panel's rendering of pages are untested.
 - The false-alarm rate of a widened visual-file list is unmeasured until step #567 measures it.
+
+## No silent test waits (approved 2026-12-02, design choice 1A)
+
+**The gap.** A session hid a test run three ways at once: it ran it in the background, piped it
+through `tail`, and stacked a sleeping wait loop on top. The guard made it easy. `WAIT_DENY` in
+`scripts/house_rules/safe_git.py` (near line 676) refuses a foreground sleep loop by telling the
+agent to rerun it with `run_in_background`, and `_wait_check` lets a background loop through. Since
+#292 a command piped into `tail` or `head` passes too (case `python sleepy.py | tail`,
+`scripts/checks/safe_git.py:54`), yet `rules/detail/waits.md` says the guard prompts on it. The
+loop pattern also matches the words inside a quoted string or heredoc, so a grep or a doc write
+that mentions a loop is refused; that false positive is fixed in the same change, because it
+otherwise trips every session that documents this rule.
+
+**The approved design.**
+- A sleeping wait loop is refused in the foreground and the background. The refusal names
+  `scripts/waitfor.py`, which prints a line per check. The `timeout N` refusal keeps its own
+  message. Quoted strings and heredoc bodies are dropped before the loop pattern is matched.
+- A test run or long runner piped into `tail`, `head`, or `Select-Object -First/-Last` is refused
+  (choice 1A: refuse, not ask), naming the unpiped form or a log file. A runner counts only where a
+  command segment starts (after a pipe, `;`, `&&` or the start, past launchers such as `python`,
+  `npx` and `bash`), so `grep x verify.py | head` and `cat test.log | tail` stay allowed. Runner
+  names come from `long_runners` plus a new `piped_runners` list in `rules/waits.json`.
+- A background test run with a timeout stays allowed; the waits rule permits it, and the silence
+  came from the pipe and the loop.
+
+**Build order.** Code, then cases, then docs; the issues are listed in the parent issue.
