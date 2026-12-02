@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Per-task design loop off is in QA: pull request 663 is open, issues #656 to #661 say `needs review`, and the QA page is `docs/plans/2026-12-01-per-task-design-loop-qa.html`. Waiting on aj's "QA passed" or "QA failed".
+
 Per-task design loop off is built, accepted and ready for QA (plugin 2.96.0, #656 to #661). Adding "design loop off" inside a task message turns the loop off for that message only; the next real message turns it back on. Acceptance round 1 found that the other two prompt hooks of the same message deleted the marker; the marker now records its own prompt and the bug is fixed. The QA page is `docs/plans/2026-12-01-per-task-design-loop-qa.html`.
 
 Per-task design loop off, step 5 of 5 (#661): docs, command text and the version bump; ships as plugin version 2.96.0.
