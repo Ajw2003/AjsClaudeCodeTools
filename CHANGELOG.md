@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Plugin hardening lane C (#676): published the keep, change and drop list for the session-start rule text (`docs/plans/2026-12-06-plugin-hardening-lane-c-rules-cut-list.html`, source `docs/plans/lane-c/rules-cut-list.json`). Measured 18,581 characters; proposed 10,400. No rule text is cut until aj approves the list.
+
 With aj's approval ("remove it yes"), this session's wrongly recorded step list (switch-scopes steps under "plugin hardening", D1) is removed from the loop stage file; its outside copy under `~/.claude/house-rules-steps/` is renamed `.removed`. Stage and feature are unchanged (Build, plugin hardening).
 
 Noted for lane B (#675): approving a build plan records the steps of the newest build-plan `.page.json` in `docs/plans/`, whichever feature it belongs to (`_record_steps_for`, `design_loop.py:1950-1962`). The hand-written hardening page has no `.page.json`, so this session got the switch-scopes plan's eight steps under "plugin hardening", and the stop check blocks on them. Logged as D1 in `docs/qa/plugin-hardening/ledger.md`. Also seen: the loop-file guard refused a `ledger_note.py` call because its `--undo` text named the loop file.
