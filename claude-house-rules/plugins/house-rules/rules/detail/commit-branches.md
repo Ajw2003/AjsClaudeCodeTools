@@ -18,6 +18,11 @@ cherry-pick, `am` or `apply` there, and a push from any branch whose destination
 branch (`git push origin main`, `HEAD:main`); the GitHub tools' file writes to `main`/`master` are
 refused the same way. Refused, not asked: a prompt here would only stall a session (issue #197).
 
+**Git's own hooks.** In aj's repos the plugin also writes git's `pre-commit` and `pre-push` hooks at session
+start (`scripts/house_rules/githooks.py`). They catch the routes the `guard` hook never sees, such as a
+commit made from a terminal or by another tool, and act only when `CLAUDECODE` is set, so aj's own commits are
+untouched. `HOUSE_RULES_GITHOOKS=off` switches them off. Details: `docs/4-systems/guards.md`.
+
 **Every other branch** is open to ordinary git work without a prompt: commit, push, merge,
 rebase, revert, cherry-pick. When the whole command is git (and `cd`), the hook approves it
 outright, so Claude Code's own permission prompt does not appear either. Deleting a branch

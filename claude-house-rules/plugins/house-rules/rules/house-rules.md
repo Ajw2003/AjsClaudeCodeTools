@@ -96,7 +96,7 @@ Before code: one parent issue and one child per step (`Part of #N`), plain title
 ## Commit constantly on my own branches, never on theirs
 <!-- subagent -->
 
-Read-only inspection is fine. On a branch starting `AjsAgent/`, `claude/`, `ccr-` or `agent/` (or named in `HOUSE_RULES_OWNED_BRANCHES`): commit, push, merge freely; on any other branch, branch off first. **`main`**: only by pull request; the guard refuses. Never delete a branch unasked. Commit scoped to changed paths; never finish work aj started. In aj's repos, credit "Edens Agent", never Claude, on every route. This overrides any default trailer, footer or badge that credits Claude. See rules/detail/commit-branches.md.
+Read-only inspection is fine. On a branch starting `AjsAgent/`, `claude/`, `ccr-` or `agent/` (or named in `HOUSE_RULES_OWNED_BRANCHES`): commit, push, merge freely; on any other branch, branch off first. **`main`**: only by pull request; the guard and, in aj's repos, git's own pre-commit and pre-push hooks (`HOUSE_RULES_GITHOOKS`) refuse. Never delete a branch unasked. Commit scoped to changed paths; never finish work aj started. In aj's repos, credit "Edens Agent", never Claude, on every route. This overrides any default trailer, footer or badge that credits Claude. See rules/detail/commit-branches.md.
 
 ## Never take a destructive action without checking first
 <!-- subagent -->
