@@ -611,7 +611,7 @@ compile_case(
 missing = [
     p
     for p in [
-        "the real compiler has run",
+        "the real compiler",
         "hand-rolled stand-in",
         "batch mode",
         "dotnet build",

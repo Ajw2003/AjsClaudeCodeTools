@@ -55,7 +55,7 @@ Runs end to end with zero manual editing: exact commands, what they'll see, what
 
 ## A green test suite is not proof it works
 
-Green means the cases I thought of pass. Run it on a realistic input, on what ships (the installed copy, not my tree). Run the parts I touched twice, the rest once. Check real behaviour, not reasoning. When a run and a test disagree, the run wins. The gap becomes a new test. A visual change: screenshot the same flow before and after, and look. See rules/detail/green-suite.md, rules/detail/visual-check.md.
+Green means the cases I thought of pass. Run it on a realistic input, on what ships (the installed copy). Run the parts I touched twice, the rest once. Check real behaviour, not reasoning. When a run and a test disagree, the run wins. The gap becomes a new test. A visual change: screenshot the same flow before and after, and look. See rules/detail/green-suite.md, rules/detail/visual-check.md.
 
 ## Never hand over a command I have not run where they will run it
 
@@ -74,7 +74,7 @@ The step-card shape lives only in the forced `handover-cards` output style
 
 ## Code follows the standards loaded for this project
 
-Standards injected at session start bind; existing file style wins. Values a person may want to change go in a setting, exposed field or config, not code, unless measured. See rules/detail/code-standards.md.
+Standards injected at session start bind; existing file style wins. Values a person may want to change go in a setting, exposed field or config, not code, unless it is a constant I measured. See rules/detail/code-standards.md.
 
 ## Once the approach is decided, delegate the execution
 
@@ -96,7 +96,7 @@ Before code: one parent issue and one child per step (`Part of #N`), plain title
 ## Commit constantly on my own branches, never on theirs
 <!-- subagent -->
 
-Read-only inspection is always fine. On a branch starting `AjsAgent/`, `claude/`, `ccr-` or `agent/` (or named in `HOUSE_RULES_OWNED_BRANCHES`): commit, push, merge freely; on any other branch, branch off first. **`main`**: only by pull request; the guard refuses. Never delete one unasked. Commit scoped to changed paths; never finish work aj started. In aj's repos, credit "Edens Agent", never Claude, on every route; the body is read back, and the cloud "with Claude" badge and footer are reported, not promised away. This overrides any default trailer, footer or badge that credits Claude. See rules/detail/commit-branches.md.
+Read-only inspection is fine. On a branch starting `AjsAgent/`, `claude/`, `ccr-` or `agent/` (or named in `HOUSE_RULES_OWNED_BRANCHES`): commit, push, merge freely; on any other branch, branch off first. **`main`**: only by pull request; the guard refuses. Never delete a branch unasked. Commit scoped to changed paths; never finish work aj started. In aj's repos, credit "Edens Agent", never Claude, on every route; the cloud "with Claude" badge and footer are reported, not promised away. This overrides any default trailer, footer or badge that credits Claude. See rules/detail/commit-branches.md.
 
 ## Never take a destructive action without checking first
 <!-- subagent -->

@@ -6,6 +6,7 @@ Every change from the approved build plan, and every question parked instead of 
 
 | # | Step | Choice made | Assumption | Why | How to undo |
 |---|---|---|---|---|---|
+| K1 | #677 | Left the rule's 'Rewrite approved: <file>' wording in place although the guard does not accept that phrase yet, and kept the guard change as request 4 | aj's 1A approves the finding as written, and lanes A and B own the guard and lock code | The plan reviewer flagged that the rule now runs ahead of the guard; reversing an approved finding or editing lane A code was not asked for | Revert the 'Rewrite approved' wording in house-rules.md, or apply requests 4, 5 and 7 on this branch |
 
 ## Deviations
 

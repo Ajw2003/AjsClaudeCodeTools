@@ -18,6 +18,7 @@ Set each in the environment of the Claude Code process. Every one is read as "of
 | `HOUSE_RULES_DELEGATION` | Subagent announcements, verdicts and the subagent rules note | Off if you do not use helpers |
 | `HOUSE_RULES_ATTRIBUTION` | The "credit Edens Agent" commit check | Off outside aj's repos |
 | `HOUSE_RULES_WAITS` | The long-wait timeout rule | Off only if background commands are unchecked on purpose |
+| `HOUSE_RULES_ISSUES` | The issue workflow: the parent-and-children issue check before code, and the closing-word guard on pull request text | Keep on in aj's repos; off elsewhere |
 | `HOUSE_RULES_TRACE` | The decision traces in the hook log | Off to keep the log short |
 | `HOUSE_RULES_HANDOFF` | The end-of-turn handoff-note check | Off outside aj's repos |
 

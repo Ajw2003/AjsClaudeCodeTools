@@ -8,7 +8,7 @@ Lane C (#676) owns the rule text, so anything below sits in another lane's files
 
 ## For aj (outside this repo)
 
-2. **Coding standards source.** `rules/standards/coding-philosophy.md` was cut here (you chose option A on the cut-list page). `tools/sync_standards.py` copies it from `Ajw2003/Coding-Standards` and will put the cut text back on the next sync. Make the same edit in that repo: remove the scope note under the title, and the sections "Git & commits", "Working with Claude Code specifically" and "Quick review checklist".
+2. **Coding standards source.** `rules/standards/coding-philosophy.md` was cut here (you chose option A on the cut-list page). `tools/sync_standards.py` copies it from `Ajw2003/Coding-Standards` and will put the cut text back on the next sync. Make the same edit in that repo: remove the scope note under the title, and the sections "Git & commits", "Working with Claude Code specifically" and "Quick review checklist". Also (aj chose 3A on 2026-12-06) remove the sections "Naming" and "Comments & documentation", and in "Error handling" use "fail with a clear message in production, never silently" in place of "fail gracefully in production".
 
 ## For lane B
 
