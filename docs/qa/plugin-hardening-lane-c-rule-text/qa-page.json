@@ -1,0 +1,40 @@
+{
+ "title": "QA: plugin hardening lane C rule text",
+ "eyebrow": "QA · steps for you to follow",
+ "pageType": "qa",
+ "short": {
+  "lead": "The session-start rule text now carries 21 review fixes and five trims, and you check the one thing still missing: the size is 14,177 characters, not the 11,000 aim.",
+  "hint": "Tap a step to see what to do.",
+  "key": [["Checked by me", ""], ["Your test", "you"]],
+  "items": [
+   ["flask", "Checked", "Rule text, wait limit and sizes", "", "I ran the real hooks: each of the three session-start hooks sends under 10,000 characters, the 21 fixes are in the text, and the foreground wait limit is 60 seconds. The full verify run passed all 1160 checks.", "Nothing from you.",
+    {"src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22110%22 viewBox=%220 0 360 110%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif;fill:%231b2430%7D rect%7Bfill:%23f1f4fa;stroke:%23c8d0de%7D@media (prefers-color-scheme:dark)%7Btext%7Bfill:%23e8edf5%7Drect%7Bfill:%231b2230;stroke:%233a4558%7D%7D%3C/style%3E%3Crect x=%221%22 y=%221%22 width=%22358%22 height=%22108%22 rx=%228%22/%3E%3Ctext x=%2214%22 y=%2230%22%3Einject 9,132 · showrule 3,892%3C/text%3E%3Ctext x=%2214%22 y=%2255%22%3Estandards 1,507 · each under 10,000%3C/text%3E%3Ctext x=%2214%22 y=%2280%22%3Etotal 14,531 in this repo%3C/text%3E%3C/svg%3E", "alt": "Sizes: inject 9,132, showrule 3,892, standards 1,507, each under 10,000; total 14,531 in this repo", "caption": "Measured hook sizes"}],
+   ["hand", "Your test", "Open the proposal page and answer", "you", "Open the enforce-and-trim proposal page, pick an answer for each of its three questions, and send the approval line.", "Follow the steps in Wrap-up."]
+  ]
+ },
+ "changes": [
+  ["chg", "Rule text", "21 review findings applied", null, "Fixes include the machine budget wording, a new wait section, the install-counts sentence, the branch prefix list, the Rewrite approved line and the constant-I-measured sentence. The findings table is at docs/qa/plugin-hardening-lane-c-rule-text/findings-table.md.", null, null],
+  ["chg", "Wait limit", "Stays at 60 seconds", null, "The raise to 600 seconds from lane A is reverted at your request; the guard cases now use 45 and 61 second values.", null, null],
+  ["chg", "Size", "14,177 measured, not 11,000", null, "The five trims saved about 1,570 of the 4,070 estimated. Question 3 on the proposal page asks what to do about the aim.", null, null]
+ ],
+ "qa": {
+  "feature": "plugin hardening lane C rule text",
+  "base": "origin/main",
+  "unverified": [
+   "The 11,000 size aim is not met: 14,177 is measured, and the choice is yours on the proposal page.",
+   "Windows was not tested, and git's own hooks were only tried in fixture repos."
+  ],
+  "files": {}
+ },
+ "wrapup": {
+  "summary": "The rule text carries the 21 fixes and five trims, the tests pass, and the size is 14,177 characters, short of the 11,000 aim.",
+  "changing": "Rule text, the standards copy, the wait guard cases and rules/checks.json.",
+  "blocking": "Your three answers on the enforce-and-trim proposal page.",
+  "next": "On a pass, a pull request is opened.",
+  "todo": [
+   "Open the enforce-and-trim proposal page and read the four checks.",
+   "Pick an answer for each of its three questions.",
+   "Tap <b>Copy my reply</b> and send it."
+  ]
+ }
+}
