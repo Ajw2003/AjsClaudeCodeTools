@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Plugin hardening plan v2 passed its second review round (10 findings applied: autosave refs let through the new pre-push hook, a keep/change/drop list for aj before any rule text is cut, now-refused and now-allowed test cases per lane, full script paths in the prompts). Stamped open risks after 2 rounds and published; waiting on "Build plan approved: plugin hardening".
+
 Enforcement review done, build plan drafted (nothing built): `docs/plans/2026-12-06-plugin-hardening-plan-v2.html` splits the fixes into three lanes for three accounts (v1 reviewed with 18 findings and parked). Reviewers 1, 2 and 4 found 56 problems across the plugin's rules and guards, the serious ones re-run and confirmed, in `docs/qa/review-ajsclaudecodetools-2026-12-06/report.md`. Most come from guards that match command text, so other spellings slip through (`git push -fu`, a git alias, Python `os.remove`) and harmless commands are refused; scope decisions K1 and K2 are in `docs/qa/enforcement-review/ledger.md`.
 
 Proposal only (nothing built): `docs/plans/2026-12-06-no-guessing-proposal.html` proposes that the evidence rule cover what I do as well as what I say, that every refusal name the file and line of its check, and that a third refusal from the same check in one turn wait until that file is read. It waits on aj's pick of option 1, 2 or 3.
