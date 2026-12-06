@@ -14,7 +14,7 @@ Two pieces of work. First, aj asked that I stop acting on guesses (for example, 
 
 ## The next step
 
-Wait for aj's reply. The accepted phrases are exactly "Design approved: no-guessing option 1", "... option 2" or "... option 3", each tested against `_LOOP_DESIGN_RE`. Then: build plan page, parent issue plus one child per step, build. For the hardening plan: finish its page review, publish it, wait for "Build plan approved: plugin hardening", then open a parent issue and three lane issues and commit the approval so lane branches start with edits open.
+Wait for aj's reply. The accepted phrases are exactly "Design approved: no-guessing option 1", "... option 2" or "... option 3", each tested against `_LOOP_DESIGN_RE`. Then: build plan page, parent issue plus one child per step, build. For the hardening plan: aj's first "Build plan approved: plugin hardening" was ignored, because the loop refuses a build-plan approval while another feature is in Build (`design_loop.py:1662-1664`). Simulated on a copy of the state: "Design approved: plugin hardening" then, in a separate message, "Build plan approved: plugin hardening" reaches Build; both in one message stops at Plan. After aj sends them, open a parent issue and three lane issues and commit the approval so lane branches start with edits open.
 
 ## What is unverified
 
