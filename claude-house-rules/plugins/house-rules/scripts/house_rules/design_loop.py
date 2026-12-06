@@ -2897,8 +2897,9 @@ def _writer_body(cmd, payload):
         name = fm.group(1).strip("\"'")
         try:
             return cmd + "\n" + _read_text(name if os.path.isabs(name) else os.path.join(_payload_cwd(payload), name))
-        except OSError:
-            return cmd  # unreadable: the command text is still checked
+        except OSError as exc:
+            sys.stderr.write("house-rules: could not read the body file %s (%s); only the command text was checked for closing words.\n" % (name, exc))
+            return cmd
     return cmd
 
 
@@ -3525,7 +3526,8 @@ def _has_unreleased(path):
     """Lane B (R4 finding 2): the changelog check blocks only where an Unreleased heading exists to add a line to."""
     try:
         return bool(re.search(r"(?im)^#+\s*\[?unreleased", _read_text(path)))
-    except OSError:
+    except OSError as exc:
+        sys.stderr.write("house-rules: could not read %s (%s), so the changelog check treated it as having no Unreleased heading.\n" % (path, exc))
         return False
 
 
@@ -3611,8 +3613,8 @@ def _checkpoint_reason(missed):
         len(missed), "" if len(missed) == 1 else "s")]
     for name, fix in missed:
         lines.append("- %s: %s Fix: %s." % (name, CHECKPOINT_RULES[name], fix))
-    lines.append("Fix these and send only what changed, not the whole reply again. A missing page blocks every retry "
-                 "until the reply links one; the other checks block once. aj typing \"design loop off\" keeps only the evidence and commit checks.")
+    lines.append("Fix these and send only what changed, not the whole reply again. A missing page is reported, never "
+                 "blocked, and the other checks block once. aj typing \"design loop off\" keeps only the evidence and commit checks.")
     return "\n".join(lines)
 
 

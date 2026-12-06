@@ -4,7 +4,7 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
-- Lane B of plugin hardening (issue #675) is blocked before any code change: the edit gate refuses edits until lane A's issue #674 is `in progress`; the block is parked as P1 in `docs/qa/plugin-hardening/ledger.md`.
+- Plugin hardening, lane B (issue #675): the end-of-reply checks and the edit lock now act on what happened, not on words. The roadblock judge no longer runs on every reply; "tool X is installed" and "I couldn't reproduce it" pass; a success claim needs a command run after the last edit, or output that really appears in a tool result ("pass", "resolved" and "done" now count as claims); the edit lock is opt-in per repo; "skip design" lasts the turn; shell writes of source are refused; a closing word is refused on every `gh` writer; a `needs review` label the agent set itself does not allow a close; the changelog check needs an Unreleased heading. Detail: `core.py` (`_turn_has_proof`, `_judge_step`, `_ROADBLOCK_RE`, `_CLAIM_WORD_RE`) and `design_loop.py` (`_loop_gate`, `_script_write_targets`, `_GH_WRITER_RE`, `_close_by_labels`, `_has_unreleased`); choices K1 to K7 in `docs/qa/plugin-hardening/ledger.md`.
 
 With aj's approval ("remove it yes"), this session's wrongly recorded step list (switch-scopes steps under "plugin hardening", D1) is removed from the loop stage file; its outside copy under `~/.claude/house-rules-steps/` is renamed `.removed`. Stage and feature are unchanged (Build, plugin hardening).
 
