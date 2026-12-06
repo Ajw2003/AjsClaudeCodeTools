@@ -30,6 +30,16 @@ its own copy. Lanes B and C ask for changes to lane A's files in `docs/qa/plugin
 Order: the three lanes build at once; when A and B are done, B merges into A; C merges the result and fixes rule
 text against the merged code; C merges into A; A bumps the version once and opens one pull request.
 
+## Lane C: what aj approved for the rule text (2026-12-06)
+
+aj answered the merged lane C page (`docs/plans/2026-12-06-plugin-hardening-lane-c-next-step.html`) with 1A, 2A and 3A:
+
+- **1A:** apply all 21 findings of the rule-by-rule review, in place. The six-handover-items finding and the plan-text note wait for the sync step. Findings that need code in lane A's or lane B's files go in `docs/qa/plugin-hardening/lane-c-requests.md`.
+- **2A:** a cloud session delivers a page by publishing it as an artifact and also sending the file, which is what the end-of-reply check asks for today. No check changes.
+- **3A:** the five trims of the second cut list, with every rule staying in the session-start text. The estimate is about 11,600 characters against the aim of 11,000, so the aim is missed by about 600; the real number is measured after the cut with `tools/measure_footprint.py`. No rule moves to a detail file.
+
+Rule text is edited in place, never rewritten whole. The vendored standards copy loses Naming and Comments, so the same cut is also needed in aj's `Ajw2003/Coding-Standards` repo before the next sync, or the sync undoes it. Each hook's injected text stays under Claude Code's 10,000-character per-hook limit (`house_rules/core.py:57`).
+
 ## Not in this design
 
 R1 findings 5 to 10 and 12 to 14; R2 findings 13, 16, 18, 19, 20 and 22; R4 findings 9, 10, 17 and 18. The
