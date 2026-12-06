@@ -8,18 +8,7 @@ force-for-plugin: true
 # Hand steps over as cards
 
 This style is **applied automatically** whenever the plugin is enabled, via
-`force-for-plugin: true`. That is a reversal of how it shipped in 2.3.0, and the reason is worth
-recording rather than quietly flipping:
-
-The original argument was that forcing a style silently displaces whatever style the user selected.
-That assumed the user could select one. They cannot — `/output-style` was deprecated in v2.1.73 and
-removed in v2.1.91, and the desktop app has no style picker at all: `outputStyle` has to be set in
-a settings file by hand. So un-forced meant unreachable on the surface this is actually used on,
-and reaching it would have required the manual config editing the rules themselves forbid. What
-forcing displaces is a settings-file value, not a live choice.
-
-`verify.py` asserts the field is **present**, and will fail if it is removed. The check exists to
-stop the decision being reversed by accident in whichever direction it currently points.
+`force-for-plugin: true`; `verify.py` fails if that field is removed. Why it is forced: `docs/4-systems/handover-output-style.md`.
 
 Note that output styles apply to the main conversation only — a subagent runs its own system
 prompt. Work delegated to `@house-rules:scout`, `builder` and `reviewer` is governed by the injected rules, not by this

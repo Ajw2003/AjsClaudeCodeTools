@@ -1,9 +1,5 @@
 # Coding Philosophy (Global)
 
-> Scope: applies to every project, every language. Ecosystem-specific rules live in
-> `csharp-unity-standards.md` and `web-js-ts-node-standards.md`. Project-specific facts
-> (build commands, architecture, folder layout) live in that project's own `CLAUDE.md`.
-
 ## Core principles
 
 - **Clarity over cleverness.** If a teammate (or future me, or Claude) needs a comment to
@@ -45,26 +41,3 @@
   branch, or writing something that's expensive to manually re-verify.
 - Skip tests for: throwaway prototypes, one-off scripts, pure UI layout.
 - A failing test should tell you *what* broke without needing to open a debugger.
-
-## Git & commits
-
-- Commit message format: `<type>: <short summary>` — types: `feat`, `fix`, `refactor`,
-  `chore`, `docs`, `test`. Example: `fix: prevent null ref when inventory is empty`.
-- One logical change per commit. If the message needs "and," it's probably two commits.
-- Write the commit body when the *why* isn't obvious from the diff — not a restatement of it.
-
-## Working with Claude Code specifically
-
-- Ask aj only when it changes look or function (a new dependency or public API change does; with
-  nobody present I decide and log it). Deleting files stays aj's. Large refactors: decide and log.
-- Don't ask before: fixing an obvious bug in the file already being edited, formatting,
-  writing tests for code just written.
-- Match the style already present in a file over the rules in this doc, if they conflict —
-  consistency within a file beats a global rule.
-
-## Quick review checklist
-
-- [ ] Would this make sense to me in 6 months with no other context?
-- [ ] Does a name, comment, or test lie about what the code actually does?
-- [ ] Is there dead code, debug logging, or a TODO that should be resolved first?
-- [ ] Is this the smallest change that solves the actual problem?
