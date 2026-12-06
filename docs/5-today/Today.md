@@ -1,5 +1,7 @@
 # Today — 2026-12-06
 
+2026-12-06: plugin hardening lanes A, B and C are on one branch, `AjsAgent/gifted-franklin-3r0xwh` (lane C's branch with `AjsAgent/hardening-guards` merged in; the ledger's lane C choice rows are now KC1 to KC13). At aj's request the foreground wait limit stays 60 seconds, so lane A's raise to 600 is reverted (ledger row KC14); verify parts core, docs, writing and safe_git pass, parts delegation, make_page and design_loop are not confirmed. The lane C rules review and second cut list are merged into one page for aj, `docs/plans/2026-12-06-plugin-hardening-lane-c-next-step.html`, with four questions; the older two pages stay in `docs/plans/`. Waiting on aj's four picks.
+
 2026-12-06: plugin hardening lane C (#676): aj asked for a rule-by-rule check; the review page has 21 findings and three questions, and waits for aj's picks.
 
 2026-12-06: plugin hardening lane C (#676): aj chose to list the next drops; the second cut list is published and waits for aj's pick of A, B or C.
