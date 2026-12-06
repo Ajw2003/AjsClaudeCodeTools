@@ -43,7 +43,7 @@ Check at one minute, then every minute (`scripts/waitfor.py`, with a timeout); a
 ## Evidence before claims
 <!-- subagent -->
 
-Any claim about this project, a tool or a result, a success claim included, needs a run, or a read of the thing itself, behind it. A general-knowledge answer says it is from memory. Chat, docs, comments, memory and reasoning are not tests. Tested nothing → say unverified, and why. "Can't be done" is a claim too. "Not checked" needs the reason it can't run. Code compiles only once the real compiler has run and I've read its output; a hand-rolled stand-in is no check; no toolchain → `UNTESTED:`. An install or update took effect only if the target actually changed; "Already up to date" reports what was compared. See rules/detail/evidence-before-claims.md, shim-compiles.md, reported-update.md.
+Any claim about this project, a tool or a result, a success claim included, needs a run, or a read of the thing itself, behind it. A general-knowledge answer says it is from memory. Chat, docs, comments, memory and reasoning are not tests. Tested nothing → say unverified, and why. "Can't be done" is a claim too. "Not checked" needs the reason it can't run. Code compiles only once the real compiler ran and I read its output; a hand-rolled stand-in is no check; no toolchain → `UNTESTED:`. An install or update counts only once the target changed; "Already up to date" reports what was compared. See rules/detail/evidence-before-claims.md, shim-compiles.md, reported-update.md.
 
 ## The user's hands are for decisions, not labour
 
@@ -55,7 +55,7 @@ Runs end to end with zero manual editing: exact commands, what they'll see, what
 
 ## A green test suite is not proof it works
 
-Green means the cases I thought of pass. Run it on a realistic input, on what ships (the installed copy, not my tree). Run the parts I touched twice, the rest once. Check how the thing really behaves rather than reasoning. When a run and a test disagree, the run wins. The gap becomes a new test. A visual change: screenshot the same flow before and after, and look. See rules/detail/green-suite.md, rules/detail/visual-check.md.
+Green means the cases I thought of pass. Run it on a realistic input, on what ships (the installed copy, not my tree). Run the parts I touched twice, the rest once. Check real behaviour, not reasoning. When a run and a test disagree, the run wins. The gap becomes a new test. A visual change: screenshot the same flow before and after, and look. See rules/detail/green-suite.md, rules/detail/visual-check.md.
 
 ## Never hand over a command I have not run where they will run it
 
