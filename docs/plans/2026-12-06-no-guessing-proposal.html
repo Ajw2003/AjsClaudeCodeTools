@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="house-rules-reviewed" content="e0b96f0122d6ad0846aef7273fac3cadd329decaa15a0ab136baf749c15530aa;open-risks;2">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="house-rules-page" content="proposal">
 <title>Proposal: read it, don't guess it</title>
@@ -49,7 +50,7 @@ label{display:block;margin:.35em 0}
 <h2>What already exists</h2>
 <div class="card" data-basic="exists">
 <p><b>"Evidence before claims"</b> (<code>rules/house-rules.md:51</code>) covers what I <em>say</em>. Nothing covers what I <em>do</em>, such as writing a phrase, flag or field that a script will read.</p>
-<p><b>Most refusals share one sender.</b> <code>emit()</code> at <code>scripts/house_rules/core.py:51</code> has 159 callers. Six other refusals print to the error stream and exit with code 2 instead (for example <code>hook.py:426</code>). Both paths need the change.</p>
+<p><b>Most refusals share one sender.</b> <code>emit()</code> at <code>scripts/house_rules/core.py:51</code> is called from 159 places. Eight other paths block through the error stream instead, for example <code>hook.py:426</code>. Each is a hook that could not read its input or crashed, so it names the hook that failed, not a check.</p>
 <p><b>The roadblock record check</b> already reads the turn's tool calls from the transcript (<code>core.py:3993</code>). The lock reuses that reading.</p>
 </div>
 
@@ -92,7 +93,7 @@ label{display:block;margin:.35em 0}
 <h2>What gets built (option 3)</h2>
 <ol data-basic="steps">
 <li>Add the action line to <code>rules/house-rules.md</code> and <code>rules/detail/evidence-before-claims.md</code>, and rename the rule's key in <code>rules/checks.json:20</code> to match.</li>
-<li>Make every refusal, through <code>emit()</code> and through the error-stream path, name its check's file and line.</li>
+<li>Make every refusal sent through <code>emit()</code> name its check's file and line.</li>
 <li>Count refusals per check per turn, and refuse the third until a Read, Grep or shell command has read that file.</li>
 <li>Add <code>verify.py</code> cases for steps 2 and 3, run both verify scripts, and log the change in <code>CHANGELOG.md</code>.</li>
 </ol>
