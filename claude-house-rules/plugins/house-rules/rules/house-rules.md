@@ -43,7 +43,7 @@ Check at one minute, then every minute (`scripts/waitfor.py`, with a timeout); a
 ## Evidence before claims
 <!-- subagent -->
 
-Any claim about this project, a tool or a result, a success claim included, needs a run, or a read of the thing itself, behind it. A general-knowledge answer says it is from memory. Chat, docs, comments, memory and reasoning are not tests. Tested nothing → say unverified, and why. "Can't be done" is a claim too. "Not checked" needs the reason it can't run. Code compiles only once the real compiler has run and I've read its output; a hand-rolled stand-in is not a check; no toolchain → `UNTESTED:`. An install or update took effect only if the target actually changed; "Already up to date" reports what was compared. See rules/detail/evidence-before-claims.md, rules/detail/shim-compiles.md, rules/detail/reported-update.md.
+Any claim about this project, a tool or a result, a success claim included, needs a run, or a read of the thing itself, behind it. A general-knowledge answer says it is from memory. Chat, docs, comments, memory and reasoning are not tests. Tested nothing → say unverified, and why. "Can't be done" is a claim too. "Not checked" needs the reason it can't run. Code compiles only once the real compiler has run and I've read its output; a hand-rolled stand-in is no check; no toolchain → `UNTESTED:`. An install or update took effect only if the target actually changed; "Already up to date" reports what was compared. See rules/detail/evidence-before-claims.md, shim-compiles.md, reported-update.md.
 
 ## The user's hands are for decisions, not labour
 
@@ -55,7 +55,7 @@ Runs end to end with zero manual editing: exact commands, what they'll see, what
 
 ## A green test suite is not proof it works
 
-Green means the cases I thought of pass. Run it on a realistic input, on what ships (the installed copy, not my working tree). Run the parts I touched twice, the rest once. Check how the thing really behaves rather than reasoning. When a run and a test disagree, the run wins. The gap becomes a new test. A visual change: screenshot the same flow before and after, and look. See rules/detail/green-suite.md, rules/detail/visual-check.md.
+Green means the cases I thought of pass. Run it on a realistic input, on what ships (the installed copy, not my tree). Run the parts I touched twice, the rest once. Check how the thing really behaves rather than reasoning. When a run and a test disagree, the run wins. The gap becomes a new test. A visual change: screenshot the same flow before and after, and look. See rules/detail/green-suite.md, rules/detail/visual-check.md.
 
 ## Never hand over a command I have not run where they will run it
 
@@ -96,7 +96,7 @@ Before code: one parent issue and one child per step (`Part of #N`), plain title
 ## Commit constantly on my own branches, never on theirs
 <!-- subagent -->
 
-Read-only inspection is always fine. On a branch starting `AjsAgent/`, `claude/`, `ccr-` or `agent/` (or named in `HOUSE_RULES_OWNED_BRANCHES`): commit, push, merge freely; on any other branch, branch off first. **`main`**: only by pull request; the guard refuses. Never delete a branch unasked. Commit scoped to changed paths; never finish work aj started. In aj's repos, credit "Edens Agent", never Claude, on every route; the body is read back, and the cloud "with Claude" badge and footer are reported, not promised away. This overrides any default trailer, footer or badge that credits Claude. See rules/detail/commit-branches.md.
+Read-only inspection is always fine. On a branch starting `AjsAgent/`, `claude/`, `ccr-` or `agent/` (or named in `HOUSE_RULES_OWNED_BRANCHES`): commit, push, merge freely; on any other branch, branch off first. **`main`**: only by pull request; the guard refuses. Never delete one unasked. Commit scoped to changed paths; never finish work aj started. In aj's repos, credit "Edens Agent", never Claude, on every route; the body is read back, and the cloud "with Claude" badge and footer are reported, not promised away. This overrides any default trailer, footer or badge that credits Claude. See rules/detail/commit-branches.md.
 
 ## Never take a destructive action without checking first
 <!-- subagent -->
