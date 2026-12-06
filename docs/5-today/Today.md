@@ -1,6 +1,6 @@
 # Today — 2026-11-30
 
-2026-12-06: aj ran `/house-rules:review` on the whole codebase (rules without enforcement, guard bypasses, day-to-day cost). Four themed reviewers run one at a time instead of 158 batches (decision K1, `docs/qa/enforcement-review/ledger.md`); the no-guessing proposal was re-reviewed and stamped. Reviewer 1 found 14 problems, three high ones confirmed by re-running them (report: `docs/qa/review-ajsclaudecodetools-2026-12-06/report.md`). Nothing is built.
+2026-12-06: aj ran `/house-rules:review` on the whole codebase (rules without enforcement, guard bypasses, day-to-day cost). Four themed reviewers run one at a time instead of 158 batches (decision K1, `docs/qa/enforcement-review/ledger.md`); the no-guessing proposal was re-reviewed and stamped. Reviewer 1 found 14 problems and reviewer 2 found 24 (the main high ones confirmed by re-running them; most come from guards matching command text) (report: `docs/qa/review-ajsclaudecodetools-2026-12-06/report.md`). Nothing is built.
 
 2026-12-06: proposal for "read it, don't guess it" (`docs/plans/2026-12-06-no-guessing-proposal.html`, reviewed, 11 findings applied, published as a private artifact). It answers aj's complaint that I act on guessed wording instead of reading the gate. Nothing is built; waiting on "Design approved: no-guessing option N". Approving starts a new feature and keeps "switch scopes" with its issues.
 
