@@ -29,8 +29,8 @@
 
 ## Error handling
 
-- Fail loudly during development (throw/assert), fail gracefully in production paths a user
-  can hit.
+- Fail loudly during development (throw/assert), fail with a clear message in production paths a user
+  can hit, never silently.
 - Never swallow an exception silently. At minimum, log it with enough context to debug later.
 - Validate at boundaries (user input, network responses, file reads) — trust internal code
   once past that boundary.

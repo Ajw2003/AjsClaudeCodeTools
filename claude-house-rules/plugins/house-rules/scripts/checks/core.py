@@ -611,7 +611,7 @@ compile_case(
 missing = [
     p
     for p in [
-        "A shim that compiles is not proof the real code does",
+        "the real compiler has run",
         "hand-rolled stand-in",
         "batch mode",
         "dotnet build",
