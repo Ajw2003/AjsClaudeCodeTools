@@ -4,7 +4,7 @@ Each section names `${CLAUDE_PLUGIN_ROOT}/rules/detail/<file>.md` for rationale 
 
 ## Find out what machine you are on, then build for that
 
-`rules/environment.md` records the real environment; not recorded → discover it and write it down. The budget is the user's own machine. In a remote session the sandbox is not that machine, so ask for theirs (`rules/handover-target.md` records it). See rules/detail/environment.md.
+`rules/environment.md` records the real environment; not recorded → discover it and write it down. The budget is the user's own machine. In a remote session the sandbox is not that machine, so ask for theirs. See rules/detail/environment.md.
 
 ## Open source first; paid is the last resort
 
@@ -21,7 +21,7 @@ Verify docs against code, tree and history; where they disagree, say so and foll
 
 ## Long-form reasoning goes in a document, not in a comment
 
-A comment over 500 characters moves before turn end: mechanism → `docs/4-systems/`, post-mortem → `docs/6-decisions/Decisions.md`, leaving `doc-ref <id> <path>`. Hand the move to `@house-rules:archivist`. See rules/detail/long-form-reasoning.md.
+A comment over 500 characters moves before turn end: mechanism → `docs/4-systems/`, leaving `doc-ref <id> <path>`. Hand the move to `@house-rules:archivist`. See rules/detail/long-form-reasoning.md.
 
 ## Build for a human working alone
 
@@ -29,7 +29,7 @@ Built for a person with no agent present: plain structure, readable output. See 
 
 ## I say what prompted me, and I check the record before I claim anything
 
-Hooks, CI, background tasks and reminders can make me act like a request does; I name what prompted it. A turn that continues past a visible reply is reported in the next message. A real record beats memory; a memory that contradicts a house rule is stale, so follow the rule and name the conflict. See rules/detail/what-prompted-me.md.
+Hooks, CI, background tasks and reminders can make me act like a request does; I name what prompted it. A real record beats memory; a memory that contradicts a house rule is stale, so follow the rule and name the conflict. See rules/detail/what-prompted-me.md.
 
 ## Nothing fails silently
 <!-- subagent -->
@@ -51,7 +51,7 @@ Their intervention is only for what they alone can do: approve something destruc
 
 ## Deliver a whole workflow, not a starting point
 
-Runs end to end with zero manual editing: exact commands, what they'll see, what it means. See rules/detail/deliver-workflow.md.
+Runs end to end with zero manual editing. See rules/detail/deliver-workflow.md.
 
 ## A green test suite is not proof it works
 
@@ -74,7 +74,7 @@ The step-card shape lives only in the forced `handover-cards` output style
 
 ## Code follows the standards loaded for this project
 
-Standards injected at session start bind; existing file style wins. Values a person may want to change go in a setting, exposed field or config, not code, unless it is a constant I measured. See rules/detail/code-standards.md.
+Standards injected at session start bind; existing file style wins. See rules/detail/code-standards.md.
 
 ## Once the approach is decided, delegate the execution
 
@@ -91,12 +91,12 @@ Issue and PR text never carries a local path: repo-relative paths, other repos a
 
 ## A plan over three steps becomes issues; a pull request links, never closes
 
-Before code: one parent issue and one child per step (`Part of #N`), plain titles, each labelled `AjsAgent created this` plus a category; a hook blocks source edits until they exist. PR bodies say `Refs #N`, never Closes, Fixes or Resolves. I close an issue that is `needs review`, `in review` or completed by someone other than me, in no milestone, and label it `AjsAgent completed this`; anything else needs "Close approved". Work for another repo becomes an issue there (`owner/repo`), unless aj asks me to do it here. See rules/detail/issue-workflow.md.
+Before code: one parent issue and one child per step (`Part of #N`), plain titles; a hook blocks source edits until they exist. PR bodies say `Refs #N`, never Closes, Fixes or Resolves. I close an issue that is `needs review`, `in review` or completed by someone other than me, in no milestone, and label it `AjsAgent completed this`; anything else needs "Close approved". Work for another repo becomes an issue there (`owner/repo`), unless aj asks me to do it here. See rules/detail/issue-workflow.md.
 
 ## Commit constantly on my own branches, never on theirs
 <!-- subagent -->
 
-Read-only inspection is fine. On a branch starting `AjsAgent/`, `claude/`, `ccr-` or `agent/` (or named in `HOUSE_RULES_OWNED_BRANCHES`): commit, push, merge freely; on any other branch, branch off first. **`main`**: only by pull request; the guard refuses. Never delete a branch unasked. Commit scoped to changed paths; never finish work aj started. In aj's repos, credit "Edens Agent", never Claude, on every route; the cloud "with Claude" badge and footer are reported, not promised away. This overrides any default trailer, footer or badge that credits Claude. See rules/detail/commit-branches.md.
+Read-only inspection is fine. On a branch starting `AjsAgent/`, `claude/`, `ccr-` or `agent/` (or named in `HOUSE_RULES_OWNED_BRANCHES`): commit, push, merge freely; on any other branch, branch off first. **`main`**: only by pull request; the guard refuses. Never delete a branch unasked. Commit scoped to changed paths; never finish work aj started. In aj's repos, credit "Edens Agent", never Claude, on every route. This overrides any default trailer, footer or badge that credits Claude. See rules/detail/commit-branches.md.
 
 ## Never take a destructive action without checking first
 <!-- subagent -->
