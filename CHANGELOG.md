@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Noted for lane B (#675): approving a build plan records the steps of the newest build-plan `.page.json` in `docs/plans/`, whichever feature it belongs to (`_record_steps_for`, `design_loop.py:1950-1962`). The hand-written hardening page has no `.page.json`, so this session got the switch-scopes plan's eight steps under "plugin hardening", and the stop check blocks on them. Logged as D1 in `docs/qa/plugin-hardening/ledger.md`. Also seen: the loop-file guard refused a `ledger_note.py` call because its `--undo` text named the loop file.
+
 Plugin hardening build plan approved ("Build plan approved: plugin hardening"): the loop is in Build (`f4dc08f`), so the three lane branches cut from `AjsAgent/jolly-gates-779fo3` start with edits open. The three start prompts on the plan page go to accounts 1, 2 and 3.
 
 Noted for lane B (#675): the end-of-reply changelog check counts only files changed with the Edit and Write tools (`_check_changelog`, `design_loop.py:3467-3482`), so a changelog line added from the shell is not seen and the reply is blocked anyway; this happened on the commit before this one.
