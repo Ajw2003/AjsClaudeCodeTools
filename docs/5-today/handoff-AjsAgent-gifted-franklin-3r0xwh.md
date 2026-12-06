@@ -10,11 +10,11 @@ This branch is `AjsAgent/hardening-rules` (lane C) with `AjsAgent/hardening-guar
 
 ## The next step
 
-Ask aj what to do about the 3,100-character gap (a further cut list needs aj's approval), then do #679 (sync with lanes A and B, name git's own hooks and `HOUSE_RULES_GITHOOKS`, verify, re-measure with `tools/measure_footprint.py`, push). The checks for the seven unenforced rules are not in this build. Decision to keep: NEEDS YOU stays as the roadblock record's label because the check requires it.
+Ask aj what to do about the 3,100-character gap (a further cut list needs aj's approval). #679 is mostly done: git's own hooks are named, and verify parts core, docs, writing, delegation and safe_git pass with `tools/verify_tools.py` and `docs_drift.py`. Still to read: the make_page and design_loop parts (run in the background, results in the scratchpad's part-status.txt), then (sync with lanes A and B, name git's own hooks and `HOUSE_RULES_GITHOOKS`, verify, re-measure with `tools/measure_footprint.py`, push). The checks for the seven unenforced rules are not in this build. Decision to keep: NEEDS YOU stays as the roadblock record's label because the check requires it.
 
 ## What is unverified
 
-Run on this merged branch and passing: verify parts core, docs, writing and safe_git. Not confirmed: parts delegation, make_page and design_loop (the installed 60-second guard cut each run off), the full verify.py run, and `tools/verify_tools.py`. Run each part alone with `--parts`. Git's own hooks were only tested in fixture repos, and Windows was not tested.
+Passing on this branch, each run alone: verify parts core, docs, writing, delegation and safe_git; `tools/verify_tools.py` exits 0; `docs_drift.py` finds 0 drifted citations. Not yet read: verify parts make_page and design_loop (each runs more than 60 seconds; started in the background). The measured size of the showrule hook came from running the hook, not from `tools/measure_footprint.py`, which does not measure it. Git's own hooks were only tested in fixture repos, and Windows was not tested.
 
 ## The issue numbers
 
