@@ -4,7 +4,7 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
-Enforcement review in progress (nothing built): reviewers 1 and 2 found 38 problems across the plugin's rules and guards, the serious ones re-run and confirmed, in `docs/qa/review-ajsclaudecodetools-2026-12-06/report.md`. Most come from guards that match command text, so other spellings slip through (`git push -fu`, a git alias, Python `os.remove`) and harmless commands are refused; scope decisions K1 and K2 are in `docs/qa/enforcement-review/ledger.md`.
+Enforcement review done, build plan drafted (nothing built): `docs/plans/2026-12-06-plugin-hardening-plan.html` splits the fixes into three lanes for three accounts. Reviewers 1, 2 and 4 found 56 problems across the plugin's rules and guards, the serious ones re-run and confirmed, in `docs/qa/review-ajsclaudecodetools-2026-12-06/report.md`. Most come from guards that match command text, so other spellings slip through (`git push -fu`, a git alias, Python `os.remove`) and harmless commands are refused; scope decisions K1 and K2 are in `docs/qa/enforcement-review/ledger.md`.
 
 Proposal only (nothing built): `docs/plans/2026-12-06-no-guessing-proposal.html` proposes that the evidence rule cover what I do as well as what I say, that every refusal name the file and line of its check, and that a third refusal from the same check in one turn wait until that file is read. It waits on aj's pick of option 1, 2 or 3.
 
