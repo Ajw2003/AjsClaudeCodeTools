@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Noted for lane B (#675): the end-of-reply changelog check counts only files changed with the Edit and Write tools (`_check_changelog`, `design_loop.py:3467-3482`), so a changelog line added from the shell is not seen and the reply is blocked anyway; this happened on the commit before this one.
+
 Plugin hardening design approved ("Design approved: plugin hardening"): parent issue #673 and lane issues #674 (guards), #675 (end-of-reply checks and the edit lock) and #676 (rule text and cost); systems doc `docs/4-systems/plugin-hardening.md`; a dated Decisions entry; `.gitattributes` merges `CHANGELOG.md` and `docs/5-today/Today.md` with git's union driver so the three lane branches do not conflict there. The plan page now carries the issue numbers in its prompts. Waiting on "Build plan approved: plugin hardening".
 
 Plugin hardening plan v2 passed its second review round (10 findings applied: autosave refs let through the new pre-push hook, a keep/change/drop list for aj before any rule text is cut, now-refused and now-allowed test cases per lane, full script paths in the prompts). Stamped open risks after 2 rounds and published; waiting on "Build plan approved: plugin hardening".
