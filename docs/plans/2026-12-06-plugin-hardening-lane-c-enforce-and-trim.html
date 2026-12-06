@@ -1,6 +1,7 @@
 <!doctype html>
 <!-- house-rules make_page 2.96.0 -->
 <meta charset="utf-8">
+<meta name="house-rules-reviewed" content="3ecc93ce8982cdbecc0b76c84afb28b57950db438090207daddb638a725cdf1a;open-risks;1">
 <meta name="house-rules-page" content="proposal">
 <title>Plugin hardening, lane C: enforce the unenforced rules, then measure and trim</title><!-- also set this to PAGE.title: galleries read this tag, not the script -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
@@ -238,7 +239,7 @@ dialog.lightbox button{margin-top:10px}
   <section class="panel" data-part="short" aria-labelledby="h-short">
     <h2 id="h-short" tabindex="-1">In short</h2>
     <div class="card">
-      <p class="lead" id="lead" data-basic="summary">Five rules that nothing checks today each get a small check, the sixth is already watched, and the rule text is then trimmed in measured steps toward the size you pick.</p>
+      <p class="lead" id="lead" data-basic="summary">Four of the six rules that nothing checks today each get a small check, one turns out to be watched already, and the rule text is then trimmed in measured steps.</p>
       <div class="key" id="key"></div>
       <div class="glance" id="glance" role="group" aria-label="Tap an item for detail."></div>
       <p class="muted" style="font-size:.85rem" id="hint"></p>
@@ -258,8 +259,8 @@ dialog.lightbox button{margin-top:10px}
   <section class="panel" data-part="wrapup" aria-labelledby="h-wrapup" hidden>
     <h2 id="h-wrapup" tabindex="-1">Wrap-up</h2>
     <div class="wrapup" id="wrapup"></div>
-    <div class="wu do"><span class="c" style="background:var(--you-soft);color:var(--you)"><svg class="ico"><use href="#i-hand"/></svg></span><div><h3>What you need to do</h3><div data-basic="checklist"><ol id="todo" data-basic="steps"><li><label><input type="checkbox"> Read the five checks and the trim loop.</label></li><li><label><input type="checkbox"> Pick an answer for each of the three questions under Your choices.</label></li><li><label><input type="checkbox"> Tap <b>Copy my reply</b>.</label></li><li><label><input type="checkbox"> Tap <b>Copy my reply</b> and send it: "Design approved: plugin hardening rule enforcement and trim", or say what to change.</label></li></ol></div></div></div>
-    <div class="wrapup" id="facts"><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Suggested</h3><p data-basic="suggested">A · All five</p></div></div></div>
+    <div class="wu do"><span class="c" style="background:var(--you-soft);color:var(--you)"><svg class="ico"><use href="#i-hand"/></svg></span><div><h3>What you need to do</h3><div data-basic="checklist"><ol id="todo" data-basic="steps"><li><label><input type="checkbox"> Read the four checks and the trim loop.</label></li><li><label><input type="checkbox"> Pick an answer for each of the three questions under Your choices.</label></li><li><label><input type="checkbox"> Tap <b>Copy my reply</b> and send it: "Design approved: plugin hardening rule enforcement and trim", or say what to change.</label></li></ol></div></div></div>
+    <div class="wrapup" id="facts"><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Suggested</h3><p data-basic="suggested">A · All four</p></div></div></div>
     <div class="reply">
       <pre id="out" aria-live="polite"></pre>
       <p class="status" id="miss"></p>
@@ -285,7 +286,7 @@ const PAGE = {
   "pageType": "proposal",
   "approval": "Design approved: plugin hardening rule enforcement and trim",
   "short": {
-    "lead": "Five rules that nothing checks today each get a small check, the sixth is already watched, and the rule text is then trimmed in measured steps toward the size you pick.",
+    "lead": "Four of the six rules that nothing checks today each get a small check, one turns out to be watched already, and the rule text is then trimmed in measured steps.",
     "hint": "Tap a step to see it.",
     "key": [
       [
@@ -303,7 +304,7 @@ const PAGE = {
         "Measure",
         "Size every section",
         "",
-        "I counted each section of the rule text: 13,713 characters in all, 14,093 as the three hooks send it.",
+        "I counted each section: 13,713 characters of rule text, 14,177 as the three hooks send it today.",
         "Nothing from you.",
         {
           "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22124%22%20viewBox%3D%220%200%20360%20124%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22122%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3ELargest%20sections%20now%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3EShow%2C%20don't%20tell%202%2C274%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3EWrite%20it%20so%20nothing%20is%20left%20to%20guess%201%2C560%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3EHandover%20rule%20824%20(pinned)%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%22108%22%3EEvidence%20726%2C%20Commit%20689%3C%2Ftext%3E%3C%2Fsvg%3E",
@@ -316,15 +317,20 @@ const PAGE = {
         "Propose",
         "This page",
         "",
-        "Five new checks, one reclassified rule, and a measured trim loop.",
-        "Nothing from you."
+        "Four new checks, one rule reclassified, one rule left as text, and a measured trim loop.",
+        "Nothing from you.",
+        {
+          "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22124%22%20viewBox%3D%220%200%20360%20124%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22122%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EWhat%20this%20page%20proposes%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3E4%20new%20checks%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3E1%20rule%20already%20watched%20(waits)%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3E1%20rule%20stays%20text%20(build%20alone)%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%22108%22%3Etrim%20loop%2C%20measured%20each%20step%3C%2Ftext%3E%3C%2Fsvg%3E",
+          "alt": "What this page proposes: 4 new checks 1 rule already watched (waits) 1 rule stays text (build alone) trim loop, measured each step",
+          "caption": "Proposal"
+        }
       ],
       [
         "lock",
         "Approve",
         "You answer three questions",
         "you",
-        "Which checks to build, whether they block or only record, and the size to aim for.",
+        "Which checks to build, whether each blocks or only records, and what to do about the size aim.",
         "Pick, then send the approval line."
       ],
       [
@@ -340,7 +346,7 @@ const PAGE = {
         "Trim",
         "Cut, measure, repeat",
         "",
-        "One cut at a time, with a real measurement after each, stopping at your aim.",
+        "One cut at a time, with a real measurement after each.",
         "Nothing from you."
       ]
     ]
@@ -351,12 +357,12 @@ const PAGE = {
       "What already exists",
       "A map of 24 rules, 18 already watched.",
       null,
-      "rules/checks.json maps each of the 24 rule sections to the checks that watch it. Six are listed as unenforced: open source first, read the docs first, build for a human working alone, what prompted me, deliver a whole workflow, and every wait has a done-test. A check here is a hook: code that runs on a tool call or at the end of a reply, and refuses, reports or stays quiet. This page reuses the hooks and the transcript reading that are already there.",
+      "rules/checks.json maps each of the 24 rule sections to the checks that watch it; six are listed as unenforced. A check is a hook: code that runs on a tool call or at the end of a reply. This page reuses those hooks. Seven rules were once listed; Shim and Reported update already became sentences in the Evidence rule.",
       null,
       null,
       {
-        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22124%22%20viewBox%3D%220%200%20360%20124%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22122%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3ERules%20and%20their%20checks%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3E24%20rule%20sections%20in%20rules%2Fchecks.json%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3E18%20watched%20by%20a%20hook%20or%20a%20verify%20case%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3E6%20listed%20as%20unenforced%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%22108%22%3E1%20of%20those%206%20is%20already%20watched%20(waits)%3C%2Ftext%3E%3C%2Fsvg%3E",
-        "alt": "Rules and their checks: 24 rule sections in rules/checks.json 18 watched by a hook or a verify case 6 listed as unenforced 1 of those 6 is already watched (waits)",
+        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22124%22%20viewBox%3D%220%200%20360%20124%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22122%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3ERules%20and%20their%20checks%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3E24%20rule%20sections%20in%20rules%2Fchecks.json%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3E18%20watched%20by%20a%20hook%20or%20a%20verify%20case%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3E6%20listed%20as%20unenforced%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%22108%22%3Ewaits%20is%20already%20watched%20(see%20below)%3C%2Ftext%3E%3C%2Fsvg%3E",
+        "alt": "Rules and their checks: 24 rule sections in rules/checks.json 18 watched by a hook or a verify case 6 listed as unenforced waits is already watched (see below)",
         "caption": "Rules and their checks"
       }
     ],
@@ -365,12 +371,12 @@ const PAGE = {
       "Check 1: a new dependency needs a free-first note",
       "Open source first; paid is the last resort.",
       null,
-      "At commit, when the change adds a new name to a package manifest (package.json, requirements.txt, pyproject.toml, Cargo.toml or a .csproj), a recorded choice (ledger_note.py decide) must name the free options I weighed. Without it, the commit is refused once and the refusal says how to add the note. Signal: the manifest diff, which is exact. Risk: a version bump is not a new name, so it passes.",
+      "At commit, a new name in a package manifest (package.json, requirements.txt, pyproject.toml, Cargo.toml, go.mod, Gemfile, composer.json, a .csproj or Unity's Packages/manifest.json) needs a recorded choice that mentions the free options weighed. The manifest signal is exact; matching the note is approximate. With no design-loop feature there is no ledger, so the check records that it could not tell.",
       null,
       null,
       {
-        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3ESignal%3A%20manifest%20diff%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Enew%20name%20in%20a%20manifest%20-%26gt%3B%20needs%20a%20decide%20note%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Eversion%20bump%20-%26gt%3B%20passes%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Eexact%20signal%2C%20low%20false%20alarms%3C%2Ftext%3E%3C%2Fsvg%3E",
-        "alt": "Signal: manifest diff: new name in a manifest -> needs a decide note version bump -> passes exact signal, low false alarms",
+        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3ESignal%3A%20manifest%20diff%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Enew%20name%20in%20a%20manifest%20-%26gt%3B%20look%20for%20a%20note%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Eversion%20bump%20-%26gt%3B%20passes%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Eno%20ledger%20-%26gt%3B%20%22could%20not%20tell%22%20recorded%3C%2Ftext%3E%3C%2Fsvg%3E",
+        "alt": "Signal: manifest diff: new name in a manifest -> look for a note version bump -> passes no ledger -> \"could not tell\" recorded",
         "caption": "Check 1"
       }
     ],
@@ -379,55 +385,55 @@ const PAGE = {
       "Check 2: the first source edit follows a docs read",
       "Read the docs first, then check them against the code.",
       null,
-      "On the first Edit or Write of a session to a source file, in a repo that has a docs/ folder, the transcript must hold an earlier Read of a file under docs/. If not, the edit is refused once and names the docs entry point. A repo with no docs/ folder is skipped. Signal: the tool calls in the transcript, which is exact.",
+      "On the first Edit or Write to a source file in a repo with a docs/ folder, the transcript must hold an earlier Read of a docs/ file, or the edit is refused once. Limits: only the Read tool counts, not cat or grep; it needs the whole transcript; subagent edits are unconfirmed.",
       null,
       null,
       {
-        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3ESignal%3A%20transcript%20tool%20calls%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Efirst%20source%20edit%2C%20repo%20has%20docs%2F%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Eearlier%20Read%20of%20a%20docs%2F%20file%3F%20no%20-%26gt%3B%20refused%20once%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Eexact%20signal%3C%2Ftext%3E%3C%2Fsvg%3E",
-        "alt": "Signal: transcript tool calls: first source edit, repo has docs/ earlier Read of a docs/ file? no -> refused once exact signal",
+        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3ESignal%3A%20transcript%20tool%20calls%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Efirst%20source%20edit%2C%20repo%20has%20docs%2F%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Eearlier%20Read%20of%20a%20docs%2F%20file%3F%20no%20-%26gt%3B%20refused%20once%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Eexact%20about%20Read%2C%20not%20about%20reading%3C%2Ftext%3E%3C%2Fsvg%3E",
+        "alt": "Signal: transcript tool calls: first source edit, repo has docs/ earlier Read of a docs/ file? no -> refused once exact about Read, not about reading",
         "caption": "Check 2"
       }
     ],
     [
       "chg",
-      "Check 3: built scripts do not need a person at the keyboard",
-      "Build for a human working alone.",
+      "Check 3: a reply after a notification says what prompted it",
+      "I say what prompted me.",
       null,
-      "At commit, added lines in scripts are scanned for a blocking question with no way to skip it (input(, read -p, Read-Host, confirm(). A hit is reported with the file and line. Signal: the diff text, which is approximate: a prompt can be intended. That is why the suggestion below is to record this one, not block it.",
+      "When a turn opens with a hook message, CI run or reminder, the reply must name what prompted it. This needs a new reader of the last user record of any origin, because the existing turn reader skips non-human records. Whether the sentence names the right cause is a guess, so this check only records.",
       null,
       null,
       {
-        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3ESignal%3A%20added%20lines%20in%20the%20diff%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Eblocking%20prompt%20with%20no%20skip%20flag%20-%26gt%3B%20reported%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Eapproximate%20signal%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Erecord%20first%2C%20block%20later%3C%2Ftext%3E%3C%2Fsvg%3E",
-        "alt": "Signal: added lines in the diff: blocking prompt with no skip flag -> reported approximate signal record first, block later",
+        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3ESignal%3A%20who%20opened%20the%20turn%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Eopening%20record%20not%20from%20a%20person%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Ereply%20names%20the%20prompt%3F%20no%20-%26gt%3B%20recorded%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Eapproximate%2C%20needs%20a%20new%20reader%3C%2Ftext%3E%3C%2Fsvg%3E",
+        "alt": "Signal: who opened the turn: opening record not from a person reply names the prompt? no -> recorded approximate, needs a new reader",
         "caption": "Check 3"
       }
     ],
     [
       "chg",
-      "Check 4: a reply that follows a notification says what prompted it",
-      "I say what prompted me.",
+      "Check 4: a handed-over command has no placeholders",
+      "Deliver a whole workflow, not a starting point.",
       null,
-      "When the turn began with a hook, CI run, notification or reminder, the transcript marks the opening message as not from a person (the design loop already reads that mark). The reply must then contain a sentence naming what prompted it, or it is blocked once. Signal: the transcript mark is exact; whether the sentence names the right cause is approximate.",
+      "The handover check already reads code fences. It would also flag text matching the pattern <[a-z][a-z0-9_-]*> outside heredocs, because the person would finish it by hand. Real shell uses angle brackets too, and the plugin's own messages say AjsAgent/<topic>, so this is approximate and only records.",
       null,
       null,
       {
-        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3ESignal%3A%20who%20opened%20the%20turn%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Eopening%20message%20not%20from%20a%20person%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Ereply%20names%20the%20prompt%3F%20no%20-%26gt%3B%20blocked%20once%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Emark%20exact%2C%20wording%20approximate%3C%2Ftext%3E%3C%2Fsvg%3E",
-        "alt": "Signal: who opened the turn: opening message not from a person reply names the prompt? no -> blocked once mark exact, wording approximate",
+        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3ESignal%3A%20fence%20text%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Epattern%20%26lt%3Bname%26gt%3B%20outside%20heredocs%20-%26gt%3B%20flagged%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Eredirects%20and%20heredocs%20-%26gt%3B%20skipped%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Eapproximate%2C%20records%20only%3C%2Ftext%3E%3C%2Fsvg%3E",
+        "alt": "Signal: fence text: pattern <name> outside heredocs -> flagged redirects and heredocs -> skipped approximate, records only",
         "caption": "Check 4"
       }
     ],
     [
       "chg",
-      "Check 5: a handed-over command has no placeholders",
-      "Deliver a whole workflow, not a starting point.",
+      "Not enforced: build for a human working alone",
+      "The rule means plain structure and readable output.",
       null,
-      "The handover check already reads the commands in code fences. It also flags a fence with a placeholder in angle brackets, or a step that says \"replace\" or \"edit the file\", because the person would have to finish it by hand. Signal: fence text, which is approximate. Risk: a real angle-bracket symbol in shell, which the check skips inside quotes.",
+      "I looked for a signal and found none that is honest: a blocking prompt is fine for a person working alone, so scanning for one would test a different rule. This rule stays as text, with this reason recorded in rules/checks.json.",
       null,
       null,
       {
-        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3ESignal%3A%20fence%20text%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Eplaceholder%20or%20%22edit%20the%20file%22%20-%26gt%3B%20flagged%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Einside%20quotes%20-%26gt%3B%20skipped%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Eextends%20the%20existing%20handover%20check%3C%2Ftext%3E%3C%2Fsvg%3E",
-        "alt": "Signal: fence text: placeholder or \"edit the file\" -> flagged inside quotes -> skipped extends the existing handover check",
-        "caption": "Check 5"
+        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EWhy%20no%20check%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Erule%3A%20readable%20by%20a%20person%20alone%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Ean%20input()%20prompt%20does%20not%20break%20it%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Eno%20honest%20signal%20-%26gt%3B%20stays%20text%3C%2Ftext%3E%3C%2Fsvg%3E",
+        "alt": "Why no check: rule: readable by a person alone an input() prompt does not break it no honest signal -> stays text",
+        "caption": "Build alone"
       }
     ],
     [
@@ -435,55 +441,55 @@ const PAGE = {
       "Reclassify: every wait is already watched",
       "Every wait has a done-test and a deadline.",
       null,
-      "The wait guard refuses a long launch, and the end-of-reply note flags a background run that was never checked (docs/4-systems/wait-and-visual-checks.md). So the checks.json entry moves from unenforced to enforced. No new code.",
+      "The wait guard refuses a long launch, and the end-of-reply note flags an unchecked background run (docs/4-systems/wait-and-visual-checks.md). In rules/checks.json the entry moves out of unenforced, and gets handler names in sections and a covers line, or verify fails. No new check code.",
       null,
       null,
       {
-        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3ENo%20new%20code%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Ewait%20guard%20refuses%20long%20launches%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Eend-of-reply%20note%20flags%20unchecked%20background%20runs%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Eonly%20the%20checks.json%20entry%20changes%3C%2Ftext%3E%3C%2Fsvg%3E",
-        "alt": "No new code: wait guard refuses long launches end-of-reply note flags unchecked background runs only the checks.json entry changes",
+        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3ESmall%20change%2C%20no%20new%20code%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Ewait%20guard%20refuses%20long%20launches%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Eend-of-reply%20note%20flags%20unchecked%20runs%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Echecks.json%3A%20sections%20and%20covers%3C%2Ftext%3E%3C%2Fsvg%3E",
+        "alt": "Small change, no new code: wait guard refuses long launches end-of-reply note flags unchecked runs checks.json: sections and covers",
         "caption": "Reclassify"
       }
     ],
     [
       "chg",
       "Measured sizes, largest first",
-      "Total rule text 13,713 characters; hooks send 14,093.",
+      "Rule text 13,713 characters; the hooks send 14,177.",
       null,
-      "Show, don't tell 2,274. Write it so nothing is left to guess 1,560. The handover rule 824, pinned by verify. Evidence 726. Commit 689. Coding standards: Core principles 658, Error handling 361, Testing 330. Counted with wc and by running the hooks; tools/measure_footprint.py does not measure the showrule hook.",
+      "Counted as characters with Python len(), and by running the hooks: Show, don't tell 2,274. Write it so nothing is left to guess 1,560. Handover 824, pinned by verify. Evidence 726. Commit 689. Standards copy 1,379. The three hooks send 8,778, 3,892 and 1,507. The five rules above total only 1,060.",
       null,
       null,
       {
-        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22124%22%20viewBox%3D%220%200%20360%20124%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22122%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EWhere%20the%20characters%20are%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3EShow%2C%20don't%20tell%202%2C274%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3EWrite%20it%20so%20nothing%20is%20left%20to%20guess%201%2C560%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3EHandover%20824%2C%20Evidence%20726%2C%20Commit%20689%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%22108%22%3EStandards%20copy%201%2C383%20in%20all%3C%2Ftext%3E%3C%2Fsvg%3E",
-        "alt": "Where the characters are: Show, don't tell 2,274 Write it so nothing is left to guess 1,560 Handover 824, Evidence 726, Commit 689 Standards copy 1,383 in all",
+        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22124%22%20viewBox%3D%220%200%20360%20124%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22122%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EWhere%20the%20characters%20are%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3EShow%2C%20don't%20tell%202%2C274%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3EWrite%20it%20so%20nothing%20is%20left%20to%20guess%201%2C560%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3EHandover%20824%2C%20Evidence%20726%2C%20Commit%20689%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%22108%22%3EStandards%20copy%201%2C379%20in%20all%3C%2Ftext%3E%3C%2Fsvg%3E",
+        "alt": "Where the characters are: Show, don't tell 2,274 Write it so nothing is left to guess 1,560 Handover 824, Evidence 726, Commit 689 Standards copy 1,379 in all",
         "caption": "Measured sizes"
       }
     ],
     [
       "chg",
       "The trim loop",
-      "Cut one thing, measure, stop at your aim.",
+      "Cut one thing, measure, repeat.",
       null,
-      "Each step cuts one lever, then I re-measure with the same commands and report the real number. Estimates, not measurements: Show, don't tell about 600, Write it so nothing is left to guess about 500, standards copy about 400, Evidence and Commit about 300. Together about 1,800, so the size would land near 12,300. The last 1,300 to reach 11,000 are the next card.",
+      "Each step cuts one lever, then I re-measure with the same commands. Estimates only: Show, don't tell about 600, Write it so nothing is left to guess about 500, standards copy about 400, Evidence and Commit about 300. Together about 1,800, which would bring 14,177 to near 12,400.",
       null,
       null,
       {
-        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22124%22%20viewBox%3D%220%200%20360%20124%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22122%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EEstimated%2C%20not%20measured%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Enow%2014%2C093%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Etrim%20loop%20about%20-1%2C800%20-%26gt%3B%20near%2012%2C300%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Eenforced%20rules%20shrink%20-%26gt%3B%20near%2011%2C700%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%22108%22%3Eaim%2011%2C000%20needs%20about%20700%20more%3C%2Ftext%3E%3C%2Fsvg%3E",
-        "alt": "Estimated, not measured: now 14,093 trim loop about -1,800 -> near 12,300 enforced rules shrink -> near 11,700 aim 11,000 needs about 700 more",
+        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22124%22%20viewBox%3D%220%200%20360%20124%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22122%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EEstimated%2C%20not%20measured%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Enow%2014%2C177%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Etrim%20loop%20about%20-1%2C800%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Elands%20near%2012%2C400%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%22108%22%3Ereal%20number%20reported%20after%20each%20cut%3C%2Ftext%3E%3C%2Fsvg%3E",
+        "alt": "Estimated, not measured: now 14,177 trim loop about -1,800 lands near 12,400 real number reported after each cut",
         "caption": "Trim loop"
       }
     ],
     [
       "chg",
-      "Enforced rules shrink to one line",
-      "A check explains itself when it fires.",
+      "Shrinking a rule once its check speaks",
+      "A check that refuses can carry the detail.",
       null,
-      "Once a check enforces a rule, the always-loaded text can shrink to its one directive, because the refusal message carries the detail. This is your earlier point: a rule only I can read changes nothing, a check does. Applies to the five new checks: about 550 characters saved (estimate). The floor is then near 11,700, about 700 over the aim of 11,000.",
+      "Only checks 1 and 2 refuse with a message, so only Open source first and Read the docs first could shrink to a bare directive. Those two sections total 445 characters including headings, so the saving is small, and I will count it per rule before quoting a number. Rules that only record keep their text.",
       null,
       null,
       {
-        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EWhy%20this%20is%20safe%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Ethe%20check%20refuses%20and%20says%20why%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Ethe%20rule%20text%20needs%20only%20the%20directive%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Esaves%20about%20550%20(estimate)%3C%2Ftext%3E%3C%2Fsvg%3E",
-        "alt": "Why this is safe: the check refuses and says why the rule text needs only the directive saves about 550 (estimate)",
-        "caption": "Enforced rules shrink"
+        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EWhy%20only%20two%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Erefusing%20checks%201%20and%202%20carry%20detail%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Erecording%20checks%20show%20no%20message%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Esaving%20counted%20per%20rule%2C%20not%20assumed%3C%2Ftext%3E%3C%2Fsvg%3E",
+        "alt": "Why only two: refusing checks 1 and 2 carry detail recording checks show no message saving counted per rule, not assumed",
+        "caption": "Shrink"
       }
     ],
     [
@@ -491,28 +497,32 @@ const PAGE = {
       "Not touched",
       "Pinned and unique text stays.",
       null,
-      "Every rule heading, the six handover items and the #### The card heading, the stage phrases, deviate and park, and the [HARD STOP] list. verify.py pins them. No rule moves to a detail file.",
+      "Every rule heading, the six handover items and the #### The card heading, the stage phrases, deviate and park, and the [HARD STOP] list stay: verify.py pins them. No rule moves to a detail file, as docs/4-systems/plugin-hardening.md says.",
       null,
       null,
-      null
+      {
+        "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22124%22%20viewBox%3D%220%200%20360%20124%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22122%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EStays%20as%20it%20is%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Erule%20headings%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Ehandover%20items%20and%20card%20heading%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Estage%20phrases%2C%20deviate%2C%20park%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%22108%22%3Eno%20rule%20moves%20to%20a%20detail%20file%3C%2Ftext%3E%3C%2Fsvg%3E",
+        "alt": "Stays as it is: rule headings handover items and card heading stage phrases, deviate, park no rule moves to a detail file",
+        "caption": "Not touched"
+      }
     ]
   ],
   "choices": [
     [
       "checks",
-      "Which of the five checks do I build?",
+      "Which of the four checks do I build?",
       [
         [
           "A",
-          "All five",
+          "All four",
           1,
-          "About one issue per check, each built test-first. Checks 1 and 2 are exact, 4 is mostly exact, 3 and 5 are approximate."
+          "One issue per check, built test-first. Checks 1 and 2 have an exact signal; checks 3 and 4 are guesses and only record."
         ],
         [
           "B",
-          "Only the exact ones: checks 1, 2 and 4",
+          "Only the exact ones: checks 1 and 2",
           0,
-          "Fewest false alarms. Rules 3 and 5 stay unenforced and keep their text."
+          "Fewest false alarms. The rules behind checks 3 and 4 stay unenforced."
         ],
         [
           "C",
@@ -521,68 +531,67 @@ const PAGE = {
           "Nothing new to run; the rules stay as text only."
         ]
       ],
-      "You asked for the unenforced rules to be enforced, so I suggest all five; the approximate ones are the next question."
+      "You asked for the unenforced rules to be enforced, so I suggest all four."
     ],
     [
       "mode",
-      "Do a new check block, or only record?",
+      "Should a new check block, or only record?",
       [
         [
           "A",
-          "Exact checks (1, 2, 4) block once; approximate checks (3, 5) only record in the hook log",
+          "Checks 1 and 2 block once; checks 3 and 4 only record in the hook log",
           1,
-          "Matches how the other checks work: one block per reply. The approximate ones show their hits without stopping you."
+          "Each blocking check refuses once, then lets the next try through, like the other checks."
         ],
         [
           "B",
-          "All five block once",
+          "All four block once",
           0,
-          "Strongest, but a false alarm on 3 or 5 stops a reply."
+          "Strongest, but a wrong guess in 3 or 4 stops work."
         ],
         [
           "C",
-          "All five only record",
+          "All four only record",
           0,
           "No friction; nothing is forced."
         ]
       ],
-      "A heuristic that blocks on a wrong guess costs more than it saves."
+      "A guess that blocks on a wrong answer costs more than it saves."
     ],
     [
       "aim",
-      "What total size do I aim for?",
+      "What do I do about the 11,000 size aim? (Assumes question 1 A.)",
       [
         [
           "A",
-          "About 11,700: the trim loop and the shrink, with every rule kept",
+          "Retire the aim: trim to about 12,400, keep every rule",
           1,
-          "Misses the 11,000 aim by about 700. No rule moves out of the always-loaded text."
+          "The aim was set before anything was measured, and the five rules above hold only 1,060 characters, so they cannot close a 3,000 gap."
         ],
         [
           "B",
-          "About 11,000: also move the two longest explanations of the five newly enforced rules to their detail files",
+          "Keep 11,000: I measure two more cuts and bring you a new cut list",
           0,
-          "Reaches the aim. Those two rules then rely on their check alone to speak up."
+          "Needs about 1,400 more than the trim loop, from the two largest sections. You approve that list before any cut."
         ],
         [
           "C",
-          "Under 10,000 in total",
+          "No further trim: stop after the five trims already made",
           0,
-          "Would need about 2,000 more than B; roughly half the rules would leave the always-loaded text."
+          "Stays at 14,177."
         ]
       ],
-      "The aim of 11,000 was set before anything was measured. A is honest about the floor; B reaches it with one more move."
+      "Suggested answers across the page: 1 A, 2 A, 3 A."
     ]
   ],
   "wrapup": {
-    "summary": "Five rules get a check, the sixth is already watched, and the rule text is trimmed in measured steps toward the size you pick; nothing is built until you approve.",
-    "changing": "If approved: new check code in the guard, end-of-reply and handover hooks, rules/checks.json and the rule text. What you see changes only when a check fires.",
+    "summary": "Four rules get a check, one is already watched and one stays text, and the rule text is trimmed in measured steps; nothing is built until you approve.",
+    "changing": "If approved: new check code in the guard, end-of-reply and handover hooks, rules/checks.json and some rule text. You see a change only when a check fires.",
     "blocking": "Your three picks.",
     "next": "After you approve, I write the issues, build each check test-first, and re-measure after every trim.",
     "todo": [
-      "Read the five checks and the trim loop.",
+      "Read the four checks and the trim loop.",
       "Pick an answer for each of the three questions under Your choices.",
-      "Tap <b>Copy my reply<\/b>.",
       "Tap <b>Copy my reply<\/b> and send it: \"Design approved: plugin hardening rule enforcement and trim\", or say what to change."
     ]
   }

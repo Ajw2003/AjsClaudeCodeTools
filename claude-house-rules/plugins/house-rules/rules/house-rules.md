@@ -74,7 +74,7 @@ The step-card shape lives only in the forced `handover-cards` output style
 
 ## Code follows the standards loaded for this project
 
-Standards injected at session start bind; existing file style wins. See rules/detail/code-standards.md.
+Standards injected at session start bind; existing file style wins. A value a person may want to change goes in a setting, never in code, unless it is a constant I measured. See rules/detail/code-standards.md.
 
 ## Once the approach is decided, delegate the execution
 
