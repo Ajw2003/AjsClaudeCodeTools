@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Plugin hardening lane C (#676): published a rule-by-rule review of the rule text (`docs/plans/2026-12-06-plugin-hardening-lane-c-rules-review.html`): 21 findings (7 contradictions, 9 ambiguous, 1 duplicate, 2 excess, 1 gap, 1 note). No rule text changed.
+
 Plugin hardening lane C (#676): published the second cut list (`docs/plans/2026-12-06-plugin-hardening-lane-c-second-cut-list.html`): five trims, about 4,070 characters, reaching about 11,600. Nothing is cut until aj approves.
 
 Plugin hardening lane C (#676): all seven `verify.py` parts pass on `AjsAgent/hardening-rules` (core, safe_git, design_loop, writing, delegation, docs, make_page); the handoff note records this.

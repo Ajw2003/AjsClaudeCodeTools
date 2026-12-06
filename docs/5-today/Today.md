@@ -1,5 +1,7 @@
 # Today — 2026-11-30
 
+2026-12-06: plugin hardening lane C (#676): aj asked for a rule-by-rule check; the review page has 21 findings and three questions, and waits for aj's picks.
+
 2026-12-06: plugin hardening lane C (#676): aj chose to list the next drops; the second cut list is published and waits for aj's pick of A, B or C.
 
 2026-12-06: plugin hardening lane C (#676): all seven verify parts pass; the next move is aj's choice on closing the 4,666-character gap.

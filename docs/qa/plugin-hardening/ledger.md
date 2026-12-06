@@ -18,6 +18,7 @@ Every change from the approved build plan, and every question parked instead of 
 | K10 | Lane C step 4 | docstiers is silent only when the remote owner is someone else; a repo with no readable remote keeps its notes | No remote means ownership is unknown, not someone else's | The old code already treated owner-not-found as not-owned; silencing it would hide the nudge in aj's new local repos | Drop the early return in event_docstiers |
 | K11 | Lane C step 4 | Moved the subagent record removal ahead of the helpers-off early return, and added the autosave 'saved nothing' lines to the quiet trace | A stopped agent should always free its place; those two traces carry no information when nothing was saved | A reproduction showed the record stayed when HOUSE_RULES_DELEGATION=off | Revert the two edits in delegation.py |
 | K12 | Lane C step 3 | Published a second cut list instead of cutting further, with sizes measured from the current files | The first approval covers only the first list, so any extra drop needs its own approval | aj chose option A: list the next drops for approval | Ignore the second page and keep 15,666 characters |
+| K13 | Lane C rule review | Reviewed the rules by reading the loaded text and checking facts in code and detail files; wrote 21 findings as a page and changed no rule text | The review covers the session-start text (house-rules.md, show-dont-tell, clear-writing, the standards copy), not every detail file | aj asked for a rule-by-rule check; any rewrite needs approval first | Ignore the page |
 
 ## Deviations
 
