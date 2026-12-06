@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="house-rules-reviewed" content="260b224c89108a046057f9fa59b0e9b3438d445baf59cca69d9b66b2548abc85;open-risks;2">
+<meta name="house-rules-reviewed" content="2fea3a0b9850bb33df4f0d14709d7bf73058284754a8a067a3656f28a5153e08;open-risks;2">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="house-rules-page" content="build-plan">
 <title>Build plan: plugin hardening</title>
@@ -116,7 +116,7 @@ label{display:block;margin:.35em 0}
 
 <h2>Order of work</h2>
 <ol data-basic="steps">
-<li>You approve this plan here. I add the union merge rule, open one parent issue and three lane issues, commit and push the branch, and republish this page with the issue numbers.</li>
+<li>You approve this plan here. The parent issue is #673 and the lane issues are #674 (A), #675 (B) and #676 (C); the union merge rule is added and the branch is pushed.</li>
 <li>You paste the three start prompts into new cloud sessions, one per account.</li>
 <li>When lanes A and B have both said done, you paste merge prompt 1 into lane A's session.</li>
 <li>Then you paste the sync prompt into lane C's session.</li>
@@ -125,19 +125,19 @@ label{display:block;margin:.35em 0}
 
 <h2>Prompts to paste</h2>
 <details><summary>Lane A start (account 1)</summary>
-<pre>You are lane A (guards) of "plugin hardening" in Ajw2003/AjsClaudeCodeTools. Your issue is lane A #[filled in at step 1]; the parent is #[filled in].
+<pre>You are lane A (guards) of "plugin hardening" in Ajw2003/AjsClaudeCodeTools. Your issue is #674 (lane A); the parent is #673.
 Run: git fetch origin AjsAgent/jolly-gates-779fo3 &amp;&amp; git switch -c AjsAgent/hardening-guards FETCH_HEAD
 Read docs/plans/2026-12-06-plugin-hardening-plan-v2.html (lane A) and the findings it names in docs/qa/review-ajsclaudecodetools-2026-12-06/report.md.
 Edit only lane A's files. Turn each named bypass into a failing test first, then fix it. Log each choice with: python claude-house-rules/plugins/house-rules/scripts/ledger_note.py decide "plugin hardening" --step "&lt;step&gt;" --choice "&lt;what&gt;" --assumption "&lt;assumed&gt;" --why "&lt;why&gt;" --undo "&lt;how to undo&gt;"
 When done: push, mark your issue needs review, and stop.</pre></details>
 <details><summary>Lane B start (account 2)</summary>
-<pre>You are lane B (end-of-reply checks and the edit lock) of "plugin hardening" in Ajw2003/AjsClaudeCodeTools. Your issue is lane B #[filled in at step 1]; the parent is #[filled in].
+<pre>You are lane B (end-of-reply checks and the edit lock) of "plugin hardening" in Ajw2003/AjsClaudeCodeTools. Your issue is #675 (lane B); the parent is #673.
 Run: git fetch origin AjsAgent/jolly-gates-779fo3 &amp;&amp; git switch -c AjsAgent/hardening-checks FETCH_HEAD
 Read docs/plans/2026-12-06-plugin-hardening-plan-v2.html (lane B) and the findings it names in docs/qa/review-ajsclaudecodetools-2026-12-06/report.md.
 Edit only lane B's files; anything needed in lane A's files goes in docs/qa/plugin-hardening/lane-b-requests.md. Failing test first, then the fix. Log each choice with: python claude-house-rules/plugins/house-rules/scripts/ledger_note.py decide "plugin hardening" --step "&lt;step&gt;" --choice "&lt;what&gt;" --assumption "&lt;assumed&gt;" --why "&lt;why&gt;" --undo "&lt;how to undo&gt;"
 When done: push, mark your issue needs review, and stop.</pre></details>
 <details><summary>Lane C start (account 3)</summary>
-<pre>You are lane C (rules text and day-to-day cost) of "plugin hardening" in Ajw2003/AjsClaudeCodeTools. Your issue is lane C #[filled in at step 1]; the parent is #[filled in].
+<pre>You are lane C (rules text and day-to-day cost) of "plugin hardening" in Ajw2003/AjsClaudeCodeTools. Your issue is #676 (lane C); the parent is #673.
 Run: git fetch origin AjsAgent/jolly-gates-779fo3 &amp;&amp; git switch -c AjsAgent/hardening-rules FETCH_HEAD
 Read docs/plans/2026-12-06-plugin-hardening-plan-v2.html (lane C). Write rule text for the behaviour the plan sets, not for today's code.
 Edit only lane C's files; anything needed in lane A's files goes in docs/qa/plugin-hardening/lane-c-requests.md. Log each choice with: python claude-house-rules/plugins/house-rules/scripts/ledger_note.py decide "plugin hardening" --step "&lt;step&gt;" --choice "&lt;what&gt;" --assumption "&lt;assumed&gt;" --why "&lt;why&gt;" --undo "&lt;how to undo&gt;"

@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Plugin hardening design approved ("Design approved: plugin hardening"): parent issue #673 and lane issues #674 (guards), #675 (end-of-reply checks and the edit lock) and #676 (rule text and cost); systems doc `docs/4-systems/plugin-hardening.md`; a dated Decisions entry; `.gitattributes` merges `CHANGELOG.md` and `docs/5-today/Today.md` with git's union driver so the three lane branches do not conflict there. The plan page now carries the issue numbers in its prompts. Waiting on "Build plan approved: plugin hardening".
+
 Plugin hardening plan v2 passed its second review round (10 findings applied: autosave refs let through the new pre-push hook, a keep/change/drop list for aj before any rule text is cut, now-refused and now-allowed test cases per lane, full script paths in the prompts). Stamped open risks after 2 rounds and published; waiting on "Build plan approved: plugin hardening".
 
 Enforcement review done, build plan drafted (nothing built): `docs/plans/2026-12-06-plugin-hardening-plan-v2.html` splits the fixes into three lanes for three accounts (v1 reviewed with 18 findings and parked). Reviewers 1, 2 and 4 found 56 problems across the plugin's rules and guards, the serious ones re-run and confirmed, in `docs/qa/review-ajsclaudecodetools-2026-12-06/report.md`. Most come from guards that match command text, so other spellings slip through (`git push -fu`, a git alias, Python `os.remove`) and harmless commands are refused; scope decisions K1 and K2 are in `docs/qa/enforcement-review/ledger.md`.
