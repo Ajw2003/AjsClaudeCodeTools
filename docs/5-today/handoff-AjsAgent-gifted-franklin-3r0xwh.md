@@ -6,11 +6,11 @@ Plugin hardening (parent issue #673). Lane A (#674) makes the guards act on what
 
 ## Where it stands
 
-This branch is `AjsAgent/hardening-rules` (lane C) with `AjsAgent/hardening-guards` (lanes A and B) merged in; the ledger's lane C rows are KC1 to KC16. The foreground wait limit stays 60 seconds at aj's request (row KC14). aj answered the merged lane C page with 1A, 2A and 3A: apply all 21 review findings, publish the page and also send the file, and make the five trims with every rule kept (about 11,600 characters against the aim of 11,000). Planning is done: the systems section is in `docs/4-systems/plugin-hardening.md` and issues #677, #678 and #679 sit under #676. The build plan is approved (aj, 2026-12-06) and issue #677 is with a builder; its edits are in the working tree and committed as work in progress.
+This branch is `AjsAgent/hardening-rules` (lane C) with `AjsAgent/hardening-guards` (lanes A and B) merged in; the ledger's lane C rows are KC1 to KC16. The foreground wait limit stays 60 seconds at aj's request (row KC14). aj answered the merged lane C page with 1A, 2A and 3A: apply all 21 review findings, publish the page and also send the file, and make the five trims with every rule kept (about 11,600 characters against the aim of 11,000). Planning is done: the systems section is in `docs/4-systems/plugin-hardening.md` and issues #677, #678 and #679 sit under #676. The build plan is approved (aj, 2026-12-06) issue #677 (the 21 findings) is applied and committed, with a findings table at `docs/qa/plugin-hardening-lane-c-rule-text/findings-table.md`; issue #678 (the five trims) is with a builder.
 
 ## The next step
 
-Read the builder's report for #677, run each `verify.py` part alone (each under 60 seconds), then hand #678 (the five trims) to a builder, then #679 (sync with lanes A and B, name git's own hooks and `HOUSE_RULES_GITHOOKS`, verify, re-measure with `tools/measure_footprint.py`, push). The checks for the seven unenforced rules are not in this build. Decision to keep: NEEDS YOU stays as the roadblock record's label because the check requires it.
+Read the builder's report for #678 and run each `verify.py` part alone (each under 60 seconds), then do #679 (sync with lanes A and B, name git's own hooks and `HOUSE_RULES_GITHOOKS`, verify, re-measure with `tools/measure_footprint.py`, push). The checks for the seven unenforced rules are not in this build. Decision to keep: NEEDS YOU stays as the roadblock record's label because the check requires it.
 
 ## What is unverified
 
