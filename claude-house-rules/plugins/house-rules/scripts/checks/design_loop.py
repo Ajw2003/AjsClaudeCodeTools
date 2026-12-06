@@ -2681,7 +2681,7 @@ _ck_b, _, _ = _ck_run(_ho_t, "All wrapped up.", env=dict(_ho_env, HOUSE_RULES_HA
 _ck_cases.append(("handoff: HOUSE_RULES_HANDOFF=off turns it off", not _ck_b))
 # 5 plain summary
 _ck_t_ps_wrote = _turn_transcript("ck-ps", "add the commit hooks", [("Edit", "/proj/src/app.py")])
-_ck_triple("plain summary", "plain summary", _ck_t_ps_wrote, _PS_TECH, _PS_PLAIN.replace("are done", "are finished"))  # lane B: "done" is now a claim word
+_ck_triple("plain summary", "plain summary", _ck_t_ps_wrote, _PS_TECH, _PS_PLAIN)
 
 # the page rule's short replies
 _ck_proposal = ("Here is where I have landed on the storage.\n\nOption A: keep the JSON file. Option B: move to SQLite. "

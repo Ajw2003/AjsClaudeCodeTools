@@ -2414,6 +2414,14 @@ def _github_tool_refusal(short, args, raw):
             m = LOCAL_PATH_RE.search(val) if isinstance(val, str) else None
             if m:
                 return LOCAL_PATH_DENY % m.group(0)
+    if short in ("create_pull_request", "update_pull_request") and isinstance(args.get("body"), str):
+        from house_rules import design_loop  # lazy: this module loads after design_loop
+        if design_loop._issues_enabled():
+            m = design_loop._PR_CLOSING_RE.search(args["body"])
+            if m:
+                return ("House rules, pull requests link issues without closing them: this text says `%s`, and "
+                        "GitHub would close that issue, before the user has tested. Reword it as `Refs #N`."
+                        % m.group(0))
     return None
 
 

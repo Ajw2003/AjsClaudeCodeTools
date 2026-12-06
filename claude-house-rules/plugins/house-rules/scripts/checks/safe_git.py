@@ -1311,6 +1311,14 @@ commit_case(
     _ggd(_g1) == "deny" and "pull request or issue text" in _g1 and _ggd(_g2) == "allow",
     "out %r | %r" % (_g1[:120], _g2[:80]),
 )
+_gc1 = _gg(_gh + "create_pull_request", title="T", head="AjsAgent/x", body="Closes #5")
+_gc2 = _gg(_gh + "update_pull_request", title="T", body="This fixes #5 for good")
+_gc3 = _gg(_gh + "create_pull_request", title="T", head="AjsAgent/x", body="Refs #5")
+commit_case(
+    "guardgithub: a closing word in a pull request body (create or update) is denied; Refs #N is allowed (lane B request 1)",
+    _ggd(_gc1) == "deny" and _ggd(_gc2) == "deny" and "Refs #N" in _gc1 and _ggd(_gc3) == "allow",
+    "out %r | %r | %r" % (_gc1[:80], _gc2[:80], _gc3[:80]),
+)
 _g3 = _gg(_gh + "issue_write", method="create", title="T", body="x\n\nCo-Authored-By: Claude <a@b>")
 _g4 = _gg(_gh + "push_files", branch="AjsAgent/x", message="fix\n\nClaude-Session: https://x", files=[{"path": "a", "content": "x"}])
 _g5 = _gg(_gh + "push_files", branch="AjsAgent/x", message="fix\n\nCommitted by Edens Agent",
