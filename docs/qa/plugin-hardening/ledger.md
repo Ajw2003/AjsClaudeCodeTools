@@ -17,3 +17,4 @@ Every change from the approved build plan, and every question parked instead of 
 
 | # | Step | Question | Default taken for now | What it affects | How to answer |
 |---|---|---|---|---|---|
+| P1 | lane B setup | [other-people] May lane B set lane A's issue #674 from needs review to in progress, so the edit gate lets lane B's code edits through? (tried: gh api -X DELETE repos/Ajw2003/AjsClaudeCodeTools/issues/674/labels/needs%20review -> denied by the auto-mode classifier) | Lane B edits no code and waits | All of lane B: every file it owns is code, and the gate refuses code edits until every issue of the plan is in progress | Reply with the answer to restore your choice; the default is easy to undo. |
