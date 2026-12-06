@@ -80,3 +80,34 @@ r3 in the Design stage). Re-run marks as above.
   force pushes on every route (alias, Python, a GUI), because git itself runs them. GitHub branch
   protection would do the same for server-side merges.
 - **Reviewer 3 dropped** (decision K2): reviewer 2 already tested the guard bypasses.
+
+## Reviewer 4: day-to-day cost against a plain session (sonnet, codebase mode)
+
+**Correction to the main session's measurement above:** the "roadblocks 0.10 s" figure came from a payload
+with no reply text. With reply text, the roadblock Stop hook starts a headless haiku judge on every reply:
+re-run 3.29 s and 3.40 s on "It prints 1.", 0.09 s with the judge switched off.
+
+| # | Sev | Finding | Re-run |
+|---|-----|---------|--------|
+| 1 | high | Every code edit is refused in any repo, including a fresh one that is not aj's: no loop file means the Design stage (`design_loop.py:474-476`). "skip design" opens one edit, not one turn (`:2113`). | code read confirms the missing-file default; not re-run. |
+| 2 | high | Every reply that wrote a file is blocked once until it is committed, pushed (even with no remote), and a handoff note plus `Today.md` are written, in any repo; it contradicts docstiers' advice to keep these docs out of history in other people's repos. | seen in this session on every writing turn. |
+| 3 | high | The roadblock judge runs a model call on every reply: about 3.3 s and one haiku call each time (`core.py:4165-4215`). | **confirmed**: 3.29 s, 3.40 s; 0.09 s with it off. |
+| 4 | high | The roadblock phrase check blocks positive statements: "pytest is installed", "I couldn't reproduce the bug". | **confirmed**: both BLOCK. |
+| 5 | high | Commit and push are refused on any branch not named `AjsAgent/`, `claude/`, `ccr-` or `agent/`, and `rm` of an untracked build folder is refused. | not re-run. |
+| 6 | high | Foreground commands are capped at 60 s; `npm run build` with a 300 s timeout is refused; the waits switch does not cover the foreground cap. | not re-run; the 60 s refusals were seen in this session. |
+| 7 | medium | Words in command text cause false refusals (wait, credit, identity, switch guards). | **confirmed**: five in this session. |
+| 8 | medium | The attribution check refuses the `Co-Authored-By` trailer that Claude Code's own instructions ask for, in every repo. | seen in this session (first commit refused). |
+| 9 | medium | A reply of 160 words or more wakes the model for another round to build a page. | seen in this session. |
+| 10 | medium | A success claim with no tool run blocks even for a knowledge answer ("yes, the flag exists"). | design choice; not re-run. |
+| 11 | medium | The changelog check blocks in any repo with a root `CHANGELOG.md`, for any edit. | seen in this session. |
+| 12 | medium | Session start costs the same in every repo; docstiers nags about the six tiers in repos that are not aj's. | sizes match the main session's measurement. |
+| 13 | medium | Each subagent receives 3,727 characters (about 930 tokens) of rules, read-only ones too; a stale record blocks a third spawn for 45 minutes. | not re-run. |
+| 14 | medium | A whole-file Write over an existing file is refused, which breaks regenerating lock files and generated output. | seen in this session (the proposal page rewrite). |
+| 15 | low | Offline, the version check makes the model mention freshness in its first reply each session. | not re-run. |
+| 16 | low | Per-prompt `scope` note 257 to 908 characters; the forced output style is 4,143 characters, about 1,400 of them a decision history. | not re-run. |
+| 17 | low | Hint commands say `python3`, which is the Microsoft Store stub on Windows. | not tested (no Windows). |
+| 18 | low | 118 of the last 300 commits (39%) are "wip: autosave". | not re-run. |
+
+**No production profile exists.** "house rules off" leaves the roadblock judge, the goal check, the
+attribution check, the version check and the foreground wait cap running. The reviewer's suggested set of
+switches was not run together in a real session.
