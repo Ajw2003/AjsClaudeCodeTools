@@ -2178,12 +2178,13 @@ else:
 # Not a drift check - nothing else in hook.py restates this rule's wording, since it's a
 # verification habit like its two neighbors, not something mechanically checkable at a hook
 # boundary. A straightforward presence check, same shape as the standards/tiered-docs ones above.
-if "## A reported update is not a completed one" in rules_text:
+# Lane C (#677, finding 11) folded the heading into the Evidence rule, so the check looks for its sentence.
+if "An install or update counts only once the target changed" in rules_text:
     report("PASS", "house-rules.md states the reported-update-is-not-a-completed-one rule")
-    print("          the rule heading is present")
+    print("          the rule sentence is present in the Evidence rule")
 else:
     report("FAIL", "house-rules.md states the reported-update-is-not-a-completed-one rule")
-    print("          heading missing from rules/house-rules.md")
+    print("          sentence missing from rules/house-rules.md")
 _nb_cases = []
 _, _o, _ = run_hook("agentcap", json.dumps({"session_id": "v293", "agent_id": "sub1", "tool_name": "Agent",
                                              "tool_input": {"prompt": "x"}}), env=_e293)

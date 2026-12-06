@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Plugin hardening lane C (#677, #678): applied the 21 rule-review findings and the five trims to the session-start rule text. The Shim and Reported update rules are now sentences in the Evidence rule; the credit, commit, destructive, issues, docs and delegation rules say what the code does; the standards copy lost Naming and Comments. Measured size: 14,093 characters (inject 8,694, showrule 3,892, standards 1,507), down from 15,666, so the aim of 11,000 is missed by about 3,100. `verify.py` parts core, docs, writing and delegation pass.
+
 Plugin hardening lane C (#676): published a rule-by-rule review of the rule text (`docs/plans/2026-12-06-plugin-hardening-lane-c-rules-review.html`): 21 findings (7 contradictions, 9 ambiguous, 1 duplicate, 2 excess, 1 gap, 1 note). No rule text changed.
 
 Plugin hardening lane C (#676): published the second cut list (`docs/plans/2026-12-06-plugin-hardening-lane-c-second-cut-list.html`): five trims, about 4,070 characters, reaching about 11,600. Nothing is cut until aj approves.
