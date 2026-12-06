@@ -211,6 +211,8 @@ def _is_source_path(fp, cwd, top):
     if parts[0] == ".." or low.endswith(_OPEN_EXTS) or name in (ISSUES_FILE, LOOP_FILE):
         return False
     if parts[0] == ".claude":
+        if parts[1:2] == ["hooks"]:
+            return True  # lane B (R2 finding 2): hook scripts can switch the loop off, so they are locked
         return name.lower().startswith("settings") and low.endswith(".json")
     if parts[0] == "docs":
         return low.endswith(_CODE_EXTS)
@@ -279,6 +281,29 @@ def _script_write_targets(cmd):
             sys.stderr.write("house-rules design-loop lock: could not split a statement (unbalanced quotes) "
                              "to look for sed -i / tee; skipping that statement.\n")
             continue
+        # lane B (R2 finding 2): cp, mv, install, dd, curl -o, wget -O and sh -c '...' write files too
+        lead = [x for x in words if x not in ("sudo", "env", "time", "nohup") and not re.match(r"^\w+=", x)]
+        head = lead[0] if lead else ""
+        dests = []
+        if head in ("cp", "mv", "install"):
+            args = [a for a in lead[1:] if not a.startswith("-")]
+            dests = args[-1:]
+        elif head == "dd":
+            dests = [a[3:] for a in lead[1:] if a.startswith("of=") and a[3:]]
+        elif head in ("curl", "wget"):
+            flags = ("-o", "--output") if head == "curl" else ("-O", "--output-document")
+            dests = [lead[j + 1] for j, a in enumerate(lead[:-1]) if a in flags]
+        elif head in ("sh", "bash", "zsh") and "-c" in lead[:-1]:
+            inner, inner_unreadable = _script_write_targets(lead[lead.index("-c") + 1])
+            targets += inner
+            unreadable = unreadable or inner_unreadable
+        for d in dests:
+            if d.startswith("/dev/"):
+                continue
+            if re.search(r"[$`~*?]", d):
+                unreadable = True
+            else:
+                targets.append(d)
         for i, w in enumerate(words):
             if w not in ("sed", "perl", "tee"):
                 continue
@@ -411,7 +436,7 @@ _LOOP_QA_RE = re.compile(r"(?m)" + _LOOP_LEAD + r"(?<!don't )(?<!dont )(?<!do no
                          + r"\s*:?[ \t]*(\S[^\n]*)", re.IGNORECASE)
 
 
-_LOOP_SKIP_RE = re.compile(r"(?<!don't )(?<!dont )(?<!do not )(?<!not )\bskip\s+design\b" + _LOOP_NOT_ASKED,
+_LOOP_SKIP_RE = re.compile(r"(?<!don't )(?<!dont )(?<!do not )(?<!not )(?<!never )\bskip\s+design\b" + _LOOP_NOT_ASKED,
                            re.IGNORECASE)
 
 
@@ -1565,6 +1590,8 @@ def _loop_apply_stage(state, text, top):
     #307: a message can hold more than one approval ("Design approved: X.  Build plan approved: X").
     Each phrase is cut out up to where the next one starts, and the pieces are applied in the order aj
     wrote them (D5), so one refusal no longer hides the approvals beside it."""
+    if state.get("skip") and not _LOOP_SKIP_RE.search(text):
+        state["skip"] = False  # lane B: a skip lasts the turn it was typed in, so the next message clears it
     found = sorted((m.start(), order) for rx, order in _LOOP_STAGE_ORDER for m in rx.finditer(text))
     if len(found) < 2:
         return _loop_apply_one(state, text, top)
@@ -2045,10 +2072,11 @@ def _lock_text(state, feature, nobody, shell_files=""):
                 % (stage, of, " (this command writes %s)" % shell_files if shell_files else ""))
     return (
         "House rules, design loop: code edits are closed in the %s stage%s. They open when aj types "
-        "\"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small "
-        "change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page "
+        "\"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one turn. %s"
+        "docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page "
         "now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off this turn\" "
-        "to your task message; it is off for that turn only." % (stage, of))
+        "to your task message; it is off for that turn only."
+        % (stage, of, "This command writes %s. " % shell_files if shell_files else ""))
 
 
 def _loop_gate(payload):
@@ -2068,6 +2096,8 @@ def _loop_gate(payload):
     state, problem = _loop_read_merged(git_dir)
     if problem:
         return None, problem
+    if not os.path.isfile(_loop_path(git_dir)):
+        return None, None  # lane B (R4 finding 1): the lock is opt-in, a repo with no stage file edits freely
     if state["stage"] == "build" or state.get("skip"):
         hold = _loop_stale_hold(git_dir, state)  # D9: an older branch's stage never reopens code on its own
         if hold:
@@ -2097,15 +2127,13 @@ def _loop_gate(payload):
                 "these are not: %s. Fix the labels, then edit again.%s"
                 % (state.get("feature") or "", LOOP_WORKING, "; ".join(wrong), " " + src if src else "")), None
     if state.get("skip"):
-        state["skip"] = False
-        _loop_write(git_dir, state)
-        return None, None
+        return None, None  # lane B: skip design lasts the whole turn; the next message of aj's clears it
     feature = state.get("feature") or ""
     names = [t for t in script_paths if ".git/" not in t.replace("\\", "/")]
     rest = _LEAD_CD_RE.sub("", _shell_command(payload), count=1)
     if names and re.search(r"(?:^|[;&|\n])\s*(?:cd|pushd)\s", rest):
         names = []  # a later cd changes what a relative path means and the hook does not follow it, so only report (#309)
-    if script and nobody and names:
+    if script and names:
         # Canada trial 2026-11-26: with nobody present the agent wrote every source file from the shell and
         # skipped the loop, so no stage file or step list ever existed. Only files the hook can name are refused.
         return _lock_text(state, feature, nobody, ", ".join(names)), None
@@ -2114,9 +2142,9 @@ def _loop_gate(payload):
         # refusal stopped docs and .claude/ writes made from the shell, which are meant to stay open.
         what = ("a file it can't name" if script_unreadable and not script_paths
                 else ", ".join(script_paths) or "a source file")
-        return None, ("house-rules design loop (report only, #309): code is locked in the %s stage, and this "
-                      "shell command writes %s. It was let through; the shell-write refusal is switched off "
-                      "until the restructure." % (LOOP_STAGE_NAMES[state["stage"]], what))
+        return None, ("house-rules design loop (report only): code is locked in the %s stage, and this "
+                      "shell command writes %s. It was let through because the hook could not name the file."
+                      % (LOOP_STAGE_NAMES[state["stage"]], what))
     return _lock_text(state, feature, nobody), None
 
 

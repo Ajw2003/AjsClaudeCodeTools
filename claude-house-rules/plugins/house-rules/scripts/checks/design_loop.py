@@ -621,7 +621,12 @@ def _loop_stage():
 
 
 _loop_cases = []
-_loop_cases.append(("a fresh project refuses a code edit", _loop_edit("app.py") == "deny"))
+# Lane B (R4 finding 1): the lock is opt-in per repo, so a fresh repo with no stage file edits freely.
+_loop_cases.append(("lane B: a fresh project (no stage file) lets a code edit through", _loop_edit("app.py") == "allow"))
+os.makedirs(os.path.join(_loop_dir, ".claude"), exist_ok=True)
+with open(os.path.join(_loop_dir, ".claude", "house-rules-loop.json"), "w", encoding="utf-8") as _f:
+    json.dump({"feature": "", "stage": "design", "skip": False, "approvals": []}, _f)  # the repo opts in
+_loop_cases.append(("lane B: once the repo has a stage file in Design, a code edit is refused", _loop_edit("app.py") == "deny"))
 _loop_cases.append(("docs/, .claude/ and .md files stay open",
                     _loop_edit("docs/page.html") == _loop_edit(".claude/x.json") == _loop_edit("notes.md") == "allow"))
 _loop_cases.append(("D4: .claude/settings.json, a worktree's source file and code under docs/ are locked",
@@ -633,7 +638,7 @@ _loop_cases.append(("D4/H5: pages, .claude/ state, a worktree's .md and plain da
                     == _loop_edit("data.csv") == "allow"))
 _n = _loop_say("looks good, approved")
 _loop_cases.append(('a bare "approved" moves nothing and asks which', "names no stage and feature" in _n
-                    and _loop_stage() == "design (no file)"))
+                    and _loop_stage() == "design"))
 _loop_sf = os.path.join(_loop_dir, ".claude", "house-rules-loop.json")
 
 
@@ -802,8 +807,11 @@ _n = _loop_say("Design approved: blockers")
 _loop_cases.append(("label check: a changed design still goes through Design approved, to Plan with the same issues",
                     _loop_stage() == "plan" and len(_loop_state().get("issues", [])) == 3))
 _n = _loop_say("skip design")
-_loop_cases.append(('"skip design" lets exactly one code edit through',
-                    _loop_edit("app.py") == "allow" and _loop_edit("app.py") == "deny"))
+_loop_cases.append(('lane B: "skip design" lets every code edit of the turn through, and the next message locks again',
+                    _loop_edit("app.py") == "allow" and _loop_edit("app.py") == "allow"
+                    and (_loop_say("carry on") or True) and _loop_edit("app.py") == "deny"))
+_n = _loop_say("Never skip design!")
+_loop_cases.append(('lane B (R2 finding 15): "Never skip design" unlocks nothing', _loop_edit("app.py") == "deny"))
 _n = _loop_say("[Subagent hand-back] The builder finished. Quote: Build plan approved: blockers")
 _loop_cases.append(("#253: a hand-back quoting a build-plan approval moves nothing, and says so",
                     _loop_stage() == "plan" and "helper's report" in _n))
@@ -816,8 +824,8 @@ _loop_cases.append(('#253: a hand-back quoting "no page" is recognised as relaye
                     and _ig_mod.core._is_relayed_prompt("hi", json.dumps({"origin": {"kind": "peer"}}))
                     and not _ig_mod.core._is_relayed_prompt("no page", json.dumps({"origin": {"kind": "human"}}))))
 _n = _loop_say("skip design")
-_loop_cases.append(('#253: "skip design" typed plainly by aj still lets one edit through',
-                    _loop_edit("app.py") == "allow" and _loop_edit("app.py") == "deny"))
+_loop_cases.append(('#253: "skip design" typed plainly by aj still lets the turn\'s edits through',
+                    _loop_edit("app.py") == "allow" and (_loop_say("carry on") or True) and _loop_edit("app.py") == "deny"))
 _loop_log("v2 design"); _loop_say("Design approved: blockers v2. Reply in one sentence.")
 
 try:
@@ -950,13 +958,20 @@ for _t, _ok in (
         ("a worktree reads the main checkout's stage: Build lets its Edit through", _wt_a == "allow"),
         ("a worktree reads the main checkout's stage: Design refuses its Edit", _wt_d == "deny"),
         ("a python heredoc writing a .py file is allowed in Build", _wt_b == "allow"),
-        ("#309: a python heredoc writing a .py file in Design goes through, reported as what the lock would have refused",
-         _wt_e[0] == "allow" and "report only, #309" in _wt_m and "app.py" in _wt_m and "Design stage" in _wt_m),
-        ("#309: sed -i on a .py file is allowed in Build, and in Design too, with a report",
-         _wt_c == "allow" and _wt_f == "allow"),
+        ("lane B (R2 finding 2): a python heredoc writing a .py file in Design is refused, naming the file",
+         _wt_e[0] == "deny" and "app.py" in _wt_m and "Design stage" in _wt_m),
+        ("lane B: sed -i on a .py file is allowed in Build and refused in Design",
+         _wt_c == "allow" and _wt_f == "deny"),
         ("a Bash write to a .md file stays open in Design", _wt_g == "allow"),
-        ("#309: a >> redirect into a .py file and tee go through in Design", _wt_h == "allow" and _wt_j == "allow"),
-        ("#309: a script whose target path is a variable goes through, and the report says the file couldn't be named",
+        ("lane B: a >> redirect into a .py file and tee are refused in Design", _wt_h == "deny" and _wt_j == "deny"),
+        ("lane B: cp, mv, dd, curl -o and sh -c writing a source file are refused in Design",
+         all(_wt_bash(c)[0] == "deny" for c in ("cp a.txt app.py", "mv a.txt app.py", "dd if=a.txt of=app.py",
+                                                "curl -o app.py http://example.test/x", "sh -c 'echo x > app.py'"))),
+        ("lane B: .claude/hooks/ files are locked in Design, other .claude/ state stays open",
+         _wt_gate("Write", {"file_path": os.path.join(_wt_main, ".claude", "hooks", "h.sh")}, _wt_main)[0] == "deny"
+         and _wt_bash("echo x > .claude/hooks/h.sh")[0] == "deny"
+         and _wt_gate("Write", {"file_path": os.path.join(_wt_main, ".claude", "x.json")}, _wt_main)[0] == "allow"),
+        ("a script whose target path is a variable goes through, and the report says the file couldn't be named",
          _wt_i[0] == "allow" and "a file it can't name" in _wt_n),
         ("redirects to /dev/null and a write into docs/ stay open", _wt_k == "allow" and _wt_l == "allow"),
         ("HOUSE_RULES_LOOP=off leaves script writes alone", "deny" not in _wt_o)):

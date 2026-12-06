@@ -1195,7 +1195,7 @@ hand_case("silent", "evidence check (lane B): a command run after the last edit 
 hand_case("silent", "evidence check (lane B): output quoted from a real tool result is proof",
           stop_payload(transcript_path=_EV_REAL, last_assistant_message="It works now.\n\nRESULT: PASS all good"))
 hand_case("silent", "evidence check (lane B): a 'not' in the same clause still negates the claim word",
-          stop_payload(transcript_path=_HAND_NO_TOOL, last_assistant_message="This is not tested."))
+          stop_payload(transcript_path=_HAND_NO_TOOL, last_assistant_message="This is not fixed."))
 # #89 reversed this one: it used to expect silence, because "untested" is not a success word.
 # But a bare "untested" with no reason is exactly the disclosure-instead-of-checking #89 is about.
 hand_case(
