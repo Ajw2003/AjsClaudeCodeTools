@@ -1,0 +1,187 @@
+{
+ "title": "Plugin hardening, lane C: the second cut list",
+ "eyebrow": "Proposal · nothing cut yet",
+ "pageType": "proposal",
+ "approval": "Design approved: plugin hardening second cut list",
+ "short": {
+  "lead": "The first cut left 15,666 characters; these five trims save about 4,070 more, reaching about 11,600, so the 11,000 aim is still missed by about 600 unless you also pick option B below.",
+  "hint": "Tap a step to see it.",
+  "key": [
+   [
+    "We work on it",
+    ""
+   ],
+   [
+    "You act on it",
+    "you"
+   ]
+  ],
+  "items": [
+   [
+    "search",
+    "Measure",
+    "Size each candidate",
+    "",
+    "I counted each section's characters in the files as they are now.",
+    "Nothing from you.",
+    {
+     "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22252%22 viewBox=%220 0 360 252%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22250%22 rx=%228%22/%3E%3Ctext x=%2210%22 y=%2250%22%3EMain rules%3C/text%3E%3Crect x=%2210%22 y=%2256%22 width=%22114%22 height=%229%22 rx=%223%22 fill=%22%238b97ad%22/%3E%3Ctext class=%22t%22 x=%22130%22 y=%2264%22%3E8,925 now%3C/text%3E%3Crect x=%2210%22 y=%2269%22 width=%2287%22 height=%229%22 rx=%223%22 fill=%22%232f7de1%22/%3E%3Ctext class=%22t%22 x=%22103%22 y=%2277%22%3Eabout 6,800%3C/text%3E%3Ctext x=%2210%22 y=%2298%22%3EShow %2B clear writing%3C/text%3E%3Crect x=%2210%22 y=%22104%22 width=%2257%22 height=%229%22 rx=%223%22 fill=%22%238b97ad%22/%3E%3Ctext class=%22t%22 x=%2273%22 y=%22112%22%3E4,440 now%3C/text%3E%3Crect x=%2210%22 y=%22117%22 width=%2242%22 height=%229%22 rx=%223%22 fill=%22%232f7de1%22/%3E%3Ctext class=%22t%22 x=%2258%22 y=%22125%22%3Eabout 3,320%3C/text%3E%3Ctext x=%2210%22 y=%22146%22%3ECoding standards%3C/text%3E%3Crect x=%2210%22 y=%22152%22 width=%2229%22 height=%229%22 rx=%223%22 fill=%22%238b97ad%22/%3E%3Ctext class=%22t%22 x=%2245%22 y=%22160%22%3E2,301 now%3C/text%3E%3Crect x=%2210%22 y=%22165%22 width=%2219%22 height=%229%22 rx=%223%22 fill=%22%232f7de1%22/%3E%3Ctext class=%22t%22 x=%2235%22 y=%22173%22%3Eabout 1,480%3C/text%3E%3Ctext x=%2210%22 y=%22194%22%3ETotal%3C/text%3E%3Crect x=%2210%22 y=%22200%22 width=%22200%22 height=%229%22 rx=%223%22 fill=%22%238b97ad%22/%3E%3Ctext class=%22t%22 x=%22216%22 y=%22208%22%3E15,666 now%3C/text%3E%3Crect x=%2210%22 y=%22213%22 width=%22148%22 height=%229%22 rx=%223%22 fill=%22%232f7de1%22/%3E%3Ctext class=%22t%22 x=%22164%22 y=%22221%22%3Eabout 11,600%3C/text%3E%3Ctext class=%22t%22 x=%2210%22 y=%22244%22%3ECharacters at session start. Aim: 11,000 or fewer.%3C/text%3E%3C/svg%3E",
+     "alt": "Bar chart. Total 15,666 characters now, about 11,600 if every trim is approved. Main rules 8,925 to about 6,800, show and clear writing 4,440 to about 3,320, standards 2,301 to about 1,480.",
+     "caption": "Session-start characters, now and with every trim (estimate)."
+    }
+   ],
+   [
+    "list",
+    "List",
+    "This page",
+    "",
+    "Five trims, each with its measured size and what is kept.",
+    "Nothing from you."
+   ],
+   [
+    "lock",
+    "Approve",
+    "You approve the list",
+    "you",
+    "Your reply unlocks the cut.",
+    "Pick A or B, then send the approval line."
+   ],
+   [
+    "hammer",
+    "Cut",
+    "I cut and re-measure",
+    "",
+    "I edit in place, run verify, and report the real number.",
+    "Nothing from you."
+   ],
+   [
+    "next",
+    "Sync",
+    "You send the sync prompt",
+    "you",
+    "After lanes A and B merge.",
+    "You paste the sync prompt."
+   ]
+  ]
+ },
+ "changes": [
+  [
+   "chg",
+   "Short rules shrink to one or two sentences",
+   "13 rules lose their second example. About 1,440 characters.",
+   null,
+   "Machine, open source, read docs, build alone, deliver workflow, shim, reported update, green suite, long-form, what prompted me, code standards, artifact location, local paths. Each keeps its heading and its one directive. The examples already live in the detail files.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%2276%22 viewBox=%220 0 360 76%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%2274%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2226%22%3ESizes now%3C/text%3E%3Ctext x=%2214%22 y=%2252%22%3EPrompted me 413, green suite 390, machine 288,%3C/text%3E%3Ctext x=%2214%22 y=%2270%22%3Eshim 265, code follows 264, open source 246.%3C/text%3E%3C/svg%3E",
+    "alt": "Sizes now: Prompted me 413, green suite 390, machine 288, shim 265, code follows 264, open source 246.",
+    "caption": "Sizes now"
+   }
+  ],
+  [
+   "chg",
+   "Show, don't tell: two paragraphs move to the detail file",
+   "About 820 characters.",
+   null,
+   "The page paragraph (822 characters) keeps the seven basics and the reply-length rule. The Build-stage paragraph (951) keeps the stage phrases, the lock, and the deviate and park commands, which no detail file holds. Labels, QA hand-over and the reference page move to rules/detail/show-dont-tell.md.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%2276%22 viewBox=%220 0 360 76%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%2274%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2226%22%3EStays%3C/text%3E%3Ctext x=%2214%22 y=%2252%22%3EStage phrases, the lock, deviate, park, %5BHARD%3C/text%3E%3Ctext x=%2214%22 y=%2270%22%3ESTOP%5D, the seven basics.%3C/text%3E%3C/svg%3E",
+    "alt": "Stays: Stage phrases, the lock, deviate, park, [HARD STOP], the seven basics.",
+    "caption": "Stays"
+   }
+  ],
+  [
+   "chg",
+   "Standards copy loses Naming and Comments",
+   "818 characters. Needs your edit in Coding-Standards too.",
+   null,
+   "Naming (404) and Comments and documentation (414) go from the copy in rules/standards. Core principles, Error handling and Testing stay. The next sync restores them unless you make the same cut in the source repo.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%2276%22 viewBox=%220 0 360 76%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%2274%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2226%22%3ESource repo%3C/text%3E%3Ctext x=%2214%22 y=%2252%22%3EAjw2003/Coding-Standards must change too, or%3C/text%3E%3Ctext x=%2214%22 y=%2270%22%3Ethe next sync undoes this.%3C/text%3E%3C/svg%3E",
+    "alt": "Source repo: Ajw2003/Coding-Standards must change too, or the next sync undoes this.",
+    "caption": "Source repo"
+   }
+  ],
+  [
+   "chg",
+   "Issues, commit, destructive and edit-in-place rules trim",
+   "About 690 characters.",
+   null,
+   "Issues loses the label list (it is in rules/detail/issue-workflow.md). Commit loses the cloud-badge sentence. Destructive and edit-in-place keep the safe-way list and the approval-by-name rule. The guard behaviour is lane A's and is unchanged.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%2276%22 viewBox=%220 0 360 76%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%2274%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2226%22%3EStays%3C/text%3E%3Ctext x=%2214%22 y=%2252%22%3ERefs not Closes, the safe ways, approval by%3C/text%3E%3Ctext x=%2214%22 y=%2270%22%3Ename, Edens Agent credit.%3C/text%3E%3C/svg%3E",
+    "alt": "Stays: Refs not Closes, the safe ways, approval by name, Edens Agent credit.",
+    "caption": "Stays"
+   }
+  ],
+  [
+   "chg",
+   "Clear writing: ten bullets lose their examples",
+   "About 300 characters.",
+   null,
+   "Each bullet keeps its name and one directive. The pinned names stay, because verify.py checks them.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%2258%22 viewBox=%220 0 360 58%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%2256%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2226%22%3EStays%3C/text%3E%3Ctext x=%2214%22 y=%2252%22%3EAll ten bullet names and the voice line.%3C/text%3E%3C/svg%3E",
+    "alt": "Stays: All ten bullet names and the voice line.",
+    "caption": "Stays"
+   }
+  ],
+  [
+   "keep",
+   "What does not change",
+   "Pinned and unique text stays.",
+   null,
+   "The six handover items, the #### The card heading, the free-first path pointer, the stage phrases, deviate and park, every heading, and the subagent markers. The verify checks pin them until the sync step.",
+   null,
+   null,
+   null
+  ]
+ ],
+ "choices": [
+  [
+   "target",
+   "How far do you want to go?",
+   [
+    [
+     "A",
+     "Approve the five trims and accept about 11,600",
+     1,
+     "About 600 over the aim. I report the real number after the cut. No whole rule leaves the always-loaded text."
+    ],
+    [
+     "B",
+     "Also move Open source first and Build for a human working alone to the detail files",
+     0,
+     "Saves about 390 more, so about 11,200. Those two rules then load only when I open their detail files; no check enforces either today."
+    ],
+    [
+     "C",
+     "Approve nothing; accept 15,666",
+     0,
+     "Nothing changes; go to the sync."
+    ]
+   ],
+   "A keeps every rule in view and misses by about 600; I would not hide rules just to hit a number."
+  ]
+ ],
+ "wrapup": {
+  "summary": "Five more trims, measured section by section, bring the session-start text to about 11,600 characters.",
+  "changing": "Rule text and the vendored standards copy only; no code.",
+  "blocking": "Your pick of A, B or C.",
+  "next": "After you approve, I edit in place, run verify, re-measure and push.",
+  "todo": [
+   "Read the five trims.",
+   "Pick A, B or C under Your choices.",
+   "Tap <b>Copy my reply</b> and send it, or say what to change."
+  ]
+ }
+}

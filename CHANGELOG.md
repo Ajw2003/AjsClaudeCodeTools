@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Plugin hardening lane C (#676): published the second cut list (`docs/plans/2026-12-06-plugin-hardening-lane-c-second-cut-list.html`): five trims, about 4,070 characters, reaching about 11,600. Nothing is cut until aj approves.
+
 Plugin hardening lane C (#676): all seven `verify.py` parts pass on `AjsAgent/hardening-rules` (core, safe_git, design_loop, writing, delegation, docs, make_page); the handoff note records this.
 
 Plugin hardening lane C (#676), aj approved the cut list with 1A: rule text now matches the code (approval phrases, report-once page rule, up to two subagents, writing check scope, silent-by-design checks); `rules/checks.json` maps every rule and drops its stale key; the output style's history moved to `docs/4-systems/handover-output-style.md`; the coding-philosophy copy lost three sections; `docstiers` is silent in repos owned by someone else; a stopped subagent frees its place even with helpers off; scout and editor get a short note; autosave is quiet when it saves nothing; new `docs/4-systems/production-profile.md`. Session-start rule text is 15,666 characters (measured), not the 10,400 proposed: see `docs/qa/plugin-hardening/lane-c-requests.md` and the Today entry.
