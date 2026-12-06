@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Enforcement review in progress (nothing built): reviewers 1 and 2 found 38 problems across the plugin's rules and guards, the serious ones re-run and confirmed, in `docs/qa/review-ajsclaudecodetools-2026-12-06/report.md`. Most come from guards that match command text, so other spellings slip through (`git push -fu`, a git alias, Python `os.remove`) and harmless commands are refused; scope decisions K1 and K2 are in `docs/qa/enforcement-review/ledger.md`.
+
 Proposal only (nothing built): `docs/plans/2026-12-06-no-guessing-proposal.html` proposes that the evidence rule cover what I do as well as what I say, that every refusal name the file and line of its check, and that a third refusal from the same check in one turn wait until that file is read. It waits on aj's pick of option 1, 2 or 3.
 
 Switch scopes is built (plugin stays 2.96.0, #668 to #672). The design loop and unattended mode now take one fixed phrase per scope: this turn, this session, this folder, this repo, everywhere; the narrowest saved scope wins. New saved files: a session file and a folder file; the write guard refuses both. A bare phrase saves nothing and lists the phrases, a scope word after the other switches gets a note, and the edit-lock refusal names `design loop off this turn`. One difference from the approved design: `unattended on <scope>` saves the value on instead of deleting the key (logged as deviation D1 in `docs/qa/switch-scopes/ledger.md`). Step checks passed; the full `verify.py` passed 1817 checks on the final docs tree. Docs: `speed-switches.md`, `design-loop.md`, `per-task-design-loop.md`, `commands/mode.md`.
