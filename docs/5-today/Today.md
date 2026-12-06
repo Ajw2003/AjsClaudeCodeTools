@@ -1,5 +1,7 @@
 # Today — 2026-11-30
 
+2026-12-06: proposal for "read it, don't guess it" (`docs/plans/2026-12-06-no-guessing-proposal.html`, reviewed, 11 findings applied, published as a private artifact). It answers aj's complaint that I act on guessed wording instead of reading the gate. Nothing is built; waiting on "Design approved: no-guessing option N". Approving starts a new feature and keeps "switch scopes" with its issues.
+
 2026-12-02: switch scopes is in QA (issues #668 to #672 `needs review`, acceptance round 1 passed, QA page built and published as a private artifact). At aj's request the description of pull request 663 now covers switch scopes too (`Refs #668` to `Refs #672`, what changed, checks, the deviation D1, what is not verified). My first edit blanked the old description; it was restored from the earlier text. Waiting on aj's "QA passed: switch scopes" or "QA failed: switch scopes".
 
 2026-12-02: switch scopes is built: steps #669 to #672 each built by one helper and checked (22 storage, 32 phrase, 18 notes, 3 docs and 7 acceptance cases; full verify 1817 checks passed on the docs tree). One deviation from the design (D1: `unattended on <scope>` saves on rather than deleting the key). Next: the finish checks, a QA page, and swapping the issues to `needs review`.

@@ -19,12 +19,17 @@ p,li{margin:.4em 0}
 .opt{border-left:4px solid var(--line)}
 .opt.pick{border-left-color:var(--accent);background:var(--soft)}
 .tag{display:inline-block;font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--accent);color:var(--bg);margin-left:6px;vertical-align:middle}
-code{font-size:.88em;background:var(--soft);padding:1px 5px;border-radius:5px;word-break:break-word}
-svg{width:100%;height:auto;display:block}
-svg text{fill:var(--fg);font:13px system-ui,sans-serif}
-svg .box{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+code{font-size:.88em;background:var(--soft);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.warn{border-left:4px solid var(--warn)}
+.phrase{display:block;font-family:ui-monospace,Consolas,monospace;font-size:.95rem;background:var(--soft);padding:8px 10px;border-radius:8px;margin:6px 0;user-select:all}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:520px){.flow{grid-template-columns:minmax(0,1fr)}}
+.flow h3{font-size:.95rem;margin:0 0 6px}
+svg{width:100%;max-width:340px;height:auto;display:block}
+svg text{fill:var(--fg);font:15px system-ui,sans-serif}
+svg .box{fill:var(--card);stroke-width:2}
 svg .bad{stroke:var(--warn)} svg .good{stroke:var(--accent)}
-svg .arrow{stroke:var(--muted);stroke-width:1.5;fill:none;marker-end:url(#a)}
+svg .arrow{stroke:var(--muted);stroke-width:2;fill:none}
 .next{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--accent);padding:12px 16px}
 .next div{max-width:760px;margin:0 auto}
 label{display:block;margin:.35em 0}
@@ -33,60 +38,79 @@ label{display:block;margin:.35em 0}
 <body>
 <main>
 <h1>Read it, don't guess it</h1>
-<p class="summary" data-basic="summary">A proposal to stop me acting on guesses: the rule covers actions as well as claims, every refusal names the code that made it, and a repeated refusal locks until I read that code.</p>
+<p class="summary" data-basic="summary">A proposal to stop me acting on guesses. The rule covers what I do as well as what I say, refusals name the check that made them, and a repeated refusal locks until I read that check.</p>
 
 <h2>What went wrong</h2>
 <div class="card">
-<p>Your screenshot shows me admitting I guessed the wording a gate reads, twice, instead of opening the gate. I searched <code>docs/</code> for a record of either incident and found none, so I cannot cite them by session.</p>
+<p>In your screenshot I admit to guessing the wording a gate reads, twice, instead of opening the gate. I searched <code>docs/</code> for a record of either incident and found none, so I cannot point to the sessions.</p>
+<p>I did it again while writing this page. I wrote "Idea 3 approved" as your approval phrase. The design loop does not recognise it, and nothing happens: no refusal, no warning. I only caught it by testing the phrase against the loop's pattern.</p>
 </div>
 
 <h2>What already exists</h2>
 <div class="card" data-basic="exists">
-<p><b>"Evidence before claims"</b> (<code>rules/house-rules.md:51</code>) covers what I <em>say</em>. Nothing covers what I <em>do</em>: writing a phrase, flag or field a script will read.</p>
-<p><b>One refusal path.</b> Every hook reply goes through <code>emit()</code> at <code>scripts/house_rules/core.py:51</code>, called from 160 places. The fix goes there once; nothing new is added beside it.</p>
-<p><b>The roadblock record check</b> already reads the turn's tool calls from the transcript. The lock reuses that reading.</p>
+<p><b>"Evidence before claims"</b> (<code>rules/house-rules.md:51</code>) covers what I <em>say</em>. Nothing covers what I <em>do</em>, such as writing a phrase, flag or field that a script will read.</p>
+<p><b>Most refusals share one sender.</b> <code>emit()</code> at <code>scripts/house_rules/core.py:51</code> has 159 callers. Six other refusals print to the error stream and exit with code 2 instead (for example <code>hook.py:426</code>). Both paths need the change.</p>
+<p><b>The roadblock record check</b> already reads the turn's tool calls from the transcript (<code>core.py:3993</code>). The lock reuses that reading.</p>
 </div>
 
 <h2>How it changes the loop</h2>
-<svg viewBox="0 0 700 230" role="img" aria-label="Today a refusal leads to another guess; after the change it leads to reading the cited line">
-<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
-<text x="10" y="22" font-weight="600">Today</text>
-<rect class="box bad" x="10" y="34" width="190" height="56" rx="10"/><text x="24" y="66">I write a guessed phrase</text>
-<rect class="box bad" x="255" y="34" width="190" height="56" rx="10"/><text x="269" y="58">Gate refuses, says</text><text x="269" y="76">nothing about why</text>
-<rect class="box bad" x="500" y="34" width="190" height="56" rx="10"/><text x="514" y="66">I guess again</text>
-<path class="arrow" d="M200 62H250"/><path class="arrow" d="M445 62H495"/>
-<text x="10" y="132" font-weight="600">After</text>
-<rect class="box good" x="10" y="144" width="190" height="56" rx="10"/><text x="24" y="168">I read the matcher</text><text x="24" y="186">first (rule)</text>
-<rect class="box good" x="255" y="144" width="190" height="56" rx="10"/><text x="269" y="168">A refusal names</text><text x="269" y="186">file:line that made it</text>
-<rect class="box good" x="500" y="144" width="190" height="56" rx="10"/><text x="514" y="168">Third try is refused</text><text x="514" y="186">until I read that file</text>
-<path class="arrow" d="M200 172H250"/><path class="arrow" d="M445 172H495"/>
+<div class="flow">
+<div>
+<h3>Today</h3>
+<svg viewBox="0 0 340 250" role="img" aria-label="Today: I write a guessed phrase, the gate ignores it or refuses without saying why, and I guess again">
+<rect class="box bad" x="10" y="8" width="320" height="56" rx="10"/><text x="26" y="42">I write a guessed phrase</text>
+<rect class="box bad" x="10" y="96" width="320" height="56" rx="10"/><text x="26" y="120">Gate ignores it, or refuses</text><text x="26" y="140">without naming its source</text>
+<rect class="box bad" x="10" y="184" width="320" height="56" rx="10"/><text x="26" y="218">I guess again</text>
+<path class="arrow" d="M170 64V92M164 86L170 94L176 86"/><path class="arrow" d="M170 152V180M164 174L170 182L176 174"/>
 </svg>
+</div>
+<div>
+<h3>After option 3</h3>
+<svg viewBox="0 0 340 250" role="img" aria-label="After: I read the matcher first, a refusal names the check's file and line, and a third try is refused until I read that file">
+<rect class="box good" x="10" y="8" width="320" height="56" rx="10"/><text x="26" y="42">I read the matcher first</text>
+<rect class="box good" x="10" y="96" width="320" height="56" rx="10"/><text x="26" y="120">A refusal names the file</text><text x="26" y="140">and line of its check</text>
+<rect class="box good" x="10" y="184" width="320" height="56" rx="10"/><text x="26" y="208">A third try is refused</text><text x="26" y="228">until I read that file</text>
+<path class="arrow" d="M170 64V92M164 86L170 94L176 86"/><path class="arrow" d="M170 152V180M164 174L170 182L176 174"/>
+</svg>
+</div>
+</div>
 
 <h2>The options</h2>
 <div class="card opt">
-<p><b>1. Rule text only.</b> Rename the rule to "Evidence before claims and actions" and add one line: before I write anything a script, gate, config or API will read, I read how it reads it. Cheapest, but it is the kind of text I already ignored twice.</p>
+<p><b>1. Rule text only.</b> Rename the rule "Evidence before claims and actions" and add one line: before I write anything a script, gate, config or API will read, I read how it reads it. It covers every case, but it is the kind of text I already ignored.</p>
 </div>
 <div class="card opt">
-<p><b>2. Rule plus a cited source.</b> Option 1, and <code>emit()</code> adds "This came from <code>file:line</code>" to every deny or block. The next step after a refusal becomes reading one line, not guessing.</p>
+<p><b>2. Rule plus a named source.</b> Option 1, and every refusal carries "This check is <code>file:line</code>". Each refusal passes in its own check's location, because the line that calls <code>emit()</code> is often a shared helper, not the check.</p>
 </div>
 <div class="card opt pick" data-basic="suggested">
-<p><b>3. Rule, cited source, and a lock.</b><span class="tag">My suggestion</span> Option 2, and when the same check refuses twice in one turn, a third attempt is refused until that file has been read in the turn. It is the only option that does not rely on me choosing to comply.</p>
+<p><b>3. Rule, named source and a lock.</b><span class="tag">My suggestion</span> Option 2, and when the same check refuses twice in one turn, a third try is refused until any tool has read that file in the turn.</p>
+</div>
+<div class="card warn">
+<p><b>The limit, stated plainly.</b> Options 2 and 3 only act when a check refuses. A phrase a gate silently ignores, like "Idea 3 approved", triggers neither. Only the rule from option 1 covers that case.</p>
 </div>
 
 <h2>What gets built (option 3)</h2>
 <ol data-basic="steps">
-<li>Add the action line to <code>rules/house-rules.md</code> and <code>rules/detail/evidence-before-claims.md</code>.</li>
-<li>Make <code>emit()</code> append the calling file and line to every deny or block reason.</li>
-<li>Count refusals per check per turn; refuse the third until a Read of that file appears.</li>
-<li>Add <code>verify.py</code> cases for steps 2 and 3, run both verify scripts, log the change in <code>CHANGELOG.md</code>.</li>
+<li>Add the action line to <code>rules/house-rules.md</code> and <code>rules/detail/evidence-before-claims.md</code>, and rename the rule's key in <code>rules/checks.json:20</code> to match.</li>
+<li>Make every refusal, through <code>emit()</code> and through the error-stream path, name its check's file and line.</li>
+<li>Count refusals per check per turn, and refuse the third until a Read, Grep or shell command has read that file.</li>
+<li>Add <code>verify.py</code> cases for steps 2 and 3, run both verify scripts, and log the change in <code>CHANGELOG.md</code>.</li>
 </ol>
+
+<h2>Before you approve</h2>
+<div class="card warn">
+<p>The design loop is in the Build stage on the feature "switch scopes". Approving this design starts a new feature. "switch scopes" is kept with its issues, and the loop says so (<code>design_loop.py:1708-1713</code>).</p>
+</div>
 
 <h2>Your checklist</h2>
 <div data-basic="checklist">
 <label><input type="checkbox"> Pick option 1, 2 or 3.</label>
-<label><input type="checkbox"> Reply "Design approved: no-guessing option 3" (or option 1 or 2). I tested this phrase against the design loop; "Idea 3 approved" is refused.</label>
+<label><input type="checkbox"> Reply with exactly one of these lines, on its own. I tested each against the design loop's pattern.</label>
+<span class="phrase">Design approved: no-guessing option 3</span>
+<span class="phrase">Design approved: no-guessing option 2</span>
+<span class="phrase">Design approved: no-guessing option 1</span>
 </div>
 </main>
-<div class="next" data-basic="next"><div><b>Next:</b> reply "Design approved: no-guessing option 3" (or option 1 or 2), or say what to change.</div></div>
+<div class="next" data-basic="next"><div><b>Next:</b> reply with one of the three "Design approved" lines from the checklist, or say what to change.</div></div>
 </body>
 </html>
