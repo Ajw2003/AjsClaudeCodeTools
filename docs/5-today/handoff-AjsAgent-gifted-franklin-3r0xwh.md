@@ -6,11 +6,11 @@ Plugin hardening (parent issue #673). Lane A (#674) makes the guards act on what
 
 ## Where it stands
 
-This branch is `AjsAgent/hardening-rules` (lane C) with `AjsAgent/hardening-guards` (lanes A and B already merged) merged in. The one conflict was in `docs/qa/plugin-hardening/ledger.md`: both lanes numbered their choices K1 onward, so lane C's rows are now KC1 to KC13. At aj's request the foreground wait limit stays 60 seconds, so lane A's raise to 600 was reverted (`rules/waits.json`, `house_rules/waits.py`, the wait cases in `checks/safe_git.py`, three docs); that choice is row KC14 in the ledger. Lane A's other wait changes stay, including letting a foreground long runner with no timeout through.
+This branch is `AjsAgent/hardening-rules` (lane C) with `AjsAgent/hardening-guards` (lanes A and B) merged in; the ledger's lane C rows are KC1 to KC16. The foreground wait limit stays 60 seconds at aj's request (row KC14). aj answered the merged lane C page with 1A, 2A and 3A: apply all 21 review findings, publish the page and also send the file, and make the five trims with every rule kept (about 11,600 characters against the aim of 11,000). Planning is done: the systems section is in `docs/4-systems/plugin-hardening.md` and issues #677, #678 and #679 sit under #676. No rule text is edited yet.
 
 ## The next step
 
-aj answers the three questions on the merged lane C page (`docs/plans/2026-12-06-plugin-hardening-lane-c-next-step.html`: the 21 review findings and the five trims of the second cut list; the two older pages it replaces are still in `docs/plans/`). Then lane C edits the rule text in place: cut it from 15,666 characters toward 11,000, name git's own hooks and `HOUSE_RULES_GITHOOKS`, run verify, re-measure and push. Open question for aj: should a foreground long runner with no timeout be refused again, now that the limit is back at 60 seconds?
+aj types "Build plan approved: plugin hardening lane C rule text" (the plan is issues #677 to #679 and the approved page). Then: apply the findings (#677), the trims (#678), and update `checks/core.py` pins and `rules/checks.json` together with the text (#679), run each `verify.py` part and `tools/verify_tools.py`, re-measure with `tools/measure_footprint.py`, and push. Decision to keep: NEEDS YOU stays as the roadblock record's label because the check requires it.
 
 ## What is unverified
 
