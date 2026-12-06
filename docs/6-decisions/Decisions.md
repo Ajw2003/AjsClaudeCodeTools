@@ -3953,3 +3953,13 @@ approval (`docs/4-systems/issue-closing.md`, "As built").
 **Why.** Local work stays on disk; cloud work is lost with the container.
 
 **Status.** Standing. Detail: [autosave.md](../4-systems/autosave.md).
+
+## 2026-12-06 - Approved: apply the rules review, and enforce the unenforced rules instead of moving them
+
+**Context.** The lane C rule-by-rule review (`docs/plans/2026-12-06-plugin-hardening-lane-c-rules-review.html`) found 21 problems in the session-start rule text. Seven rules had no check (open source first, read the docs first, build alone, what prompted me, deliver a whole workflow, shim that compiles, reported update).
+
+**Decision.** aj approved applying all 21 findings with the second cut list's trims (1A), and that a cloud session both publishes a page and sends the file (2A). On the seven unenforced rules aj gave his own answer: rules without enforcement get ignored, so make the rules enforced. They stay in the always-loaded text and get checks, built after a build plan is approved.
+
+**Why.** A rule moved out of sight cannot change what I do; a check can.
+
+**Status.** Text edits first; enforcement planned in `docs/4-systems/rule-enforcement.md`. Supersedes option B on the cut list (move rules to detail files).
