@@ -29,6 +29,14 @@ Each check is built test-first, one issue each, with verify cases in the same ch
 - Each check needs a case that fires and a case that must stay quiet (a version bump for check 1; a repo with no `docs/` for check 2; a turn a person opened for check 3; a redirect and a heredoc for check 4).
 - A recording check writes to the hook log and is registered under `silent_by_design` or `covers` in `rules/checks.json` so the "nothing fails silently" rule holds.
 
+## Decisions made in the plan review (2026-12-06, ledger row K2)
+
+- Check 1 matches fixed words in a decide row: free, open source, paid, licence. Check 3 matches the words notification, prompted or background task, or the task name.
+- Each of checks 1 to 4 also moves its rule out of `unenforced` in `rules/checks.json` (handlers under `sections`, a `covers` line; recording checks are registered too). A new verify case fails when a rule has handlers and is still listed as unenforced.
+- Check 2 extends `commitgate` (`scripts/house_rules/delegation.py:1753`) and uses `_is_source_path`; its tests live in the `delegation` verify part.
+- The trim's optional fifth cut (shrinking Open source first and Read the docs first) waits for checks 1 and 2; the other four cuts wait for nothing. Measure with `python tools/measure_footprint.py --repo`, because without `--repo` it measures the installed copy.
+- The wait rule's handlers are `["guard", "handover"]` (`_wait_check`, `safe_git.py:931`; `handover_unchecked_waits`, `safe_git.py:2690`). The citations in `wait-and-visual-checks.md` are fixed in step 1.
+
 ## Open questions the build must settle, and how
 
 1. Check 1 has no once-per-session refusal memory to reuse. The nearest are `core.py:2873` `_once_path` (one-message marker) and `safe_git.py:1904` `_asked_path`. The build picks one and says which.
