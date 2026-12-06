@@ -1,6 +1,7 @@
 <!doctype html>
 <!-- house-rules make_page 2.96.0 -->
 <meta charset="utf-8">
+<meta name="house-rules-reviewed" content="5a915591aa271d4be15e70ea48e88add8af6d5035215c2da33dfb041188a23c9;open-risks;2">
 <meta name="house-rules-page" content="proposal">
 <title>Plugin hardening, lane C: rule review and second cut list</title><!-- also set this to PAGE.title: galleries read this tag, not the script -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
@@ -238,7 +239,7 @@ dialog.lightbox button{margin-top:10px}
   <section class="panel" data-part="short" aria-labelledby="h-short">
     <h2 id="h-short" tabindex="-1">In short</h2>
     <div class="card">
-      <p class="lead" id="lead" data-basic="summary">Lane C needs four answers from you: a review found 21 problems in the rule text, and five more trims would cut the session-start text from 15,666 to about 11,600 characters, against an aim of 11,000 or fewer. Nothing is changed yet.</p>
+      <p class="lead" id="lead" data-basic="summary">A review found 21 problems in lane C's session-start rule text, and five trims would cut it from 15,666 to about 11,600 characters; three questions decide what I do.</p>
       <div class="key" id="key"></div>
       <div class="glance" id="glance" role="group" aria-label="Tap an item for detail."></div>
       <p class="muted" style="font-size:.85rem" id="hint"></p>
@@ -258,8 +259,8 @@ dialog.lightbox button{margin-top:10px}
   <section class="panel" data-part="wrapup" aria-labelledby="h-wrapup" hidden>
     <h2 id="h-wrapup" tabindex="-1">Wrap-up</h2>
     <div class="wrapup" id="wrapup"></div>
-    <div class="wu do"><span class="c" style="background:var(--you-soft);color:var(--you)"><svg class="ico"><use href="#i-hand"/></svg></span><div><h3>What you need to do</h3><div data-basic="checklist"><ol id="todo" data-basic="steps"><li><label><input type="checkbox"> Read the five trims, and the findings that interest you.</label></li><li><label><input type="checkbox"> Pick an answer for each of the four questions under Your choices.</label></li><li><label><input type="checkbox"> Tap <b>Copy my reply</b> and send it: "Design approved: plugin hardening lane C rule text", or say what to change.</label></li></ol></div></div></div>
-    <div class="wrapup" id="facts"><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Suggested</h3><p data-basic="suggested">1 A · 2 A · 3 A · 4 A</p></div></div></div>
+    <div class="wu do"><span class="c" style="background:var(--you-soft);color:var(--you)"><svg class="ico"><use href="#i-hand"/></svg></span><div><h3>What you need to do</h3><div data-basic="checklist"><ol id="todo" data-basic="steps"><li><label><input type="checkbox"> Read the five trims, and the findings that interest you.</label></li><li><label><input type="checkbox"> Pick an answer for each of the three questions under Your choices.</label></li><li><label><input type="checkbox"> Tap <b>Copy my reply</b>.</label></li><li><label><input type="checkbox"> Send it with the line "Design approved: plugin hardening lane C rule text", or say what to change.</label></li><li><label><input type="checkbox"> Tap <b>Copy my reply</b> and send it: "Design approved: plugin hardening lane C rule text", or say what to change.</label></li></ol></div></div></div>
+    <div class="wrapup" id="facts"><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Suggested</h3><p data-basic="suggested">A · All 21 findings (the six-handover-items finding and the plan-text note wait for the sync step)</p></div></div></div>
     <div class="reply">
       <pre id="out" aria-live="polite"></pre>
       <p class="status" id="miss"></p>
@@ -285,7 +286,7 @@ const PAGE = {
   "pageType": "proposal",
   "approval": "Design approved: plugin hardening lane C rule text",
   "short": {
-    "lead": "Lane C needs four answers from you: a review found 21 problems in the rule text, and five more trims would cut the session-start text from 15,666 to about 11,600 characters, against an aim of 11,000 or fewer. Nothing is changed yet.",
+    "lead": "A review found 21 problems in lane C's session-start rule text, and five trims would cut it from 15,666 to about 11,600 characters; three questions decide what I do.",
     "hint": "Tap a step to see it.",
     "key": [
       [
@@ -298,14 +299,6 @@ const PAGE = {
       ]
     ],
     "items": [
-      [
-        "search",
-        "Review",
-        "I read every rule",
-        "",
-        "21 findings: 7 contradictions, 9 ambiguous, 1 duplicate, 2 excess, 1 gap and 1 note, listed under Changes.",
-        "Nothing from you."
-      ],
       [
         "search",
         "Measure",
@@ -328,11 +321,19 @@ const PAGE = {
         "Nothing from you."
       ],
       [
+        "search",
+        "Review",
+        "I read every rule",
+        "",
+        "21 findings: 7 contradictions, 9 ambiguous, 1 duplicate, 2 excess, 1 gap and 1 note, listed under Changes.",
+        "Nothing from you."
+      ],
+      [
         "lock",
         "Approve",
-        "You answer four questions",
+        "You answer three questions",
         "you",
-        "Which findings, how a page is delivered, how far the trims go, and whether seven unenforced rules stay always loaded.",
+        "Which findings I apply, how a page is delivered, and how far the trims go (including which unenforced rules stay in the session-start text).",
         "Pick, then send the approval line."
       ],
       [
@@ -340,7 +341,7 @@ const PAGE = {
         "Cut",
         "I edit, verify and re-measure",
         "",
-        "I edit in place, run verify, and report the real number.",
+        "In place, then verify and the real number.",
         "Nothing from you."
       ],
       [
@@ -348,7 +349,7 @@ const PAGE = {
         "Sync",
         "You send the sync prompt",
         "you",
-        "After lanes A and B merge.",
+        "After lane A (the guards) and lane B (the end-of-reply checks and the edit lock) merge into this branch, you paste the sync prompt.",
         "You paste the sync prompt."
       ]
     ]
@@ -467,7 +468,7 @@ const PAGE = {
       "Contradiction: Commit rule: heading and body disagree",
       "The body says 'off main, freely', but only some branch names are mine.",
       null,
-      "The code defines those four prefixes (core.py:2310). The review saw refusals on other names; I did not re-run that.",
+      "The code defines those four prefixes (scripts/house_rules/core.py:2310). The review saw refusals on other names; I did not re-run that.",
       null,
       null,
       {
@@ -495,7 +496,7 @@ const PAGE = {
       "Ambiguous: Machine rule: whose budget?",
       "'Detected hardware is the local budget' contradicts the session-start profile.",
       null,
-      "The profile text says the sandbox is not the user's budget. Also rules/environment.md lives in the plugin cache, so every update wipes it (review R1 finding 10); that needs a code fix.",
+      "The profile text says the sandbox is not the user's budget. Also rules/environment.md lives in the plugin cache, so every update wipes it (review R1 finding 10); that needs a code fix, which goes to docs/qa/plugin-hardening/lane-c-requests.md.",
       null,
       null,
       {
@@ -509,7 +510,7 @@ const PAGE = {
       "Ambiguous: 'Announces' is not what happens",
       "Checks write to the hook log, not the transcript. The wait rule also sits inside this rule.",
       null,
-      "Traces go to the debug log, never the transcript (the footprint tool says so). 'Every wait has a done-test and a deadline' is a separate rule inside 'Nothing fails silently'.",
+      "Traces go to the debug log, never the transcript (tools/measure_footprint.py says so). 'Every wait has a done-test and a deadline' is a separate rule inside 'Nothing fails silently'.",
       null,
       null,
       {
@@ -565,7 +566,7 @@ const PAGE = {
       "Gap: Design lock leaves the rules open",
       "The lock lets every .md file through, so a locked session can rewrite the rules.",
       null,
-      "design_loop.py:170 opens .md, .txt and .csv. The rule files are loaded as instructions into every session, so they are code in effect. Lane B owns the lock: a request.",
+      "scripts/house_rules/design_loop.py:170 opens .md, .txt and .csv. The rule files are loaded as instructions into every session, so they are code in effect. Lane B owns the lock: a request.",
       null,
       null,
       {
@@ -635,7 +636,7 @@ const PAGE = {
       "Ambiguous: Long-form rule: what is an essay?",
       "The rule never says how long a comment may be.",
       null,
-      "The harvest check uses 500 (HARVEST_MIN_CHARS, docs.py:437). Stating it lets me avoid the check instead of meeting it.",
+      "The harvest check uses 500 (HARVEST_MIN_CHARS, scripts/house_rules/docs.py:437). Stating it lets me avoid the check instead of meeting it.",
       null,
       null,
       {
@@ -677,7 +678,7 @@ const PAGE = {
       "Ambiguous: Standards: two soft spots",
       "'Unless measured' and 'fail gracefully' can be read the wrong way.",
       null,
-      "The code-standards detail file says what 'measured' means. 'Gracefully' could be read as silence, which Nothing fails silently forbids. The standards come from Coding-Standards: a source edit for aj.",
+      "The code-standards detail file says what 'measured' means. 'Gracefully' could be read as silence, which Nothing fails silently forbids. The standards come from aj's Ajw2003/Coding-Standards repo: a source edit for aj.",
       null,
       null,
       {
@@ -730,10 +731,10 @@ const PAGE = {
     ],
     [
       "keep",
-      "Read the docs first; Deliver a whole workflow; Never name a local path; Code follows the standards (apart from 'measured')",
+      "Read the docs first; Deliver a whole workflow; Never name a local path; Code follows the standards (apart from 'measured' and 'fail gracefully')",
       "No contradiction or ambiguity found.",
       null,
-      "These say one thing each in plain words. Only their pointer lines are shortened in the second cut list.",
+      "These say one thing each in plain words. The short-rules trim drops their second example. Question 3 under Your choices decides whether Read the docs first and Deliver a whole workflow stay in the session-start text.",
       null,
       null,
       null
@@ -746,9 +747,9 @@ const PAGE = {
       [
         [
           "A",
-          "All 21 findings",
+          "All 21 findings (the six-handover-items finding and the plan-text note wait for the sync step)",
           1,
-          "One careful in-place edit that also covers the five trims (they edit the same sentences), then verify and a real measurement. Findings that need other lanes go to the requests file."
+          "One careful in-place edit, together with whichever trims you approve in question 3, then verify and a real measurement. Findings that need other lanes go to docs/qa/plugin-hardening/lane-c-requests.md."
         ],
         [
           "B",
@@ -760,7 +761,7 @@ const PAGE = {
           "C",
           "None; keep the text as it is",
           0,
-          "Nothing changes."
+          "Nothing changes (question 2 still applies)."
         ]
       ],
       "The findings are small edits to sentences the trims already touch, so doing both together costs less than twice."
@@ -786,58 +787,47 @@ const PAGE = {
     ],
     [
       "target",
-      "How far do the five trims go?",
+      "How far do the five trims go, and which unenforced rules leave the session-start text?",
       [
         [
           "A",
-          "Approve the five trims and accept about 11,600",
+          "Five trims; every rule stays in the session-start text",
           1,
-          "About 600 over the aim. I report the real number after the cut. No whole rule leaves the always-loaded text. Question 4 option B would still move rules out."
+          "About 11,600, about 600 over the 11,000 aim. No rule leaves; Open source first, Read the docs first, Build for a human working alone, What prompted me, Deliver a whole workflow, Shim and Reported update stay visible every session, shortened (with 1 A they become sentences in the Evidence rule)."
         ],
         [
           "B",
-          "Also move Open source first and Build for a human working alone to the detail files",
+          "Five trims, and move Open source first and Build for a human working alone to their detail files",
           0,
-          "Saves about 390 more, so about 11,200. Those two rules then load only when I open their detail files; no check enforces either today. Question 4 option B includes these two rules."
+          "About 11,200. Those two rules then load only when I open their detail files; no check enforces either today. Still over the aim."
         ],
         [
           "C",
-          "Approve nothing; accept 15,666",
+          "Five trims, and move all seven unenforced rules to their detail files",
           0,
-          "Nothing changes; go to the sync."
-        ]
-      ],
-      "A keeps every rule in view and misses by about 600; I would not hide rules just to hit a number."
-    ],
-    [
-      "soft",
-      "Seven rules that no check enforces: keep them in the always-loaded text? (This overlaps question 3.)",
-      [
-        [
-          "A",
-          "Keep them, shortened (about 11,200 characters in all)",
-          1,
-          "Open source, read docs, build alone, prompted me, whole workflow, shim, reported update stay visible every session."
+          "About 10,600, the only option that reaches 11,000. The seven load only when I open their detail files, so I may not see them. If you also pick 1 A, Shim and Reported update become sentences in the Evidence rule, so five rules would move."
         ],
         [
-          "B",
-          "Move them to their detail files (about 10,600 in all)",
+          "D",
+          "No trims; accept 15,666",
           0,
-          "Meets the 11,000 aim. They then load only when I open their detail files, so I may not see them. This includes the two rules in question 3 option B."
+          "The findings you pick in question 1 still apply, so the size stays near 15,666. Then go to the sync."
         ]
       ],
-      "A rule I cannot see cannot change what I do; the 400 characters it would cost is small. The totals here and in question 3 were measured separately; I report the real number after the edit."
+      "A rule I cannot see cannot change what I do, and by this page's numbers option C is about 1,000 below option A, though the two sources used different baselines, so treat the gap as an estimate. The sizes come from the two pages this one replaces: the cut list measured about 11,600 with every rule kept and about 11,200 with two moved; the review measured about 11,200 with the seven kept, shortened, and about 10,600 with them moved. I did not re-measure; I report the real number after the cut."
     ]
   ],
   "wrapup": {
-    "summary": "A rule-by-rule review found 21 problems in the session-start rule text, and five more trims would bring its size to about 11,600 characters; four questions decide what I apply.",
-    "changing": "Nothing yet. If you approve, only rule text and the vendored standards copy change; no code.",
-    "blocking": "Your four picks.",
+    "summary": "A rule-by-rule review found 21 problems in the session-start rule text, and five trims would cut it to about 11,600 characters; three answers decide what I apply.",
+    "changing": "If you approve, only rule text and the vendored standards copy change; the one code fix a finding needs goes to the requests file.",
+    "blocking": "Your three picks.",
     "next": "After you reply, I edit in place, run verify, re-measure and push.",
     "todo": [
       "Read the five trims, and the findings that interest you.",
-      "Pick an answer for each of the four questions under Your choices.",
-      "Tap <b>Copy my reply</b> and send it: \"Design approved: plugin hardening lane C rule text\", or say what to change."
+      "Pick an answer for each of the three questions under Your choices.",
+      "Tap <b>Copy my reply<\/b>.",
+      "Send it with the line \"Design approved: plugin hardening lane C rule text\", or say what to change.",
+      "Tap <b>Copy my reply<\/b> and send it: \"Design approved: plugin hardening lane C rule text\", or say what to change."
     ]
   }
 };

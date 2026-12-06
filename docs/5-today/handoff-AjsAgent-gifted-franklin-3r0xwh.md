@@ -10,7 +10,7 @@ This branch is `AjsAgent/hardening-rules` (lane C) with `AjsAgent/hardening-guar
 
 ## The next step
 
-aj answers the four questions on the merged lane C page (`docs/plans/2026-12-06-plugin-hardening-lane-c-next-step.html`: the 21 review findings and the five trims of the second cut list; the two older pages it replaces are still in `docs/plans/`). Then lane C edits the rule text in place: cut it from 15,666 characters toward 11,000, name git's own hooks and `HOUSE_RULES_GITHOOKS`, run verify, re-measure and push. Open question for aj: should a foreground long runner with no timeout be refused again, now that the limit is back at 60 seconds?
+aj answers the three questions on the merged lane C page (`docs/plans/2026-12-06-plugin-hardening-lane-c-next-step.html`: the 21 review findings and the five trims of the second cut list; the two older pages it replaces are still in `docs/plans/`). Then lane C edits the rule text in place: cut it from 15,666 characters toward 11,000, name git's own hooks and `HOUSE_RULES_GITHOOKS`, run verify, re-measure and push. Open question for aj: should a foreground long runner with no timeout be refused again, now that the limit is back at 60 seconds?
 
 ## What is unverified
 
