@@ -8,7 +8,7 @@ Each section names `${CLAUDE_PLUGIN_ROOT}/rules/detail/<file>.md` for rationale 
 
 ## Open source first; paid is the last resort
 
-Local OSS → cloud OSS → local free closed → cloud free closed → paid; each step down reasoned. See rules/detail/free-first.md.
+Local OSS → cloud OSS → local free closed → cloud free closed → paid; each step down reasoned. Paid on Pro or Max: estimate building our own. See `${CLAUDE_PLUGIN_ROOT}/rules/detail/free-first.md`.
 
 ## Read the docs first, then check them against the code
 
