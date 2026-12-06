@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Plugin hardening lane C (#680): aj approved the enforce-and-trim design (1A 2A 3A), so the Plan stage now has its systems doc (`docs/4-systems/rule-enforcement.md`), issues #680 to #686 and a six-step build plan page (`docs/plans/2026-12-06-plugin-hardening-lane-c-enforce-and-trim-build-plan.html`). No check code is written until aj approves the plan.
+
 Plugin hardening lane C (#676): published the proposal page for enforcing the unenforced rules (`docs/plans/2026-12-06-plugin-hardening-lane-c-enforce-and-trim.html`): four new checks, waits reclassified as watched, build-alone left as text, and a measured trim loop; the rule text now measures 14,177 characters as the hooks send it. Added the "unless it is a constant I measured" sentence to the standards rule (finding 18 of the review) and an acceptance driver at `docs/qa/plugin-hardening-lane-c-rule-text/drive.py`. Nothing for the checks is built until aj approves.
 
 Plugin hardening lane C (#677, #678): applied the 21 rule-review findings and the five trims to the session-start rule text. The Shim and Reported update rules are now sentences in the Evidence rule; the credit, commit, destructive, issues, docs and delegation rules say what the code does; the standards copy lost Naming and Comments. Measured size: 14,093 characters (inject 8,694, showrule 3,892, standards 1,507), down from 15,666, so the aim of 11,000 is missed by about 3,100. `verify.py` parts core, docs, writing and delegation pass.
