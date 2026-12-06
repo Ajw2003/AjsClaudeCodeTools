@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+With aj's approval ("remove it yes"), this session's wrongly recorded step list (switch-scopes steps under "plugin hardening", D1) is removed from the loop stage file; its outside copy under `~/.claude/house-rules-steps/` is renamed `.removed`. Stage and feature are unchanged (Build, plugin hardening).
+
 Noted for lane B (#675): approving a build plan records the steps of the newest build-plan `.page.json` in `docs/plans/`, whichever feature it belongs to (`_record_steps_for`, `design_loop.py:1950-1962`). The hand-written hardening page has no `.page.json`, so this session got the switch-scopes plan's eight steps under "plugin hardening", and the stop check blocks on them. Logged as D1 in `docs/qa/plugin-hardening/ledger.md`. Also seen: the loop-file guard refused a `ledger_note.py` call because its `--undo` text named the loop file.
 
 Plugin hardening build plan approved ("Build plan approved: plugin hardening"): the loop is in Build (`f4dc08f`), so the three lane branches cut from `AjsAgent/jolly-gates-779fo3` start with edits open. The three start prompts on the plan page go to accounts 1, 2 and 3.
