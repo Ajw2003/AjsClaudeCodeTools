@@ -7,6 +7,18 @@ pointer, when a later entry replaces it.
 
 ---
 
+## 2026-12-06 - Design approved: plugin hardening
+
+**Context.** aj ran `/house-rules:review` on the whole codebase and asked for a build plan that three accounts can build at once, so the plugin can be used in production without the friction it causes now. Findings: `docs/qa/review-ajsclaudecodetools-2026-12-06/report.md`. Plan page: `docs/plans/2026-12-06-plugin-hardening-plan-v2.html`. Systems doc: `docs/4-systems/plugin-hardening.md`.
+
+**Decision.** Fix the 21 serious findings in three lanes split by file ownership (A guards, B end-of-reply checks and the edit lock, C rule text and cost). Guards move from matching command text to git's own `pre-commit` and `pre-push` hooks where git can enforce it. Rule text is cut only after aj approves a keep, change and drop list.
+
+**Alternatives rejected.** The per-batch codebase sweep (158 six-file batches, about 4.7 million tokens, unable to see a rule in one file and its enforcement in another; decision K1). A separate bypass reviewer (reviewer 2 already tested the bypasses; decision K2). One lane per account by topic without file ownership (every lane would edit `core.py` and conflict).
+
+**Supersedes.** The design loop's feature "switch scopes" (in Build, issues #668 to #672) is kept with its issues; this starts a new feature.
+
+**Status.** Active.
+
 ## 2026-12-02 - Design approved: switch scopes (reverses message-only over a session form)
 
 **Context.** aj asked for one distinct phrase per span for turning the design loop off: this turn, this session, this folder, this repo, everywhere. Until now only three spans existed (this message, the repo-wide switch, everywhere); folder and repo were the same place and there was no session span. Proposal page: `docs/plans/2026-12-02-switch-scopes-v2.html`.
