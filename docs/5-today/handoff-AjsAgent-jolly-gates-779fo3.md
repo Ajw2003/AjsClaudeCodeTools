@@ -10,11 +10,11 @@ Two pieces of work. First, aj asked that I stop acting on guesses (for example, 
 - Three options: 1 extends "Evidence before claims" to actions; 2 adds a named check source to every refusal; 3 (suggested) adds a lock that refuses a third refusal from the same check in one turn until that check's file has been read.
 - The design loop is in Build on "switch scopes"; approving this design starts a new feature and keeps "switch scopes" with its issues (`design_loop.py:1708-1713`).
 
-- Enforcement review: scope decision K1 in `docs/qa/enforcement-review/ledger.md` (four themed reviewers instead of 158 batches). Reviewer 1 of 4 (rules 1 to 12) was running at the last commit. Measured: hooks add about 0.1 s per tool call (`pickup` 1.1 s at session start); session start injects 22,800 characters, about 5,700 tokens.
+- Enforcement review: scope decision K1 in `docs/qa/enforcement-review/ledger.md` (four themed reviewers instead of 158 batches). Reviewer 1 of 4 (rules 1 to 12) is done: 14 findings, the three high ones re-run and confirmed (wait deny matches any word, `nohup ... &` escapes the timeout, the evidence check accepts unrelated or fake proof); saved in `docs/qa/review-ajsclaudecodetools-2026-12-06/report.md`. Reviewer 2 (rules 13 to 25, guard bypasses) is running. Measured: hooks add about 0.1 s per tool call (`pickup` 1.1 s at session start); session start injects 22,800 characters, about 5,700 tokens.
 
 ## The next step
 
-Wait for aj's reply. The accepted phrases are exactly "Design approved: no-guessing option 1", "... option 2" or "... option 3", each tested against `_LOOP_DESIGN_RE`. Then: build plan page, parent issue plus one child per step, build. For the review: run reviewers 2 to 4, verify every finding, save `docs/qa/review-ajsclaudecodetools-2026-12-06/report.md`, then a build plan page of fixes.
+Wait for aj's reply. The accepted phrases are exactly "Design approved: no-guessing option 1", "... option 2" or "... option 3", each tested against `_LOOP_DESIGN_RE`. Then: build plan page, parent issue plus one child per step, build. For the review: finish reviewers 2 to 4, verify every finding, save `docs/qa/review-ajsclaudecodetools-2026-12-06/report.md`, then a build plan page of fixes.
 
 ## What is unverified
 
