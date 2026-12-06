@@ -211,6 +211,8 @@ def _is_source_path(fp, cwd, top):
     if parts[0] == ".." or low.endswith(_OPEN_EXTS) or name in (ISSUES_FILE, LOOP_FILE):
         return False
     if parts[0] == ".claude":
+        if parts[1:2] == ["hooks"]:
+            return True  # lane B (R2 finding 2): hook scripts can switch the loop off, so they are locked
         return name.lower().startswith("settings") and low.endswith(".json")
     if parts[0] == "docs":
         return low.endswith(_CODE_EXTS)
@@ -279,6 +281,31 @@ def _script_write_targets(cmd):
             sys.stderr.write("house-rules design-loop lock: could not split a statement (unbalanced quotes) "
                              "to look for sed -i / tee; skipping that statement.\n")
             continue
+        # lane B (R2 finding 2): cp, mv, install, dd, curl -o, wget -O and sh -c '...' write files too
+        lead = list(words)
+        while lead and (lead[0] in ("sudo", "env", "time", "nohup") or re.match(r"^\w+=", lead[0])):
+            lead.pop(0)  # only leading prefixes and VAR=value words; "of=" after dd stays
+        head = lead[0] if lead else ""
+        dests = []
+        if head in ("cp", "mv", "install"):
+            args = [a for a in lead[1:] if not a.startswith("-")]
+            dests = args[-1:]
+        elif head == "dd":
+            dests = [a[3:] for a in lead[1:] if a.startswith("of=") and a[3:]]
+        elif head in ("curl", "wget"):
+            flags = ("-o", "--output") if head == "curl" else ("-O", "--output-document")
+            dests = [lead[j + 1] for j, a in enumerate(lead[:-1]) if a in flags]
+        elif head in ("sh", "bash", "zsh") and "-c" in lead[:-1]:
+            inner, inner_unreadable = _script_write_targets(lead[lead.index("-c") + 1])
+            targets += inner
+            unreadable = unreadable or inner_unreadable
+        for d in dests:
+            if d.startswith("/dev/"):
+                continue
+            if re.search(r"[$`~*?]", d):
+                unreadable = True
+            else:
+                targets.append(d)
         for i, w in enumerate(words):
             if w not in ("sed", "perl", "tee"):
                 continue
@@ -411,7 +438,7 @@ _LOOP_QA_RE = re.compile(r"(?m)" + _LOOP_LEAD + r"(?<!don't )(?<!dont )(?<!do no
                          + r"\s*:?[ \t]*(\S[^\n]*)", re.IGNORECASE)
 
 
-_LOOP_SKIP_RE = re.compile(r"(?<!don't )(?<!dont )(?<!do not )(?<!not )\bskip\s+design\b" + _LOOP_NOT_ASKED,
+_LOOP_SKIP_RE = re.compile(r"(?<!don't )(?<!dont )(?<!do not )(?<!not )(?<!never )\bskip\s+design\b" + _LOOP_NOT_ASKED,
                            re.IGNORECASE)
 
 
@@ -1565,6 +1592,8 @@ def _loop_apply_stage(state, text, top):
     #307: a message can hold more than one approval ("Design approved: X.  Build plan approved: X").
     Each phrase is cut out up to where the next one starts, and the pieces are applied in the order aj
     wrote them (D5), so one refusal no longer hides the approvals beside it."""
+    if state.get("skip") and not _LOOP_SKIP_RE.search(text):
+        state["skip"] = False  # lane B: a skip lasts the turn it was typed in, so the next message clears it
     found = sorted((m.start(), order) for rx, order in _LOOP_STAGE_ORDER for m in rx.finditer(text))
     if len(found) < 2:
         return _loop_apply_one(state, text, top)
@@ -2045,10 +2074,11 @@ def _lock_text(state, feature, nobody, shell_files=""):
                 % (stage, of, " (this command writes %s)" % shell_files if shell_files else ""))
     return (
         "House rules, design loop: code edits are closed in the %s stage%s. They open when aj types "
-        "\"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one small "
-        "change. docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page "
+        "\"Build plan approved: <feature>\" after approving a design, or \"skip design\" for one turn. %s"
+        "docs/ pages, .claude/ files other than settings, and .md, .txt and .csv files stay open, so write the design or plan as a page "
         "now. To switch this off: HOUSE_RULES_LOOP=off. For a quick fix without the loop, add \"design loop off this turn\" "
-        "to your task message; it is off for that turn only." % (stage, of))
+        "to your task message; it is off for that turn only."
+        % (stage, of, "This command writes %s. " % shell_files if shell_files else ""))
 
 
 def _loop_gate(payload):
@@ -2068,6 +2098,8 @@ def _loop_gate(payload):
     state, problem = _loop_read_merged(git_dir)
     if problem:
         return None, problem
+    if not os.path.isfile(_loop_path(git_dir)):
+        return None, None  # lane B (R4 finding 1): the lock is opt-in, a repo with no stage file edits freely
     if state["stage"] == "build" or state.get("skip"):
         hold = _loop_stale_hold(git_dir, state)  # D9: an older branch's stage never reopens code on its own
         if hold:
@@ -2097,15 +2129,13 @@ def _loop_gate(payload):
                 "these are not: %s. Fix the labels, then edit again.%s"
                 % (state.get("feature") or "", LOOP_WORKING, "; ".join(wrong), " " + src if src else "")), None
     if state.get("skip"):
-        state["skip"] = False
-        _loop_write(git_dir, state)
-        return None, None
+        return None, None  # lane B: skip design lasts the whole turn; the next message of aj's clears it
     feature = state.get("feature") or ""
     names = [t for t in script_paths if ".git/" not in t.replace("\\", "/")]
     rest = _LEAD_CD_RE.sub("", _shell_command(payload), count=1)
     if names and re.search(r"(?:^|[;&|\n])\s*(?:cd|pushd)\s", rest):
         names = []  # a later cd changes what a relative path means and the hook does not follow it, so only report (#309)
-    if script and nobody and names:
+    if script and names:
         # Canada trial 2026-11-26: with nobody present the agent wrote every source file from the shell and
         # skipped the loop, so no stage file or step list ever existed. Only files the hook can name are refused.
         return _lock_text(state, feature, nobody, ", ".join(names)), None
@@ -2114,9 +2144,9 @@ def _loop_gate(payload):
         # refusal stopped docs and .claude/ writes made from the shell, which are meant to stay open.
         what = ("a file it can't name" if script_unreadable and not script_paths
                 else ", ".join(script_paths) or "a source file")
-        return None, ("house-rules design loop (report only, #309): code is locked in the %s stage, and this "
-                      "shell command writes %s. It was let through; the shell-write refusal is switched off "
-                      "until the restructure." % (LOOP_STAGE_NAMES[state["stage"]], what))
+        return None, ("house-rules design loop (report only): code is locked in the %s stage, and this "
+                      "shell command writes %s. It was let through because the hook could not name the file."
+                      % (LOOP_STAGE_NAMES[state["stage"]], what))
     return _lock_text(state, feature, nobody), None
 
 
@@ -2383,7 +2413,8 @@ def _loop_record_labels(payload):
             now = [l for l in now if l.lower() not in {r.lower() for r in remove}]
             now += [a for a in add if a.lower() not in {l.lower() for l in now}]
             recorded[key] = now
-            if any(a.lower() in COMPLETED_LABELS for a in list(add) + list(set_to or [])):
+            if any(a.lower() in COMPLETED_LABELS or a.lower() in ("needs review", "in review")
+                   for a in list(add) + list(set_to or [])):  # lane B: a review label the agent sets is its own
                 mine = state.setdefault("self_completed", [])
                 if not any(x.get("repo", "").lower() == repo.lower() and x.get("number") == number for x in mine):
                     mine.append({"repo": repo, "number": number})
@@ -2727,15 +2758,16 @@ def _close_by_labels(repo, number, state, git_dir, why):
             why, number, facts["milestone"], number))
     labels = facts["labels"]
     low = {l.lower() for l in labels}
-    for want in ("needs review", "in review"):
-        if want in low:
-            return True, "#%d has the label `%s` and is in no milestone" % (number, want)
     mine = any(isinstance(x, dict) and x.get("number") == number and _close_repo_match(repo, x.get("repo", ""))
                for x in (state.get("self_completed") if isinstance(state, dict) else None) or [])
+    for want in ("needs review", "in review"):
+        if want in low and not mine:
+            return True, "#%d has the label `%s` and is in no milestone" % (number, want)
     done = [l for l in labels if l.lower() in COMPLETED_LABELS]
     if done and not mine:
         return True, "#%d has the label `%s`, set by a person, and is in no milestone" % (number, done[0])
-    note = " (the completed label on it was added by the agent itself, which does not count)" if done else ""
+    note = (" (the review or completed label on it was added by the agent itself, which does not count)"
+            if done or mine else "")
     return False, ("%s; and #%d has the labels %s%s, but a close needs `needs review`, `in review`, or `AjsAgent "
                    "completed this` / `Claude completed this` set by a person, and no milestone. aj can write "
                    "\"Close approved: #%d\"" % (why, number, ", ".join("`%s`" % l for l in labels) or "none",
@@ -2852,12 +2884,38 @@ def _milestone_close_decision(cmd, payload):
             None)
 
 
+# lane B (R2 finding 7): every writer of a PR or issue text refuses a closing word, not only `gh pr create`.
+_GH_WRITER_RE = re.compile(
+    _GH_PREFIX + r"(?:(?:pr|issue)\s+(?:edit|comment|create)\b|api\b(?=[^\n]*(?:-f|-F|--field|--raw-field)[=\s]+[\"']?body=))",
+    re.IGNORECASE)
+
+
+def _writer_body(cmd, payload):
+    """The text a gh writer sets: the command itself, plus the --body-file it names when it can be read."""
+    fm = _PR_BODY_FILE_RE.search(cmd)
+    if fm and fm.group(1).strip("\"'") != "-":
+        name = fm.group(1).strip("\"'")
+        try:
+            return cmd + "\n" + _read_text(name if os.path.isabs(name) else os.path.join(_payload_cwd(payload), name))
+        except OSError as exc:
+            sys.stderr.write("house-rules: could not read the body file %s (%s); only the command text was checked for closing words.\n" % (name, exc))
+            return cmd
+    return cmd
+
+
 def _issues_guard(subject, payload):
     """None when the issue rules have nothing to say about this command, else
     (kind, reason, context) with kind "deny" or "ask"."""
     if not _issues_enabled():
         return None
     cmd = _decoded_command(subject)
+    if _GH_WRITER_RE.search(cmd) and not _GH_PR_CREATE_RE.search(cmd):
+        body = _writer_body(cmd, payload)
+        closing = _PR_CLOSING_RE.search(body)
+        if closing:
+            return ("deny", "House rules, pull requests link issues without closing them: this text says "
+                    "`%s`, and GitHub would close that issue, before the user has tested. Reword it as "
+                    "`Refs #N` (the user closes the issue after testing)." % closing.group(0), None)
     if _GH_PR_CREATE_RE.search(cmd):
         why = _pr_open_steps_deny(None, payload if isinstance(payload, str) else json.dumps(payload))
         if why:
@@ -3464,6 +3522,15 @@ def _repo_root_of(path):
         d = up
 
 
+def _has_unreleased(path):
+    """Lane B (R4 finding 2): the changelog check blocks only where an Unreleased heading exists to add a line to."""
+    try:
+        return bool(re.search(r"(?im)^#+\s*\[?unreleased", _read_text(path)))
+    except OSError as exc:
+        sys.stderr.write("house-rules: could not read %s (%s), so the changelog check treated it as having no Unreleased heading.\n" % (path, exc))
+        return False
+
+
 def _check_changelog(ctx):
     """#387/#244: a turn that wrote files in a repo whose root has a CHANGELOG.md, and left it alone, is sent back."""
     touched = {}
@@ -3471,7 +3538,7 @@ def _check_changelog(ctx):
         if "/.claude/" in str(fp).replace("\\", "/"):
             continue
         root = _repo_root_of(fp)
-        if root and os.path.isfile(os.path.join(root, "CHANGELOG.md")):
+        if root and _has_unreleased(os.path.join(root, "CHANGELOG.md")):
             touched.setdefault(root, False)
             if os.path.abspath(fp) == os.path.join(root, "CHANGELOG.md"):
                 touched[root] = True
@@ -3546,8 +3613,8 @@ def _checkpoint_reason(missed):
         len(missed), "" if len(missed) == 1 else "s")]
     for name, fix in missed:
         lines.append("- %s: %s Fix: %s." % (name, CHECKPOINT_RULES[name], fix))
-    lines.append("Fix these and send only what changed, not the whole reply again. A missing page blocks every retry "
-                 "until the reply links one; the other checks block once. aj typing \"design loop off\" keeps only the evidence and commit checks.")
+    lines.append("Fix these and send only what changed, not the whole reply again. A missing page is reported, never "
+                 "blocked, and the other checks block once. aj typing \"design loop off\" keeps only the evidence and commit checks.")
     return "\n".join(lines)
 
 

@@ -134,3 +134,12 @@ Issue #493; page `docs/plans/2026-11-10-phase-1-approvals.html`. Seven build ste
    #141); the label line is said once per set of labels (#273). `verify.py` cases for the eight findings already
    fixed, for #107, #110 and #128, and for #102, #129 and #130 (3A); then this doc's "How it works" is updated and
    the QA page is built.
+
+## Plugin hardening, lane B (2026-12-06)
+
+- **Opt-in per repo.** The lock applies only where `.claude/house-rules-loop.json` exists; a repo with no stage file edits freely. The first design approval writes the file.
+- **`skip design` lasts one turn.** It is cleared by aj's next message, and "Never skip design" no longer matches.
+- **Shell writes are refused** when the hook can name a source file: redirects, `tee`, `sed -i`, `cp`, `mv`, `install`, `dd of=`, `curl -o`, `wget -O` and `sh -c '...'`. A write it cannot name is only reported. Everything under `.claude/hooks/` is locked.
+- **Closing words** are refused on `gh pr edit/comment`, `gh issue create/edit` and `gh api` body fields, not only `gh pr create`. A `needs review` or `in review` label the agent adds itself is recorded and does not allow a close.
+- **Changelog check** blocks only where `CHANGELOG.md` has an Unreleased heading.
+- **End-of-reply checks** (`roadblocks.md`): the model judge starts only after a negative roadblock phrase whose attempts record passes; the evidence check accepts a command run after the last edit, or a quoted line that really appears in a tool result.
