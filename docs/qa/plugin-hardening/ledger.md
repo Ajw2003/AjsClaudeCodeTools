@@ -19,12 +19,15 @@ Every change from the approved build plan, and every question parked instead of 
 | K11 | lane A: full-rewrite guard | A whole-file Write is allowed without asking only for a file this session's Write created (recorded in a temp file per session, by real path) | Files made by a shell command or an earlier session are not provably the agent's | R2 finding 11: untracked stood in for mine, which covered aj's notes, a git-ignored .env and symlinks onto tracked files | Restore the untracked check in _never_blocked_own_file |
 | K12 | lane A: Claude credit | The credit check runs where the repo's remote owner is aj's or unknown (no remote); a known other owner skips it. GitHub tool calls use the owner argument | A repo with no remote is a local test or a new repo of aj's | The plan says only in aj's repos; the existing fixture repos have no remote and keep their checks | Remove the is_aj_owner checks in _attribution_guard and event_guardgithub |
 | K13 | lane A: handoff block | The handoff checkpoint returns nothing (no block) where docs/5-today/ is missing or the repo has no remote, and says so in the hook log | The hook log is the report channel the plan means; lane B owns the checkpoint table | R4 finding 2: the handoff blocked in every repo | Delete the early return in handover_handoff_check |
+| K14 | lane A: allow decision | keep permissionDecision allow only when the issue guard approved an issue close | lane B owns issue-close approvals and its cases rely on allow | dropping allow elsewhere stops the guard skipping permission prompts; issue closes are lane B's to change | remove the allow_ctx branch in _event_guard_main |
 
 ## Deviations
 
 | # | Step | The plan said | What was done | Why | How to undo |
 |---|---|---|---|---|---|
 | D1 | 1 | No step list in this session: the plan page splits the build across three lane sessions on accounts 1 to 3 | On 'Build plan approved: plugin hardening' the loop recorded the switch-scopes plan's 8 steps for this session, because the hardening page has no .page.json and _record_steps_for (design_loop.py:1950-1962) takes the newest build-plan .page.json in docs/plans. Nothing was built here. | Wrong-plan step list; the steps describe switch scopes, which is already built and in QA | Remove this session's entry from the steps record in the loop stage file once aj agrees; lane B fixes the picker |
+| D2 | lane A: docs rows | edit only lane A's files | added githooks rows to docs/architecture.md and claude-house-rules/README.md | the core table check fails unless every hook in hooks.json has a row in both | remove the two githooks rows |
+| D3 | lane A: design_loop cases | edit only lane A's files | edited two cases in checks/design_loop.py (lane B's file): the handoff fixture always adds a remote; the LFS case accepts empty guard output | the guard no longer emits allow for exempt commits and the handoff check skips repos with no remote; both cases asserted the old behaviour | revert the two marked #674 lines in checks/design_loop.py |
 
 ## Parked decisions
 

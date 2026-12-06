@@ -586,7 +586,9 @@ def _redirect_overwrites(subject, where):
         try:
             tracked = _ag(folder, ["ls-files", "--error-unmatch", "--", path], check=False)[0]
             changed = _ag(folder, ["diff", "--quiet", "HEAD", "--", path], check=False)[0]
-        except (RuntimeError, OSError):
+        except (RuntimeError, OSError) as exc:
+            sys.stderr.write("house-rules guard: could not tell whether the redirect target %s has uncommitted "
+                             "changes (%s); it was not refused.\n" % (target, exc))
             continue
         if tracked == 0 and changed != 0:
             hits.append(target)
@@ -663,10 +665,15 @@ def _created_record_path(session_id):
 
 
 def _created_load(session_id):
+    path = _created_record_path(session_id)
+    if not os.path.exists(path):
+        return set()  # this session has made no file yet
     try:
-        data = json.loads(_read_text(_created_record_path(session_id)))
+        data = json.loads(_read_text(path))
         return set(data) if isinstance(data, list) else set()
-    except (OSError, ValueError):
+    except (OSError, ValueError) as exc:
+        sys.stderr.write("house-rules guardwrite: could not read this session's record of files it made (%s: %s); "
+                         "a whole-file rewrite of one of them will be refused.\n" % (type(exc).__name__, exc))
         return set()
 
 
@@ -1201,6 +1208,8 @@ def _event_guard_main():
         # The note still reaches the model: context-only output does (#509).
         if docs_status == "needs-docs" or allow_ctx or docs_note:
             out = {"hookSpecificOutput": {"hookEventName": "PreToolUse"}}
+            if allow_ctx:  # an issue close the issue guard approved (lane B's decision) keeps its allow
+                out["hookSpecificOutput"]["permissionDecision"] = "allow"
             if docs_status == "needs-docs":
                 out["hookSpecificOutput"]["additionalContext"] = DOCS_COMMIT_REMINDER
             if docs_note:
@@ -1357,8 +1366,8 @@ def _read_named_file(name, payload):
     try:
         with open(path, "r", encoding="utf-8", errors="replace") as f:
             return f.read()
-    except OSError:
-        trace("guard: could not read %s; its text was NOT checked." % name)
+    except OSError as exc:
+        sys.stderr.write("house-rules guard: could not read %s (%s); its text was NOT checked.\n" % (name, exc))
         return ""
 
 
@@ -2211,7 +2220,8 @@ def repo_owner(where):
     """The GitHub owner in this checkout's remote URLs, or None when there is no remote or it can't be read."""
     try:
         rc, out, _e = _ag(where or os.getcwd(), ["config", "--get-regexp", r"^remote\..*\.url$"], check=False)
-    except (RuntimeError, OSError):
+    except (RuntimeError, OSError) as exc:
+        sys.stderr.write("house-rules: could not read this repo's remote (%s); its owner is treated as unknown.\n" % exc)
         return None
     for line in out.splitlines():
         url = line.split(None, 1)[-1]

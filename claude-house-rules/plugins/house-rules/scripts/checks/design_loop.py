@@ -2595,8 +2595,8 @@ def _ho_repo(note_text="Goal. Stands. Next. Unverified. #530\n", push=True, extr
             f.write(txt)
     _ho_git(d, "add", "-A")
     _ho_git(d, "commit", "-q", "-m", "base")
+    _ho_git(d, "remote", "add", "origin", bare)  # #674: the handoff blocks only where a remote exists
     if push:
-        _ho_git(d, "remote", "add", "origin", bare)
         _ho_git(d, "push", "-q", "-u", "origin", "AjsAgent/ho")
     if extra_commit:
         with open(os.path.join(d, "work.py"), "a", encoding="utf-8") as f:
@@ -3679,7 +3679,8 @@ _bf_cases.append(("approved but not tracked by LFS is still refused, saying LFS 
                   _dec == "deny" and "Git LFS does not track it" in _why))
 subprocess.run(["git", "lfs", "track", "big.bin"], cwd=_d, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 _dec, _why, _raw = _bf_commit(_d)
-_bf_cases.append(("approved and tracked by LFS, the commit of big.bin is allowed", _dec != "deny" and _bf_one_json(_raw)))
+_bf_cases.append(("approved and tracked by LFS, the commit of big.bin is allowed",  # #674: no output is a pass too
+                  _dec != "deny" and (not _raw.strip() or _bf_one_json(_raw))))
 
 _d = _bf_repo()
 _bf_big(_d, "big.bin")

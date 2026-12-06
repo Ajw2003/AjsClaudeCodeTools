@@ -11,7 +11,8 @@ words. The plan is `docs/plans/2026-12-06-plugin-hardening-plan-v2.html`, lane A
 Built and tested. Every route named in the done-criteria has a case in
 `claude-house-rules/plugins/house-rules/scripts/checks/safe_git.py` (titles start "hardening:"), written
 failing first (commit `f9a72d9`) and passing now. What changed is listed in `docs/4-systems/guards.md`,
-section "Plugin hardening, lane A (#674)". Decisions K1 to K13 are in `docs/qa/plugin-hardening/ledger.md`.
+section "Plugin hardening, lane A (#674)". Decisions K1 to K14 and deviations D2 and D3 are in `docs/qa/plugin-hardening/ledger.md`. D3 touched
+lane B's `checks/design_loop.py` in two marked lines; lane B should keep them when it merges.
 Old cases that asserted the replaced behaviour (the `allow` decision, the 60-second limit, a lone `&`
 allowed, "untracked means mine") were updated to the new behaviour. The `noask` cases now run in a
 fixture folder, so this repo's own Build stage no longer fails them.
