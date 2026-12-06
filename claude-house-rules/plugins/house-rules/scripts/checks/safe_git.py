@@ -49,7 +49,7 @@ GUARD_CASES = [
     ("pass", None, "nohup ./long-task.sh"),
     # Speed switches (#525) supersede #292 for these two: a foreground wait is refused with its background form.
     ("deny", "run_in_background", "until grep -q done status.txt; do sleep 5; done | tail -5"),
-    ("deny", "run_in_background", "timeout 900 ./run_tests.sh | head -40"),  # over the 600-second limit (#674)
+    ("deny", "run_in_background", "timeout 600 ./run_tests.sh | head -40"),
     ("pass", None, "git log | head -5"),
     ("pass", None, "cat build.log | tail -50"),
     ("pass", None, "python sleepy.py | tail"),
@@ -2020,7 +2020,7 @@ report("PASS" if '"permissionDecision":"deny"' in _wait_run(_wait_shot) and "run
        else "FAIL", "wait guard: the screenshot's sleep loop is refused in the foreground, naming run_in_background")
 report("PASS" if '"permissionDecision":"deny"' in _wait_run("timeout 15m python long.py")
        and '"permissionDecision":"deny"' not in _wait_run("timeout 30 python short.py")
-       else "FAIL", "wait guard: timeout over 600 seconds is refused, timeout 30 is not (#674: the limit is 600)")
+       else "FAIL", "wait guard: timeout over 60 seconds is refused, timeout 30 is not")
 # #560: the foreground limit is a setting (rules/waits.json), overridden by environment variables
 def _wait_cfg(cmd, **env_extra):
     pl = {"session_id": "wt", "cwd": _rr_dir, "tool_name": "Bash", "tool_input": {"command": cmd}}
@@ -2035,17 +2035,17 @@ with open(_wait_file, "w") as _f:
 _wait_bad = os.path.join(_wait_tmp, "bad.json")
 with open(_wait_bad, "w") as _f:
     json.dump({"foreground_limit_seconds": "soon"}, _f)
-_w90 = "timeout 900 python x.py"  # #674: over the 600-second default
+_w90 = "timeout 900 python x.py"
 report("PASS" if _wait_cfg(_w90)[0] and not _wait_cfg(_w90, HOUSE_RULES_WAIT_FOREGROUND_LIMIT="1200")[0]
        else "FAIL", "wait settings: timeout 900 is refused at the default and allowed with the limit set to 1200")
 report("PASS" if not _wait_cfg(_w90, HOUSE_RULES_WAITS_FILE=_wait_file)[0] else "FAIL",
        "wait settings: a changed number in the settings file changes the result")
 _w = _wait_cfg(_w90, HOUSE_RULES_WAITS_FILE=os.path.join(_wait_tmp, "missing.json"))
 report("PASS" if _w[0] and "could not be read" in _w[1] else "FAIL",
-       "wait settings: a missing file is reported in words and the default (600) applies")
+       "wait settings: a missing file is reported in words and the default (60) applies")
 _w = _wait_cfg(_w90, HOUSE_RULES_WAITS_FILE=_wait_bad)
 report("PASS" if _w[0] and "not a positive number" in _w[1] else "FAIL",
-       "wait settings: a bad value is reported in words and the default (600) applies")
+       "wait settings: a bad value is reported in words and the default (60) applies")
 report("PASS" if '"permissionDecision":"deny"' not in _wait_run(_wait_shot, background=True)
        and '"permissionDecision":"deny"' not in _wait_run("python -c 'import time; time.sleep(1)'")
        else "FAIL", "wait guard: the same loop in the background is allowed, and a one-off command is not touched")
@@ -2230,14 +2230,14 @@ report("PASS" if '"permissionDecision":"deny"' in _un_pr_on and '"permissionDeci
 
 
 # --- #562: a background launch with no deadline is refused; an unchecked one is reported once ---
-_bg_big, _bg_ok = (_wait_run("make", True, t) for t in (601000, 600000))  # #674: the limit is 600 seconds
+_bg_big, _bg_ok = (_wait_run("make", True, t) for t in (61000, 60000))
 _bg_missing = run_hook("guard", json.dumps({"session_id": "wt", "cwd": _rr_dir, "tool_name": "Bash",
                        "tool_input": {"command": "make", "run_in_background": True}}),
                        env=env_in(_rr_dir, HOUSE_RULES_RERUNS="off"))[1]
 _bgd = '"permissionDecision":"deny"'
-report("PASS" if _bgd in _bg_missing and "600000" in _bg_missing and "waitfor.py" in _bg_missing else "FAIL",
-       "bg deadline: a background command with no timeout is refused, naming 600000 ms and waitfor.py")
-report("PASS" if _bgd in _bg_big and "600000" in _bg_big else "FAIL",
+report("PASS" if _bgd in _bg_missing and "60000" in _bg_missing and "waitfor.py" in _bg_missing else "FAIL",
+       "bg deadline: a background command with no timeout is refused, naming 60000 ms and waitfor.py")
+report("PASS" if _bgd in _bg_big and "60000" in _bg_big else "FAIL",
        "bg deadline: a timeout over the largest deadline is refused")
 report("PASS" if _bgd not in _bg_ok else "FAIL", "bg deadline: a timeout inside the limit passes")
 report("PASS" if _bgd in _wait_run("timeout 900 python x.py") else "FAIL", "bg deadline: a foreground timeout 900 is still refused")
@@ -2336,8 +2336,8 @@ report("PASS" if _wd not in _wait_run('echo "raise timeout 20000 later"') and
        _wd not in _wait_run("cat <<'EOF'\nset timeout 20000\nEOF") else "FAIL",
        "wait guard: a mention of timeout 20000 in quoted text or a heredoc body is allowed")
 report("PASS" if _wd in _wait_run("cd /x && timeout 1200 sleep 1") and _wd in _wait_run("timeout 900 x")
-       and _wd not in _wait_run("timeout 120 x") else "FAIL",
-       "wait guard: timeout 1200 after && and timeout 900 are refused, timeout 120 is allowed")
+       and _wd not in _wait_run("timeout 45 x") else "FAIL",
+       "wait guard: timeout 1200 after && and timeout 900 are refused, timeout 45 is allowed")
 
 # #610: one-minute segments; a launch over 60 seconds needs a valid `Cannot split:` reason
 _CS_OK = ("Cannot split: check: ran unity -version, one build; evidence: it returned one engine build with no stages; "
@@ -2421,9 +2421,9 @@ for _c in ("nohup npm run build > build.log 2>&1 &", "setsid npm run build &"):
 for _c in ("echo pytest is great", "grep -n foo scripts/verify.py"):
     _hd_case("allowed", _c, _HD_OWN, "R1 finding 1")
 _hd_case("refused", "pytest -q", _HD_OWN, "a long runner launched in the background with no timeout", run_in_background=True)
-# R4 finding 6: a 300-second build, in the foreground and the background.
-_hd_case("allowed", "npm run build", _HD_OWN, "R4 finding 6, foreground", timeout=300000)
-_hd_case("allowed", "npm run build", _HD_OWN, "R4 finding 6, background", timeout=300000, run_in_background=True)
+# R4 finding 6: a build inside the 60-second limit, in the foreground and the background (the limit stays 60).
+_hd_case("allowed", "npm run build", _HD_OWN, "R4 finding 6, foreground", timeout=45000)
+_hd_case("allowed", "npm run build", _HD_OWN, "R4 finding 6, background", timeout=45000, run_in_background=True)
 _hd_case("allowed", "npm run build", _HD_OWN, "HOUSE_RULES_WAITS=off lifts the foreground limit too",
          env_extra={"HOUSE_RULES_WAITS": "off"}, timeout=900000)
 

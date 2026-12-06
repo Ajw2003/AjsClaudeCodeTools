@@ -66,7 +66,7 @@ first-check and interval times, prints a line per check, and exits 0 done, 1 fai
 before the deadline, so a hung check cannot overrun it. `_wait_check` (`scripts/house_rules/safe_git.py:685`)
 still refuses a foreground sleep loop or a `timeout` over the foreground limit, and now also refuses a
 background command with no `timeout` or one over the limit, naming the fix. Since plugin hardening
-(#674) the limit is `foreground_limit_seconds` = 600 for both, the Bash tool's own maximum; a
+(#674) the limit stays `foreground_limit_seconds` = 60 for both (aj kept it at 60 after lane A raised it to 600); a
 foreground command with no timeout is not refused (the tool stops it at 2 minutes); a long runner
 counts only as the command itself (`_known_runner`, `_statement_commands`), so `echo pytest` is not
 one; a lone `&` that backgrounds a command is refused (`SELF_BG_DENY`); and `HOUSE_RULES_WAITS=off`

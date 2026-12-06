@@ -9,7 +9,7 @@ import os
 import sys
 
 DEFAULTS = {"first_check_seconds": 60, "interval_seconds": 60, "stalled_after_quiet_checks": 3,
-            "foreground_limit_seconds": 600,
+            "foreground_limit_seconds": 60,
             "deadline_seconds": {"command": 60, "agent": 60, "build": 60, "ci": 60},
             "long_runners": ["unity", "dotnet build", "dotnet test", "msbuild", "gradle", "docker build",
                              "pytest", "verify.py", "cargo build"]}
