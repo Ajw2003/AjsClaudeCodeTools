@@ -1,6 +1,6 @@
 # Today — 2026-11-30
 
-2026-12-06: plugin hardening lane C (#676): aj approved the cut list (1A). Steps 1 to 4 are built and pushed on `AjsAgent/hardening-rules`. The rule text fell from 18,581 to about 15,200 characters, not the 10,400 proposed, because the sections were already compact; reaching 11,000 needs real rule drops that aj has not approved. Waiting on aj.
+2026-12-06: plugin hardening lane C (#676): aj approved the cut list (1A). Steps 1 to 4 are built and pushed on `AjsAgent/hardening-rules`. The rule text fell from 18,581 to about 15,666 characters (measured), not the 10,400 proposed, because the sections were already compact; reaching 11,000 needs real rule drops that aj has not approved. Waiting on aj.
 
 2026-12-06: plugin hardening lane C (#676): measured the session-start rule text (18,581 characters) and published the keep, change and drop list (`docs/plans/2026-12-06-plugin-hardening-lane-c-rules-cut-list.html`). Nothing is cut; waiting on aj's approval and answer on the coding standards.
 
