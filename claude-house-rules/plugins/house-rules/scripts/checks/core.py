@@ -1599,7 +1599,7 @@ pv_case("Stop (#309): the parity note is report-only - it demands no inventory o
         "note=%r" % _pv_ctx[_pv_ctx.find("re-creating"):][:200])
 _par, _, _ = _stop_notes(_pv_port, "Kept search and sorting; dropped the server sync, which needs a server.")
 pv_case("Stop: a port whose reply names what was kept and dropped gets no parity note", not _par, "parity=%s" % _par)
-_par, _, _ = _stop_notes(_pv_port, "Done.", HOUSE_RULES_PARITY="off")
+_par, _, _ = _stop_notes(_pv_port, "All wrapped up.", HOUSE_RULES_PARITY="off")
 pv_case("Stop: HOUSE_RULES_PARITY=off switches the parity check off", not _par, "parity=%s" % _par)
 _pv_edit = _turn_transcript("pv-edit", "replace the colour in the header", [("Edit", "/proj/src/app.py")])
 _par, _vis, _ = _stop_notes(_pv_edit, "Changed the colour.")

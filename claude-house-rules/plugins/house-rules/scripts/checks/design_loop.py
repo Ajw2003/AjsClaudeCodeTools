@@ -190,14 +190,14 @@ commit_case(
 # -- #110: stop line, corrupt state, kill switch, subagent worktree -----------------------------
 _ds = _iss_repo()
 _iss_call("delegate", _iss_payload("PostToolUse", "ExitPlanMode", _ds, plan=_ISS_PLAN5), _ds)
-_, _ostop, _ = run_hook("handover", stop_payload(last_assistant_message="Done.", cwd=_ds), env=_iss_env())
+_, _ostop, _ = run_hook("handover", stop_payload(last_assistant_message="All wrapped up.", cwd=_ds), env=_iss_env())
 _issues_outputs.append(("stop", _ostop))
 commit_case(
     "issues: Stop adds one line while the gate is still closed and does not block",
     "plans become issues" in _stop_context(_ostop) and '"decision"' not in _ostop,
     "out %r" % _ostop[:160],
 )
-_, _ostop2, _ = run_hook("handover", stop_payload(last_assistant_message="Done.", cwd=_d), env=_iss_env())
+_, _ostop2, _ = run_hook("handover", stop_payload(last_assistant_message="All wrapped up.", cwd=_d), env=_iss_env())
 commit_case("issues: Stop stays silent once the gate is cleared", "plans become issues" not in _ostop2, "out %r" % _ostop2[:100])
 
 _dc = _iss_repo()
@@ -252,6 +252,14 @@ for _b in ("Fixes #5", "resolved #5", "FIXED owner/repo#7", "Close: #9", "closes
     if _iss_decision(_iss_guard(_pr(_b))) != "deny":
         _bad.append(_b)
 commit_case("pr: every closing word in any tense, any case, with #N, owner/repo#N or a URL is denied", not _bad, "not denied: %r" % _bad)
+_pr_edit = lambda body: 'gh pr edit 5 --body "%s"' % body
+_bad = [c for c in (_pr_edit("Closes #5"), 'gh api -X PATCH repos/o/r/pulls/5 -f body="Fixes #5"',
+                    'gh issue edit 5 --body "Resolves #3"', 'gh issue create --title T --body "closes #7"',
+                    'gh pr comment 5 --body "Closes #5"')
+        if _iss_decision(_iss_guard(c)) != "deny"]
+commit_case("lane B (R2 finding 7): a closing word is denied on gh pr edit, gh api, gh issue edit/create and gh pr comment",
+            not _bad, "not denied: %r" % _bad)
+commit_case("lane B: Refs #5 on gh pr edit is let through", _iss_decision(_iss_guard(_pr_edit("Refs #5"))) != "deny", "denied")
 _onr = _iss_guard(_pr("Just a change"))
 commit_case(
     "pr: a body with no Refs / Part of / No-issue is denied",
@@ -450,7 +458,7 @@ _iss_call("commitgate", _iss_payload("PreToolUse", "Write", _dq, file_path=os.pa
 _iss_created(_dq, _label_cmd, 1)
 _iss_guard("gh issue close 5", _dq)
 _iss_guard('gh pr create --title T --body "Refs #1"', _dq)
-run_hook("handover", stop_payload(last_assistant_message="Done.", cwd=_dq), env=_iss_env())
+run_hook("handover", stop_payload(last_assistant_message="All wrapped up.", cwd=_dq), env=_iss_env())
 commit_case(
     "issues: delegate, commitgate, the Bash PostToolUse entry, guard and handover never run gh (no network on a tool call)",
     not os.path.exists(_ISS_MARK), "gh stub marker present: %s" % os.path.exists(_ISS_MARK),
@@ -570,7 +578,7 @@ def _loop_state():
 
 
 def _loop_stop():
-    return run_hook("handover", stop_payload(last_assistant_message="Done.", cwd=_loop_dir), env=_loop_env)[1]
+    return run_hook("handover", stop_payload(last_assistant_message="All wrapped up.", cwd=_loop_dir), env=_loop_env)[1]
 
 
 def _loop_edit(rel, **extra):
@@ -995,6 +1003,9 @@ _leg = tempfile.mkdtemp(prefix="house-rules-legacy-", dir=_FIXTURE_ROOT)
 subprocess.run(["git", "init", "-q", _leg], check=True)
 with open(os.path.join(_leg, ".git", "house-rules-loop.json"), "w") as _f:
     json.dump({"feature": "old", "stage": "design", "skip": True, "approvals": []}, _f)
+os.makedirs(os.path.join(_leg, ".claude"), exist_ok=True)
+with open(os.path.join(_leg, ".claude", "house-rules-loop.json"), "w") as _f:
+    json.dump({"feature": "", "stage": "design", "skip": False, "approvals": []}, _f)  # lane B: opted in, but no skip
 _leg_a = _wt_gate("Edit", {"file_path": os.path.join(_leg, "app.py")}, _leg)[0]  # D3: a skip in the old place opens nothing
 _leg_p = {"hook_event_name": "UserPromptSubmit", "session_id": "leg", "cwd": _leg, "prompt": "skip design"}
 run_hook("scope", json.dumps(_leg_p), env=_loop_env)
@@ -1620,12 +1631,13 @@ _fl_rows = {"o/r#31": {"labels": ["needs review"], "milestone": None},
             "o/r#33": {"labels": ["in progress"], "milestone": None},
             "o/r#34": {"labels": ["needs review"], "milestone": 3},
             "o/r#35": {"labels": ["AjsAgent completed this"], "milestone": None},
-            "o/r#36": {"labels": ["AjsAgent completed this"], "milestone": None}}
+            "o/r#36": {"labels": ["AjsAgent completed this"], "milestone": None},
+            "o/r#39": {"labels": ["needs review"], "milestone": None}}
 json.dump(_fl_rows, open(_fl_file, "w", encoding="utf-8"))
 _fl_env = _iss_env(HOUSE_RULES_LOOP="on", HOUSE_RULES_CLOSE_ISSUES_FILE=_fl_file)
 _fl_mc = lambda n: {"method": "update", "owner": "o", "repo": "r", "issue_number": n, "state": "closed", "state_reason": "completed"}
-_cl_set({"stage": "done", "self_completed": [{"repo": "o/r", "number": 36}]})
-_fl = {n: (_cg_gh("gh issue close %d -R o/r" % n, env=_fl_env), _cg_mcp(_fl_mc(n), env=_fl_env)) for n in (31, 32, 33, 34, 35, 36, 37)}
+_cl_set({"stage": "done", "self_completed": [{"repo": "o/r", "number": 36}, {"repo": "o/r", "number": 39}]})
+_fl = {n: (_cg_gh("gh issue close %d -R o/r" % n, env=_fl_env), _cg_mcp(_fl_mc(n), env=_fl_env)) for n in (31, 32, 33, 34, 35, 36, 37, 39)}
 _fl_cases = [
     ("needs review closes", _iss_decision(_fl[31][0]) == "allow"),
     ("in review closes, whatever the capitals", _iss_decision(_fl[32][0]) == "allow"),
@@ -1636,6 +1648,8 @@ _fl_cases = [
     ("a completed label set by a person closes", _iss_decision(_fl[35][0]) == "allow"),
     ("a completed label the agent added itself is refused", _iss_decision(_fl[36][0]) == "deny"
      and "added by the agent" in _iss_reason(_fl[36][0])),
+    ("lane B (R2 finding 9): a needs review label the agent set itself does not allow a close",
+     _iss_decision(_fl[39][0]) == "deny" and "added by the agent" in _iss_reason(_fl[39][0])),
     ("a GitHub read failure is refused with the reason",
      _iss_decision(_fl[37][0]) == "deny" and "could not read issue o/r#37" in _iss_reason(_fl[37][0])),
     ("the gh route and the MCP route give the same answer",
@@ -1646,6 +1660,11 @@ _fl_cases = [
 _fl_post = run_hook("autosave", json.dumps({"hook_event_name": "PostToolUse", "tool_name": "Bash", "session_id": "cg",
     "cwd": _cl_dir, "tool_input": {"command": "gh issue edit 38 -R o/r --add-label 'Claude completed this'"},
     "tool_response": {"stdout": "https://github.com/o/r/issues/38", "stderr": "", "exit_code": 0}}), env=_cl_env)
+_run_nr = run_hook("autosave", json.dumps({"hook_event_name": "PostToolUse", "tool_name": "Bash", "session_id": "cg",
+    "cwd": _cl_dir, "tool_input": {"command": "gh issue edit 40 -R o/r --add-label 'needs review'"},
+    "tool_response": {"stdout": "https://github.com/o/r/issues/40", "stderr": "", "exit_code": 0}}), env=_cl_env)
+_fl_cases.append(("lane B: a needs review label the agent adds is recorded in self_completed",
+                  {"repo": "o/r", "number": 40} in (_cl_state().get("self_completed") or [])))
 _fl_cases.append(("a completed label the agent adds is recorded in self_completed",
                   {"repo": "o/r", "number": 38} in (_cl_state().get("self_completed") or [])))
 for _t, _ok in _fl_cases:
@@ -2385,7 +2404,7 @@ _cw_200 = " ".join(["Words"] * 200) + ". https://claude" + ".ai/artifact/abc"
 # #325: with HOUSE_RULES_EDITOR=on a reply of 160 words or more with no editor run gets the reminder; a short one does not.
 _cw_cases.append(("editor: with HOUSE_RULES_EDITOR=on, a reply of 160 words or more with no editor run gets the reminder; a short one does not",
                   "no @house-rules:editor helper ran" in _cw_editor_on(_cw_t_none, _cw_200)
-                  and "no @house-rules:editor helper ran" not in _cw_editor_on(_cw_t_none, "Done.")))
+                  and "no @house-rules:editor helper ran" not in _cw_editor_on(_cw_t_none, "All wrapped up.")))
 _cw_cases.append(("editor (#325): a 200-word reply with no page and no editor run gets no editor reminder by default",
                   "no @house-rules:editor helper ran" not in _cw_editor(_cw_t_none, _cw_200)))
 _cw_cases.append(("editor (#325): a turn that wrote a docs/plans page still owes the editor by default",
@@ -2631,19 +2650,19 @@ for _ho_label, _ho_kw, _ho_word in [
         ("note with a forbidden link", dict(note_text="see https://claude" + ".ai/artifact/abc\n"), "contains"),
         ("Today.md untouched", dict(today=False), "Today.md")]:
     _ho_d, _ho_t = _ho_repo(**_ho_kw)
-    _ck_b, _ck_r, _ = _ck_run(_ho_t, "Done.", env=_ho_env, cwd=_ho_d)
+    _ck_b, _ck_r, _ = _ck_run(_ho_t, "All wrapped up.", env=_ho_env, cwd=_ho_d)
     _ck_cases.append(("handoff: %s blocks once, naming the fix" % _ho_label,
                       _ck_b and "- handoff:" in _ck_r and _ho_word in _ck_r))
     if _ho_label.startswith("unpushed"):
-        _ck_b, _, _o = _ck_run(_ho_t, "Done.", active=True, env=_ho_env, cwd=_ho_d)
+        _ck_b, _, _o = _ck_run(_ho_t, "All wrapped up.", active=True, env=_ho_env, cwd=_ho_d)
         _ck_cases.append(("handoff: it fires once, the retry never blocks", not _ck_b))
 _ho_d, _ho_t = _ho_repo()
-_ck_b, _ck_r, _o = _ck_run(_ho_t, "Done.", env=_ho_env, cwd=_ho_d)
+_ck_b, _ck_r, _o = _ck_run(_ho_t, "All wrapped up.", env=_ho_env, cwd=_ho_d)
 _ck_cases.append(("handoff: a fully saved turn passes", not _ck_b and "handoff" not in _o))
 _ck_b, _ck_r, _o = _ck_run(_hand_transcript("ck-ho-none", _ck_user("what is up")), "Fine.", env=_ho_env, cwd=_ho_d)
 _ck_cases.append(("handoff: a turn that changed nothing is silent", not _ck_b and "handoff" not in _o))
 _ho_d, _ho_t = _ho_repo(note_text="tested with Claude Code desktop\n")
-_ck_b, _ck_r, _o = _ck_run(_ho_t, "Done.", env=_ho_env, cwd=_ho_d)
+_ck_b, _ck_r, _o = _ck_run(_ho_t, "All wrapped up.", env=_ho_env, cwd=_ho_d)
 _ck_cases.append(("handoff: a note saying 'tested with Claude Code desktop' is not credit and passes",
                   not _ck_b and "handoff" not in _o))
 # a commit-only turn: nothing written, one commit made (work, note and Today.md), not pushed
@@ -2658,11 +2677,11 @@ _ck_b, _ck_r, _ = _ck_run(_ho_t, "Committed.", env=_ho_env, cwd=_ho_d)
 _ck_cases.append(("handoff: a commit-only turn that is not pushed is caught",
                   _ck_b and "- handoff:" in _ck_r and "not pushed" in _ck_r))
 _ho_d, _ho_t = _ho_repo(push=False)
-_ck_b, _, _ = _ck_run(_ho_t, "Done.", env=dict(_ho_env, HOUSE_RULES_HANDOFF="off"), cwd=_ho_d)
+_ck_b, _, _ = _ck_run(_ho_t, "All wrapped up.", env=dict(_ho_env, HOUSE_RULES_HANDOFF="off"), cwd=_ho_d)
 _ck_cases.append(("handoff: HOUSE_RULES_HANDOFF=off turns it off", not _ck_b))
 # 5 plain summary
 _ck_t_ps_wrote = _turn_transcript("ck-ps", "add the commit hooks", [("Edit", "/proj/src/app.py")])
-_ck_triple("plain summary", "plain summary", _ck_t_ps_wrote, _PS_TECH, _PS_PLAIN)
+_ck_triple("plain summary", "plain summary", _ck_t_ps_wrote, _PS_TECH, _PS_PLAIN.replace("are done", "are finished"))  # lane B: "done" is now a claim word
 
 # the page rule's short replies
 _ck_proposal = ("Here is where I have landed on the storage.\n\nOption A: keep the JSON file. Option B: move to SQLite. "
@@ -3312,7 +3331,8 @@ try:
 finally:
     _np_dl.CHECKPOINTS, _np_dl._loop_enabled = _np_saved
 _np_six = {"evidence", "commit", "deviation", "qa page", "changelog", "decided for you"}
-_np_gate_saved = {k: getattr(_np_dl, k) for k in ("_gated_edit", "_loop_file_refusal", "_loop_read_merged", "_loop_stale_hold", "_loop_labels")}
+_np_gate_saved = {k: getattr(_np_dl, k) for k in ("_gated_edit", "_loop_file_refusal", "_loop_read_merged", "_loop_stale_hold", "_loop_labels", "_loop_path")}
+_np_dl._loop_path = lambda gd: os.path.abspath(__file__)  # lane B: the repo has opted in (a stage file exists)
 _np_dl._gated_edit = lambda payload, what: ("/g", None)
 _np_dl._loop_file_refusal = lambda payload: None
 _np_dl._loop_stale_hold = lambda gd, st: None
@@ -3397,7 +3417,7 @@ def _cl_repo(with_changelog):
 
 def _cl_stop(d, written, active=False):
     tp = _turn_transcript("cl-%d" % len(_cl_cases), "do it", [("Write", os.path.join(d, w)) for w in written])
-    _, out, _ = run_hook("handover", stop_payload(last_assistant_message="Done.", cwd=d, transcript_path=tp,
+    _, out, _ = run_hook("handover", stop_payload(last_assistant_message="All wrapped up.", cwd=d, transcript_path=tp,
                                                   stop_hook_active=active, session_id="verify-changelog"), env=_loop_env)
     return "changelog" in out and "block" in out
 
@@ -3409,6 +3429,12 @@ _cl_cases.append(("the same turn that also edited CHANGELOG.md passes", not _cl_
 _cl_cases.append(("a file under .claude/ does not count", not _cl_stop(_d, [".claude/x.json"])))
 _d = _cl_repo(False)
 _cl_cases.append(("a repo without CHANGELOG.md is not blocked", not _cl_stop(_d, ["a.py"])))
+_d = _iss_repo()
+_as_write(_d, "CHANGELOG.md", "# Changelog\n\n## 1.0.0\n- first\n")
+_as_git(_d, "add", "-A")
+_as_git(_d, "commit", "-q", "-m", "changelog")
+_as_git(_d, "switch", "-q", "-c", "AjsAgent/cl")
+_cl_cases.append(("lane B (R4 finding 2): a CHANGELOG.md with no Unreleased heading is not blocked", not _cl_stop(_d, ["a.py"])))
 _d = _cl_repo(True)
 _as_write(_d, "a.py", "y\n")
 _as_git(_d, "add", "-A")
@@ -4037,7 +4063,7 @@ _sp_n = [0]
 _sp_cases = []
 
 
-def _sp_run(steps, reply="Done.", retry=False):
+def _sp_run(steps, reply="All wrapped up.", retry=False):
     """steps: (tool, input, result text or None); a prior send of other.txt makes the send tool exist."""
     _sp_n[0] += 1
     lines = [json.dumps({"type": "user", "origin": {"kind": "human"}, "message": {"content": "do it"}})]
@@ -4071,7 +4097,7 @@ _sp_cases.append(("#559: with no file-send tool in the session a link to the pag
 _sp_cases.append(("#559: HOUSE_RULES_PAGES=off turns the send check off",
                     "send page" not in run_hook("handover", stop_payload(
                         transcript_path=os.path.join(_FIXTURE_ROOT, "sendpage-%d.jsonl" % _sp_n[0]),
-                        last_assistant_message="Done.", cwd=_sp_dir, session_id="verify-send"),
+                        last_assistant_message="All wrapped up.", cwd=_sp_dir, session_id="verify-send"),
                         env=dict(_sp_env, HOUSE_RULES_PAGES="off"))[1]))
 
 
@@ -4318,7 +4344,7 @@ os.environ.update(HOUSE_RULES_JUDGE="on", HOUSE_RULES_JUDGE_CMD=stub, HOUSE_RULE
 os.environ.pop("HOUSE_RULES_ROADBLOCKS", None)
 def jb(sid):
     if os.path.exists(os.environ["HOUSE_RULES_ROADBLOCKS_STATE"]): os.remove(os.environ["HOUSE_RULES_ROADBLOCKS_STATE"])
-    return [bool(core.roadblock_check(pl(sid), "I finished the thing.", False)[0]) for _ in range(3)]
+    return [bool(core._judge_step(pl(sid), tr, "I finished the thing.", None)[0]) for _ in range(3)]
 r["judge_once_with_list"] = jb("s1") == [True, False, False]
 r["judge_old_without_list"] = jb("none") == [True, True, False]
 # live run: an autosave commit at every stop must not count as progress, or a looping agent is never marked stuck

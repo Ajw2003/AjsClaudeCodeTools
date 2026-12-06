@@ -282,7 +282,9 @@ def _script_write_targets(cmd):
                              "to look for sed -i / tee; skipping that statement.\n")
             continue
         # lane B (R2 finding 2): cp, mv, install, dd, curl -o, wget -O and sh -c '...' write files too
-        lead = [x for x in words if x not in ("sudo", "env", "time", "nohup") and not re.match(r"^\w+=", x)]
+        lead = list(words)
+        while lead and (lead[0] in ("sudo", "env", "time", "nohup") or re.match(r"^\w+=", lead[0])):
+            lead.pop(0)  # only leading prefixes and VAR=value words; "of=" after dd stays
         head = lead[0] if lead else ""
         dests = []
         if head in ("cp", "mv", "install"):
@@ -2411,7 +2413,8 @@ def _loop_record_labels(payload):
             now = [l for l in now if l.lower() not in {r.lower() for r in remove}]
             now += [a for a in add if a.lower() not in {l.lower() for l in now}]
             recorded[key] = now
-            if any(a.lower() in COMPLETED_LABELS for a in list(add) + list(set_to or [])):
+            if any(a.lower() in COMPLETED_LABELS or a.lower() in ("needs review", "in review")
+                   for a in list(add) + list(set_to or [])):  # lane B: a review label the agent sets is its own
                 mine = state.setdefault("self_completed", [])
                 if not any(x.get("repo", "").lower() == repo.lower() and x.get("number") == number for x in mine):
                     mine.append({"repo": repo, "number": number})
@@ -2755,15 +2758,16 @@ def _close_by_labels(repo, number, state, git_dir, why):
             why, number, facts["milestone"], number))
     labels = facts["labels"]
     low = {l.lower() for l in labels}
-    for want in ("needs review", "in review"):
-        if want in low:
-            return True, "#%d has the label `%s` and is in no milestone" % (number, want)
     mine = any(isinstance(x, dict) and x.get("number") == number and _close_repo_match(repo, x.get("repo", ""))
                for x in (state.get("self_completed") if isinstance(state, dict) else None) or [])
+    for want in ("needs review", "in review"):
+        if want in low and not mine:
+            return True, "#%d has the label `%s` and is in no milestone" % (number, want)
     done = [l for l in labels if l.lower() in COMPLETED_LABELS]
     if done and not mine:
         return True, "#%d has the label `%s`, set by a person, and is in no milestone" % (number, done[0])
-    note = " (the completed label on it was added by the agent itself, which does not count)" if done else ""
+    note = (" (the review or completed label on it was added by the agent itself, which does not count)"
+            if done or mine else "")
     return False, ("%s; and #%d has the labels %s%s, but a close needs `needs review`, `in review`, or `AjsAgent "
                    "completed this` / `Claude completed this` set by a person, and no milestone. aj can write "
                    "\"Close approved: #%d\"" % (why, number, ", ".join("`%s`" % l for l in labels) or "none",
@@ -2880,12 +2884,37 @@ def _milestone_close_decision(cmd, payload):
             None)
 
 
+# lane B (R2 finding 7): every writer of a PR or issue text refuses a closing word, not only `gh pr create`.
+_GH_WRITER_RE = re.compile(
+    _GH_PREFIX + r"(?:(?:pr|issue)\s+(?:edit|comment|create)\b|api\b(?=[^\n]*(?:-f|-F|--field|--raw-field)[=\s]+[\"']?body=))",
+    re.IGNORECASE)
+
+
+def _writer_body(cmd, payload):
+    """The text a gh writer sets: the command itself, plus the --body-file it names when it can be read."""
+    fm = _PR_BODY_FILE_RE.search(cmd)
+    if fm and fm.group(1).strip("\"'") != "-":
+        name = fm.group(1).strip("\"'")
+        try:
+            return cmd + "\n" + _read_text(name if os.path.isabs(name) else os.path.join(_payload_cwd(payload), name))
+        except OSError:
+            return cmd  # unreadable: the command text is still checked
+    return cmd
+
+
 def _issues_guard(subject, payload):
     """None when the issue rules have nothing to say about this command, else
     (kind, reason, context) with kind "deny" or "ask"."""
     if not _issues_enabled():
         return None
     cmd = _decoded_command(subject)
+    if _GH_WRITER_RE.search(cmd) and not _GH_PR_CREATE_RE.search(cmd):
+        body = _writer_body(cmd, payload)
+        closing = _PR_CLOSING_RE.search(body)
+        if closing:
+            return ("deny", "House rules, pull requests link issues without closing them: this text says "
+                    "`%s`, and GitHub would close that issue, before the user has tested. Reword it as "
+                    "`Refs #N` (the user closes the issue after testing)." % closing.group(0), None)
     if _GH_PR_CREATE_RE.search(cmd):
         why = _pr_open_steps_deny(None, payload if isinstance(payload, str) else json.dumps(payload))
         if why:
@@ -3492,6 +3521,14 @@ def _repo_root_of(path):
         d = up
 
 
+def _has_unreleased(path):
+    """Lane B (R4 finding 2): the changelog check blocks only where an Unreleased heading exists to add a line to."""
+    try:
+        return bool(re.search(r"(?im)^#+\s*\[?unreleased", _read_text(path)))
+    except OSError:
+        return False
+
+
 def _check_changelog(ctx):
     """#387/#244: a turn that wrote files in a repo whose root has a CHANGELOG.md, and left it alone, is sent back."""
     touched = {}
@@ -3499,7 +3536,7 @@ def _check_changelog(ctx):
         if "/.claude/" in str(fp).replace("\\", "/"):
             continue
         root = _repo_root_of(fp)
-        if root and os.path.isfile(os.path.join(root, "CHANGELOG.md")):
+        if root and _has_unreleased(os.path.join(root, "CHANGELOG.md")):
             touched.setdefault(root, False)
             if os.path.abspath(fp) == os.path.join(root, "CHANGELOG.md"):
                 touched[root] = True
