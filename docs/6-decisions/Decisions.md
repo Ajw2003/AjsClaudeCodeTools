@@ -3963,3 +3963,13 @@ approval (`docs/4-systems/issue-closing.md`, "As built").
 **Why.** A rule moved out of sight cannot change what I do; a check can.
 
 **Status.** Text edits first; enforcement planned in `docs/4-systems/rule-enforcement.md`. Supersedes option B on the cut list (move rules to detail files).
+
+## 2026-12-06 - Approved: build the lane C rule text (1A, 2A, 3A) as issues #677, #678 and #679
+
+**Context.** aj answered the merged lane C page (`docs/plans/2026-12-06-plugin-hardening-lane-c-next-step.html`) with 1A, 2A and 3A, then typed "Build plan approved: plugin hardening lane C rule text". The plan is three issues under #676: apply the 21 review findings (#677), apply the five trims (#678), then sync with lanes A and B, verify and measure (#679).
+
+**Decision.** Apply all 21 findings, keep the cloud rule as "publish the page and also send the file", and make the five trims with every rule kept (about 11,600 characters against the aim of 11,000). One builder runs at a time, in this branch's working tree and not a worktree, because the three issues edit the same sentences and the same check files in turn and a worktree would only add a merge. `NEEDS YOU` stays as the roadblock record's label (the roadblock check requires it); the `[HARD STOP]` list is the one list. The checks for the seven unenforced rules, which an earlier entry (same date) asked for, are not in this build: no plan for them exists yet, and `docs/4-systems/rule-enforcement.md` is not written.
+
+**Why.** Findings and trims edit the same sentences, so doing them in order costs less than twice. Enforcement checks need their own plan and approval.
+
+**Status.** In progress on `AjsAgent/gifted-franklin-3r0xwh`. Detail: `docs/4-systems/plugin-hardening.md`.
