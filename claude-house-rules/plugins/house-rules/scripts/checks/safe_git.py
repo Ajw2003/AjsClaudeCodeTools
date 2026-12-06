@@ -2369,7 +2369,7 @@ def _hd_repo(name, branch, owner="Ajw2003"):
     _hd_git(d, "add", "-A")
     _hd_git(d, "commit", "-q", "-m", "base")
     for rel, text in (("a.txt", "one\ntwo\n"), ("notes.txt", "aj's own notes\n"), (".env", "SECRET=1\n"),
-                      ("dist/app.js", "built\n"), ("msg.txt", "x\n\n" + _HD_CREDIT + "\n")):
+                      ("dist/app.js", "built\n"), ("work/draft.txt", "unsaved\n"), ("msg.txt", "x\n\n" + _HD_CREDIT + "\n")):
         os.makedirs(os.path.dirname(os.path.join(d, rel)) or d, exist_ok=True)
         with open(os.path.join(d, rel), "w", encoding="utf-8") as f:
             f.write(text)
@@ -2446,7 +2446,7 @@ _hd_case("allowed", "echo hi > src/keep.py", _HD_OWN, "a redirect over a committ
 _hd_case("allowed", "python3 -c 'print(1)' > /dev/null 2>&1", _HD_OWN, "a redirect to /dev/null")
 # R4 finding 5: removing untracked build output.
 _hd_case("allowed", "rm -rf dist", _HD_OWN, "R4 finding 5")
-_hd_case("refused", "rm -rf src", _HD_OWN, "a folder that is not build output stays refused")
+_hd_case("refused", "rm -rf work", _HD_OWN, "a folder of uncommitted work that is not build output stays refused")
 
 # R2 finding 8: local paths in pull request and issue text.
 for _c in ("gh pr create --base main --title t --body 'Refs #1. See /home/aj/notes.txt'",
