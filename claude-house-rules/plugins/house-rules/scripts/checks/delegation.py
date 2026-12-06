@@ -1408,6 +1408,28 @@ commit_case(
     not _cap_denied(_c3[1]) and "capA" not in open(_cap_state, encoding="utf-8").read(),
     "after stop: %r" % open(_cap_state, encoding="utf-8").read()[:120],
 )
+_cap_start("capD")
+run_hook("verdict", sub_payload(hook_event_name="SubagentStop", agent_type="house-rules:builder", agent_id="capD"),
+         env=_cap_env(HOUSE_RULES_DELEGATION="off"))
+commit_case(
+    "agentcap: a record is cleared by SubagentStop even when the helpers switch is off",
+    "capD" not in open(_cap_state, encoding="utf-8").read(),
+    "after stop: %r" % open(_cap_state, encoding="utf-8").read()[:120],
+)
+def _sub_ctx(agent_type):
+    _o = run_hook("subagentrules", sub_payload(hook_event_name="SubagentStart", agent_type=agent_type, agent_id="rc1"))[1]
+    try:
+        return json.loads(_o)["hookSpecificOutput"]["additionalContext"]
+    except Exception:
+        return ""
+
+
+_ro, _bd = _sub_ctx("house-rules:scout"), _sub_ctx("house-rules:builder")
+commit_case(
+    "subagentrules: a read-only helper gets the short note, a builder keeps the full core",
+    0 < len(_ro) < 1_200 and "read-only" in _ro and len(_bd) > 2000 and "Evidence before claims" in _bd,
+    "scout %d chars, builder %d chars" % (len(_ro), len(_bd)),
+)
 _stale = time.time() - 46 * 60
 with open(_cap_state, "w", encoding="utf-8") as _f:
     json.dump({"agents": [{"id": "old1", "type": "x", "start": _stale}, {"id": "old2", "type": "x", "start": _stale}]}, _f)

@@ -22,6 +22,8 @@ print("=" * 43)
 print()
 
 for _event, _margin, _env in _size_cases[4:]:  # docstiers
+    # A repo owned by someone else is silent now (lane C), so the size is measured on the noisiest case left.
+    _env = env_in(DOCSTIERS_GARBAGE_CONFIG)
     _code, _ctx, _err = _additional_context(_event, "", env=_env)
     if _ctx is None:
         report("FAIL", f"{_event} stays under the per-hook additionalContext limit")
@@ -46,9 +48,9 @@ _docstiers_cases = [
         {"missing": True, "exclude": False, "owned": True},
     ),
     (
-        "missing tiers, https remote NOT owned - exclude instruction present",
+        "missing tiers, https remote owned by someone else - silent (the notes are for aj's repos)",
         DOCSTIERS_NOT_OWNED,
-        {"missing": True, "exclude": True, "owned": False},
+        {"empty": True},
     ),
     (
         "missing tiers, ssh-form remote owned by the configured account",

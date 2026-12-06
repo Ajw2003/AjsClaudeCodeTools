@@ -1,16 +1,16 @@
 # Handoff: AjsAgent/hardening-rules (plugin hardening, lane C)
 
 ## What the work is for
-Lane C of plugin hardening (issue #676, parent #673): make the rule text match the code and cut the session-start text from 18,581 to 11,000 characters or fewer.
+Lane C of plugin hardening (issue #676, parent #673): make the rule text match the code and cut the session-start text to 11,000 characters or fewer.
 
 ## Where it stands
-Measured the baseline (main rules 9,140, show and clear writing 5,680, standards 3,761). Published the keep, change and drop list at `docs/plans/2026-12-06-plugin-hardening-lane-c-rules-cut-list.html`, source `docs/plans/lane-c/rules-cut-list.json`. No rule text is cut. Six choices are logged in `docs/qa/plugin-hardening/ledger.md`.
+aj approved the keep, change and drop list with option 1A. Steps 1 to 4 are built and pushed: rule text matches the code, `rules/checks.json` is mapped, the output-style history moved to `docs/4-systems/handover-output-style.md`, `docstiers` is silent in other owners' repos, a stopped subagent frees its place, scout and editor get a short note, autosave is quiet when it saves nothing, and `docs/4-systems/production-profile.md` exists. The text is about 15,200 characters, short of the 10,400 proposed.
 
 ## The next step
-aj replies "Design approved: plugin hardening rules cut list" and picks A, B or C for the coding standards. Then steps 1 to 4: rewrite the rule text, fix the `checks.json` map, move the output-style history, quiet the six-tier and changelog notes outside aj's repos, document the production profile. Push and stop; aj sends the sync prompt.
+aj decides how to close the gap of about 4,200 characters: approve further drops (candidates in the Today entry), or accept the current size. Then aj sends the sync prompt after lanes A and B merge. Requests for other lanes are in `docs/qa/plugin-hardening/lane-c-requests.md`.
 
 ## What is unverified
-The proposed sizes (about 10,400) are targets, not measured results. `verify.py` has not been run on rewritten text. Whether shortening the detail pointers passes `verify.py` is untested.
+Full `verify.py` has not finished on this branch: core, safe_git, design_loop, writing and docs passed; delegation and make_page were still running when this note was written. The "covers" notes in `rules/checks.json` come from reading handler names, not from running each check.
 
 ## Issue numbers
 #676 (lane C), #673 (parent), #674 (lane A), #675 (lane B).

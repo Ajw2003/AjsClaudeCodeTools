@@ -191,6 +191,15 @@ def _is_tier_agent(agent_type):
     return (agent_type or "").split(":")[-1].strip() in TIER_AGENTS
 
 
+# Plugin hardening lane C: a helper that cannot run commands or write files (agents/scout.md and editor.md list
+# only Read, Grep and Glob) gets this short note instead of the full core, which is about 3,700 characters.
+READ_ONLY_AGENTS = ("scout", "editor")
+READ_ONLY_NOTE = (
+    "House rules for a read-only helper: report only what you read, with file and line. Say what you could not "
+    "find or check, and why. Never state a guess as a fact. You change nothing.\n"
+)
+
+
 def _subagent_core(rules_path=None, agent_type=""):
     """The marked sections of house-rules.md, in file order, plus SUBAGENT_MANDATE.
 
@@ -200,6 +209,8 @@ def _subagent_core(rules_path=None, agent_type=""):
     build-time signal, not something the subagent needs to read.
     """
     problems = []
+    if (agent_type or "").split(":")[-1].strip() in READ_ONLY_AGENTS:
+        return READ_ONLY_NOTE, problems
     if rules_path is None:
         here = SCRIPTS_DIR
         rules_path = os.path.join(here, "..", "rules", "house-rules.md")
@@ -765,6 +776,9 @@ def event_verdict():
         payload = read_payload()
         _store_reviewer_verdict(payload)  # #641: runs even when helpers are off (unattended mode turns them off)
         if not _delegation_enabled():
+            _off_id = _field(_AGENT_ID_RE, payload) if payload else ""
+            if _off_id:
+                _agentcap_update(remove=_off_id)  # a stopped agent must not hold a place for 45 minutes
             return 0
         if not payload:
             emit(
@@ -1707,7 +1721,7 @@ def event_autosave_final():
                 trace("house-rules autosave (end of turn): committed %s as `wip: autosave` on %s and pushed it to GitHub."
                       % (after[:7], branch))
             elif is_owned_branch(branch):
-                trace("house-rules autosave (end of turn): nothing changed on %s since the last commit, so nothing was saved." % branch)
+                trace_noop("house-rules autosave (end of turn): nothing changed on %s since the last commit, so nothing was saved." % branch)
             return 0
         saved = _autosave_read(_autosave_state_path(top, branch, "pushed")).split()
         since = float(saved[0]) if len(saved) == 2 else 0.0  # a file changed after the last save
@@ -1721,7 +1735,7 @@ def event_autosave_final():
             # aj, 2026-11-17: say the work is saved, not only that nothing changed (the mid-turn save already pushed it)
             n = len(_dirty_files(top))
             if not n:
-                trace("house-rules autosave (end of turn): nothing on %s is uncommitted; your work is in its commits." % branch)
+                trace_noop("house-rules autosave (end of turn): nothing on %s is uncommitted; your work is in its commits." % branch)
                 return 0
             on_github = len(saved) == 2 and rc == 0 and saved[1] == cur.strip()
             at = time.strftime("%H:%M UTC", time.gmtime(since)) if since else "earlier"
