@@ -1221,7 +1221,19 @@ def _event_guard_main():
         if note_ctx:
             # #509: a reminder alone carries no decision, so Claude Code's own permission prompt still applies.
             # Context-only output reaches the model (probed live on 2.1.322, 2026-11-11).
-            emit({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": note_ctx}})
+            out = {"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": note_ctx}}
+            if docs_status == "unknown" and trace_enabled():
+                out["systemMessage"] = "%s - docs check could not tell: %s." % (allow_trace, docs_detail)
+            elif trace_verbose():
+                out["systemMessage"] = allow_trace
+            emit(out)
+            return 0
+        # An exemption is still said out loud, as it was when it came with an allow (#674 removed the allow).
+        if exempted and docs_status == "unknown" and trace_enabled():
+            emit({"systemMessage": "%s - docs check could not tell: %s." % (allow_trace, docs_detail)})
+            return 0
+        if exempted and trace_verbose():
+            emit({"systemMessage": allow_trace})
             return 0
         if docs_status == "unknown":
             trace("%s - docs check could not tell: %s." % (allow_trace, docs_detail))

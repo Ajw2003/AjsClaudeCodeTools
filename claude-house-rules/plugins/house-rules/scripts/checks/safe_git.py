@@ -44,11 +44,12 @@ GUARD_CASES = [
     ("deny", "commit the work on a new branch first", "git reset --hard origin/main"),
     # #292: background and hidden work, and a wait piped through tail/head, run without a prompt.
     ("pass", None, 'Start-Process powershell -WindowStyle Hidden -ArgumentList "-File build.ps1"'),
-    ("pass", None, "npm run dev > dev.log 2>&1 &"),
+    # Plugin hardening (#674, R1 finding 2): a lone & puts the process out of any timeout's reach.
+    ("deny", "run_in_background", "npm run dev > dev.log 2>&1 &"),
     ("pass", None, "nohup ./long-task.sh"),
     # Speed switches (#525) supersede #292 for these two: a foreground wait is refused with its background form.
     ("deny", "run_in_background", "until grep -q done status.txt; do sleep 5; done | tail -5"),
-    ("deny", "run_in_background", "timeout 600 ./run_tests.sh | head -40"),
+    ("deny", "run_in_background", "timeout 900 ./run_tests.sh | head -40"),  # over the 600-second limit (#674)
     ("pass", None, "git log | head -5"),
     ("pass", None, "cat build.log | tail -50"),
     ("pass", None, "python sleepy.py | tail"),
@@ -72,7 +73,7 @@ GUARD_CASES = [
     ("deny", "_to_delete/", "ls &&\nrm -rf build"),
     ("pass", None, "ls\nnohup ./long-task.sh"),
     ("pass", None, "ls\nsetsid ./long-task.sh"),
-    ("pass", None, "sleep 99 &\nls"),
+    ("deny", "run_in_background", "sleep 99 &\nls"),  # #674: a lone & is refused
     ("pass", None, "ls\nsleep 5 | tail -1"),
     ("pass", None, "ls -la\necho done"),
     ("pass", None, "make 2>&1\nls"),
@@ -89,9 +90,9 @@ for expect, rule, cmd in GUARD_CASES:
         got = "ask"
     elif '"permissionDecision":"deny"' in out:
         got = "deny"
-    elif not out.strip() or "no house rule matched" in out:
-        # Not prompting is the decision; the allow path now says so out loud rather than
-        # being indistinguishable from the hook never having run.
+    elif not out.strip() or "no house rule matched" in out or (
+            out.lstrip().startswith("{") and '"permissionDecision"' not in out):
+        # Not prompting is the decision; a note with no decision (#674) leaves Claude Code's own prompt to decide.
         got = "pass"
     else:
         got = "malformed"
@@ -117,8 +118,8 @@ BRANCH_CASES = [
     (REPO_MINE, "claude/some-topic", "pass", None, 'git commit -m "checkpoint"'),
     (REPO_MINE, "claude/some-topic", "pass", None, "git push origin HEAD"),
     # #477 (A1): `git -c key=value` is never approved by the guard, because -c can point git at a program. It gets no
-    # decision, so Claude Code's own prompt decides; this table reports a reply with no decision as "malformed".
-    (REPO_MINE, "claude/some-topic", "malformed", None, "git -c user.name=x commit -m y"),
+    # decision, so Claude Code's own prompt decides. Since #674 nothing is approved outright, so it reads as "pass".
+    (REPO_MINE, "claude/some-topic", "pass", None, "git -c user.name=x commit -m y"),
     # Force-pushing rewrites history that was already safe, so it is not a checkpoint and the
     # exemption does not reach it - on any branch. #291: refused, naming the safe way.
     (REPO_MINE, "claude/some-topic", "deny", "push a new branch instead", "git push --force-with-lease"),
@@ -153,8 +154,10 @@ for project_dir, label, expect, rule, cmd in BRANCH_CASES:
         got = "ask"
     elif '"permissionDecision":"deny"' in out:
         got = "deny"
-    elif not out.strip() or "no house rule matched" in out or '"permissionDecision":"allow"' in out:
-        got = "pass"
+    elif '"permissionDecision":"allow"' in out:
+        got = "allow"  # #674: the guard no longer approves anything outright
+    elif not out.strip() or out.lstrip().startswith("{"):
+        got = "pass"  # no decision: a note at most, and Claude Code's own permission settings decide
     else:
         got = "malformed"
     result = "PASS" if got == expect else "FAIL"
@@ -347,10 +350,11 @@ if shutil.which("git"):
     _own_res["cd in message"] = _own_ask('git commit -m "fix cd handling"', _own_main, _own_wt)
     # #291: a force push, a folder the guard can't follow (two cds) and a branch not confirmed mine
     # (foo/x without HOUSE_RULES_OWNED_BRANCHES) are refused, not asked.
-    _own_want = {"wt commit": "allow", "wt push": "allow", "wt force push": "deny", "wt merge": "allow",
-                 "no cwd": "deny", "cd into wt": "allow", "two cds": "deny", "ccr": "allow",
-                 "foo off": "deny", "foo on": "allow", "-C wt": "allow",
-                 "cd in message": "allow"}
+    # #674: let through means no decision ("silent"), so Claude Code's own permission settings decide.
+    _own_want = {"wt commit": "silent", "wt push": "silent", "wt force push": "deny", "wt merge": "silent",
+                 "no cwd": "deny", "cd into wt": "silent", "two cds": "deny", "ccr": "silent",
+                 "foo off": "deny", "foo on": "silent", "-C wt": "silent",
+                 "cd in message": "silent"}
     if _own_res == _own_want:
         report("PASS", "guard judges the branch by the payload cwd, a leading cd and git -C")
         print("          worktree commit/push/merge allowed; force push, main, two cds and a branch not mine refused")
@@ -359,12 +363,12 @@ if shutil.which("git"):
         print(f"          got: {_own_res}")
     # #522: a switch/checkout that creates an owned branch, then only && statements, is judged on the new branch.
     _sw = {
-        "a switch -c owned && commit": ("git switch -c AjsAgent/x && git commit -m x", "allow"),
-        "b checkout -b chain + push": ("git checkout -b AjsAgent/x && git add a && git commit -m x && git push -u origin AjsAgent/x", "allow"),
+        "a switch -c owned && commit": ("git switch -c AjsAgent/x && git commit -m x", "silent"),
+        "b checkout -b chain + push": ("git checkout -b AjsAgent/x && git add a && git commit -m x && git push -u origin AjsAgent/x", "silent"),
         "c switch existing main": ("git switch main && git commit -m x", "deny"),
         "d semicolon as today": ("git switch -c AjsAgent/x; git commit -m x", "deny"),
         "e not owned": ("git switch -c feature/x && git commit -m x", "deny"),
-        "f lowercase ajsagent": ("git switch -c ajsagent/x && git commit -m x", "allow"),
+        "f lowercase ajsagent": ("git switch -c ajsagent/x && git commit -m x", "silent"),
         "g switches back before committing": ("git switch -c AjsAgent/x && git checkout main && git commit -m x", "deny"),
     }
     _sw_res = {k: _own_ask(c, _own_main, _own_main) for k, (c, _w) in _sw.items()}
@@ -418,7 +422,7 @@ subprocess.run(["git", "-C", _ua_dir, "add", "kept.txt"], check=True)
 _ua_sub_write = _ua_guard("verify-ua-sub-w", {"agent_id": "a1"}, tool="Write",
                           tool_input={"file_path": os.path.join(_ua_dir, "kept.txt"), "content": "c\n"})
 _ua_case_ok = (_ua_dec(_ua_sub) == "deny" and "inside a helper (subagent)" in _ua_sub
-               and _ua_dec(_ua_sub_off) == "ask" and _ua_dec(_ua_sub_commit) == "allow"
+               and _ua_dec(_ua_sub_off) == "ask" and _ua_dec(_ua_sub_commit) == "silent"  # #674: no allow
                and _ua_dec(_ua_sub_write) == "deny")
 report("PASS" if _ua_case_ok else "FAIL",
        "guard: inside a subagent a destructive step (and a full-file Write) is refused, not asked; a commit still runs")
@@ -1803,11 +1807,12 @@ _nb_cases = [
      _nb_refused(_nb_bash(_nb_r, "git push --force origin AjsAgent/topic"))),
 ]
 _nb_new = os.path.join(_nb_r, "mine.py")
+run_hook("guardwrite", guardwrite_payload(_nb_new), env=_project_env(_nb_r))  # #674: this session's Write makes it
 with open(_nb_new, "w", encoding="utf-8") as f:
     f.write("print(1)\n")
 _nb_old = os.path.join(_nb_r, "a.py")
 _, _o, _ = run_hook("guardwrite", guardwrite_payload(_nb_new), env=_project_env(_nb_r))
-_nb_cases.append(("Write over an untracked file made in the project goes through with no prompt", _o == ""))
+_nb_cases.append(("Write over a file this session's Write made goes through with no prompt", _o == ""))
 _, _o, _ = run_hook("guardwrite", guardwrite_payload(_nb_old), env=_project_env(_nb_r))
 _nb_cases.append(("Write over a tracked file is refused, naming the in-place fix (#293)",
                   '"permissionDecision":"deny"' in _o and "edit it in place" in _o))
@@ -1833,8 +1838,9 @@ _a1_cases = [
 for _t, _cmd in _a1_cases:
     _o = _nb_bash(_nb_r, _cmd)
     report("PASS" if '"permissionDecision":"allow"' not in _o else "FAIL", "A1: " + _t)
-report("PASS" if '"permissionDecision":"allow"' in _nb_bash(_nb_r, 'git commit -m "x"') else "FAIL",
-       "A1: a plain commit on an AjsAgent/ branch is still approved")
+_a1_plain = _nb_bash(_nb_r, 'git commit -m "x"')
+report("PASS" if '"permissionDecision"' not in _a1_plain else "FAIL",
+       "A1: a plain commit on an AjsAgent/ branch is let through with no decision (#674: no allow, never an ask)")
 
 
 # --- #477 (A3) and #479 (U4): every delete form is seen; folders that can come back are let go ---
@@ -2004,9 +2010,9 @@ def _wait_run(cmd, background=None, timeout=None, description=None):
 _wait_shot = "timeout 595 bash -c 'until grep -q \"^exit\" out.txt; do sleep 20; done'; grep -c x out.txt"
 report("PASS" if '"permissionDecision":"deny"' in _wait_run(_wait_shot) and "run_in_background" in _wait_run(_wait_shot)
        else "FAIL", "wait guard: the screenshot's sleep loop is refused in the foreground, naming run_in_background")
-report("PASS" if '"permissionDecision":"deny"' in _wait_run("timeout 5m python long.py")
+report("PASS" if '"permissionDecision":"deny"' in _wait_run("timeout 15m python long.py")
        and '"permissionDecision":"deny"' not in _wait_run("timeout 30 python short.py")
-       else "FAIL", "wait guard: timeout over 60 seconds is refused, timeout 30 is not")
+       else "FAIL", "wait guard: timeout over 600 seconds is refused, timeout 30 is not (#674: the limit is 600)")
 # #560: the foreground limit is a setting (rules/waits.json), overridden by environment variables
 def _wait_cfg(cmd, **env_extra):
     pl = {"session_id": "wt", "cwd": _rr_dir, "tool_name": "Bash", "tool_input": {"command": cmd}}
@@ -2017,21 +2023,21 @@ def _wait_cfg(cmd, **env_extra):
 _wait_tmp = tempfile.mkdtemp(prefix="waits-")
 _wait_file = os.path.join(_wait_tmp, "waits.json")
 with open(_wait_file, "w") as _f:
-    json.dump({"foreground_limit_seconds": 120}, _f)
+    json.dump({"foreground_limit_seconds": 1200}, _f)
 _wait_bad = os.path.join(_wait_tmp, "bad.json")
 with open(_wait_bad, "w") as _f:
     json.dump({"foreground_limit_seconds": "soon"}, _f)
-_w90 = "timeout 90 python x.py"
-report("PASS" if _wait_cfg(_w90)[0] and not _wait_cfg(_w90, HOUSE_RULES_WAIT_FOREGROUND_LIMIT="120")[0]
-       else "FAIL", "wait settings: timeout 90 is refused at the default and allowed with the limit set to 120")
+_w90 = "timeout 900 python x.py"  # #674: over the 600-second default
+report("PASS" if _wait_cfg(_w90)[0] and not _wait_cfg(_w90, HOUSE_RULES_WAIT_FOREGROUND_LIMIT="1200")[0]
+       else "FAIL", "wait settings: timeout 900 is refused at the default and allowed with the limit set to 1200")
 report("PASS" if not _wait_cfg(_w90, HOUSE_RULES_WAITS_FILE=_wait_file)[0] else "FAIL",
        "wait settings: a changed number in the settings file changes the result")
 _w = _wait_cfg(_w90, HOUSE_RULES_WAITS_FILE=os.path.join(_wait_tmp, "missing.json"))
 report("PASS" if _w[0] and "could not be read" in _w[1] else "FAIL",
-       "wait settings: a missing file is reported in words and the default (60) applies")
+       "wait settings: a missing file is reported in words and the default (600) applies")
 _w = _wait_cfg(_w90, HOUSE_RULES_WAITS_FILE=_wait_bad)
 report("PASS" if _w[0] and "not a positive number" in _w[1] else "FAIL",
-       "wait settings: a bad value is reported in words and the default (60) applies")
+       "wait settings: a bad value is reported in words and the default (600) applies")
 report("PASS" if '"permissionDecision":"deny"' not in _wait_run(_wait_shot, background=True)
        and '"permissionDecision":"deny"' not in _wait_run("python -c 'import time; time.sleep(1)'")
        else "FAIL", "wait guard: the same loop in the background is allowed, and a one-off command is not touched")
@@ -2109,7 +2115,8 @@ def _un_noask(tool, on):
     e = dict(os.environ)
     e.pop("HOUSE_RULES_UNATTENDED", None)
     e.update(_un_on if on else {})
-    return run_hook("noask", _pt_tool(tool, {}, event="PreToolUse"), env=e)
+    # cwd outside this repo, so its own design-loop stage (Build) does not leak into the case
+    return run_hook("noask", json.dumps(dict(json.loads(_pt_tool(tool, {}, event="PreToolUse")), cwd=REPO_NONE)), env=e)
 
 
 _un_n = [_un_noask(t, on) for t in ("AskUserQuestion", "ExitPlanMode") for on in (True, False)]
@@ -2118,9 +2125,9 @@ report("PASS" if _ua_dec(_un_n[0][1]) == "deny" and "nobody is there to answer" 
        and all(o[0] == 0 and o[1] == "" for o in (_un_n[1], _un_n[3])) else "FAIL",
        "noask: AskUserQuestion is denied and ExitPlanMode allowed when unattended; silent and exit 0 when not")
 
-_bp = run_hook("noask", json.dumps({"hook_event_name": "PreToolUse", "session_id": "bp", "tool_name": "AskUserQuestion",
+_bp = run_hook("noask", json.dumps({"hook_event_name": "PreToolUse", "cwd": REPO_NONE, "session_id": "bp", "tool_name": "AskUserQuestion",
                                     "tool_input": {}, "permission_mode": "bypassPermissions"}), env=dict(os.environ, HOUSE_RULES_UNATTENDED="off"))
-_bd = run_hook("noask", json.dumps({"hook_event_name": "PreToolUse", "session_id": "bp", "tool_name": "AskUserQuestion",
+_bd = run_hook("noask", json.dumps({"hook_event_name": "PreToolUse", "cwd": REPO_NONE, "session_id": "bp", "tool_name": "AskUserQuestion",
                                     "tool_input": {}, "permission_mode": "default"}), env=dict(os.environ, HOUSE_RULES_UNATTENDED="off"))
 report("PASS" if _ua_dec(_bp[1]) == "deny" and "Choose the most reasonable reversible option" in _bp[1]
        and "carry on" in _bp[1] and _bd[1] == "" else "FAIL",
@@ -2139,7 +2146,7 @@ _np_modes = [("unattended", "default", dict(_np_off, HOUSE_RULES_UNATTENDED="on"
              ("normal", "default", _np_off, False), ("plan", "plan", _np_off, False),
              ("unknown", "somethingNew", _np_off, False)]
 for _nm, _mode, _env, _gone in _np_modes:
-    _o = run_hook("noask", json.dumps({"hook_event_name": "PreToolUse", "session_id": "np", "tool_name": "AskUserQuestion",
+    _o = run_hook("noask", json.dumps({"hook_event_name": "PreToolUse", "cwd": REPO_NONE, "session_id": "np", "tool_name": "AskUserQuestion",
                                        "tool_input": {}, "permission_mode": _mode}), env=_env)[1]
     report("PASS" if (_ua_dec(_o) == "deny") == _gone else "FAIL", "#636 noask, %s: question %s" % (_nm, "denied" if _gone else "left alone"))
     _o = _ua_guard("np-ask-" + _nm, extra={"permission_mode": _mode}, env_extra={"HOUSE_RULES_UNATTENDED": _env["HOUSE_RULES_UNATTENDED"]})
@@ -2148,10 +2155,10 @@ for _nm, _mode, _env, _gone in _np_modes:
     _o = run_hook("guardwrite", json.dumps(dict(json.loads(guardwrite_payload(_gw_existing)), permission_mode=_mode)), env=_env)[1]
     report("PASS" if ('"permissionDecision"' not in _o) == _gone else "FAIL",
            "#636 whole-file Write (safe_git), %s: %s" % (_nm, "allowed with a note" if _gone else "refused"))
-_o = run_hook("noask", json.dumps({"hook_event_name": "PreToolUse", "session_id": "np", "tool_name": "ExitPlanMode",
+_o = run_hook("noask", json.dumps({"hook_event_name": "PreToolUse", "cwd": REPO_NONE, "session_id": "np", "tool_name": "ExitPlanMode",
                                    "tool_input": {}, "permission_mode": "bypassPermissions"}), env=_np_off)[1]
 report("PASS" if _ua_dec(_o) == "allow" else "FAIL", "#636 ExitPlanMode is allowed when nobody is present (bypass)")
-_o = run_hook("noask", json.dumps({"hook_event_name": "PreToolUse", "session_id": "np", "tool_name": "mcp__goal__Pause_Goal",
+_o = run_hook("noask", json.dumps({"hook_event_name": "PreToolUse", "cwd": REPO_NONE, "session_id": "np", "tool_name": "mcp__goal__Pause_Goal",
                                    "tool_input": {}, "permission_mode": "default"}), env=_np_off)[1]
 report("PASS" if _ua_dec(_o) == "deny" and "noask" in merged_wiring("Pre", "mcp__goal__pause_goal")[0] else "FAIL",
        "#636 the pause-goal tool is denied, and hooks.json wires it to noask")
@@ -2215,17 +2222,17 @@ report("PASS" if '"permissionDecision":"deny"' in _un_pr_on and '"permissionDeci
 
 
 # --- #562: a background launch with no deadline is refused; an unchecked one is reported once ---
-_bg_big, _bg_ok = (_wait_run("make", True, t) for t in (61000, 60000))
+_bg_big, _bg_ok = (_wait_run("make", True, t) for t in (601000, 600000))  # #674: the limit is 600 seconds
 _bg_missing = run_hook("guard", json.dumps({"session_id": "wt", "cwd": _rr_dir, "tool_name": "Bash",
                        "tool_input": {"command": "make", "run_in_background": True}}),
                        env=env_in(_rr_dir, HOUSE_RULES_RERUNS="off"))[1]
 _bgd = '"permissionDecision":"deny"'
-report("PASS" if _bgd in _bg_missing and "60000" in _bg_missing and "waitfor.py" in _bg_missing else "FAIL",
-       "bg deadline: a background command with no timeout is refused, naming 60000 ms and waitfor.py")
-report("PASS" if _bgd in _bg_big and "60000" in _bg_big else "FAIL",
+report("PASS" if _bgd in _bg_missing and "600000" in _bg_missing and "waitfor.py" in _bg_missing else "FAIL",
+       "bg deadline: a background command with no timeout is refused, naming 600000 ms and waitfor.py")
+report("PASS" if _bgd in _bg_big and "600000" in _bg_big else "FAIL",
        "bg deadline: a timeout over the largest deadline is refused")
 report("PASS" if _bgd not in _bg_ok else "FAIL", "bg deadline: a timeout inside the limit passes")
-report("PASS" if _bgd in _wait_run("timeout 90 python x.py") else "FAIL", "bg deadline: a foreground timeout 90 is still refused")
+report("PASS" if _bgd in _wait_run("timeout 900 python x.py") else "FAIL", "bg deadline: a foreground timeout 900 is still refused")
 
 
 def _bg_lines(name, check):
@@ -2320,30 +2327,30 @@ _wd = '"permissionDecision":"deny"'
 report("PASS" if _wd not in _wait_run('echo "raise timeout 20000 later"') and
        _wd not in _wait_run("cat <<'EOF'\nset timeout 20000\nEOF") else "FAIL",
        "wait guard: a mention of timeout 20000 in quoted text or a heredoc body is allowed")
-report("PASS" if _wd in _wait_run("cd /x && timeout 120 sleep 1") and _wd in _wait_run("timeout 90 x")
-       and _wd not in _wait_run("timeout 20 x") else "FAIL",
-       "wait guard: timeout 120 after && and timeout 90 are refused, timeout 20 is allowed")
+report("PASS" if _wd in _wait_run("cd /x && timeout 1200 sleep 1") and _wd in _wait_run("timeout 900 x")
+       and _wd not in _wait_run("timeout 120 x") else "FAIL",
+       "wait guard: timeout 1200 after && and timeout 900 are refused, timeout 120 is allowed")
 
 # #610: one-minute segments; a launch over 60 seconds needs a valid `Cannot split:` reason
 _CS_OK = ("Cannot split: check: ran unity -version, one build; evidence: it returned one engine build with no stages; "
           "logic: one engine build has no seam to cut at, so segments are impossible; progress: tail of Editor.log each minute")
 _CS_BAD = "Cannot split: it takes a while"
 _cs_deny = lambda out: '"permissionDecision":"deny"' in out
-_cs_long = _wait_run("python big.py", background=True, timeout=280000)
+_cs_long = _wait_run("python big.py", background=True, timeout=700000)
 report("PASS" if _cs_deny(_cs_long) and "Cannot split: check:" in _cs_long and "evidence:" in _cs_long else "FAIL",
-       "segments guard: a 280-second launch is refused and the message shows the Cannot split form to copy")
-report("PASS" if not _cs_deny(_wait_run("python big.py", background=True, timeout=280000, description=_CS_OK)) else "FAIL",
-       "segments guard: the same 280-second launch with a valid Cannot split reason passes")
-report("PASS" if _cs_deny(_wait_run("python big.py", background=True, timeout=280000, description=_CS_BAD)) else "FAIL",
+       "segments guard: a 700-second launch is refused and the message shows the Cannot split form to copy")
+report("PASS" if not _cs_deny(_wait_run("python big.py", background=True, timeout=700000, description=_CS_OK)) else "FAIL",
+       "segments guard: the same 700-second launch with a valid Cannot split reason passes")
+report("PASS" if _cs_deny(_wait_run("python big.py", background=True, timeout=700000, description=_CS_BAD)) else "FAIL",
        "segments guard: a generic Cannot split reason is refused")
 report("PASS" if _cs_deny(_wait_run("dotnet test", background=True, timeout=None)) or
        _cs_deny(run_hook("guard", json.dumps({"session_id": "wt", "cwd": _rr_dir, "tool_name": "Bash",
                 "tool_input": {"command": "dotnet test", "run_in_background": True}}), env=env_in(_rr_dir, HOUSE_RULES_RERUNS="off"))[1]) else "FAIL",
-       "segments guard: a known long runner with no timeout is refused as over 60 seconds")
+       "segments guard: a known long runner in the background with no timeout is refused")
 _cs_fg = run_hook("guard", json.dumps({"session_id": "wt", "cwd": _rr_dir, "tool_name": "Bash",
                 "tool_input": {"command": "dotnet test"}}), env=env_in(_rr_dir, HOUSE_RULES_RERUNS="off"))[1]
-report("PASS" if _cs_deny(_cs_fg) and "known long runner" in _cs_fg else "FAIL",
-       "segments guard: a foreground known long runner with no timeout is refused as over 60 seconds")
+report("PASS" if not _cs_deny(_cs_fg) else "FAIL",
+       "segments guard: a foreground known long runner with no timeout is let through (#674: the tool stops it at 2 minutes)")
 
 
 # === plugin hardening, lane A (#674): each bypass named in the review is a case here ==========

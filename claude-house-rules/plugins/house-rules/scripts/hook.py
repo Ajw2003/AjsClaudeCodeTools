@@ -58,6 +58,7 @@ from house_rules.design_loop import *  # noqa: F401,F403
 from house_rules.delegation import *  # noqa: F401,F403
 from house_rules.writing import *  # noqa: F401,F403
 from house_rules.bigfiles import event_diskreport  # noqa: F401
+from house_rules.githooks import event_githooks  # noqa: F401
 from house_rules.core import (  # noqa: F401
     _PARITY_ACCOUNTED_RE,
     _PARITY_RE,
@@ -312,7 +313,7 @@ PRE_CHECKS = [
     ("Write", "guardwrite"),
     (_GH + "(create_pull_request|update_pull_request|issue_write|add_issue_comment|update_issue_comment|"
      "add_reply_to_pull_request_comment|add_comment_to_pending_review|pull_request_review_write|push_files|"
-     "create_or_update_file|create_branch)", "guardgithub"),
+     "create_or_update_file|create_branch|merge_pull_request|delete_file)", "guardgithub"),
     ("AskUserQuestion|ExitPlanMode|.*[Pp]ause_goal.*", "noask"),
     ("Agent|Task", "agentcap"),
     ("Write|Edit|NotebookEdit|Bash|PowerShell", "commitgate"),
@@ -447,6 +448,7 @@ EVENTS = {
     "standards": event_standards,
     "docstiers": event_docstiers,
     "diskreport": event_diskreport,
+    "githooks": event_githooks,
     "versioncheck": event_versioncheck,
     "scope": event_scope,
     "noask": event_noask,
