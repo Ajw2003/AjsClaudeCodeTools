@@ -67,7 +67,7 @@ pv_case("Stop: an .svg write is a visual write", _v, "ctx=%r" % _c[-200:])
 _v, _c = _vn("pv-png", [("Write", "/proj/art/after.png")])
 pv_case("Stop: a .png write is an output, not a visual source, so it is silent", not _v, "ctx=%r" % _c[-200:])
 _, _vis, _ = _stop_notes(_turn_transcript("pv-off", "make the header blue", [("Edit", "/proj/site.css")]),
-                         "Done.", HOUSE_RULES_VISUAL_CHECK="off")
+                         "All wrapped up.", HOUSE_RULES_VISUAL_CHECK="off")
 pv_case("Stop: HOUSE_RULES_VISUAL_CHECK=off switches the visual check off", not _vis, "visual=%s" % _vis)
 import shutil
 import tempfile
@@ -93,7 +93,7 @@ try:  # handover pages (make_page mark or house-rules-page meta) are not visual-
             _v and "plain.html" in _c and "built.html" not in _c, "ctx=%r" % _c[-200:])
     _v, _c = _vn("pv-pg-gone", [("Write", os.path.join(_pg_dir, "gone.html"))])
     pv_case("Stop: a missing page path is not exempt and is still flagged", _v and "gone.html" in _c, "ctx=%r" % _c[-200:])
-    _, _vis, _ = _stop_notes(_turn_transcript("pv-pg-off", "x", [("Write", _pg_pl)]), "Done.", HOUSE_RULES_VISUAL_CHECK="off")
+    _, _vis, _ = _stop_notes(_turn_transcript("pv-pg-off", "x", [("Write", _pg_pl)]), "All wrapped up.", HOUSE_RULES_VISUAL_CHECK="off")
     pv_case("Stop: HOUSE_RULES_VISUAL_CHECK=off still silences a plain .html file", not _vis, "visual=%s" % _vis)
 finally:
     shutil.rmtree(_pg_dir, ignore_errors=True)

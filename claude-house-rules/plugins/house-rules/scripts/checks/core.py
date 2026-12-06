@@ -1156,14 +1156,46 @@ hand_case(
         last_assistant_message="Fixed the bug, it works now.",
     ),
 )
-hand_case(
-    "silent",
-    "a success claim that quotes real RESULT: output stays quiet, even with no tool this turn",
-    stop_payload(
-        transcript_path=_HAND_NO_TOOL,
-        last_assistant_message="It works now.\n\nRESULT: PASS",
-    ),
-)
+# Lane B (plugin hardening, R1 finding 3): only a command run after the last edit, or output that really
+# appears in a tool result this turn, counts as proof. The fake proofs below must all be flagged.
+def _ev_turn(name, steps):
+    """steps: ("Read"|"Edit"|"Bash", arg) or ("result", text); a turn after one human message."""
+    lines = [json.dumps({"type": "user", "origin": {"kind": "human"}, "message": {"content": "fix it"}})]
+    for kind, arg in steps:
+        if kind == "result":
+            lines.append(json.dumps({"type": "user", "message": {"content": [
+                {"type": "tool_result", "tool_use_id": "e", "content": arg}]}}))
+        else:
+            inp = {"command": arg} if kind == "Bash" else {"file_path": arg}
+            lines.append(json.dumps({"type": "assistant", "message": {"content": [
+                {"type": "tool_use", "id": "e", "name": kind, "input": inp}]}}))
+    return _hand_transcript(name, lines)
+
+
+_EV_READ = _ev_turn("ev-read", [("Read", "docs/a.md"), ("result", "text")])
+_EV_BEFORE = _ev_turn("ev-before", [("Bash", "make check"), ("result", "5 passed"), ("Edit", "a.py")])
+_EV_AFTER = _ev_turn("ev-after", [("Edit", "a.py"), ("Bash", "make check"), ("result", "5 passed")])
+_EV_REAL = _ev_turn("ev-real", [("Edit", "a.py"), ("Read", "b.md"), ("result", "RESULT: PASS all good")])
+for _why, _tp, _msg in (
+    ("an unrelated Read is not proof", _EV_READ, "Fixed the bug, it works now."),
+    ("a made-up fenced block is not proof", _HAND_NO_TOOL, "It works now.\n\n```\nRESULT: PASS\n```"),
+    ("a made-up RESULT: PASS line is not proof", _HAND_NO_TOOL, "It works now.\n\nRESULT: PASS"),
+    ("a bare 'exit 0' in prose is not proof", _HAND_NO_TOOL, "It works now (exit 0)."),
+    ("'pass' is a claim word", _HAND_NO_TOOL, "The new cases pass."),
+    ("'resolved' is a claim word", _HAND_NO_TOOL, "The failure is resolved."),
+    ("'done' is a claim word", _HAND_NO_TOOL, "All done."),
+    ("a 'not' in an earlier clause does not switch the check off", _HAND_NO_TOOL,
+     "I did not skip a step, and it works now."),
+    ("a command run before the last edit is not proof", _EV_BEFORE, "Fixed the bug, it works now."),
+):
+    hand_case("feedback", "evidence check (lane B): " + _why,
+              stop_payload(transcript_path=_tp, last_assistant_message=_msg))
+hand_case("silent", "evidence check (lane B): a command run after the last edit is proof",
+          stop_payload(transcript_path=_EV_AFTER, last_assistant_message="Fixed the bug, it works now."))
+hand_case("silent", "evidence check (lane B): output quoted from a real tool result is proof",
+          stop_payload(transcript_path=_EV_REAL, last_assistant_message="It works now.\n\nRESULT: PASS all good"))
+hand_case("silent", "evidence check (lane B): a 'not' in the same clause still negates the claim word",
+          stop_payload(transcript_path=_HAND_NO_TOOL, last_assistant_message="This is not fixed."))
 # #89 reversed this one: it used to expect silence, because "untested" is not a success word.
 # But a bare "untested" with no reason is exactly the disclosure-instead-of-checking #89 is about.
 hand_case(
@@ -1498,24 +1530,34 @@ with open(_JG_STUB, "w", encoding="utf-8") as _f:
     _f.write("import os\nprint('{\"ok\": true}' if os.environ.get('JG_MODE') == 'pass' else "
              "'{\"ok\": false, \"criterion\": \"C2\", \"reason\": \"one attempt only\"}')\n")
 _jg_env = dict(_RB_ENV, HOUSE_RULES_JUDGE="on", HOUSE_RULES_JUDGE_CMD=_JG_STUB)
-_jg_reply = "Done. The graphics engine is simply out of reach from here, so the render step is skipped."
+# Lane B (R4 finding 3): the judge starts only after the phrase check found a claim whose record passes it.
+_jg_t = _rb_rec("jg", _RB_3)
+_jg_reply = _RB_R3
 _rb_fresh()
-_o = _rb_run(_gc_t, reply=_jg_reply, env=dict(_jg_env, JG_MODE="flag"))
+_o = _rb_run(_jg_t, reply=_jg_reply, env=dict(_jg_env, JG_MODE="flag"))
 report("PASS" if '"decision":"block"' in _o and "criterion C2" in _o and "Roadblock record:" in _o and "Cannot split:" in _o else "FAIL",
        "#607: a reply the judge flags gets a block naming the criterion and showing the six reply forms")
 _rb_fresh()
-_o = _rb_run(_gc_t, reply=_jg_reply, env=dict(_jg_env, JG_MODE="pass"))
+_o = _rb_run(_jg_t, reply=_jg_reply, env=dict(_jg_env, JG_MODE="pass"))
 report("PASS" if '"decision":"block"' not in _o else "FAIL", "#607: a reply the judge passes is left alone")
 _rb_fresh()
-_cap_o = [_rb_run(_gc_t, reply=_jg_reply, env=dict(_jg_env, JG_MODE="flag")) for _ in range(12)]
+_cap_o = [_rb_run(_jg_t, reply=_jg_reply, env=dict(_jg_env, JG_MODE="flag")) for _ in range(12)]
 _cap_b = ['"decision":"block"' in _o for _o in _cap_o]
 report("PASS" if _cap_b == [True] * 2 + [False] * 10 and "unverified" in _cap_o[2] else "FAIL",
        "#608: 12 identical flagged replies give 2 blocks then a warning saying what was unverified (%s)" % _cap_b)
-with open(_gc_t, "a", encoding="utf-8") as _f:
+with open(_jg_t, "a", encoding="utf-8") as _f:
     _f.write(chr(10) + _rb_tool("ls") + chr(10))
-_o = _rb_run(_gc_t, reply=_jg_reply, env=dict(_jg_env, JG_MODE="flag"))
+_o = _rb_run(_jg_t, reply=_jg_reply, env=dict(_jg_env, JG_MODE="flag"))
 report("PASS" if '"decision":"block"' in _o and "block 1 of 2" in _o else "FAIL",
        "#608: a tool call between blocks resets the count, so the check runs again")
+_rb_fresh()
+for _why, _msg in (("a reply with no roadblock phrase", "It prints 1."),
+                   ("'pytest is installed'", "pytest is installed, so the run below is real."),
+                   ("'I couldn't reproduce it'", "I couldn't reproduce the bug, so I wrote a test for it.")):
+    _rb_fresh()
+    _o = _rb_run(_jg_t, reply=_msg, env=dict(_jg_env, JG_MODE="flag"))
+    report("PASS" if '"decision":"block"' not in _o and "judge" not in _o else "FAIL",
+           "lane B: %s does not start the judge and is not blocked" % _why)
 _rb_fresh()
 _o = _rb_run(_rb_t, reply="I could not run it, I'm unable to, I can't. Next step: run pytest on the new case by 10:00.")
 report("PASS" if '"decision":"block"' not in _o else "FAIL", "#609: a reply ending in a next step, or with bare could-not/unable-to/I-can't, is not flagged")
@@ -1557,7 +1599,7 @@ pv_case("Stop (#309): the parity note is report-only - it demands no inventory o
         "note=%r" % _pv_ctx[_pv_ctx.find("re-creating"):][:200])
 _par, _, _ = _stop_notes(_pv_port, "Kept search and sorting; dropped the server sync, which needs a server.")
 pv_case("Stop: a port whose reply names what was kept and dropped gets no parity note", not _par, "parity=%s" % _par)
-_par, _, _ = _stop_notes(_pv_port, "Done.", HOUSE_RULES_PARITY="off")
+_par, _, _ = _stop_notes(_pv_port, "All wrapped up.", HOUSE_RULES_PARITY="off")
 pv_case("Stop: HOUSE_RULES_PARITY=off switches the parity check off", not _par, "parity=%s" % _par)
 _pv_edit = _turn_transcript("pv-edit", "replace the colour in the header", [("Edit", "/proj/src/app.py")])
 _par, _vis, _ = _stop_notes(_pv_edit, "Changed the colour.")

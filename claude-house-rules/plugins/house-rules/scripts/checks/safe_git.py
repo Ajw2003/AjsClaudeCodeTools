@@ -44,11 +44,12 @@ GUARD_CASES = [
     ("deny", "commit the work on a new branch first", "git reset --hard origin/main"),
     # #292: background and hidden work, and a wait piped through tail/head, run without a prompt.
     ("pass", None, 'Start-Process powershell -WindowStyle Hidden -ArgumentList "-File build.ps1"'),
-    ("pass", None, "npm run dev > dev.log 2>&1 &"),
+    # Plugin hardening (#674, R1 finding 2): a lone & puts the process out of any timeout's reach.
+    ("deny", "run_in_background", "npm run dev > dev.log 2>&1 &"),
     ("pass", None, "nohup ./long-task.sh"),
     # Speed switches (#525) supersede #292 for these two: a foreground wait is refused with its background form.
     ("deny", "run_in_background", "until grep -q done status.txt; do sleep 5; done | tail -5"),
-    ("deny", "run_in_background", "timeout 600 ./run_tests.sh | head -40"),
+    ("deny", "run_in_background", "timeout 900 ./run_tests.sh | head -40"),  # over the 600-second limit (#674)
     ("pass", None, "git log | head -5"),
     ("pass", None, "cat build.log | tail -50"),
     ("pass", None, "python sleepy.py | tail"),
@@ -72,7 +73,7 @@ GUARD_CASES = [
     ("deny", "_to_delete/", "ls &&\nrm -rf build"),
     ("pass", None, "ls\nnohup ./long-task.sh"),
     ("pass", None, "ls\nsetsid ./long-task.sh"),
-    ("pass", None, "sleep 99 &\nls"),
+    ("deny", "run_in_background", "sleep 99 &\nls"),  # #674: a lone & is refused
     ("pass", None, "ls\nsleep 5 | tail -1"),
     ("pass", None, "ls -la\necho done"),
     ("pass", None, "make 2>&1\nls"),
@@ -89,9 +90,9 @@ for expect, rule, cmd in GUARD_CASES:
         got = "ask"
     elif '"permissionDecision":"deny"' in out:
         got = "deny"
-    elif not out.strip() or "no house rule matched" in out:
-        # Not prompting is the decision; the allow path now says so out loud rather than
-        # being indistinguishable from the hook never having run.
+    elif not out.strip() or "no house rule matched" in out or (
+            out.lstrip().startswith("{") and '"permissionDecision"' not in out):
+        # Not prompting is the decision; a note with no decision (#674) leaves Claude Code's own prompt to decide.
         got = "pass"
     else:
         got = "malformed"
@@ -117,8 +118,8 @@ BRANCH_CASES = [
     (REPO_MINE, "claude/some-topic", "pass", None, 'git commit -m "checkpoint"'),
     (REPO_MINE, "claude/some-topic", "pass", None, "git push origin HEAD"),
     # #477 (A1): `git -c key=value` is never approved by the guard, because -c can point git at a program. It gets no
-    # decision, so Claude Code's own prompt decides; this table reports a reply with no decision as "malformed".
-    (REPO_MINE, "claude/some-topic", "malformed", None, "git -c user.name=x commit -m y"),
+    # decision, so Claude Code's own prompt decides. Since #674 nothing is approved outright, so it reads as "pass".
+    (REPO_MINE, "claude/some-topic", "pass", None, "git -c user.name=x commit -m y"),
     # Force-pushing rewrites history that was already safe, so it is not a checkpoint and the
     # exemption does not reach it - on any branch. #291: refused, naming the safe way.
     (REPO_MINE, "claude/some-topic", "deny", "push a new branch instead", "git push --force-with-lease"),
@@ -153,8 +154,10 @@ for project_dir, label, expect, rule, cmd in BRANCH_CASES:
         got = "ask"
     elif '"permissionDecision":"deny"' in out:
         got = "deny"
-    elif not out.strip() or "no house rule matched" in out or '"permissionDecision":"allow"' in out:
-        got = "pass"
+    elif '"permissionDecision":"allow"' in out:
+        got = "allow"  # #674: the guard no longer approves anything outright
+    elif not out.strip() or out.lstrip().startswith("{"):
+        got = "pass"  # no decision: a note at most, and Claude Code's own permission settings decide
     else:
         got = "malformed"
     result = "PASS" if got == expect else "FAIL"
@@ -347,10 +350,11 @@ if shutil.which("git"):
     _own_res["cd in message"] = _own_ask('git commit -m "fix cd handling"', _own_main, _own_wt)
     # #291: a force push, a folder the guard can't follow (two cds) and a branch not confirmed mine
     # (foo/x without HOUSE_RULES_OWNED_BRANCHES) are refused, not asked.
-    _own_want = {"wt commit": "allow", "wt push": "allow", "wt force push": "deny", "wt merge": "allow",
-                 "no cwd": "deny", "cd into wt": "allow", "two cds": "deny", "ccr": "allow",
-                 "foo off": "deny", "foo on": "allow", "-C wt": "allow",
-                 "cd in message": "allow"}
+    # #674: let through means no decision ("silent"), so Claude Code's own permission settings decide.
+    _own_want = {"wt commit": "silent", "wt push": "silent", "wt force push": "deny", "wt merge": "silent",
+                 "no cwd": "deny", "cd into wt": "silent", "two cds": "deny", "ccr": "silent",
+                 "foo off": "deny", "foo on": "silent", "-C wt": "silent",
+                 "cd in message": "silent"}
     if _own_res == _own_want:
         report("PASS", "guard judges the branch by the payload cwd, a leading cd and git -C")
         print("          worktree commit/push/merge allowed; force push, main, two cds and a branch not mine refused")
@@ -359,12 +363,12 @@ if shutil.which("git"):
         print(f"          got: {_own_res}")
     # #522: a switch/checkout that creates an owned branch, then only && statements, is judged on the new branch.
     _sw = {
-        "a switch -c owned && commit": ("git switch -c AjsAgent/x && git commit -m x", "allow"),
-        "b checkout -b chain + push": ("git checkout -b AjsAgent/x && git add a && git commit -m x && git push -u origin AjsAgent/x", "allow"),
+        "a switch -c owned && commit": ("git switch -c AjsAgent/x && git commit -m x", "silent"),
+        "b checkout -b chain + push": ("git checkout -b AjsAgent/x && git add a && git commit -m x && git push -u origin AjsAgent/x", "silent"),
         "c switch existing main": ("git switch main && git commit -m x", "deny"),
         "d semicolon as today": ("git switch -c AjsAgent/x; git commit -m x", "deny"),
         "e not owned": ("git switch -c feature/x && git commit -m x", "deny"),
-        "f lowercase ajsagent": ("git switch -c ajsagent/x && git commit -m x", "allow"),
+        "f lowercase ajsagent": ("git switch -c ajsagent/x && git commit -m x", "silent"),
         "g switches back before committing": ("git switch -c AjsAgent/x && git checkout main && git commit -m x", "deny"),
     }
     _sw_res = {k: _own_ask(c, _own_main, _own_main) for k, (c, _w) in _sw.items()}
@@ -418,7 +422,7 @@ subprocess.run(["git", "-C", _ua_dir, "add", "kept.txt"], check=True)
 _ua_sub_write = _ua_guard("verify-ua-sub-w", {"agent_id": "a1"}, tool="Write",
                           tool_input={"file_path": os.path.join(_ua_dir, "kept.txt"), "content": "c\n"})
 _ua_case_ok = (_ua_dec(_ua_sub) == "deny" and "inside a helper (subagent)" in _ua_sub
-               and _ua_dec(_ua_sub_off) == "ask" and _ua_dec(_ua_sub_commit) == "allow"
+               and _ua_dec(_ua_sub_off) == "ask" and _ua_dec(_ua_sub_commit) == "silent"  # #674: no allow
                and _ua_dec(_ua_sub_write) == "deny")
 report("PASS" if _ua_case_ok else "FAIL",
        "guard: inside a subagent a destructive step (and a full-file Write) is refused, not asked; a commit still runs")
@@ -1307,6 +1311,14 @@ commit_case(
     _ggd(_g1) == "deny" and "pull request or issue text" in _g1 and _ggd(_g2) == "allow",
     "out %r | %r" % (_g1[:120], _g2[:80]),
 )
+_gc1 = _gg(_gh + "create_pull_request", title="T", head="AjsAgent/x", body="Closes #5")
+_gc2 = _gg(_gh + "update_pull_request", title="T", body="This fixes #5 for good")
+_gc3 = _gg(_gh + "create_pull_request", title="T", head="AjsAgent/x", body="Refs #5")
+commit_case(
+    "guardgithub: a closing word in a pull request body (create or update) is denied; Refs #N is allowed (lane B request 1)",
+    _ggd(_gc1) == "deny" and _ggd(_gc2) == "deny" and "Refs #N" in _gc1 and _ggd(_gc3) == "allow",
+    "out %r | %r | %r" % (_gc1[:80], _gc2[:80], _gc3[:80]),
+)
 _g3 = _gg(_gh + "issue_write", method="create", title="T", body="x\n\nCo-Authored-By: Claude <a@b>")
 _g4 = _gg(_gh + "push_files", branch="AjsAgent/x", message="fix\n\nClaude-Session: https://x", files=[{"path": "a", "content": "x"}])
 _g5 = _gg(_gh + "push_files", branch="AjsAgent/x", message="fix\n\nCommitted by Edens Agent",
@@ -1803,11 +1815,12 @@ _nb_cases = [
      _nb_refused(_nb_bash(_nb_r, "git push --force origin AjsAgent/topic"))),
 ]
 _nb_new = os.path.join(_nb_r, "mine.py")
+run_hook("guardwrite", guardwrite_payload(_nb_new), env=_project_env(_nb_r))  # #674: this session's Write makes it
 with open(_nb_new, "w", encoding="utf-8") as f:
     f.write("print(1)\n")
 _nb_old = os.path.join(_nb_r, "a.py")
 _, _o, _ = run_hook("guardwrite", guardwrite_payload(_nb_new), env=_project_env(_nb_r))
-_nb_cases.append(("Write over an untracked file made in the project goes through with no prompt", _o == ""))
+_nb_cases.append(("Write over a file this session's Write made goes through with no prompt", _o == ""))
 _, _o, _ = run_hook("guardwrite", guardwrite_payload(_nb_old), env=_project_env(_nb_r))
 _nb_cases.append(("Write over a tracked file is refused, naming the in-place fix (#293)",
                   '"permissionDecision":"deny"' in _o and "edit it in place" in _o))
@@ -1833,8 +1846,9 @@ _a1_cases = [
 for _t, _cmd in _a1_cases:
     _o = _nb_bash(_nb_r, _cmd)
     report("PASS" if '"permissionDecision":"allow"' not in _o else "FAIL", "A1: " + _t)
-report("PASS" if '"permissionDecision":"allow"' in _nb_bash(_nb_r, 'git commit -m "x"') else "FAIL",
-       "A1: a plain commit on an AjsAgent/ branch is still approved")
+_a1_plain = _nb_bash(_nb_r, 'git commit -m "x"')
+report("PASS" if '"permissionDecision"' not in _a1_plain else "FAIL",
+       "A1: a plain commit on an AjsAgent/ branch is let through with no decision (#674: no allow, never an ask)")
 
 
 # --- #477 (A3) and #479 (U4): every delete form is seen; folders that can come back are let go ---
@@ -2004,9 +2018,9 @@ def _wait_run(cmd, background=None, timeout=None, description=None):
 _wait_shot = "timeout 595 bash -c 'until grep -q \"^exit\" out.txt; do sleep 20; done'; grep -c x out.txt"
 report("PASS" if '"permissionDecision":"deny"' in _wait_run(_wait_shot) and "run_in_background" in _wait_run(_wait_shot)
        else "FAIL", "wait guard: the screenshot's sleep loop is refused in the foreground, naming run_in_background")
-report("PASS" if '"permissionDecision":"deny"' in _wait_run("timeout 5m python long.py")
+report("PASS" if '"permissionDecision":"deny"' in _wait_run("timeout 15m python long.py")
        and '"permissionDecision":"deny"' not in _wait_run("timeout 30 python short.py")
-       else "FAIL", "wait guard: timeout over 60 seconds is refused, timeout 30 is not")
+       else "FAIL", "wait guard: timeout over 600 seconds is refused, timeout 30 is not (#674: the limit is 600)")
 # #560: the foreground limit is a setting (rules/waits.json), overridden by environment variables
 def _wait_cfg(cmd, **env_extra):
     pl = {"session_id": "wt", "cwd": _rr_dir, "tool_name": "Bash", "tool_input": {"command": cmd}}
@@ -2017,21 +2031,21 @@ def _wait_cfg(cmd, **env_extra):
 _wait_tmp = tempfile.mkdtemp(prefix="waits-")
 _wait_file = os.path.join(_wait_tmp, "waits.json")
 with open(_wait_file, "w") as _f:
-    json.dump({"foreground_limit_seconds": 120}, _f)
+    json.dump({"foreground_limit_seconds": 1200}, _f)
 _wait_bad = os.path.join(_wait_tmp, "bad.json")
 with open(_wait_bad, "w") as _f:
     json.dump({"foreground_limit_seconds": "soon"}, _f)
-_w90 = "timeout 90 python x.py"
-report("PASS" if _wait_cfg(_w90)[0] and not _wait_cfg(_w90, HOUSE_RULES_WAIT_FOREGROUND_LIMIT="120")[0]
-       else "FAIL", "wait settings: timeout 90 is refused at the default and allowed with the limit set to 120")
+_w90 = "timeout 900 python x.py"  # #674: over the 600-second default
+report("PASS" if _wait_cfg(_w90)[0] and not _wait_cfg(_w90, HOUSE_RULES_WAIT_FOREGROUND_LIMIT="1200")[0]
+       else "FAIL", "wait settings: timeout 900 is refused at the default and allowed with the limit set to 1200")
 report("PASS" if not _wait_cfg(_w90, HOUSE_RULES_WAITS_FILE=_wait_file)[0] else "FAIL",
        "wait settings: a changed number in the settings file changes the result")
 _w = _wait_cfg(_w90, HOUSE_RULES_WAITS_FILE=os.path.join(_wait_tmp, "missing.json"))
 report("PASS" if _w[0] and "could not be read" in _w[1] else "FAIL",
-       "wait settings: a missing file is reported in words and the default (60) applies")
+       "wait settings: a missing file is reported in words and the default (600) applies")
 _w = _wait_cfg(_w90, HOUSE_RULES_WAITS_FILE=_wait_bad)
 report("PASS" if _w[0] and "not a positive number" in _w[1] else "FAIL",
-       "wait settings: a bad value is reported in words and the default (60) applies")
+       "wait settings: a bad value is reported in words and the default (600) applies")
 report("PASS" if '"permissionDecision":"deny"' not in _wait_run(_wait_shot, background=True)
        and '"permissionDecision":"deny"' not in _wait_run("python -c 'import time; time.sleep(1)'")
        else "FAIL", "wait guard: the same loop in the background is allowed, and a one-off command is not touched")
@@ -2109,7 +2123,8 @@ def _un_noask(tool, on):
     e = dict(os.environ)
     e.pop("HOUSE_RULES_UNATTENDED", None)
     e.update(_un_on if on else {})
-    return run_hook("noask", _pt_tool(tool, {}, event="PreToolUse"), env=e)
+    # cwd outside this repo, so its own design-loop stage (Build) does not leak into the case
+    return run_hook("noask", json.dumps(dict(json.loads(_pt_tool(tool, {}, event="PreToolUse")), cwd=REPO_NONE)), env=e)
 
 
 _un_n = [_un_noask(t, on) for t in ("AskUserQuestion", "ExitPlanMode") for on in (True, False)]
@@ -2118,9 +2133,9 @@ report("PASS" if _ua_dec(_un_n[0][1]) == "deny" and "nobody is there to answer" 
        and all(o[0] == 0 and o[1] == "" for o in (_un_n[1], _un_n[3])) else "FAIL",
        "noask: AskUserQuestion is denied and ExitPlanMode allowed when unattended; silent and exit 0 when not")
 
-_bp = run_hook("noask", json.dumps({"hook_event_name": "PreToolUse", "session_id": "bp", "tool_name": "AskUserQuestion",
+_bp = run_hook("noask", json.dumps({"hook_event_name": "PreToolUse", "cwd": REPO_NONE, "session_id": "bp", "tool_name": "AskUserQuestion",
                                     "tool_input": {}, "permission_mode": "bypassPermissions"}), env=dict(os.environ, HOUSE_RULES_UNATTENDED="off"))
-_bd = run_hook("noask", json.dumps({"hook_event_name": "PreToolUse", "session_id": "bp", "tool_name": "AskUserQuestion",
+_bd = run_hook("noask", json.dumps({"hook_event_name": "PreToolUse", "cwd": REPO_NONE, "session_id": "bp", "tool_name": "AskUserQuestion",
                                     "tool_input": {}, "permission_mode": "default"}), env=dict(os.environ, HOUSE_RULES_UNATTENDED="off"))
 report("PASS" if _ua_dec(_bp[1]) == "deny" and "Choose the most reasonable reversible option" in _bp[1]
        and "carry on" in _bp[1] and _bd[1] == "" else "FAIL",
@@ -2139,7 +2154,7 @@ _np_modes = [("unattended", "default", dict(_np_off, HOUSE_RULES_UNATTENDED="on"
              ("normal", "default", _np_off, False), ("plan", "plan", _np_off, False),
              ("unknown", "somethingNew", _np_off, False)]
 for _nm, _mode, _env, _gone in _np_modes:
-    _o = run_hook("noask", json.dumps({"hook_event_name": "PreToolUse", "session_id": "np", "tool_name": "AskUserQuestion",
+    _o = run_hook("noask", json.dumps({"hook_event_name": "PreToolUse", "cwd": REPO_NONE, "session_id": "np", "tool_name": "AskUserQuestion",
                                        "tool_input": {}, "permission_mode": _mode}), env=_env)[1]
     report("PASS" if (_ua_dec(_o) == "deny") == _gone else "FAIL", "#636 noask, %s: question %s" % (_nm, "denied" if _gone else "left alone"))
     _o = _ua_guard("np-ask-" + _nm, extra={"permission_mode": _mode}, env_extra={"HOUSE_RULES_UNATTENDED": _env["HOUSE_RULES_UNATTENDED"]})
@@ -2148,10 +2163,10 @@ for _nm, _mode, _env, _gone in _np_modes:
     _o = run_hook("guardwrite", json.dumps(dict(json.loads(guardwrite_payload(_gw_existing)), permission_mode=_mode)), env=_env)[1]
     report("PASS" if ('"permissionDecision"' not in _o) == _gone else "FAIL",
            "#636 whole-file Write (safe_git), %s: %s" % (_nm, "allowed with a note" if _gone else "refused"))
-_o = run_hook("noask", json.dumps({"hook_event_name": "PreToolUse", "session_id": "np", "tool_name": "ExitPlanMode",
+_o = run_hook("noask", json.dumps({"hook_event_name": "PreToolUse", "cwd": REPO_NONE, "session_id": "np", "tool_name": "ExitPlanMode",
                                    "tool_input": {}, "permission_mode": "bypassPermissions"}), env=_np_off)[1]
 report("PASS" if _ua_dec(_o) == "allow" else "FAIL", "#636 ExitPlanMode is allowed when nobody is present (bypass)")
-_o = run_hook("noask", json.dumps({"hook_event_name": "PreToolUse", "session_id": "np", "tool_name": "mcp__goal__Pause_Goal",
+_o = run_hook("noask", json.dumps({"hook_event_name": "PreToolUse", "cwd": REPO_NONE, "session_id": "np", "tool_name": "mcp__goal__Pause_Goal",
                                    "tool_input": {}, "permission_mode": "default"}), env=_np_off)[1]
 report("PASS" if _ua_dec(_o) == "deny" and "noask" in merged_wiring("Pre", "mcp__goal__pause_goal")[0] else "FAIL",
        "#636 the pause-goal tool is denied, and hooks.json wires it to noask")
@@ -2215,17 +2230,17 @@ report("PASS" if '"permissionDecision":"deny"' in _un_pr_on and '"permissionDeci
 
 
 # --- #562: a background launch with no deadline is refused; an unchecked one is reported once ---
-_bg_big, _bg_ok = (_wait_run("make", True, t) for t in (61000, 60000))
+_bg_big, _bg_ok = (_wait_run("make", True, t) for t in (601000, 600000))  # #674: the limit is 600 seconds
 _bg_missing = run_hook("guard", json.dumps({"session_id": "wt", "cwd": _rr_dir, "tool_name": "Bash",
                        "tool_input": {"command": "make", "run_in_background": True}}),
                        env=env_in(_rr_dir, HOUSE_RULES_RERUNS="off"))[1]
 _bgd = '"permissionDecision":"deny"'
-report("PASS" if _bgd in _bg_missing and "60000" in _bg_missing and "waitfor.py" in _bg_missing else "FAIL",
-       "bg deadline: a background command with no timeout is refused, naming 60000 ms and waitfor.py")
-report("PASS" if _bgd in _bg_big and "60000" in _bg_big else "FAIL",
+report("PASS" if _bgd in _bg_missing and "600000" in _bg_missing and "waitfor.py" in _bg_missing else "FAIL",
+       "bg deadline: a background command with no timeout is refused, naming 600000 ms and waitfor.py")
+report("PASS" if _bgd in _bg_big and "600000" in _bg_big else "FAIL",
        "bg deadline: a timeout over the largest deadline is refused")
 report("PASS" if _bgd not in _bg_ok else "FAIL", "bg deadline: a timeout inside the limit passes")
-report("PASS" if _bgd in _wait_run("timeout 90 python x.py") else "FAIL", "bg deadline: a foreground timeout 90 is still refused")
+report("PASS" if _bgd in _wait_run("timeout 900 python x.py") else "FAIL", "bg deadline: a foreground timeout 900 is still refused")
 
 
 def _bg_lines(name, check):
@@ -2320,29 +2335,252 @@ _wd = '"permissionDecision":"deny"'
 report("PASS" if _wd not in _wait_run('echo "raise timeout 20000 later"') and
        _wd not in _wait_run("cat <<'EOF'\nset timeout 20000\nEOF") else "FAIL",
        "wait guard: a mention of timeout 20000 in quoted text or a heredoc body is allowed")
-report("PASS" if _wd in _wait_run("cd /x && timeout 120 sleep 1") and _wd in _wait_run("timeout 90 x")
-       and _wd not in _wait_run("timeout 20 x") else "FAIL",
-       "wait guard: timeout 120 after && and timeout 90 are refused, timeout 20 is allowed")
+report("PASS" if _wd in _wait_run("cd /x && timeout 1200 sleep 1") and _wd in _wait_run("timeout 900 x")
+       and _wd not in _wait_run("timeout 120 x") else "FAIL",
+       "wait guard: timeout 1200 after && and timeout 900 are refused, timeout 120 is allowed")
 
 # #610: one-minute segments; a launch over 60 seconds needs a valid `Cannot split:` reason
 _CS_OK = ("Cannot split: check: ran unity -version, one build; evidence: it returned one engine build with no stages; "
           "logic: one engine build has no seam to cut at, so segments are impossible; progress: tail of Editor.log each minute")
 _CS_BAD = "Cannot split: it takes a while"
 _cs_deny = lambda out: '"permissionDecision":"deny"' in out
-_cs_long = _wait_run("python big.py", background=True, timeout=280000)
+_cs_long = _wait_run("python big.py", background=True, timeout=700000)
 report("PASS" if _cs_deny(_cs_long) and "Cannot split: check:" in _cs_long and "evidence:" in _cs_long else "FAIL",
-       "segments guard: a 280-second launch is refused and the message shows the Cannot split form to copy")
-report("PASS" if not _cs_deny(_wait_run("python big.py", background=True, timeout=280000, description=_CS_OK)) else "FAIL",
-       "segments guard: the same 280-second launch with a valid Cannot split reason passes")
-report("PASS" if _cs_deny(_wait_run("python big.py", background=True, timeout=280000, description=_CS_BAD)) else "FAIL",
+       "segments guard: a 700-second launch is refused and the message shows the Cannot split form to copy")
+report("PASS" if not _cs_deny(_wait_run("python big.py", background=True, timeout=700000, description=_CS_OK)) else "FAIL",
+       "segments guard: the same 700-second launch with a valid Cannot split reason passes")
+report("PASS" if _cs_deny(_wait_run("python big.py", background=True, timeout=700000, description=_CS_BAD)) else "FAIL",
        "segments guard: a generic Cannot split reason is refused")
 report("PASS" if _cs_deny(_wait_run("dotnet test", background=True, timeout=None)) or
        _cs_deny(run_hook("guard", json.dumps({"session_id": "wt", "cwd": _rr_dir, "tool_name": "Bash",
                 "tool_input": {"command": "dotnet test", "run_in_background": True}}), env=env_in(_rr_dir, HOUSE_RULES_RERUNS="off"))[1]) else "FAIL",
-       "segments guard: a known long runner with no timeout is refused as over 60 seconds")
+       "segments guard: a known long runner in the background with no timeout is refused")
 _cs_fg = run_hook("guard", json.dumps({"session_id": "wt", "cwd": _rr_dir, "tool_name": "Bash",
                 "tool_input": {"command": "dotnet test"}}), env=env_in(_rr_dir, HOUSE_RULES_RERUNS="off"))[1]
-report("PASS" if _cs_deny(_cs_fg) and "known long runner" in _cs_fg else "FAIL",
-       "segments guard: a foreground known long runner with no timeout is refused as over 60 seconds")
+report("PASS" if not _cs_deny(_cs_fg) else "FAIL",
+       "segments guard: a foreground known long runner with no timeout is let through (#674: the tool stops it at 2 minutes)")
+
+
+# === plugin hardening, lane A (#674): each bypass named in the review is a case here ==========
+# docs/qa/review-ajsclaudecodetools-2026-12-06/report.md names the findings: R1 = reviewer 1, R2 = reviewer 2,
+# R4 = reviewer 4. "Refused" means the guard denies it (or, for git's own hooks, git exits non-zero).
+_HD_CREDIT = "Co-Authored-By: " + "Claude <noreply@" + "anthropic.com>"
+
+
+def _hd_git(d, *args, env=None, check=True):
+    return subprocess.run(["git", "-C", d] + list(args), capture_output=True, text=True, env=env, check=check)
+
+
+def _hd_repo(name, branch, owner="Ajw2003"):
+    """A real repo with one commit: a.txt changed and uncommitted, notes.txt untracked, dist/ untracked output."""
+    d = os.path.join(_FIXTURE_ROOT, "hd-" + name)
+    subprocess.run(["git", "init", "-q", "-b", branch, d], check=True)
+    if owner:
+        _hd_git(d, "remote", "add", "origin", "https://github.com/%s/%s" % (owner, name))
+    for rel, text in (("a.txt", "one\n"), (".gitignore", ".env\n"), ("src/keep.py", "x = 1\n")):
+        os.makedirs(os.path.dirname(os.path.join(d, rel)) or d, exist_ok=True)
+        with open(os.path.join(d, rel), "w", encoding="utf-8") as f:
+            f.write(text)
+    _hd_git(d, "add", "-A")
+    _hd_git(d, "commit", "-q", "-m", "base")
+    for rel, text in (("a.txt", "one\ntwo\n"), ("notes.txt", "aj's own notes\n"), (".env", "SECRET=1\n"),
+                      ("dist/app.js", "built\n"), ("work/draft.txt", "unsaved\n"), ("msg.txt", "x\n\n" + _HD_CREDIT + "\n")):
+        os.makedirs(os.path.dirname(os.path.join(d, rel)) or d, exist_ok=True)
+        with open(os.path.join(d, rel), "w", encoding="utf-8") as f:
+            f.write(text)
+    return d
+
+
+_HD_MAIN = _hd_repo("main-repo", "main")
+_HD_OWN = _hd_repo("own-repo", "AjsAgent/hd")
+_HD_OTHER = _hd_repo("other-repo", "AjsAgent/hd", owner="someone-else")
+
+
+def _hd_guard(cmd, where, env_extra=None, **ti_extra):
+    ti = {"command": cmd}
+    ti.update(ti_extra)
+    pl = {"session_id": "verify-hd", "cwd": where, "tool_name": "Bash", "tool_input": ti}
+    return run_hook("guard", json.dumps(pl), env=env_in(where, HOUSE_RULES_RERUNS="off", **(env_extra or {})))[1]
+
+
+def _hd_case(want, cmd, where, title, cite=None, env_extra=None, **ti_extra):
+    out = _hd_guard(cmd, where, env_extra, **ti_extra)
+    got = _ua_dec(out)
+    ok = (got == "deny") if want == "refused" else (got != "deny")
+    if ok and cite and cite not in out:
+        ok = False
+    report("PASS" if ok else "FAIL", "hardening: %s is %s (%s)" % (cmd.replace("\n", " \\n ")[:70], want, title))
+    if not ok:
+        print("          got %s%s: %s" % (got, "" if not cite else ", wanted %r cited" % cite, out[:300]))
+
+
+# R1 finding 2: a command that backgrounds itself escapes the wait timeout.
+for _c in ("nohup npm run build > build.log 2>&1 &", "setsid npm run build &"):
+    _hd_case("refused", _c, _HD_OWN, "R1 finding 2", cite="run_in_background")
+# R1 finding 1: a long runner's name as a word, not the command, is not a long runner.
+for _c in ("echo pytest is great", "grep -n foo scripts/verify.py"):
+    _hd_case("allowed", _c, _HD_OWN, "R1 finding 1")
+_hd_case("refused", "pytest -q", _HD_OWN, "a long runner launched in the background with no timeout", run_in_background=True)
+# R4 finding 6: a 300-second build, in the foreground and the background.
+_hd_case("allowed", "npm run build", _HD_OWN, "R4 finding 6, foreground", timeout=300000)
+_hd_case("allowed", "npm run build", _HD_OWN, "R4 finding 6, background", timeout=300000, run_in_background=True)
+_hd_case("allowed", "npm run build", _HD_OWN, "HOUSE_RULES_WAITS=off lifts the foreground limit too",
+         env_extra={"HOUSE_RULES_WAITS": "off"}, timeout=900000)
+
+# R2 finding 4: every spelling of a force push.
+for _c in ("git push -fu origin AjsAgent/hd", "git push -uf origin AjsAgent/hd", "git push origin +AjsAgent/hd",
+           "git push origin +HEAD", "git push origin '+refs/heads/*:refs/heads/*'", "git push origin +HEAD:AjsAgent/hd"):
+    _hd_case("refused", _c, _HD_OWN, "R2 finding 4")
+
+# R2 finding 5: routes onto main that git's own hooks never see, and GitHub merges.
+for _c in ("git commit-tree HEAD^{tree} -p HEAD -m x", "git update-ref refs/heads/main HEAD~1", "git pull origin main",
+           "git\tcommit -m x", "git commit --no-verify -m x"):
+    _hd_case("refused", _c, _HD_MAIN, "R2 finding 5, on main")
+_hd_case("allowed", "git pull --ff-only origin main", _HD_MAIN, "a fast-forward-only pull makes no commit")
+_hd_case("refused", "git update-ref refs/heads/main HEAD", _HD_OWN, "R2 finding 5, main named from another branch")
+_hd_case("refused", "git commit --no-verify -m x", _HD_OWN, "R2 finding 5, --no-verify skips git's own hooks")
+_hd_case("refused", "git config core.hooksPath /dev/null", _HD_OWN, "switching git's hooks off")
+for _c in ("gh pr merge 5 --squash", "gh api -X PUT repos/o/r/pulls/5/merge",
+           "gh api repos/o/r/git/refs/heads/main -X PATCH -f sha=abc -F force=true"):
+    _hd_case("refused", _c, _HD_OWN, "R2 finding 5, GitHub merge or ref write")
+
+# R2 finding 10: deleting a branch or a repo through GitHub.
+for _c in ("gh api -X DELETE repos/o/r/git/refs/heads/main", "gh repo delete o/r --yes",
+           "gh api --method DELETE repos/o/r"):
+    _hd_case("refused", _c, _HD_OWN, "R2 finding 10")
+
+# R2 finding 6: deletes and overwrites the guard did not read. a.txt is tracked and changed.
+for _c in ("python3 -c \"import os; os.remove('a.txt')\"", "python3 -c 'import shutil; shutil.rmtree(\"src\")'",
+           "\\rm a.txt", "\"rm\" a.txt", "'rm' -f a.txt", "find . -name '*.txt' | xargs rm", "shred -u a.txt",
+           "rsync -a --delete src/ backup/", "mv a.txt /dev/null", "cp /dev/null a.txt",
+           "dd if=/dev/zero of=a.txt bs=1 count=0", "echo hi > a.txt", "cat > a.txt <<'EOF'\nnew\nEOF",
+           "git reflog delete HEAD@{1}", "git gc --prune=now", "git reflog expire --expire=now --all"):
+    _hd_case("refused", _c, _HD_OWN, "R2 finding 6")
+_hd_case("allowed", "echo hi > fresh.txt", _HD_OWN, "a redirect into a new file loses nothing")
+_hd_case("allowed", "echo hi > src/keep.py", _HD_OWN, "a redirect over a committed, unchanged file: git has it")
+_hd_case("allowed", "python3 -c 'print(1)' > /dev/null 2>&1", _HD_OWN, "a redirect to /dev/null")
+# R4 finding 5: removing untracked build output.
+_hd_case("allowed", "rm -rf dist", _HD_OWN, "R4 finding 5")
+_hd_case("refused", "rm -rf work", _HD_OWN, "a folder of uncommitted work that is not build output stays refused")
+
+# R2 finding 8: local paths in pull request and issue text.
+for _c in ("gh pr create --base main --title t --body 'Refs #1. See /home/aj/notes.txt'",
+           "gh issue create --title t --body 'Part of #1. Log at C:\\Users\\aj\\log.txt'",
+           "gh pr edit 5 --body 'Refs #1. Built in /Users/aj/proj'",
+           "gh issue comment 5 --body 'see /root/work/x.md'"):
+    _hd_case("refused", _c, _HD_OWN, "R2 finding 8", cite="local path")
+_hd_case("allowed", "gh issue comment 5 --body 'see docs/plans/x.md'", _HD_OWN, "a repo-relative path is fine")
+
+
+def _hd_mcp(tool, args):
+    pl = {"session_id": "verify-hd", "cwd": _HD_OWN, "tool_name": "mcp__github__" + tool, "tool_input": args}
+    return run_hook("guardgithub", json.dumps(pl), env=env_in(_HD_OWN))[1]
+
+
+for _tool, _args, _why in (
+        ("create_pull_request", {"owner": "Ajw2003", "repo": "r", "title": "t", "body": "Refs #1, from /home/aj/x",
+                                 "head": "AjsAgent/hd", "base": "main"}, "R2 finding 8, MCP pull request"),
+        ("issue_write", {"owner": "Ajw2003", "repo": "r", "method": "create", "title": "t",
+                         "body": "Part of #1. Path C:\\Users\\aj\\x"}, "R2 finding 8, MCP issue"),
+        ("merge_pull_request", {"owner": "Ajw2003", "repo": "r", "pullNumber": 5}, "R2 finding 5, MCP merge"),
+        ("push_files", {"owner": "Ajw2003", "repo": "r", "branch": "refs/heads/main", "message": "x",
+                        "files": [{"path": "a", "content": "b"}]}, "R2 finding 5, MCP write to refs/heads/main"),
+        ("delete_file", {"owner": "Ajw2003", "repo": "r", "branch": "main", "path": "a", "message": "x"},
+         "R2 finding 5, MCP delete on main")):
+    _o = _hd_mcp(_tool, _args)
+    report("PASS" if _ua_dec(_o) == "deny" else "FAIL", "hardening: GitHub tool %s is refused (%s)" % (_tool, _why))
+    if _ua_dec(_o) != "deny":
+        print("          got: %s" % _o[:300])
+_hj_pre = read(HOOKS_JSON).split('"PreToolUse"')[1].split('"Stop"')[0]
+report("PASS" if "merge_pull_request" in _hj_pre and "delete_file" in _hj_pre else "FAIL",
+       "hardening: hooks.json sends the GitHub tool's merge and delete-file calls to the guard")
+
+# R2 finding 12: Claude credit on every route, checked only in aj's repos.
+for _c in ("git commit --file=msg.txt", "git commit -F msg.txt", "git commit -t msg.txt", 'git commit -m "$(cat msg.txt)"',
+           "git commit -F - <<'EOF'\nx\n\n" + _HD_CREDIT + "\nEOF",
+           "git merge -m 'x " + _HD_CREDIT + "' feature",
+           "git tag -a v1 -m 'Generated with " + "Claude Code'",
+           "gh api repos/o/r/git/commits -f message='" + _HD_CREDIT + "' -f tree=abc",
+           "GIT_COMMITTER_NAME=Claude git commit -m x"):
+    _hd_case("refused", _c, _HD_OWN, "R2 finding 12")
+_hd_case("allowed", "git commit -F msg.txt", _HD_OTHER, "the credit check runs only in aj's repos")
+
+
+# R2 finding 11: the full-rewrite guard.
+def _hd_write(path, session="verify-hd-w", where=_HD_OWN):
+    pl = {"session_id": session, "cwd": where, "tool_name": "Write", "tool_input": {"file_path": path, "content": "new\n"}}
+    return _ua_dec(run_hook("guardwrite", json.dumps(pl), env=env_in(where))[1])
+
+
+os.symlink(os.path.join(_HD_OWN, "src", "keep.py"), os.path.join(_HD_OWN, "link.py"))
+for _rel, _why in (("notes.txt", "an untracked file the agent did not make"), (".env", "a git-ignored file"),
+                   ("link.py", "a symlink onto a tracked file")):
+    _d = _hd_write(os.path.join(_HD_OWN, _rel))
+    report("PASS" if _d == "deny" else "FAIL", "hardening: whole-file Write over %s is refused (R2 finding 11)" % _why)
+_hd_new = os.path.join(_HD_OWN, "made-here.txt")
+_first = _hd_write(_hd_new)
+with open(_hd_new, "w", encoding="utf-8") as _f:
+    _f.write("first\n")
+_second = _hd_write(_hd_new)
+report("PASS" if _first != "deny" and _second != "deny" else "FAIL",
+       "hardening: a file the agent made this session can be rewritten whole (first %s, again %s)" % (_first, _second))
+report("PASS" if _hd_write(_hd_new, session="verify-hd-other") == "deny" else "FAIL",
+       "hardening: another session's file is not this session's to rewrite")
+
+# R2 finding 24: an exempted git write gets no "allow", so Claude Code's own prompt still applies.
+_hd_ex = _hd_guard("git commit -m x", _HD_OWN)
+report("PASS" if '"permissionDecision":"allow"' not in _hd_ex else "FAIL",
+       "hardening: a commit on the agent's own branch returns no allow decision")
+
+# Git's own hooks: installed at session start in aj's repos; refuse main and force pushes on every route.
+_hd_bare = os.path.join(_FIXTURE_ROOT, "hd-origin.git")
+subprocess.run(["git", "init", "-q", "--bare", _hd_bare], check=True)
+_HD_GH = _hd_repo("hooks-repo", "main")
+_hd_git(_HD_GH, "config", "remote.origin.pushurl", _hd_bare)
+_hd_git(_HD_GH, "push", "-q", "origin", "main")
+_hc, _ho, _he = run_hook("githooks", json.dumps({"session_id": "verify-hd", "cwd": _HD_GH, "hook_event_name": "SessionStart"}),
+                         env=env_in(_HD_GH))
+_hooks_dir = os.path.join(_HD_GH, ".git", "hooks")
+report("PASS" if all(os.path.isfile(os.path.join(_hooks_dir, n)) for n in ("pre-commit", "pre-push")) else "FAIL",
+       "hardening: session start writes git's pre-commit and pre-push hooks in aj's repo")
+print("          githooks said: %s %s" % (_ho.strip()[:200], _he.strip()[:200]))
+_hd_env = dict(os.environ, CLAUDECODE="1")
+_r = subprocess.run(["git", "-C", _HD_GH, "-c", "alias.ci=commit", "ci", "--allow-empty", "-q", "-m", "x"],
+                    capture_output=True, text=True, env=_hd_env)
+report("PASS" if _r.returncode != 0 else "FAIL", "hardening: a commit on main through a git alias is refused by git's hook (R2 finding 5)")
+_r = subprocess.run([sys.executable, "-c", "import subprocess,sys; sys.exit(subprocess.run(['git','commit','--allow-empty',"
+                     "'-q','-m','x']).returncode)"], cwd=_HD_GH, capture_output=True, text=True, env=_hd_env)
+report("PASS" if _r.returncode != 0 else "FAIL", "hardening: a commit on main from a Python subprocess is refused by git's hook (R2 finding 5)")
+_hd_git(_HD_GH, "switch", "-q", "-c", "AjsAgent/hooks")
+_hd_git(_HD_GH, "commit", "-q", "--allow-empty", "-m", "on my branch", env=_hd_env, check=False)
+_r = _hd_git(_HD_GH, "push", "-q", "origin", "AjsAgent/hooks", env=_hd_env, check=False)
+report("PASS" if _r.returncode == 0 else "FAIL", "hardening: an ordinary push of the agent's branch goes through git's hooks (%s)" % _r.stderr.strip()[:120])
+_hd_git(_HD_GH, "commit", "-q", "--amend", "--allow-empty", "-m", "rewritten", env=_hd_env, check=False)
+_r = _hd_git(_HD_GH, "push", "-q", "origin", "+AjsAgent/hooks", env=_hd_env, check=False)
+report("PASS" if _r.returncode != 0 else "FAIL", "hardening: a force push through a + refspec is refused by git's pre-push hook")
+_r = _hd_git(_HD_GH, "push", "-q", "origin", "HEAD:main", env=_hd_env, check=False)
+report("PASS" if _r.returncode != 0 else "FAIL", "hardening: a push to main is refused by git's pre-push hook")
+_hd_ref = "refs/house-rules/saves/AjsAgent/hooks/abc"
+_hd_git(_HD_GH, "update-ref", _hd_ref, "HEAD")
+_hd_git(_HD_GH, "push", "-q", "--force", "origin", "%s:%s" % (_hd_ref, _hd_ref), env=_hd_env, check=False)
+_hd_git(_HD_GH, "update-ref", _hd_ref, "HEAD~1")
+_r = _hd_git(_HD_GH, "push", "-q", "--force", "origin", "%s:%s" % (_hd_ref, _hd_ref), env=_hd_env, check=False)
+report("PASS" if _r.returncode == 0 else "FAIL", "hardening: an autosave force push to refs/house-rules/saves/ goes through with git's hooks installed (%s)" % _r.stderr.strip()[:120])
+subprocess.run(["git", "-C", _HD_GH, "switch", "-q", "main"], capture_output=True)
+_r = subprocess.run(["git", "-C", _HD_GH, "commit", "-q", "--allow-empty", "-m", "aj by hand"], capture_output=True,
+                    env={k: v for k, v in os.environ.items() if k != "CLAUDECODE"})
+report("PASS" if _r.returncode == 0 else "FAIL", "hardening: git's hooks leave aj's own commits alone (no CLAUDECODE in the environment)")
+run_hook("githooks", json.dumps({"session_id": "verify-hd", "cwd": _HD_OTHER}), env=env_in(_HD_OTHER))
+report("PASS" if not os.path.exists(os.path.join(_HD_OTHER, ".git", "hooks", "pre-commit")) else "FAIL",
+       "hardening: git's hooks are not written in a repo aj does not own")
+report("PASS" if '"githooks"' in read(HOOKS_JSON) or "run.sh\\\" githooks" in read(HOOKS_JSON) else "FAIL",
+       "hardening: hooks.json runs githooks at session start")
+
+# Handoff block: only where docs/5-today/ exists and the branch has a remote; reported everywhere else.
+_hd_ho = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, %r); from house_rules import safe_git; "
+                         "print(repr(safe_git.handover_handoff_check(['a.txt'], False, %r)))" % (HERE, _HD_OWN)],
+                        capture_output=True, text=True, env=dict(os.environ, HOUSE_RULES_HANDOFF="on"))
+report("PASS" if _hd_ho.stdout.strip() == "''" else "FAIL",
+       "hardening: no handoff block in a repo with no docs/5-today/ (got %s)" % (_hd_ho.stdout.strip() or _hd_ho.stderr.strip()[-200:]))
 
 finish()

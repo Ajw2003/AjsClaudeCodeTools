@@ -65,7 +65,12 @@ first-check and interval times, prints a line per check, and exits 0 done, 1 fai
 (reusing `stallcheck.check`), 3 timed out, 4 bad usage. A check command is cut off at the time left
 before the deadline, so a hung check cannot overrun it. `_wait_check` (`scripts/house_rules/safe_git.py:685`)
 still refuses a foreground sleep loop or a `timeout` over the foreground limit, and now also refuses a
-background command with no `timeout` or one over 1,200,000 ms, naming the fix. `handover_unchecked_waits`
+background command with no `timeout` or one over the limit, naming the fix. Since plugin hardening
+(#674) the limit is `foreground_limit_seconds` = 600 for both, the Bash tool's own maximum; a
+foreground command with no timeout is not refused (the tool stops it at 2 minutes); a long runner
+counts only as the command itself (`_known_runner`, `_statement_commands`), so `echo pytest` is not
+one; a lone `&` that backgrounds a command is refused (`SELF_BG_DENY`); and `HOUSE_RULES_WAITS=off`
+turns off the foreground checks too. `handover_unchecked_waits`
 (`safe_git.py:2233`) lists, once and never blocking, a background launch nobody checked afterwards; a
 check is a later Bash/PowerShell command that runs `waitfor.py` or `stallcheck.py`, or a read of the
 task's output file or of a file the launch command itself wrote to. A later helper prompt that merely

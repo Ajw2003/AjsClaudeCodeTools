@@ -2004,11 +2004,11 @@ _mr_a = _commit_repo("AjsAgent/mr", committed=("a.txt",))
 _mr_b = _commit_repo("AjsAgent/mr", committed=("b.txt",))
 _mr_scratch = tempfile.mkdtemp(prefix="house-rules-scratch-", dir=_FIXTURE_ROOT)
 _, _, _mr_two = _stop_notes(_wrote_transcript("mr-two", [os.path.join(_mr_a, "a.txt"), os.path.join(_mr_b, "b.txt")]),
-                            "Done.")
-_, _, _mr_one = _stop_notes(_wrote_transcript("mr-one", [os.path.join(_mr_a, "a.txt")]), "Done.")
+                            "All wrapped up.")
+_, _, _mr_one = _stop_notes(_wrote_transcript("mr-one", [os.path.join(_mr_a, "a.txt")]), "All wrapped up.")
 _, _, _mr_scr = _stop_notes(_wrote_transcript("mr-scr", [os.path.join(_mr_a, "a.txt"),
                                                          os.path.join(_mr_scratch, "x.txt"),
-                                                         os.path.join(_mr_b, ".claude", "n.md")]), "Done.")
+                                                         os.path.join(_mr_b, ".claude", "n.md")]), "All wrapped up.")
 # #517: git prints C:/... on Windows; compare by folder name so the test holds on every platform.
 report("PASS" if ("one task per session" in _mr_two and os.path.basename(_mr_a) in _mr_two
                   and os.path.basename(_mr_b) in _mr_two) else "FAIL",

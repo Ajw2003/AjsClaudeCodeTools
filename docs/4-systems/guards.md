@@ -32,6 +32,44 @@ approved".
    helper's own helper, and a whole-file overwrite of a file the agent did not create.
 5. **Removed (#292).** The background-work guard and the "Never hide work" rule are gone.
 
+## Plugin hardening, lane A (#674): acting on what a command does
+
+The review in `docs/qa/review-ajsclaudecodetools-2026-12-06/report.md` found that the guards read a
+command's words, so other spellings slipped through and harmless commands were refused. Lane A changed
+the guards as follows; each route has a case in `scripts/checks/safe_git.py` ("hardening:" titles).
+
+- **Git's own hooks.** `scripts/house_rules/githooks.py` writes `.git/hooks/pre-commit` and `pre-push`
+  at session start (`githooks` in `hooks/hooks.json`), only where the remote's GitHub owner is aj's
+  (`HOUSE_RULES_GITHUB_OWNER` names another account), never over a hook the plugin did not write, and
+  never where `core.hooksPath` is set. They refuse a commit on the default branch, and a push to it, a
+  force push or a branch delete, whatever started them (an alias, a script, a GUI). They act only
+  when `CLAUDECODE` is set, so aj's own git use is untouched. Autosave's refs under
+  `refs/house-rules/saves/` go through. `HOUSE_RULES_GITHOOKS=off` switches them off.
+- **Routes git's hooks miss.** The guard refuses `--no-verify` and any change to `core.hooksPath`;
+  `commit-tree`, `update-ref` and a `pull` without `--ff-only` count as branch writes (refused on the
+  default branch); an `update-ref` naming `main` is refused from any branch (`_ref_targets_protected`).
+  A force push in any spelling (`-fu`, `-uf`, a `+` refspec) is refused. `gh pr merge`, `gh api
+  .../merge`, `gh repo delete`, `gh api` with DELETE, and `gh api` writes to `git/refs/heads/main` are
+  refused with the safe way named. `_normalized_subject` reads a tab as a space, `\rm` as `rm` and a
+  quoted command word as the bare word before any pattern runs.
+- **No more `allow`.** An exempted git write gets no permission decision, only its note, so Claude
+  Code's own permission settings still decide (review finding R2 24).
+- **Deletes and overwrites.** Inline Python deletes (`os.remove`, `shutil.rmtree`), `xargs rm`,
+  `shred`, `rsync --delete`, `mv` onto `/dev/null`, `cp /dev/null`, `dd of=`, `git reflog
+  delete/expire` and `gc --prune=now` are refused. A `>` redirect is refused only over a tracked file
+  with uncommitted changes (`_redirect_overwrites`). A build-output folder (`REBUILDABLE_DIRS`) that git
+  tracks nothing in may be removed, ignored or not.
+- **The full-rewrite guard.** A whole-file Write goes through only for a file this session's Write
+  created, recorded by real path in `house-rules-created-<session>.json` in the temp folder. aj's
+  untracked notes, a git-ignored `.env` and a symlink onto a tracked file are refused.
+- **GitHub.** `LOCAL_PATH_RE` refuses a local path (`/home/<name>/`, `/Users/<name>/`, `/root/`,
+  `C:\Users\`) in pull request, issue and comment text, from `gh` and from the GitHub tools. The GitHub
+  tools' `merge_pull_request` is refused, and `delete_file`, `push_files` and `create_or_update_file`
+  are refused on the default branch, `refs/heads/main` included (`_github_tool_refusal`).
+- **Claude credit.** The check also reads `--file=`, `-F`, `-t`, `$(cat ...)`, `merge -m`, `tag -m`,
+  `gh api .../git/commits` and `GIT_COMMITTER_NAME`. It runs only where the repo's owner is aj's or
+  unknown (`is_aj_owner`); a GitHub tool call is judged by its `owner` argument.
+
 ## Credit on GitHub: every write route, and a read-back (#315)
 
 Status: built in plugin 2.68.3 (#316 to #319; design approved 2026-10-17, `docs/plans/attribution-guard-gaps.html`

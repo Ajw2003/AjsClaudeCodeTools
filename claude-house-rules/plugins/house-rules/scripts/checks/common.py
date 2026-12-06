@@ -425,7 +425,7 @@ _pv_port = _turn_transcript("pv-port", "port the stock page to GitHub Pages", [(
 _par, _vis, _pv_ctx = _stop_notes(_pv_port, "Done, the page is ported.")
 
 # --- plain summary first (#98) ------------------------------------------------------------
-_PS_PLAIN = ("The commit hooks are done and pushed. Claude now gets reminded to save its work, and "
+_PS_PLAIN = ("The commit hooks are finished and pushed. Claude now gets reminded to save its work, and "
              "nothing is waiting on you.\n\n" + "More detail follows here. " * 30)  # under 160 words, so the page rule (#282) stays out of it
 _PS_TECH = ("`hook.py`: added `_dirty_paths`, `_uncommitted_among`, `branch_ownership` and "
             "`event_branchnudge`.\n\n" + "More detail follows here. " * 30)

@@ -82,11 +82,18 @@ BRANCH_WRITE = "branch-write"
 # it could lose is already saved elsewhere: a clean tree and every commit on a remote (#153).
 SAVED = "saved-work-exempt"
 
+# #477: one statement's worth of text in the JSON-encoded subject, stopping at ;, &, | and an encoded new line.
+_STMT = r"(?:(?!\\n)[^;&|])*"
+# gh as a command word in the JSON-encoded subject (a quote, a separator or a path may come before it).
+_GH_WORD = r"(?<![\w.-])gh\s+"
+
 GUARD_R3 = [
     # Force-pushing rewrites history that was already backed up, and --all/--mirror push (or
     # delete) every branch, the default one included, so they ask on every branch.
     (
-        _GIT + r"push\b.*(--force|--force-with-lease|--mirror|--all|(^|\s)-f([^0-9A-Za-z-]|$))",
+        # Plugin hardening (#674, R2 finding 4): -fu / -uf and a `+` refspec force too.
+        _GIT + r"push\b" + _STMT + r"(--force|--force-with-lease|--mirror|--all|(^|\s)-[A-Za-z]*f[A-Za-z]*([^0-9A-Za-z-]|$)"
+        r"|(\s|'|\\\")\+[^\s])",
         "rewrites remote history or pushes every branch (force push, --all, --mirror)",
     ),
     (
@@ -102,6 +109,37 @@ GUARD_R3 = [
         _GIT + r"commit([^0-9A-Za-z-]|$)",
         "writes history (commit)",
         BRANCH_WRITE,
+    ),
+    # Plugin hardening (#674, R2 finding 5): these write history without running git's own hooks, and a
+    # pull that may merge makes a commit too; --ff-only only moves the branch to what the remote has.
+    (
+        _GIT + r"(commit-tree|update-ref)([^0-9A-Za-z-]|$)",
+        "writes history without git's hooks (commit-tree / update-ref)",
+        BRANCH_WRITE,
+    ),
+    (
+        _GIT + r"pull(?!" + _STMT + r"--ff-only)([^0-9A-Za-z-]|$)",
+        "adds commits from a remote (pull without --ff-only)",
+        BRANCH_WRITE,
+    ),
+    # git's own pre-commit and pre-push hooks are part of the guard (githooks.py), so skipping them is refused.
+    (
+        _GIT + r"((commit|merge|am|rebase|cherry-pick|revert|push)\b" + _STMT + r"\s--no-verify\b|commit\b" + _STMT
+        + r"\s-[A-Za-z]*n[A-Za-z]*(\s|\\\"|$))|" + _GIT + r"config\b" + _STMT + r"core\.hooksPath|-c\s*[\"']?core\.hooksPath",
+        "skips or switches off git's own hooks (--no-verify, core.hooksPath)",
+    ),
+    (
+        _GH_WORD + r"pr\s+merge\b|" + _GH_WORD + r"api\b" + _STMT + r"/pulls/\d+/merge\b",
+        "merges a pull request (gh pr merge, or gh api .../merge)",
+    ),
+    (
+        _GH_WORD + r"repo\s+delete\b|" + _GH_WORD + r"api\b" + _STMT + r"(\s-X\s*|\s--method[=\s]\s*)DELETE\b",
+        "deletes on GitHub (gh repo delete, or gh api with DELETE)",
+    ),
+    (
+        _GH_WORD + r"api\b(?=" + _STMT + r"git/refs/heads/(main|master)\b)(?=" + _STMT
+        + r"(\s-X\s*(PATCH|POST|PUT)|\s--method[=\s]\s*(PATCH|POST|PUT)|\s-[fF]\s|\s--(raw-)?field\b|\s--input\b))",
+        "moves the default branch through the GitHub API (gh api .../git/refs/heads/main)",
     ),
     # These add or replay commits; the old ones stay in the reflog and on the remote, so off the
     # default branch nothing is lost (#197).
@@ -128,8 +166,6 @@ GUARD_R3 = [
     ),
 ]
 
-# #477: one statement's worth of text in the JSON-encoded subject, stopping at ;, &, | and an encoded new line.
-_STMT = r"(?:(?!\\n)[^;&|])*"
 
 GUARD_R4 = [
     (
@@ -137,12 +173,23 @@ GUARD_R4 = [
         # delete a single existing file - slipped through unasked. Deleting one file this way is
         # exactly the mechanism behind the CSS-file regression this rule now also has to catch.
         # #477 (A3): /bin/rm and /usr/bin/rm, and unlink, delete the same way.
-        r"(^|" + _LINE_START + r"[^0-9A-Za-z_./-]|/bin/)(rm|unlink)\s+\S",
+        # Plugin hardening (#674): `xargs rm` with nothing after it deletes what is piped in.
+        r"(^|" + _LINE_START + r"[^0-9A-Za-z_./-]|/bin/)(rm|unlink)(\s+\S|\s*[;&|)\"]|\s*\\n|\s*$)",
         "deletes one or more files",
     ),
     (r"Remove-Item", "deletes files (Remove-Item)"),
     (r"(del|erase)\s+/[fqs]|rmdir\s+/s", "deletes files (del /f or rmdir /s)"),
     (r"\bfind\b" + _STMT + r"\s-delete\b", "deletes files (find -delete)"),
+    # Plugin hardening (#674, R2 finding 6): deletes and overwrites the patterns above never read.
+    (r"python[\d.]*(\.exe)?\b.*(os\.(remove|unlink|rmdir|removedirs|truncate)\b|shutil\.rmtree\b|\.unlink\(|\.rmdir\()",
+     "deletes files from inline Python (os.remove, shutil.rmtree)"),
+    (r"(?<![\w.-])shred\s", "destroys a file's contents (shred)"),
+    (r"(?<![\w.-])rsync\b" + _STMT + r"\s--(delete|remove-source-files)", "deletes files at either end (rsync --delete)"),
+    (r"(?<![\w.-])mv\b" + _STMT + r"\s/dev/null\b", "deletes a file by moving it onto /dev/null"),
+    (r"(?<![\w.-])cp\b" + _STMT + r"\s/dev/null\s", "empties a file by copying /dev/null over it"),
+    (r"(?<![\w.-])dd\b" + _STMT + r"\sof=(?!/dev/null)", "overwrites a file (dd of=)"),
+    (_GIT + r"(reflog\s+(delete|expire)\b|gc\b" + _STMT + r"--prune=(now|all)\b)",
+     "deletes the history that lost work comes back from (reflog delete / expire, gc --prune=now)"),
     (
         # #477 (A3): a statement that is only a redirect (`: > f`, `> f`, `true > f`) empties the file.
         r"Clear-Content|truncate\s+-s|(:\s*\"|\\[nrt]|[;|(]|&&)\s*(?::|true)?\s*>(?![>&])\s*[^\s>&]",
@@ -200,6 +247,29 @@ SAFE_WAYS = {
     "deletes files (find -delete)": ("delete the files by name with `rm <file>` (a committed, unchanged file goes "
                                      "through), or move them into a `_to_delete/` folder"),
     "unsaved": "move the file into a `_to_delete/` folder instead",
+    "deletes files from inline Python (os.remove, shutil.rmtree)":
+        "delete the files by name with `rm <file>` (a committed, unchanged file goes through), or move them into "
+        "a `_to_delete/` folder",
+    "destroys a file's contents (shred)": "move the file into a `_to_delete/` folder",
+    "deletes files at either end (rsync --delete)": "sync without --delete into a new folder",
+    "deletes a file by moving it onto /dev/null": "move the file into a `_to_delete/` folder",
+    "empties a file by copying /dev/null over it": "write a new file beside it",
+    "overwrites a file (dd of=)": "write to a new file beside it",
+    "deletes the history that lost work comes back from (reflog delete / expire, gc --prune=now)":
+        "leave the reflog and unreachable objects alone; git expires them on its own schedule",
+    "overwrites a file with uncommitted changes (a > redirect)":
+        "commit the file first, or write the output to a new file beside it",
+    "writes history without git's hooks (commit-tree / update-ref)":
+        "commit with `git commit` on your own branch, so git's hooks run",
+    "adds commits from a remote (pull without --ff-only)":
+        "on the default branch, `git pull --ff-only`; to combine work, do it on a new branch (`git switch -c AjsAgent/<topic>`)",
+    "skips or switches off git's own hooks (--no-verify, core.hooksPath)":
+        "run it without --no-verify and leave core.hooksPath alone; git's hooks are part of the guard",
+    "merges a pull request (gh pr merge, or gh api .../merge)":
+        "leave the merge to aj: say in your reply that the pull request is ready",
+    "deletes on GitHub (gh repo delete, or gh api with DELETE)": "leave it for aj to delete",
+    "moves the default branch through the GitHub API (gh api .../git/refs/heads/main)":
+        "push a branch and open a pull request",
     "not mine": "make a new branch and commit there: `git switch -c AjsAgent/<topic>`",
 }
 _NO_SAFE_WAY_RE = re.compile(r"\bno safe way:\s*(\S.*)", re.IGNORECASE)
@@ -342,7 +412,23 @@ _COMMAND_FIELD_RE = re.compile(r'"command"\s*:\s*"(?:[^"\\]|\\.)*"')
 
 def _guard_subject(payload):
     m = _COMMAND_FIELD_RE.search(payload)
-    return m.group(0) if m else payload
+    return _normalized_subject(m.group(0)) if m else payload
+
+
+# Plugin hardening (#674): spellings the shell runs the same way as the plain word.
+_CMD_START = r"(^|[;&|(\n`]\s*|\$\(\s*|\bxargs\s+(?:-\S+\s+)*|\b(?:sudo|exec|command|nohup|time)\s+)"
+
+
+def _normalized_subject(subject):
+    """The JSON command field with a tab read as a space, `\rm` as rm, and a quoted command word
+    (`"rm"`, `'git'`) as the bare word, so `git<tab>commit` and `\rm` meet the same patterns."""
+    text = _decoded_command(subject)
+    if text is subject:
+        return subject
+    norm = text.replace("\t", " ")
+    norm = re.sub(_CMD_START + r"\\(?=[A-Za-z])", r"\1", norm)
+    norm = re.sub(_CMD_START + r"(['\"])([\w./-]+)\2(?=\s|$)", r"\1\3", norm)
+    return subject if norm == text else '"command":' + json.dumps(norm)
 
 
 # #478 (U6): a heredoc fed to cat or tee with a quoted delimiter (<<'EOF') is only text written to a file.
@@ -447,6 +533,68 @@ def _push_targets_protected(subject, where):
     return None
 
 
+_UPDATE_REF_RE = re.compile(_GIT + r"update-ref\s+(?:-\S+\s+)*(\S+)", re.IGNORECASE)
+
+
+def _ref_targets_protected(subject, where):
+    """Plugin hardening (#674): the protected branch that an update-ref moves, or None."""
+    names = set(PROTECTED_BRANCHES)
+    d = default_branch(where)
+    if d:
+        names.add(d)
+    for stmt in _STATEMENT_SPLIT_RE.split(_decoded_command(subject)):
+        m = _UPDATE_REF_RE.search(stmt)
+        if m:
+            ref = m.group(m.lastindex).strip("\"'")
+            ref = ref[len("refs/heads/"):] if ref.startswith("refs/heads/") else ref
+            if ref in names:
+                return ref
+    return None
+
+
+def _mask_quotes(text):
+    """text with every quoted span replaced by x's of the same length, so positions still line up."""
+    return re.sub(r"'[^']*'|\"(?:[^\"\\]|\\.)*\"", lambda m: "x" * len(m.group(0)), text)
+
+
+_REDIRECT_RE = re.compile(r"(?<![<>&|])\d?>(?![>&|(])\s*")
+
+
+def _redirect_overwrites(subject, where):
+    """Plugin hardening (#674, R2 finding 6): files a `>` redirect would empty that have uncommitted changes
+    git could not bring back. A new file, a committed unchanged file and /dev/null lose nothing."""
+    import shlex
+    text = _HEREDOC_RE.sub(r"\1", _decoded_command(subject))
+    masked = _mask_quotes(text)
+    base = where or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+    hits = []
+    for m in _REDIRECT_RE.finditer(masked):
+        rest = text[m.end():]
+        try:
+            words = shlex.split(rest.split("\n", 1)[0], comments=False)
+        except ValueError:
+            words = rest.split()
+        if not words:
+            continue
+        target = re.split(r"[;&|)]", words[0])[0]
+        if not target or target.startswith("/dev/") or re.search(r"[$`*?]", target):
+            continue
+        path = target if os.path.isabs(target) else os.path.join(base, target)
+        if not os.path.isfile(path):
+            continue
+        folder = os.path.dirname(os.path.abspath(path))
+        try:
+            tracked = _ag(folder, ["ls-files", "--error-unmatch", "--", path], check=False)[0]
+            changed = _ag(folder, ["diff", "--quiet", "HEAD", "--", path], check=False)[0]
+        except (RuntimeError, OSError) as exc:
+            sys.stderr.write("house-rules guard: could not tell whether the redirect target %s has uncommitted "
+                             "changes (%s); it was not refused.\n" % (target, exc))
+            continue
+        if tracked == 0 and changed != 0:
+            hits.append(target)
+    return hits
+
+
 _ONLY_GIT_STMT_RE = re.compile(r"^\s*(git\s|cd\s)")
 
 
@@ -511,19 +659,44 @@ def _never_blocked_git(subject, branch, where):
     return True
 
 
-def _never_blocked_own_file(file_path):
-    """Case c: a file the agent made itself. shortcut: no creation record exists in the hook, so
-    "untracked by git and inside the project root" stands in for it; upgrade by recording creates."""
+def _created_record_path(session_id):
+    safe = re.sub(r"[^A-Za-z0-9_.-]", "_", session_id or "unknown")
+    return os.path.join(tempfile.gettempdir(), "house-rules-created-%s.json" % safe)
+
+
+def _created_load(session_id):
+    path = _created_record_path(session_id)
+    if not os.path.exists(path):
+        return set()  # this session has made no file yet
     try:
-        path = os.path.abspath(_guardwrite_resolve(file_path))
-        root = os.path.abspath(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
-        if os.path.commonpath([path, root]) != root:
-            return False
-        rc, _o, _e = _ag(os.path.dirname(path), ["ls-files", "--error-unmatch", path], check=False)
-        return rc != 0 and os.path.isfile(path)
+        data = json.loads(_read_text(path))
+        return set(data) if isinstance(data, list) else set()
     except (OSError, ValueError) as exc:
-        sys.stderr.write("house-rules guardwrite: could not tell whether %s is untracked (%s); the normal check applies.\n" % (file_path, exc))
+        sys.stderr.write("house-rules guardwrite: could not read this session's record of files it made (%s: %s); "
+                         "a whole-file rewrite of one of them will be refused.\n" % (type(exc).__name__, exc))
+        return set()
+
+
+def _record_created(session_id, real):
+    """Plugin hardening (#674, R2 finding 11): remember a file this session's Write is about to create."""
+    made = _created_load(session_id)
+    made.add(real)
+    try:
+        _write_atomic(_created_record_path(session_id), json.dumps(sorted(made)))
+    except OSError as exc:
+        sys.stderr.write("house-rules guardwrite: could not record that this session made %s (%s); a later "
+                         "whole-file rewrite of it will be refused.\n" % (real, exc))
+
+
+def _never_blocked_own_file(file_path, session_id=None):
+    """Case c: a file this session made itself, by its real path (symlinks resolved). Plugin hardening (#674):
+    a record of creates replaces "untracked", which counted aj's own notes and a git-ignored .env as mine."""
+    try:
+        real = os.path.realpath(_guardwrite_resolve(file_path))
+    except (OSError, ValueError) as exc:
+        sys.stderr.write("house-rules guardwrite: could not resolve %s (%s); the normal check applies.\n" % (file_path, exc))
         return False
+    return os.path.isfile(real) and real in _created_load(session_id)
 
 
 def _docs_status(subject, elsewhere, root):
@@ -682,11 +855,17 @@ WAIT_DENY = (
 SPLIT_FORM = ("Cannot split: check: <the command you ran to see whether it splits>; evidence: <what it actually returned>; "
               "logic: <why that evidence means it cannot be split>; progress: <the signal you will read each minute>")
 BG_DENY = (
-    "This background command has %s, so nothing would stop it if it hung (the tool default is 30 minutes). "
-    "Run it again with the timeout parameter set to %d or less (milliseconds; one 60-second segment in rules/waits.json), "
-    "or split it into segments of 60 seconds each (segment plan in rules/detail/waits.md). "
+    "This command has %s, so nothing would stop it if it hung (the background default is 30 minutes). "
+    "Run it again with the timeout parameter set to %d or less (milliseconds; foreground_limit_seconds in rules/waits.json), "
+    "or split it into shorter segments (segment plan in rules/detail/waits.md). "
     "If it genuinely cannot be split, put this in the launch description and fill it in: " + SPLIT_FORM + ". "
     "A generic reason such as 'it takes a while' is refused. To check the wait every minute, run scripts/waitfor.py."
+)
+# Plugin hardening (#674): a lone `&` starts a process that outlives the command, so no timeout reaches it.
+SELF_BG_DENY = (
+    "This command puts itself in the background (a lone `&`), so the process outlives the command and no timeout "
+    "can stop it if it hangs. Run the same command without the `&`, with run_in_background set to true and a "
+    "timeout: the harness wakes you when it exits. HOUSE_RULES_WAITS=off turns the wait checks off."
 )
 _SPLIT_PARTS = ("check", "evidence", "logic", "progress")
 
@@ -700,15 +879,58 @@ def _split_reason_ok(desc):
     return all(re.search(r"\b%s\s*:\s*[^;\s][^;]{2,}" % p, body, re.I) for p in _SPLIT_PARTS)
 
 
+_QUOTED_RE = re.compile(r"'[^']*'|\"(?:[^\"\\]|\\.)*\"")
+# Words before the real command that only change how it runs: they are skipped to find the command itself.
+_CMD_PREFIXES = ("sudo", "time", "nohup", "setsid", "exec", "command", "env", "nice", "stdbuf")
+_INTERPRETERS = ("python", "python3", "py", "node", "sh", "bash", "zsh", "pwsh", "powershell", "deno", "ruby")
+
+
+def _code_only(cmd):
+    """cmd with heredoc bodies and quoted strings emptied, so only the words the shell runs are left."""
+    return _QUOTED_RE.sub("''", _HEREDOC_RE.sub(r"\1", cmd))
+
+
+def _statement_commands(cmd):
+    """The words of each statement's command, past variable assignments and prefixes such as sudo or nohup."""
+    out = []
+    for stmt in re.split(r"&&|\|\||[;&|\n()]", _code_only(cmd)):
+        words = stmt.split()
+        while words and (re.match(r"^\w+=", words[0]) or words[0] in _CMD_PREFIXES or words[0].startswith("-")):
+            words = words[1:]
+        if words and words[0] == "timeout":  # timeout <secs> <command>
+            words = [w for w in words[1:] if not w.startswith("-")][1:]
+        if words:
+            out.append(words)
+    return out
+
+
 def _known_runner(cmd):
-    for r in waits.load_waits()["long_runners"]:
-        if re.search(r"(?<![\w.-])%s(?![\w-])" % re.escape(r), cmd, re.I):
-            return True
+    """True when a statement's command is one of long_runners: its first words, or the script or module that an
+    interpreter runs (`python3 scripts/verify.py`, `python -m pytest`). A runner's name elsewhere, as an argument
+    of echo or grep, is not a runner (R1 finding 1)."""
+    runners = [r.lower().split() for r in waits.load_waits()["long_runners"]]
+    for words in _statement_commands(cmd):
+        names = [os.path.basename(w).lower() for w in words]
+        names[0] = re.sub(r"\.exe$", "", names[0])
+        if re.sub(r"[\d.]+$", "", names[0]) in _INTERPRETERS or names[0] in ("npx", "uvx"):
+            rest = [n for n in names[1:] if not n.startswith("-")]
+            if "-m" in names[1:2]:
+                rest = names[2:]
+            names = rest or names
+        for r in runners:
+            if names[:len(r)] == r:
+                return True
     return False
 
 
+def _self_backgrounds(cmd):
+    """True when a lone `&` (not &&, >&, &> or |&) sends a statement to the background."""
+    return bool(re.search(r"(?<![&>|<])&(?![&>])", _code_only(cmd)))
+
+
 def _wait_check(payload, subject):
-    """A deny reason for a launch over 60 seconds, a long runner with no timeout, or a foreground sleep loop; else None."""
+    """A deny reason for a timeout over the limit, a background long runner with no timeout, a command that
+    backgrounds itself, or a foreground sleep loop; else None. HOUSE_RULES_WAITS=off turns all of it off."""
     try:
         ti = json.loads(payload).get("tool_input") or {}
     except (ValueError, AttributeError) as exc:
@@ -716,23 +938,25 @@ def _wait_check(payload, subject):
         return None
     if not isinstance(ti, dict):
         return None
+    if os.environ.get("HOUSE_RULES_WAITS", "on").strip().lower() in core._TOGGLE_OFF:
+        return None
     cfg = waits.load_waits()
     split_ok = _split_reason_ok(ti.get("description"))
     got = ti.get("timeout")
     has_to = isinstance(got, (int, float)) and not isinstance(got, bool) and got > 0
     top_ms = int(cfg["foreground_limit_seconds"] * 1000)
+    cmd = _rerun_command(payload, subject) or str(ti.get("command", ""))
+    if _self_backgrounds(cmd):
+        return SELF_BG_DENY
     if ti.get("run_in_background") is True:
-        if os.environ.get("HOUSE_RULES_WAITS", "on").strip().lower() in core._TOGGLE_OFF:
-            return None
         # #562: a hook cannot stop a hung tool, so the launch is the only point where a limit holds.
-        runner = _known_runner(str(ti.get("command", "")))
+        runner = _known_runner(cmd)
         if split_ok and (has_to or runner):
             return None
         if has_to and got <= top_ms:
             return None
         return BG_DENY % (("a timeout of %s ms, over the %d ms limit" % (got, top_ms)) if got is not None
-                          else "no timeout" + (" and is a known long runner, counted as over 60 seconds" if runner else ""), top_ms)
-    cmd = _rerun_command(payload, subject) or ""
+                          else "no timeout" + (" and is a known long runner" if runner else ""), top_ms)
     limit = cfg["foreground_limit_seconds"]
     if _WAIT_LOOP_RE.search(cmd):
         return WAIT_DENY % "a loop that sleeps until something happens"
@@ -740,9 +964,8 @@ def _wait_check(payload, subject):
         return None
     if has_to and got > top_ms:
         return BG_DENY % ("a foreground timeout of %s ms, over the %d ms limit" % (got, top_ms), top_ms)
-    if not has_to and _known_runner(cmd):
-        return BG_DENY % ("no timeout and is a known long runner, counted as over 60 seconds", top_ms)
-    for amount, unit in _WAIT_TIMEOUT_RE.findall(_HEREDOC_RE.sub(r"", cmd)):
+    # A foreground command with no timeout stops at the tool's own default (2 minutes), so it is not refused.
+    for amount, unit in _WAIT_TIMEOUT_RE.findall(_HEREDOC_RE.sub(r"", cmd)):
         secs = float(amount) * {"": 1, "s": 1, "m": 60, "h": 3600, "d": 86400}[unit]
         if secs > limit:
             return WAIT_DENY % ("timeout %s%s, over %g seconds" % (amount, unit, limit))
@@ -834,6 +1057,11 @@ def _event_guard_main():
 
     # Issue workflow: gh pr create must say Refs, gh issue close always asks. A deny ends here;
     # an ask is folded into the prompt built below so a compound command is asked about once.
+    local = _local_path_hit(subject, payload)
+    if local:
+        emit({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                     "permissionDecisionReason": LOCAL_PATH_DENY % local}})
+        return 0
     issue_hit = _attribution_guard(subject, payload)
     issue_subject = _quiet_subject(subject, messages=False)  # #478: keeps --body, which the issue check reads
     for _issue_guard in core.GUARD_ISSUE_HOOKS:  # _author_guard, _issues_guard: registered by hook.py
@@ -866,7 +1094,7 @@ def _event_guard_main():
     protected = known and is_protected_branch(branch, where)
     # A push naming the default branch as its destination writes to it from any branch.
     if known and not protected:
-        target = _push_targets_protected(subject, where)
+        target = _push_targets_protected(subject, where) or _ref_targets_protected(subject, where)
         if target:
             protected, branch = True, target
 
@@ -911,6 +1139,10 @@ def _event_guard_main():
                     continue
                 saved_blocked = saved_state[1]
             hits[title].append(reason)
+    overwritten = _redirect_overwrites(subject, where)
+    if overwritten:
+        hits["Never take a destructive action without checking first"].append(
+            "overwrites a file with uncommitted changes (a > redirect)")
 
     if refused:
         emit({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
@@ -971,14 +1203,13 @@ def _event_guard_main():
         else:
             allow_trace = "guard: checked %s - no house rule matched." % _trace_subject(subject)
 
-        # An exempted git write is approved outright so Claude Code's own prompt cannot stall it
-        # either (#197) - only when every statement is git or cd, so the approval never carries an
-        # unrelated command along. docs/plans/2026-10-09-stop-permission-stalls.md
-        approve = bool(exempted) and _only_git_statements(subject)
-        if docs_status == "needs-docs" or approve or allow_ctx or docs_note:
-            # PreToolUse's additionalContext reaches the model on an "allow" decision (probed
-            # live, doc-ref 8713 docs/6-decisions/Decisions.md).
-            out = {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow"}}
+        # Plugin hardening (#674, R2 finding 24): an exempted git write is no longer approved outright
+        # ("allow" skipped Claude Code's own permission prompt, which is how force pushes ran unprompted).
+        # The note still reaches the model: context-only output does (#509).
+        if docs_status == "needs-docs" or allow_ctx or docs_note:
+            out = {"hookSpecificOutput": {"hookEventName": "PreToolUse"}}
+            if allow_ctx:  # an issue close the issue guard approved (lane B's decision) keeps its allow
+                out["hookSpecificOutput"]["permissionDecision"] = "allow"
             if docs_status == "needs-docs":
                 out["hookSpecificOutput"]["additionalContext"] = DOCS_COMMIT_REMINDER
             if docs_note:
@@ -999,7 +1230,19 @@ def _event_guard_main():
         if note_ctx:
             # #509: a reminder alone carries no decision, so Claude Code's own permission prompt still applies.
             # Context-only output reaches the model (probed live on 2.1.322, 2026-11-11).
-            emit({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": note_ctx}})
+            out = {"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": note_ctx}}
+            if docs_status == "unknown" and trace_enabled():
+                out["systemMessage"] = "%s - docs check could not tell: %s." % (allow_trace, docs_detail)
+            elif trace_verbose():
+                out["systemMessage"] = allow_trace
+            emit(out)
+            return 0
+        # An exemption is still said out loud, as it was when it came with an allow (#674 removed the allow).
+        if exempted and docs_status == "unknown" and trace_enabled():
+            emit({"systemMessage": "%s - docs check could not tell: %s." % (allow_trace, docs_detail)})
+            return 0
+        if exempted and trace_verbose():
+            emit({"systemMessage": allow_trace})
             return 0
         if docs_status == "unknown":
             trace("%s - docs check could not tell: %s." % (allow_trace, docs_detail))
@@ -1008,8 +1251,9 @@ def _event_guard_main():
         return 0
 
     if known and not issue_hit and not outdated and _never_blocked_git(subject, branch, where):
-        # Never-blocked list: a routine commit/push on the agent's own branch is let through, silently.
-        out = {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow"}}
+        # Never-blocked list: a routine commit/push on the agent's own branch gets no ask from the guard.
+        # No "allow" either (#674): Claude Code's own permission settings still decide.
+        out = {"hookSpecificOutput": {"hookEventName": "PreToolUse"}}
         if docs_status == "needs-docs":
             out["hookSpecificOutput"]["additionalContext"] = DOCS_COMMIT_REMINDER
         if docs_note:
@@ -1018,7 +1262,10 @@ def _event_guard_main():
         if note_ctx:  # a note must not be lost because the command was let through silently
             _nc = out["hookSpecificOutput"].get("additionalContext")
             out["hookSpecificOutput"]["additionalContext"] = (_nc + " " if _nc else "") + note_ctx
-        emit(out)
+        if "additionalContext" in out["hookSpecificOutput"]:
+            emit(out)
+        else:
+            trace_noop("guard: checked %s - a routine git write on `%s`, the agent's own branch." % (_trace_subject(subject), branch))
         return 0
 
     lines = ["Your house rules want you asked before this runs:"]
@@ -1102,6 +1349,44 @@ def _event_guard_main():
     return 0
 
 
+# Plugin hardening (#674, R2 finding 8): "Never name a local path in an issue or a pull request".
+LOCAL_PATH_RE = re.compile(r"(?<![\w.~/:-])(?:/home/[^/\s'\"]+/|/Users/[^/\s'\"]+/|/root/|/tmp/claude-|/private/var/folders/"
+                           r"|[A-Za-z]:\\(?:Users|Documents and Settings)\\)")
+LOCAL_PATH_DENY = (
+    "House rules, never name a local path in an issue or a pull request: this text carries the local path `%s`. "
+    "Use a path relative to the repo (docs/plans/x.md), or name another repo as owner/repo."
+)
+_GH_WRITER_RE = re.compile(
+    r"(?<![\w.-])gh\s+(?:(?:pr|issue)\s+(?:create|edit|comment|close|review)\b|release\s+(?:create|edit)\b"
+    r"|api\b[^\n]*?repos/[\w.-]+/[\w.-]+/(?:pulls|issues)\b)", re.IGNORECASE)
+
+
+def _read_named_file(name, payload):
+    path = name if os.path.isabs(name) else os.path.join(_payload_cwd(payload), name)
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except OSError as exc:
+        sys.stderr.write("house-rules guard: could not read %s (%s); its text was NOT checked.\n" % (name, exc))
+        return ""
+
+
+def _local_path_hit(subject, payload):
+    """The first local path in what a gh pull request, issue or comment writer sends, or None."""
+    cmd = _decoded_command(subject)
+    if not _GH_WRITER_RE.search(cmd):
+        return None
+    if re.search(r"(?<![\w.-])gh\s+api\b", cmd) and not _GH_API_WRITE_RE.search(cmd):
+        return None
+    text = cmd
+    for m in list(_PR_BODY_FILE_RE.finditer(cmd)) + list(_GH_API_FILE_RE.finditer(cmd)):
+        name = next(g for g in m.groups() if g).strip("\"'")
+        if name != "-":
+            text += "\n" + _read_named_file(name, payload)
+    m = LOCAL_PATH_RE.search(text)
+    return m.group(0) if m else None
+
+
 def _payload_toplevel(payload):
     """The repo top-level of the payload cwd; the cwd itself when git cannot say (#261)."""
     try:
@@ -1169,7 +1454,12 @@ def _folder_recoverable(path):
         return False
     parent = os.path.dirname(real)
     if os.path.basename(real) in REBUILDABLE_DIRS:
-        return _ag(parent, ["check-ignore", "-q", "--", real], check=False)[0] == 0
+        if _ag(parent, ["check-ignore", "-q", "--", real], check=False)[0] == 0:
+            return True
+        # Plugin hardening (#674, R4 finding 5): build output that git does not track at all comes back from a build.
+        rc, listed, _e = _ag(parent, ["ls-files", "--", real], check=False)
+        rc2, _t, _e = _ag(parent, ["rev-parse", "--show-toplevel"], check=False)
+        return rc == 0 and rc2 == 0 and not listed.strip()
     rc, top_in, _e = _ag(real, ["rev-parse", "--show-toplevel"], check=False)
     rc2, top_out, _e = _ag(parent, ["rev-parse", "--show-toplevel"], check=False)
     if rc != 0 or rc2 != 0 or top_in.strip() != top_out.strip():
@@ -1332,11 +1622,12 @@ def event_guardwrite():
         trace("guardwrite: no file_path field found - nothing was checked for this call.")
         return 0
 
-    if _never_blocked_own_file(file_path):
-        trace_noop("guardwrite: never-blocked list - %s is a file made here, untracked." % file_path)
+    session_id = _field(re.compile(r'"session_id"\s*:\s*"([^"]*)"'), payload)
+    if _never_blocked_own_file(file_path, session_id):
+        trace_noop("guardwrite: never-blocked list - %s is a file this session made." % file_path)
         return 0
 
-    resolved = _guardwrite_resolve(file_path)
+    resolved = os.path.realpath(_guardwrite_resolve(file_path))  # a symlink is judged by the file it points at
     try:
         exists = os.path.isfile(resolved)
     except OSError as exc:
@@ -1347,6 +1638,7 @@ def event_guardwrite():
         return 2
 
     if not exists:
+        _record_created(session_id, resolved)
         trace_noop("guardwrite: %s does not exist yet - a new file, not an overwrite." % file_path)
         return 0
 
@@ -1900,8 +2192,8 @@ def _added_link_hit(cmd, where):
                         return name, n, _link_text(row, m)
     return None
 _ATTRIBUTION_CMD_RE = re.compile(
-    r"(?:" + _GIT + r"commit([^0-9A-Za-z-]|$))|(?:" + _GH_PREFIX + r"(?:pr|issue)\s+(?:create|edit|comment)\b)"
-    r"|(?:" + _GH_PREFIX + r"api\b[^\n]*?repos/[\w.-]+/[\w.-]+/(?:pulls|issues)\b)"
+    r"(?:" + _GIT + r"(commit|merge|tag)([^0-9A-Za-z-]|$))|(?:" + _GH_PREFIX + r"(?:pr|issue)\s+(?:create|edit|comment)\b)"
+    r"|(?:" + _GH_PREFIX + r"api\b[^\n]*?repos/[\w.-]+/[\w.-]+/(?:pulls|issues|git/commits|git/tags)\b)"
     r"|(?:(?:^|[;&|(\n`]|\$\()\s*curl\b[^\n]*api\.github\.com)",
     re.IGNORECASE,
 )
@@ -1916,14 +2208,61 @@ ATTRIBUTION_DENY = (
 )
 
 
+# Plugin hardening (#674, R2 finding 12): where else a commit, merge or tag message comes from.
+_MSG_FILE_RE = re.compile(r"(?:--file|--template|(?<![\w-])-[Ft])(?:=|\s+)(\"[^\"]+\"|'[^']+'|[^\s;&|]+)")
+_CAT_SUB_RE = re.compile(r"\$\(\s*cat\s+(\"[^\"]+\"|'[^']+'|[^\s)]+)\s*\)")
+_ENV_IDENT_RE = re.compile(r"(?:^|[\s;&|])(GIT_(?:AUTHOR|COMMITTER)_(?:NAME|EMAIL))=(\"[^\"]*\"|'[^']*'|\S+)")
+# aj's GitHub account; HOUSE_RULES_GITHUB_OWNER names another (the same setting the docs check reads).
+AJ_GITHUB_OWNER = "Ajw2003"
+
+
+def repo_owner(where):
+    """The GitHub owner in this checkout's remote URLs, or None when there is no remote or it can't be read."""
+    try:
+        rc, out, _e = _ag(where or os.getcwd(), ["config", "--get-regexp", r"^remote\..*\.url$"], check=False)
+    except (RuntimeError, OSError) as exc:
+        sys.stderr.write("house-rules: could not read this repo's remote (%s); its owner is treated as unknown.\n" % exc)
+        return None
+    for line in out.splitlines():
+        url = line.split(None, 1)[-1]
+        m = re.match(r"^https?://[^/]+/(?:git/)?([^/]+)/", url) or re.match(r"^(?:ssh://)?[^@/]+@[^:/]+[:/]([^/]+)/", url)
+        if m:
+            return m.group(1)
+    return None
+
+
+def is_aj_owner(owner):
+    """True for aj's account, and when the owner is unknown (no remote): the checks then run, as they always did."""
+    if not owner:
+        return True
+    mine = os.environ.get("HOUSE_RULES_GITHUB_OWNER", "").strip() or AJ_GITHUB_OWNER
+    return owner.lower() == mine.lower()
+
+
 def _attribution_guard(subject, payload):
     """None when the command's text does not credit Claude, else ("deny", reason, None)."""
     if not _attribution_enabled():
         return None
     cmd = _decoded_command(subject)
+    if not _ATTRIBUTION_CMD_RE.search(cmd) and not _ENV_IDENT_RE.search(cmd):
+        return None
+    where, _unclear = _command_dir(payload)
+    if not is_aj_owner(repo_owner(where)):
+        trace("attribution: this repo's GitHub owner is not aj's, so the credit check did not run.")
+        return None
+    for m in _ENV_IDENT_RE.finditer(cmd):
+        if re.search(r"claude|anthropic", m.group(2), re.IGNORECASE):
+            return ("deny", ATTRIBUTION_DENY % ("commit identity", "%s=%s" % (m.group(1), m.group(2).strip("\"'"))), None)
     if not _ATTRIBUTION_CMD_RE.search(cmd):
         return None
     text = cmd
+    files = list(_CAT_SUB_RE.finditer(cmd))
+    if re.search(_GIT + r"(commit|merge|tag)\b", cmd, re.IGNORECASE):  # -F and -t mean other things to gh
+        files += list(_MSG_FILE_RE.finditer(cmd))
+    for m in files:
+        name = m.group(1).strip("\"'")
+        if name != "-":
+            text += "\n" + _read_named_file(name, payload)
     if re.search(_GH_PREFIX + r"api\b", cmd, re.IGNORECASE):
         if not _GH_API_WRITE_RE.search(cmd):
             return None
@@ -1949,7 +2288,8 @@ def _attribution_guard(subject, payload):
     for rx in _ATTRIBUTION_TEXT_RES:
         m = rx.search(text)
         if m:
-            kind = "commit message" if _GIT_COMMIT_RE.search(cmd) else "pull request or issue text"
+            kind = ("commit message" if _GIT_COMMIT_RE.search(cmd) or re.search(_GIT + r"(merge|tag)\b", cmd)
+                    or "git/commits" in cmd or "git/tags" in cmd else "pull request or issue text")
             if kind == "commit message" and core.nobody_present(payload):  # #643: PR/issue text is always denied; a commit is allowed so the run does not stall; the credit line is fixed in the morning
                 return ("note", "", "House rules, UNATTENDED run: the credit rule was relaxed for this %s (it carries \"%s\"). "
                         "Remove that line in the morning." % (kind, m.group(0).strip()[:60]))
@@ -2049,6 +2389,42 @@ BRANCH_DENY = (
 )
 
 
+# Plugin hardening (#674): what the GitHub tools may never do, whoever owns the repo.
+_GITHUB_PR_TEXT_TOOLS = ("create_pull_request", "update_pull_request", "issue_write", "add_issue_comment",
+                         "update_issue_comment", "add_reply_to_pull_request_comment", "add_comment_to_pending_review",
+                         "pull_request_review_write")
+
+
+def _github_tool_refusal(short, args, raw):
+    """A refusal for a GitHub tool call that merges, writes to or deletes on the default branch, or carries a
+    local path in pull request or issue text; else None."""
+    if short == "merge_pull_request":
+        return ("House rules: merging a pull request is aj's (refused: merge_pull_request). Say in your reply that "
+                "the pull request is ready.")
+    if short in _GITHUB_COMMIT_TOOLS + ("delete_file",):
+        target = args.get("branch")
+        target = target[len("refs/heads/"):] if isinstance(target, str) and target.startswith("refs/heads/") else target
+        if not target and short == "delete_file":
+            return PROTECTED_DENY % ("the default branch", "a file delete through the GitHub tools with no branch named")
+        if isinstance(target, str) and is_protected_branch(target, _payload_cwd(raw)):
+            return PROTECTED_DENY % (target, "a file %s through the GitHub tools" % ("delete" if short == "delete_file" else "write"))
+    if short in _GITHUB_PR_TEXT_TOOLS:
+        for field in ("title", "body"):
+            val = args.get(field)
+            m = LOCAL_PATH_RE.search(val) if isinstance(val, str) else None
+            if m:
+                return LOCAL_PATH_DENY % m.group(0)
+    if short in ("create_pull_request", "update_pull_request") and isinstance(args.get("body"), str):
+        from house_rules import design_loop  # lazy: this module loads after design_loop
+        if design_loop._issues_enabled():
+            m = design_loop._PR_CLOSING_RE.search(args["body"])
+            if m:
+                return ("House rules, pull requests link issues without closing them: this text says `%s`, and "
+                        "GitHub would close that issue, before the user has tested. Reword it as `Refs #N`."
+                        % m.group(0))
+    return None
+
+
 def event_guardgithub():
     # Fails open, loud (the plan: a broken check must not stop a GitHub write), unlike guard.
     try:
@@ -2068,14 +2444,28 @@ def event_guardgithub():
     for _check in core.GITHUB_WRITE_HOOKS:
         if _check(payload, raw):
             return 0
-    if not _attribution_enabled():
-        trace_noop("guardgithub: HOUSE_RULES_ATTRIBUTION=off - nothing was checked.")
-        return 0
     tool = str(payload.get("tool_name") or "")
+    if not _attribution_enabled():
+        args = payload.get("tool_input")
+        early = _github_tool_refusal(tool.split("__")[-1], args, raw) if isinstance(args, dict) else None
+        if early:
+            emit({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                         "permissionDecisionReason": early}})
+        else:
+            trace_noop("guardgithub: HOUSE_RULES_ATTRIBUTION=off - the credit check did not run.")
+        return 0
     short = tool.split("__")[-1]
     args = payload.get("tool_input")
     if not isinstance(args, dict):
         trace("guardgithub: no tool_input object - nothing was checked for this call.")
+        return 0
+    early = _github_tool_refusal(short, args, raw)
+    if early:
+        emit({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                     "permissionDecisionReason": early}})
+        return 0
+    if not is_aj_owner(args.get("owner") if isinstance(args.get("owner"), str) else None):
+        trace_noop("guardgithub: %s is not aj's repo - the credit check did not run." % args.get("owner"))
         return 0
     kind = "commit message" if short in _GITHUB_COMMIT_TOOLS else "pull request or issue text"
     reason = None
@@ -2109,10 +2499,7 @@ def event_guardgithub():
             new_branch = args.get("head")
         if isinstance(new_branch, str) and new_branch.startswith("claude/"):
             reason = BRANCH_DENY % new_branch
-    if not reason and short in _GITHUB_COMMIT_TOOLS:
-        target = args.get("branch")
-        if isinstance(target, str) and is_protected_branch(target, _payload_cwd(raw)):
-            reason = PROTECTED_DENY % (target, "a file write through the GitHub tools")
+
     if reason:
         emit({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                      "permissionDecisionReason": reason}})
@@ -2235,6 +2622,13 @@ def handover_handoff_check(written_now, committed_now, cwd):
         if rc:
             return "could not tell if the work is saved (%s)" % err
         note = "docs/5-today/handoff-%s.md" % branch.replace("/", "-")
+        # Plugin hardening (#674, R4 finding 2): the handoff blocks only where the repo keeps docs/5-today/ and the
+        # branch has a remote to push to; anywhere else it is reported to aj and the reply goes through.
+        rc_remote, remotes, _e = git("remote")
+        if not os.path.isdir(os.path.join(top, "docs", "5-today")) or rc_remote or not remotes:
+            trace("handoff: not checked here (%s), so it does not block." % (
+                "no docs/5-today/ folder" if not os.path.isdir(os.path.join(top, "docs", "5-today")) else "no git remote"))
+            return ""
         fixes = []
         rc, out, _e = git("rev-list", "@{u}..HEAD")
         if rc:
