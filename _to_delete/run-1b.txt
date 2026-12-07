@@ -1,0 +1,27 @@
+CHECK PASS: C6 checks.json unenforced lists exactly 'Build for a human working alone'
+===========================================================================
+Parts:
+  docs            2 checks  PASS    15.2 s  passed
+  wall-clock 15.2 s
+
+--------------------------------
+RESULT: PASS - all 2 checks passed. The hooks are behaving as written.
+
+Dependencies used by the hooks: run.sh (POSIX sh) + a probed Python interpreter.
+No node, no jq required by hook.py itself - stdlib only.
+Matching is textual, so a command that merely mentions a tripwire word will also
+prompt. That is deliberate - an extra keypress is cheaper than a missed commit.
+
+--only 'unenforced' matched 2 check(s).
+
+CHECK PASS: C6 verify.py --parts docs --only unenforced prints RESULT: PASS
+SIZE inject: 9089
+SIZE showrule: 3540
+SIZE standards: 1174
+TOTAL: 13803
+CHECK FAIL: C7 combined additionalContext is 13803 characters, 13,592 or fewer
+CHECK PASS: C7 injected text contains 'An install or update counts only once the target changed'
+CHECK PASS: C7 injected text contains 'my suggestion marked'
+CHECK PASS: C7 injected text contains '#### The card'
+CHECK PASS: C7 injected text contains '[HARD STOP]'
+RESULT: FAIL
