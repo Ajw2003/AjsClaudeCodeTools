@@ -834,7 +834,7 @@ def _event_guard_main():
 
     # Issue workflow: gh pr create must say Refs, gh issue close always asks. A deny ends here;
     # an ask is folded into the prompt built below so a compound command is asked about once.
-    issue_hit = _attribution_guard(subject, payload)
+    issue_hit = _attribution_guard(subject, payload) or _dependency_guard(subject, payload)
     issue_subject = _quiet_subject(subject, messages=False)  # #478: keeps --body, which the issue check reads
     for _issue_guard in core.GUARD_ISSUE_HOOKS:  # _author_guard, _issues_guard: registered by hook.py
         issue_hit = issue_hit or _issue_guard(issue_subject, payload)
@@ -1970,6 +1970,82 @@ def _attribution_guard(subject, payload):
         if hit:
             return ("deny", CLAUDE_LINK_DENY % ("this commit, at %s line %d," % (hit[0], hit[1]), hit[2]), None)
     return None
+
+
+# #681: a commit that adds a new name to a package manifest is refused once unless the feature ledger
+# holds a decide row saying what free options were weighed. shortcut: line patterns, not real parsers; a
+# reformatted existing entry can read as new, when that bites, parse the manifests.
+_DEP_FILE_RE = re.compile(r"(?:^|/)(?:package\.json|requirements[\w.-]*\.txt|pyproject\.toml|Cargo\.toml|go\.mod|"
+                          r"Gemfile|composer\.json|[^/]+\.csproj|Packages/manifest\.json)$")
+_DEP_NAME_RES = [re.compile(x) for x in (
+    r'<PackageReference\s+Include="([^"]+)"', r"^\s*gem\s+['\"]([^'\"]+)", r"^\s*(?:require\s+)?(\S+\.\S+/\S+)\s+v\d",
+    r'^\s*"([\w@./-]+)"\s*:\s*"[^"]*"\s*,?\s*$', r"^\s*([A-Za-z][\w.-]*)\s*=\s*[\"{]",
+    r'^\s*"([A-Za-z][\w.-]*)\s*(?:[<>=~!;\[]|")', r"^([A-Za-z][\w.-]*)\s*(?:[<>=~!;\[]|$)")]
+_DEP_NOT_NAMES = {"name", "version", "edition", "description", "license", "readme", "authors", "main", "type",
+                  "python", "requires-python", "private", "scripts", "homepage", "repository", "keywords"}
+_DEP_FREE_RE = re.compile(r"free|open.source|paid|licen[cs]e", re.IGNORECASE)
+DEPENDENCY_DENY = (
+    "House rules, open source first: this commit adds %s to %s, and the feature ledger has no decide row "
+    "saying what free or open source options were weighed (a row mentioning free, open source, paid or "
+    "licence). Add one, then commit again: `python <plugin>/scripts/ledger_note.py decide \"<feature>\" --step S "
+    "--choice \"<the package>\" --assumption \"<free options weighed>\" --why \"<why this one; free, open source "
+    "or paid, and its licence>\" --undo \"<how to drop it>\"`. This is refused once per session."
+)
+
+
+def _added_dependencies(where):
+    """[(manifest, name)] for names the staged diff adds to a manifest and removes nowhere in that file."""
+    import subprocess
+    diff = subprocess.run(["git", "diff", "--cached", "-U0", "--no-color", "--no-ext-diff"], cwd=where,
+                          capture_output=True, timeout=10).stdout.decode("utf-8", "replace")
+    old, new, out, cur = {}, {}, [], ""
+    for row in diff.splitlines() + ["+++ b/"]:
+        if row.startswith("+++ "):
+            for f, names in new.items():
+                out += [(f, n) for n in names if n not in old.get(f, set())]
+            old, new, cur = {}, {}, row[6:] if row.startswith("+++ b/") else row[4:]
+        elif row[:1] in "+-" and not row.startswith("---") and _DEP_FILE_RE.search(cur):
+            for rx in _DEP_NAME_RES:
+                m = rx.search(row[1:])
+                if m and m.group(1).lower() not in _DEP_NOT_NAMES:
+                    (new if row[0] == "+" else old).setdefault(cur, set()).add(m.group(1))
+                    break
+    return out
+
+
+def _dependency_guard(subject, payload):
+    """None, or ("deny", reason, None) the first time this session a commit adds a manifest name with no free-first note."""
+    cmd = _decoded_command(subject)
+    if not _GIT_COMMIT_RE.search(cmd):
+        return None
+    where, unclear = _command_dir(payload)
+    if unclear:
+        return None
+    marker = _asked_path(_vc_session_id(payload) + "-depnote")  # the prompt timer's temp-file memory, own name
+    try:
+        added = _added_dependencies(where)
+        if not added or os.path.exists(marker):
+            return None
+        import subprocess
+        from house_rules import design_loop
+        gd = os.path.abspath(os.path.join(where, subprocess.run(["git", "rev-parse", "--git-dir"], cwd=where, capture_output=True,
+                                                                timeout=10).stdout.decode().strip()))
+        state, _problem = design_loop._loop_read(gd)
+        feature = (state or {}).get("feature") or ""
+        ledger = os.path.join(os.path.dirname(design_loop._loop_dir(gd)), "docs", "qa",
+                              feature.lower().replace(" ", "-").replace("/", "-"), "ledger.md")
+        if not feature or not os.path.isfile(ledger):
+            trace("dependency: could not tell whether a free-first note exists for %s - no design-loop feature or ledger here; allowed."
+                  % ", ".join(n for _f, n in added))
+            return None
+        if any(_DEP_FREE_RE.search(r) for r in _read_text(ledger).splitlines() if re.match(r"\| K\d+ ", r)):
+            return None
+        with open(marker, "w", encoding="utf-8") as f:
+            f.write("asked\n")
+        return ("deny", DEPENDENCY_DENY % (", ".join("`%s`" % n for _f, n in added[:5]), added[0][0]), None)
+    except Exception as exc:
+        trace("dependency: could not tell (%s: %s); allowed." % (type(exc).__name__, exc))
+        return None
 
 
 # #318: PostToolUse on Bash. GitHub itself can add a Claude credit after a send (cloud sessions), so

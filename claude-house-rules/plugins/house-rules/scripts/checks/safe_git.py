@@ -1426,6 +1426,36 @@ commit_case(
     and all("Git identity" not in o for o in (_ap2, _ap3, _ap4)),
     "out %r name %r" % (_ap1[-260:], _ap1_name),
 )
+# -- #681: a new package manifest name needs a free-first decide row; a version bump does not -----------
+_dep_d = _iss_repo()
+_as_git(_dep_d, "switch", "-q", "-c", "AjsAgent/deps")
+_as_write(_dep_d, "package.json", '{\n  "dependencies": {\n    "left-pad": "1.0.0"\n  }\n}\n')
+_as_git(_dep_d, "add", "package.json")
+_as_git(_dep_d, "commit", "-q", "-m", "deps")
+os.makedirs(os.path.join(_dep_d, ".claude"))
+_as_write(_dep_d, os.path.join(".claude", "house-rules-loop.json"), json.dumps({"feature": "Dep Demo", "stage": "build"}))
+os.makedirs(os.path.join(_dep_d, "docs", "qa", "dep-demo"))
+_as_write(_dep_d, os.path.join("docs", "qa", "dep-demo", "ledger.md"), "## Choices\n\n| # | Step | Choice made |\n|---|---|---|\n| K1 | 1 | use a thing |\n")
+_as_write(_dep_d, "package.json", '{\n  "dependencies": {\n    "left-pad": "1.1.0"\n  }\n}\n')
+_as_git(_dep_d, "add", "package.json")
+_dep_bump = _iss_call("guard", dict(_iss_payload("PreToolUse", "Bash", _dep_d, command='git commit -m "chore: bump"'), session_id="dep-a-%d" % os.getpid()), _dep_d)[1]
+_as_write(_dep_d, "package.json", '{\n  "dependencies": {\n    "left-pad": "1.1.0",\n    "chalk": "5.0.0"\n  }\n}\n')
+_as_git(_dep_d, "add", "package.json")
+_dep_pl = _iss_payload("PreToolUse", "Bash", _dep_d, command='git commit -m "feat: chalk"')
+_dep_pl["session_id"] = "dep-b-%d" % os.getpid()
+_dep_first = _iss_call("guard", _dep_pl, _dep_d)[1]
+_dep_again = _iss_call("guard", _dep_pl, _dep_d)[1]
+commit_case(
+    "dependency: a new manifest name with no free-first decide row is refused once, and the refusal names ledger_note.py decide",
+    _iss_decision(_dep_first) == "deny" and "`chalk`" in _iss_reason(_dep_first) and "ledger_note.py decide" in _iss_reason(_dep_first)
+    and _iss_decision(_dep_again) != "deny",
+    "first %r | again %r" % (_dep_first[:200], _dep_again[:120]),
+)
+commit_case(
+    "dependency: a version bump of an existing manifest name passes",
+    _iss_decision(_dep_bump) != "deny" and "open source first" not in _dep_bump,
+    "out %r" % _dep_bump[:200],
+)
 for _restatement in [RESTATEMENTS[_i] for _i in (1, 2)]:  # safe git
     _source_text = _restatement.source()
     if _restatement.case_sensitive:
