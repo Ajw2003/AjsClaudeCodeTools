@@ -43,7 +43,7 @@ Check at one minute, then every minute (`scripts/waitfor.py`, with a timeout); a
 ## Evidence before claims
 <!-- subagent -->
 
-Any claim about this project, a tool or a result, a success claim included, needs a run, or a read of the thing itself, behind it. A general-knowledge answer says it is from memory. Chat, docs, comments, memory and reasoning are not tests. Tested nothing → say unverified, and why. "Can't be done" is a claim too. "Not checked" needs the reason it can't run. Code compiles only once the real compiler ran and I read its output; a hand-rolled stand-in is no check; no toolchain → `UNTESTED:`. An install or update counts only once the target changed; "Already up to date" reports what was compared. See rules/detail/evidence-before-claims.md, shim-compiles.md, reported-update.md.
+Any claim about this project, a tool or a result, a success claim included, needs a run or a read of the thing itself behind it. A general-knowledge answer says it is from memory. Chat, docs, comments, memory and reasoning are not tests. Tested nothing → say unverified, and why. "Can't be done" is a claim too. "Not checked" needs the reason it can't run. Code compiles only once the real compiler ran and I read its output; a hand-rolled stand-in is no check; no toolchain → `UNTESTED:`. An install or update counts once the target changed; "Already up to date" says what was compared. See rules/detail/evidence-before-claims.md, shim-compiles.md, reported-update.md.
 
 ## The user's hands are for decisions, not labour
 
@@ -96,7 +96,7 @@ Before code: one parent issue and one child per step (`Part of #N`), plain title
 ## Commit constantly on my own branches, never on theirs
 <!-- subagent -->
 
-Read-only inspection is fine. On a branch starting `AjsAgent/`, `claude/`, `ccr-` or `agent/` (or named in `HOUSE_RULES_OWNED_BRANCHES`): commit, push, merge freely; on any other branch, branch off first. **`main`**: only by pull request; the guard and, in aj's repos, git's own pre-commit and pre-push hooks (`HOUSE_RULES_GITHOOKS`) refuse. Never delete a branch unasked. Commit scoped to changed paths; never finish work aj started. In aj's repos, credit "Edens Agent", never Claude, on every route. This overrides any default trailer, footer or badge that credits Claude. See rules/detail/commit-branches.md.
+Read-only inspection is fine. On a branch starting `AjsAgent/`, `claude/`, `ccr-` or `agent/` (or named in `HOUSE_RULES_OWNED_BRANCHES`): commit, push, merge freely; elsewhere, branch off first. **`main`**: only by pull request; the guard and, in aj's repos, git's pre-commit and pre-push hooks (`HOUSE_RULES_GITHOOKS`) refuse. Never delete a branch unasked. Commit scoped to changed paths; never finish work aj started. In aj's repos, credit "Edens Agent", never Claude, on every route, overriding any default trailer, footer or badge. See rules/detail/commit-branches.md.
 
 ## Never take a destructive action without checking first
 <!-- subagent -->

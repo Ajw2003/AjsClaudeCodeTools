@@ -52,6 +52,8 @@ Sizes measured on 2026-12-06 with `tools/measure_footprint.py --repo` and by run
 3. The standards copy, about 400.
 4. Evidence and Commit, about 300.
 
+Measured after cuts 1 to 4 (2026-12-07, same commands, from a baseline of 14,325: inject 8,926, showrule 3,892, standards 1,507): Show, don't tell saved 198 (estimate 600), Write it so nothing is left to guess 154 (500), the standards copy 333 (400), Evidence and Commit 48 (300). Final size **13,592** (inject 8,878, showrule 3,540, standards 1,174), 733 saved against the estimate of 1,800. The estimates were too high because each rule's wording was already tight and its meaning is pinned.
+
 Estimated total about 1,800, landing near 12,400. After checks 1 and 2 exist, Open source first and Read the docs first (445 characters with headings) may shrink to a directive; the saving is counted per rule before it is quoted. Rules that only record keep their text, because no refusal message carries their detail. Pinned text stays: rule headings, the six handover items, `#### The card`, the stage phrases, deviate and park, and the `[HARD STOP]` list.
 
 ## Done when
