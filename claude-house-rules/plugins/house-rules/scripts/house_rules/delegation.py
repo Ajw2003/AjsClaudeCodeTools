@@ -1773,8 +1773,8 @@ def _docs_read_once(payload):
         return False
     sid, tp = data.get("session_id") or "", data.get("transcript_path") or ""
     if not sid or not os.path.isfile(tp):
-        emit({"systemMessage": "house-rules plugin: the docs-read check could not tell (no session id or transcript in the payload) and did not run for this call."})
-        return True
+        trace("docs-read check: could not tell (no session id or transcript in the payload); the edit went on to the other gates.")
+        return False  # not True: answering here would skip the lock and issue gates that follow in event_commitgate
     marker = os.path.join(tempfile.gettempdir(), "house-rules-docsread-%s" % re.sub(r"[^0-9A-Za-z_-]", "_", sid)[:100])
     if os.path.exists(marker):
         return False
