@@ -21,7 +21,7 @@
     "Checked",
     "The four checks, run through the real hooks",
     "",
-    "A separate reviewer ran all seven acceptance criteria against the real hooks and all passed: a new dependency is refused once, a version bump is allowed, the first edit with no docs read is refused once, and the two record-only checks write their hook-log lines. The full verify suite passes all seven parts, and CI on the merged pull request was green.",
+    "A separate reviewer ran all seven acceptance criteria against the real hooks, and all passed. A new dependency is refused once. A version bump is allowed. The first edit before any docs file has been read is refused once. The two log-only checks each wrote their line to the log. The full verify suite (all seven parts) and the merged pull request's automatic checks (CI) also passed.",
     "Nothing from you.",
     {
      "src": "data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%22360%22%20height=%22110%22%20viewBox=%220%200%20360%20110%22%3E%3Cstyle%3Etext%7Bfont:13px%20system-ui,sans-serif;fill:%231b2430%7Drect%7Bfill:%23f1f4fa;stroke:%23c8d0de%7D%40media%20(prefers-color-scheme:dark)%7Btext%7Bfill:%23e8edf5%7Drect%7Bfill:%231b2230;stroke:%233a4558%7D%7D%3C/style%3E%3Crect%20x=%221%22%20y=%221%22%20width=%22358%22%20height=%22108%22%20rx=%228%22/%3E%3Ctext%20x=%2214%22%20y=%2230%22%3EBefore%20the%20trim:%2014,531%20characters%3C/text%3E%3Ctext%20x=%2214%22%20y=%2255%22%3EAfter%20the%20trim:%2013,803%20characters%3C/text%3E%3Ctext%20x=%2214%22%20y=%2280%22%3ESaved%20728%20(aim%20was%201,800)%3C/text%3E%3C/svg%3E",
@@ -34,8 +34,8 @@
     "Your test",
     "Give the QA verdict",
     "you",
-    "Read the numbers above and the changes below, then answer with one line: the pass phrase, or the fail phrase with what to change.",
-    "Follow the steps in Wrap-up."
+    "Read the numbers above and the changes below, then reply with one line: either \"QA passed: plugin hardening rule enforcement and trim\", or \"QA failed: plugin hardening rule enforcement and trim\" followed by what to change.",
+    "The exact wording to send is in the Wrap-up section at the bottom of this page."
    ]
   ]
  },
@@ -45,7 +45,7 @@
    "Dependency check",
    "A new package name needs a free-first note",
    null,
-   "A git commit that adds a new name to a package manifest is refused once unless the feature ledger has a decide row naming the free options weighed. A version bump passes.",
+   "A git commit that adds a new package name to a dependency file such as package.json is refused once, unless the feature's decision log has an entry naming the free options weighed. A version bump passes.",
    null,
    null
   ],
@@ -54,16 +54,16 @@
    "Docs-read check",
    "The first source edit follows a docs read",
    null,
-   "In a repo with a docs folder, the first source edit of a session is refused once unless a docs file was opened with the Read tool earlier. Subagent edits are skipped.",
+   "In a repo with a docs folder, the first source edit of a session is refused once unless a file in the docs folder was opened earlier in the session with the Read tool. Edits made by subagents are not checked.",
    null,
    null
   ],
   [
    "chg",
-   "Two record-only checks",
-   "Prompted-by and placeholders",
+   "Two log-only checks",
+   "Unexplained replies and angle-bracket placeholders",
    null,
-   "A reply to a notification that names no cause, and a handed-over command with a placeholder in angle brackets, each write one line to the hook log. They never block.",
+   "A reply to a notification that does not say what prompted it, and a command handed to you that contains a placeholder in angle brackets (like <name>), each write one line to the plugin's log file. Neither check ever blocks anything.",
    null,
    null
   ],
@@ -72,14 +72,14 @@
    "Rule text",
    "Trimmed, every rule kept",
    null,
-   "Four cuts saved 728 characters (14,531 to 13,803). The plan estimated 1,800, so the 12,400 target is missed by about 1,400. The optional fifth cut was skipped at your request.",
+   "Four cuts to the session-start rule text saved 728 characters (14,531 to 13,803). The plan estimated 1,800 saved, so the 12,400 target is missed by about 1,400. The optional fifth cut was skipped at your request.",
    null,
    null
   ],
   [
    "chg",
    "Plugin version",
-   "2.97.0",
+   "Plugin version 2.97.0",
    null,
    "CI refuses a plugin change with no version bump, so the plugin moved from 2.96.0 to 2.97.0.",
    null,
@@ -90,22 +90,22 @@
   "feature": "plugin hardening rule enforcement and trim",
   "base": "origin/main",
   "unverified": [
-   "The dependency check was tested only for package.json, not the other manifest types.",
-   "The docs-read check was tested with a hand-built transcript; whether a subagent sees the parent transcript is unconfirmed.",
-   "The prompted-by task-name match has never been seen in a real notification, and the placeholder check misses a dash-heredoc and counts a tag inside quotes.",
+   "The dependency check was tested only with package.json, not with other dependency file types.",
+   "The docs-read check was tested with a hand-built session transcript. It is unconfirmed whether a subagent can see its parent session's transcript.",
+   "The check for a reply that does not say what prompted it (it matches on the task name) has never been seen working on a real notification. The placeholder check misses placeholders in a heredoc written with a dash (<<-) and wrongly counts an angle-bracket tag inside quotes.",
    "Windows was not tested.",
-   "The session-start size differs by about 200 characters between environments, so the acceptance run compares against the pre-trim commit instead of a fixed number (deviation D1)."
+   "The session-start size differs by about 200 characters between environments, so the acceptance run compares against the commit from before the trim instead of a fixed number (deviation D1 from the plan)."
   ],
   "files": {}
  },
  "wrapup": {
   "summary": "The four checks work through the real hooks, the full suite and CI pass, and the text is 728 characters shorter.",
-  "changing": "Four checks in the guard and the end-of-reply hooks, the rule text, rules/checks.json and the plugin version.",
+  "changing": "Four new checks (two that run before a command or edit, two that run when a reply ends), the rule text, the checks list file rules/checks.json, and the plugin version.",
   "blocking": "Your QA verdict.",
   "next": "On a pass the feature is done and the issues close.",
   "todo": [
-   "Read the sizes and the five changes on this page.",
-   "Tap <b>Copy my reply</b> and send either QA passed: plugin hardening rule enforcement and trim, or QA failed: plugin hardening rule enforcement and trim with what to change."
+   "Read the before and after sizes in the first step and the five changes listed under Changes.",
+   "Tap <b>Copy my reply</b>, then send either \"QA passed: plugin hardening rule enforcement and trim\", or \"QA failed: plugin hardening rule enforcement and trim\" followed by what to change."
   ]
  }
 }
