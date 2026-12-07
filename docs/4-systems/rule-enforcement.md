@@ -1,6 +1,10 @@
 # Rule enforcement: checks for the unenforced rules, then a measured trim
 
+<<<<<<< HEAD
 Status: designed and approved (aj, 2026-12-06: "Design approved: plugin hardening rule enforcement and trim 1A 2A 3A"). No check code is written yet. Part of plugin hardening lane C (#676). The page aj answered is `docs/plans/2026-12-06-plugin-hardening-lane-c-enforce-and-trim.html`.
+=======
+Status: designed and approved (aj, 2026-12-06: "Design approved: plugin hardening rule enforcement and trim 1A 2A 3A"). Check 1 is built (#681): `_dependency_guard` in `scripts/house_rules/safe_git.py` refuses a `git commit` once per session (marker file named like `_asked_path`'s, suffix `-depnote`) for a new manifest name with no `decide` row in the feature ledger mentioning free, open source, paid or licence; with no feature or ledger it logs "could not tell" and allows; `rules/checks.json` maps the rule to `guard`; cases `dependency:` in `scripts/checks/safe_git.py`. Checks 2 to 4 are not written yet. Part of plugin hardening lane C (#676). The page aj answered is `docs/plans/2026-12-06-plugin-hardening-lane-c-enforce-and-trim.html`.
+>>>>>>> worktree-agent-aa675ec4ef48da88f
 
 ## What aj chose
 
