@@ -8,6 +8,14 @@ Plugin hardening lane C (#684): `handover` now writes a hook-log line when a she
 
 Plugin hardening lane C (#680): full verification found three regressions in the new checks and fixed them: the docs-read check (#682) now logs and lets the other edit gates run when the payload has no session id or transcript (it had answered and skipped them, failing 22 design-loop cases), the error handlers of checks 1 to 3 now say so on stderr, and the evidence rule keeps its pinned word "only" (#686).
 
+Plugin hardening lane C (#680 to #686): aj passed QA ("QA passed: plugin hardening rule enforcement and trim"), so the feature is Done; the Decisions log records it, and the issues keep `needs review` until aj closes them.
+
+Plugin hardening lane C (#680 to #686): the QA page wording is edited and rebuilt, and the seven issues now say `needs review`, so QA has started and waits on aj's "QA passed" or "QA failed".
+
+Plugin hardening lane C (#680): acceptance round 1 for rule enforcement and trim passed all seven criteria and is stamped; the QA page is built at `docs/plans/2026-12-07-plugin-hardening-rule-enforcement-and-trim-qa.html`. The size criterion now compares with the pre-trim commit (deviation D1), because the session-start size differs by environment.
+
+Plugin hardening lane C (#680): pull request 687 is merged into `main`; aj skipped the optional fifth trim cut. The acceptance material for the feature is being written under `docs/qa/plugin-hardening-rule-enforcement-and-trim/`.
+
 Plugin version 2.97.0 (pull request 687): plugin hardening lanes A, B and C change plugin files, and CI refuses a plugin-file change with no bump. The two switch-scopes cases that pinned 2.96.0 now require at least 2.96.0.
 
 Plugin hardening lane C (#680): the handoff note and Today now record that all six build steps are merged and the full verification passes, with the Finish steps (QA page, acceptance stamp) and aj's two choices (fifth trim cut, pull request) still open.

@@ -1,0 +1,58 @@
+### run 2a: drive.py C1 C3 C4 C5
+first: '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, open source first: this commit adds `chalk` to package.json, and the feature ledger has no decide row saying what free or open source options were weighed (a row mentioning free, '
+again: ''
+bump: ''
+CHECK PASS: C1 first commit adding chalk is refused, naming ledger_note.py decide
+CHECK PASS: C1 the second try of the same commit is allowed
+CHECK PASS: C2 a version bump of left-pad 1.0.0 -> 1.1.0 is allowed
+first: '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, read the docs first: this repo has a docs/ folder and no docs file has been rea'
+second: ''
+CHECK PASS: C3 first Edit with no docs Read is refused, naming docs/1-landing/README.md
+CHECK PASS: C3 the second try goes through
+CHECK PASS: C3 an Edit after a Read of docs/x.md is allowed
+CHECK PASS: C3 a repo with no docs/ is allowed
+CHECK PASS: C4 a no-cause reply to a task notification writes a hook-log line
+CHECK PASS: C4 the same reply to a person-opened turn writes none
+CHECK PASS: C5 a bash fence holding `cat <placeholder>` writes a hook-log line
+CHECK PASS: C5 a bash fence with heredoc `cat <<EOF` writes none
+RESULT: PASS
+
+real	0m1.460s
+user	0m1.026s
+sys	0m0.215s
+exit 0
+
+### run 2b: drive.py C6 C7
+CHECK PASS: C6 checks.json unenforced lists exactly 'Build for a human working alone'
+===========================================================================
+Parts:
+  docs            2 checks  PASS    15.5 s  passed
+  wall-clock 15.5 s
+
+--------------------------------
+RESULT: PASS - all 2 checks passed. The hooks are behaving as written.
+
+Dependencies used by the hooks: run.sh (POSIX sh) + a probed Python interpreter.
+No node, no jq required by hook.py itself - stdlib only.
+Matching is textual, so a command that merely mentions a tripwire word will also
+prompt. That is deliberate - an extra keypress is cheaper than a missed commit.
+
+--only 'unenforced' matched 2 check(s).
+
+CHECK PASS: C6 verify.py --parts docs --only unenforced prints RESULT: PASS
+SIZE inject: 9089
+SIZE showrule: 3540
+SIZE standards: 1174
+TOTAL: 13803
+PRE-TRIM TOTAL: 14531 (commit 7708b46e)
+CHECK PASS: C7 combined additionalContext is 13803, at least 700 characters under the pre-trim 14531 (saved 728)
+CHECK PASS: C7 injected text contains 'An install or update counts only once the target changed'
+CHECK PASS: C7 injected text contains 'my suggestion marked'
+CHECK PASS: C7 injected text contains '#### The card'
+CHECK PASS: C7 injected text contains '[HARD STOP]'
+RESULT: PASS
+
+real	0m16.261s
+user	0m12.414s
+sys	0m2.392s
+exit 0

@@ -3985,3 +3985,13 @@ approval (`docs/4-systems/issue-closing.md`, "As built").
 **Why.** Findings and trims edit the same sentences, so doing them in order costs less than twice. Enforcement checks need their own plan and approval.
 
 **Status.** In progress on `AjsAgent/gifted-franklin-3r0xwh`. Detail: `docs/4-systems/plugin-hardening.md`.
+
+## 2026-12-07 - QA passed: plugin hardening rule enforcement and trim
+
+**Context.** Pull request 687 merged the four new checks (#681 to #684), the wait rule reclassification (#685) and the trim (#686), plugin 2.97.0. aj chose to skip the optional fifth trim cut. An independent reviewer passed all seven acceptance criteria, and aj read the QA page (`docs/plans/2026-12-07-plugin-hardening-rule-enforcement-and-trim-qa.html`).
+
+**Decision.** aj typed "QA passed: plugin hardening rule enforcement and trim". The feature is Done. Issues #680 to #686 keep `needs review` until aj closes them. The trim saved 728 characters (14,531 to 13,803), not the 1,800 estimated, and the 12,400 target is missed by about 1,400; aj accepted that.
+
+**Why.** Deviation D1 (the size criterion compares with the pre-trim commit instead of a fixed number, because the inject size differs by environment) was reviewed as honest and is on the QA page.
+
+**Status.** Done. The QA material waits in pull request 688 (docs only). Detail: `docs/4-systems/rule-enforcement.md`.
