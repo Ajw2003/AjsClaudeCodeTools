@@ -1057,16 +1057,12 @@ def _event_guard_main():
 
     # Issue workflow: gh pr create must say Refs, gh issue close always asks. A deny ends here;
     # an ask is folded into the prompt built below so a compound command is asked about once.
-<<<<<<< HEAD
     local = _local_path_hit(subject, payload)
     if local:
         emit({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                      "permissionDecisionReason": LOCAL_PATH_DENY % local}})
         return 0
-    issue_hit = _attribution_guard(subject, payload)
-=======
     issue_hit = _attribution_guard(subject, payload) or _dependency_guard(subject, payload)
->>>>>>> worktree-agent-aa675ec4ef48da88f
     issue_subject = _quiet_subject(subject, messages=False)  # #478: keeps --body, which the issue check reads
     for _issue_guard in core.GUARD_ISSUE_HOOKS:  # _author_guard, _issues_guard: registered by hook.py
         issue_hit = issue_hit or _issue_guard(issue_subject, payload)
