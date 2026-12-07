@@ -11,7 +11,7 @@ Line numbers below are as of 2026-11-22, after the build.
 
 | Fix | Exists today | The gap |
 |---|---|---|
-| Wait clocks | `_wait_check` in `scripts/house_rules/safe_git.py:678` refuses a foreground sleep loop, or a `timeout` over `WAIT_LIMIT_SECONDS = 60` (line 669). `scripts/stallcheck.py` reports a stalled subagent transcript or output file. | A background command, a helper agent or a scheduled wake-up has no limit. No rule says when to check. `stallcheck.py` only runs if remembered. The 60 is written into code. |
+| Wait clocks | `_wait_check` in `scripts/house_rules/safe_git.py:931` refuses a foreground sleep loop, or a `timeout` over the 60-second limit in `rules/waits.json`. `scripts/stallcheck.py` reports a stalled subagent transcript or output file. | A background command, a helper agent or a scheduled wake-up has no limit. No rule says when to check. `stallcheck.py` only runs if remembered. The 60 is written into code. |
 | Visual checks | `rules/detail/visual-check.md` asks for before and after screenshots. `handover_visual_check` in `scripts/house_rules/writing.py:364` reminds a turn that wrote a visual file. | `_looked_at_result` (`writing.py:227`) counts any command containing "screenshot", "playwright", "capture", "browser" or "computer" as a look. No video, no frame sheet, no phone-and-desktop flow, no critique loop. |
 | Page sending | `_reply_links_page` (`scripts/house_rules/core.py:3261`) and `_check_page` (`scripts/house_rules/design_loop.py:2461`) pass a reply that mentions a page's path. | Nothing checks that the page was sent, or sent again after a change. Seen in this repo's session record: the page was linked by path and aj had to type "show me the page". |
 | Working pictures | `copy_pictures` (`scripts/make_page.py:156`) copies each picture to `<page>-pics/` and links it by relative path. | A page delivered on its own has no folder beside it. Measured 2026-11-22: a copy of the proposal page opened alone had 5 of 5 pictures broken, against 0 of 5 in the repo. Six other pages in `docs/plans/` use the same folder. |
@@ -71,7 +71,7 @@ foreground command with no timeout is not refused (the tool stops it at 2 minute
 counts only as the command itself (`_known_runner`, `_statement_commands`), so `echo pytest` is not
 one; a lone `&` that backgrounds a command is refused (`SELF_BG_DENY`); and `HOUSE_RULES_WAITS=off`
 turns off the foreground checks too. `handover_unchecked_waits`
-(`safe_git.py:2233`) lists, once and never blocking, a background launch nobody checked afterwards; a
+(`safe_git.py:2690`) lists, once and never blocking, a background launch nobody checked afterwards; a
 check is a later Bash/PowerShell command that runs `waitfor.py` or `stallcheck.py`, or a read of the
 task's output file or of a file the launch command itself wrote to. A later helper prompt that merely
 mentions `waitfor.py` does not count (found on this session's real transcript). The rule text sits in
