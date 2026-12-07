@@ -6,14 +6,13 @@ Plugin hardening lane C (#676, with #680 as the enforce-and-trim parent). Four n
 
 ## Where it stands
 
-Pull request 687 (plugin hardening lanes A, B and C, plugin 2.97.0) is merged into `main` (aj asked for the merge; CI `verify` was green on the final head). All six enforce-and-trim steps (#681 to #686) are in. aj chose to skip the optional fifth trim cut. This branch is level with `main` and now carries only the QA material for the feature "plugin hardening rule enforcement and trim": a builder is writing the acceptance criteria and driver under `docs/qa/plugin-hardening-rule-enforcement-and-trim/` (untracked until it commits). Issues #680 to #686 still say `in progress`.
+Pull request 687 (plugin hardening lanes A, B and C, plugin 2.97.0) is merged into `main`; aj skipped the optional fifth trim cut. This branch is `main` plus the QA material for the feature "plugin hardening rule enforcement and trim" under `docs/qa/plugin-hardening-rule-enforcement-and-trim/`: criteria C1 to C7, `drive.py`, an independent acceptance round 1 (all seven pass; its findings are in `round-1-findings.md`), deviation D1 in the ledger (C7 compares with the pre-trim commit 7708b46e instead of a fixed 13,592, because the inject size differs by environment: 13,803 now against 14,531 before, a saving of 728), and a stamped `acceptance-stamp.json`. The QA page is built at `docs/plans/2026-12-07-plugin-hardening-rule-enforcement-and-trim-qa.html` and recorded in `.claude/house-rules-loop.json`; an editor helper is checking its wording. Issues #680 to #686 still say `in progress`.
 
 ## The next step
 
-1. Read the builder's report and the driver output (`evidence/run-1.txt`); a driver claim that fails because the product is wrong stays a failure.
-2. Start an independent acceptance reviewer to run the driver and write `round-1.md`; then `python claude-house-rules/plugins/house-rules/scripts/acceptance.py stamp docs/qa/plugin-hardening-rule-enforcement-and-trim`.
-3. Build the QA page with `make_page.py` in QA mode, publish it as an artifact, set issues #680 to #686 to `needs review`, and open a docs-only pull request for the QA material.
-4. aj said to pass QA once it is done and tested; the loop's phrase is "QA passed: plugin hardening rule enforcement and trim", which only aj's own message can carry, so ask aj to confirm it or to say that it may be treated as given.
+1. Apply the editor's wording fixes to `docs/qa/plugin-hardening-rule-enforcement-and-trim/qa-page.json`, rebuild with `make_page.py build ... --out docs/plans/2026-12-07-plugin-hardening-rule-enforcement-and-trim-qa.html`, publish the page as a private artifact and link it.
+2. Set issues #680 to #686 to `needs review` (this starts QA), then open a docs-only pull request for the QA material (`Refs #680`, never Closes).
+3. aj answers "QA passed: plugin hardening rule enforcement and trim" or "QA failed: ..." in aj's own message; aj's earlier "pass the qa once it's done and tested" does not name the feature, so it was not treated as the phrase.
 
 ## What is unverified
 
