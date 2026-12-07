@@ -1,0 +1,264 @@
+{
+ "title": "Build plan: plugin hardening, enforce the unenforced rules and trim",
+ "eyebrow": "Build plan · nothing built yet",
+ "pageType": "build-plan",
+ "approval": "Build plan approved: plugin hardening rule enforcement and trim",
+ "step_checks_required": true,
+ "test_command": "python claude-house-rules/plugins/house-rules/scripts/verify.py && python tools/verify_tools.py",
+ "short": {
+  "lead": "Six steps, built one at a time, add four checks, move one rule to checked and trim the session-start text; every step ends with a passing check.",
+  "hint": "Tap a step to see it.",
+  "key": [
+   [
+    "We work on it",
+    ""
+   ],
+   [
+    "You act on it",
+    "you"
+   ]
+  ],
+  "items": [
+   [
+    "list",
+    "Step 1",
+    "Reclassify the wait rule",
+    "",
+    "checks.json gets the wait handlers, and a new test counts the unenforced rules (issue #685).",
+    "Nothing from you.",
+    {
+     "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%2284%22%20viewBox%3D%220%200%20360%2084%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%2282%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EStep%201%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Echecks.json%3A%20wait%20handlers%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Enew%20test%3A%20counts%20unenforced%3C%2Ftext%3E%3C%2Fsvg%3E",
+     "alt": "Step 1: checks.json: wait handlers new test: counts unenforced",
+     "caption": "Step 1"
+    }
+   ],
+   [
+    "lock",
+    "Step 2",
+    "Dependency note check",
+    "",
+    "Blocks a commit that adds a manifest name without a free-first note (issue #681).",
+    "Nothing from you.",
+    {
+     "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%2284%22%20viewBox%3D%220%200%20360%2084%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%2282%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EStep%202%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Ecommit%20guard%20reads%20staged%20manifests%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Eblocks%20once%3C%2Ftext%3E%3C%2Fsvg%3E",
+     "alt": "Step 2: commit guard reads staged manifests blocks once",
+     "caption": "Step 2"
+    }
+   ],
+   [
+    "search",
+    "Step 3",
+    "Docs-read check",
+    "",
+    "Blocks the first source edit with no earlier docs read (issue #682).",
+    "Nothing from you.",
+    {
+     "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%2284%22%20viewBox%3D%220%200%20360%2084%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%2282%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EStep%203%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Efirst%20Edit%20or%20Write%20to%20source%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Eneeds%20an%20earlier%20docs%20Read%3C%2Ftext%3E%3C%2Fsvg%3E",
+     "alt": "Step 3: first Edit or Write to source needs an earlier docs Read",
+     "caption": "Step 3"
+    }
+   ],
+   [
+    "next",
+    "Step 4",
+    "Notification check",
+    "",
+    "Records a reply that does not say what prompted it (issue #683).",
+    "Nothing from you.",
+    {
+     "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%2284%22%20viewBox%3D%220%200%20360%2084%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%2282%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EStep%204%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Eend%20of%20reply%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Erecords%20only%3C%2Ftext%3E%3C%2Fsvg%3E",
+     "alt": "Step 4: end of reply records only",
+     "caption": "Step 4"
+    }
+   ],
+   [
+    "hammer",
+    "Step 5",
+    "Placeholder check",
+    "",
+    "Records a handed-over command with a placeholder (issue #684).",
+    "Nothing from you.",
+    {
+     "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%2284%22%20viewBox%3D%220%200%20360%2084%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%2282%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EStep%205%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Ehandover%20fences%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Erecords%20only%3C%2Ftext%3E%3C%2Fsvg%3E",
+     "alt": "Step 5: handover fences records only",
+     "caption": "Step 5"
+    }
+   ],
+   [
+    "flask",
+    "Step 6",
+    "Measured trim",
+    "",
+    "Four cuts and an optional fifth, each measured (issue #686).",
+    "Nothing from you.",
+    {
+     "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EStep%206%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Ecut%20one%20thing%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Emeasure%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Ereport%20the%20real%20number%3C%2Ftext%3E%3C%2Fsvg%3E",
+     "alt": "Step 6: cut one thing measure report the real number",
+     "caption": "Step 6"
+    }
+   ]
+  ]
+ },
+ "changes": [
+  [
+   "keep",
+   "What already exists",
+   "The hooks, the checks map and the verify cases.",
+   null,
+   "Every check reuses what is there: the commit guard in safe_git.py, the Edit path, the end-of-reply turn reader, the handover fence check, and rules/checks.json. The design and file:line map are in docs/4-systems/rule-enforcement.md. No new hook is added.",
+   null,
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EReused%2C%20not%20rebuilt%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Ecommit%20guard%2C%20Edit%20path%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Eturn%20reader%2C%20handover%20check%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Erules%2Fchecks.json%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "alt": "Reused, not rebuilt: commit guard, Edit path turn reader, handover check rules/checks.json",
+    "caption": "What exists"
+   }
+  ],
+  [
+   "chg",
+   "Step 1: reclassify the wait rule",
+   "Issue #685. Depends on nothing.",
+   null,
+   "Give the wait rule the handlers [\"guard\", \"handover\"] in rules/checks.json, with a covers line, and take it out of unenforced. Add a verify case that fails when a rule has handlers and is still listed as unenforced. Fix the stale citations in wait-and-visual-checks.md to safe_git.py:931 and :2690. The new case fails first.",
+   null,
+   null,
+   "python claude-house-rules/plugins/house-rules/scripts/verify.py --parts docs",
+   {
+    "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EStep%201%20done%20when%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Ewait%20rule%20has%20handlers%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Enew%20case%20fails%2C%20then%20passes%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Ecitations%20fixed%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "alt": "Step 1 done when: wait rule has handlers new case fails, then passes citations fixed",
+    "caption": "Step 1"
+   }
+  ],
+  [
+   "chg",
+   "Step 2: a new dependency needs a free-first note",
+   "Issue #681. Depends on nothing.",
+   null,
+   "In the commit guard, refuse once when staged manifests add a new name and the ledger has no decide row with free, open source, paid or licence. Reuse one refusal memory (_once_path or _asked_path) and record which. Give the rule handlers and a covers line, and remove it from unenforced.",
+   null,
+   null,
+   "python claude-house-rules/plugins/house-rules/scripts/verify.py --parts safe_git",
+   {
+    "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EStep%202%20done%20when%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Erefused%20once%2C%20then%20allowed%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Eversion%20bump%20allowed%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Eno%20ledger%3A%20could%20not%20tell%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "alt": "Step 2 done when: refused once, then allowed version bump allowed no ledger: could not tell",
+    "caption": "Step 2"
+   }
+  ],
+  [
+   "chg",
+   "Step 3: the first source edit follows a docs read",
+   "Issue #682. Depends on nothing.",
+   null,
+   "Extend commitgate (delegation.py:1753), using _is_source_path (design_loop.py:196): refuse the first source edit once when the repo has docs/ and no earlier docs Read exists. Skip subagent edits and repos without docs/. Name docs/1-landing in the refusal. Write the measured cost and its limit in docs/4-systems/hook-speed.md. Update checks.json as in step 2.",
+   null,
+   null,
+   "python claude-house-rules/plugins/house-rules/scripts/verify.py --parts delegation",
+   {
+    "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EStep%203%20done%20when%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Erefused%2C%20then%20allowed%20after%20a%20Read%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Eno%20docs%2F%20skipped%2C%20subagents%20skipped%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Ecost%20in%20hook-speed.md%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "alt": "Step 3 done when: refused, then allowed after a Read no docs/ skipped, subagents skipped cost in hook-speed.md",
+    "caption": "Step 3"
+   }
+  ],
+  [
+   "chg",
+   "Step 4: a notification reply says what prompted it",
+   "Issue #683. Depends on nothing.",
+   null,
+   "At the end of a reply, add a reader for the last user record of any origin. When a non-human record opened the turn and the reply lacks the words notification, prompted or background task, or the task name, write a hook-log line; never block. Register the check under covers and silent_by_design as needed; update checks.json.",
+   null,
+   null,
+   "python claude-house-rules/plugins/house-rules/scripts/verify.py --parts core",
+   {
+    "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EStep%204%20done%20when%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Enotification%20turn%20logged%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Eperson%20turn%20silent%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Enever%20blocks%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "alt": "Step 4 done when: notification turn logged person turn silent never blocks",
+    "caption": "Step 4"
+   }
+  ],
+  [
+   "chg",
+   "Step 5: a handed-over command has no placeholders",
+   "Issue #684. Depends on nothing.",
+   null,
+   "Extend the handover fence check: a shell fence matching an angle-bracket name outside heredocs is recorded, never blocked; the plugin's own AjsAgent/<topic> wording is skipped. Test first: placeholder recorded, redirect and heredoc clean. Update checks.json; done when unenforced holds only Build for a human working alone.",
+   null,
+   null,
+   "python claude-house-rules/plugins/house-rules/scripts/verify.py --parts core",
+   {
+    "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EStep%205%20done%20when%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Eplaceholder%20recorded%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Eredirect%20and%20heredoc%20clean%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Eone%20rule%20left%20unenforced%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "alt": "Step 5 done when: placeholder recorded redirect and heredoc clean one rule left unenforced",
+    "caption": "Step 5"
+   }
+  ],
+  [
+   "chg",
+   "Step 6: trim the rule text in measured steps",
+   "Issue #686. The optional fifth cut waits for steps 2 and 3; cuts 1 to 4 wait for nothing.",
+   null,
+   "Cut the Show, don't tell rule; the Write it so nothing is left to guess rule; the standards copy; and the Evidence and Commit rules, one at a time. Measure after each with python tools/measure_footprint.py --repo and the showrule and standards hook runs. Update the aim line in plugin-hardening.md to about 12,400.",
+   null,
+   null,
+   "python claude-house-rules/plugins/house-rules/scripts/verify.py --parts core,docs,writing,delegation",
+   {
+    "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EStep%206%20done%20when%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Efour%20cuts%20made%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Eeach%20one%20measured%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3Eaim%20line%20updated%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "alt": "Step 6 done when: four cuts made each one measured aim line updated",
+    "caption": "Step 6"
+   }
+  ],
+  [
+   "chg",
+   "Acceptance tests",
+   "One test per design item aj approved.",
+   null,
+   "A1: a manifest name with no note is refused once, then allowed; a version bump passes; no ledger records could not tell. A2: the first source edit without a docs read is refused, then allowed after a Read; no docs/ is skipped. A3: a notification turn is logged. A4: a fence placeholder is logged, a heredoc is not.",
+   null,
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%2284%22%20viewBox%3D%220%200%20360%2084%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%2282%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EAcceptance%20tests%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3EA1%20note%2C%20A2%20docs%20read%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3EA3%20notification%2C%20A4%20placeholder%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "alt": "Acceptance tests: A1 note, A2 docs read A3 notification, A4 placeholder",
+    "caption": "Acceptance"
+   }
+  ],
+  [
+   "chg",
+   "Acceptance tests, continued",
+   "The size and map items.",
+   null,
+   "A5: one rule is unenforced. A6: size measured after each cut; every pinned heading survives. A7: no living doc names the 11,000 aim.",
+   null,
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EAcceptance%20tests%2C%20continued%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3EA5%20checks%20map%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3EA6%20size%20and%20pinned%20text%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3EA7%20no%2011%2C000%20aim%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "alt": "Acceptance tests, continued: A5 checks map A6 size and pinned text A7 no 11,000 aim",
+    "caption": "Acceptance"
+   }
+  ],
+  [
+   "chg",
+   "Order, helpers and limits",
+   "One builder at a time, each in its own worktree.",
+   null,
+   "Steps 1 to 5 each go to one builder; step 6 follows. Each step ends with its check, then the whole test command. Hook files change, so every builder works in a worktree, and I run the checks myself afterwards. Step 6 also runs the design_loop and make_page parts separately. Pinned rule text stays untouched.",
+   null,
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22104%22%20viewBox%3D%220%200%20360%20104%22%3E%3Cstyle%3Etext%7Bfont%3A13px%20system-ui%2Csans-serif%3Bfill%3A%231b2430%7D.t%7Bfont-weight%3A700%3Bfont-size%3A12px%3Bfill%3A%23555f70%7Drect.bg%7Bfill%3A%23f1f4fa%3Bstroke%3A%23c8d0de%7D%40media%20(prefers-color-scheme%3Adark)%7Btext%7Bfill%3A%23e8edf5%7D.t%7Bfill%3A%23a9b4c6%7Drect.bg%7Bfill%3A%231b2230%3Bstroke%3A%233a4558%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22bg%22%20x%3D%221%22%20y%3D%221%22%20width%3D%22358%22%20height%3D%22102%22%20rx%3D%228%22%2F%3E%3Ctext%20class%3D%22t%22%20x%3D%2214%22%20y%3D%2224%22%3EHow%20the%20build%20runs%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2248%22%3Eone%20builder%20at%20a%20time%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2268%22%3Eworktree%20per%20step%3C%2Ftext%3E%3Ctext%20x%3D%2214%22%20y%3D%2288%22%3EI%20run%20the%20checks%20after%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "alt": "How the build runs: one builder at a time worktree per step I run the checks after",
+    "caption": "Order"
+   }
+  ]
+ ],
+ "wrapup": {
+  "summary": "Six steps add four checks, move one rule to checked and trim the session-start text, each proven by a check before the next starts.",
+  "changing": "Guard, Edit path, end-of-reply and handover hooks, rules/checks.json, and some rule text.",
+  "blocking": "Your approval of this plan.",
+  "next": "After you approve, I build step 1.",
+  "todo": [
+   "Read the six steps in order.",
+   "Tap <b>Copy my reply</b>, then send it, or say what to change."
+  ]
+ }
+}

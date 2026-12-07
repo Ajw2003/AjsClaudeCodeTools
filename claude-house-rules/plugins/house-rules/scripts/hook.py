@@ -58,7 +58,9 @@ from house_rules.design_loop import *  # noqa: F401,F403
 from house_rules.delegation import *  # noqa: F401,F403
 from house_rules.writing import *  # noqa: F401,F403
 from house_rules.bigfiles import event_diskreport  # noqa: F401
+from house_rules.githooks import event_githooks  # noqa: F401
 from house_rules.core import (  # noqa: F401
+    prompted_by_check,
     _PARITY_ACCOUNTED_RE,
     _PARITY_RE,
     _TOGGLE_OFF,
@@ -157,6 +159,7 @@ def event_handover():
     (reply_text, needs_evidence, evidence_words, impossible_words, not_checked,
      could_not_tell) = handover_evidence_check(payload)
     have_reply = reply_text is not None
+    prompted_by_check(payload, reply_text)
 
     uncommitted, commit_could_not_tell = handover_commit_check(payload)
 
@@ -225,6 +228,9 @@ def event_handover():
             "(%s)." % commit_could_not_tell
         )
 
+    _ph = placeholder_check(reply_text) if have_reply else None  # #684: record only, never blocks
+    if _ph:
+        core.trace("handover: Deliver a whole workflow - shell fence holds the placeholder %s" % _ph)
     handover_record_offers(payload, have_reply, reply_text, trace_lines)
     long_words = handover_long_reply(payload, have_reply, reply_text)
     page_note = handover_page_row(payload, transcript_path, have_reply, reply_text, long_words, trace_lines)
@@ -312,7 +318,7 @@ PRE_CHECKS = [
     ("Write", "guardwrite"),
     (_GH + "(create_pull_request|update_pull_request|issue_write|add_issue_comment|update_issue_comment|"
      "add_reply_to_pull_request_comment|add_comment_to_pending_review|pull_request_review_write|push_files|"
-     "create_or_update_file|create_branch)", "guardgithub"),
+     "create_or_update_file|create_branch|merge_pull_request|delete_file)", "guardgithub"),
     ("AskUserQuestion|ExitPlanMode|.*[Pp]ause_goal.*", "noask"),
     ("Agent|Task", "agentcap"),
     ("Write|Edit|NotebookEdit|Bash|PowerShell", "commitgate"),
@@ -447,6 +453,7 @@ EVENTS = {
     "standards": event_standards,
     "docstiers": event_docstiers,
     "diskreport": event_diskreport,
+    "githooks": event_githooks,
     "versioncheck": event_versioncheck,
     "scope": event_scope,
     "noask": event_noask,

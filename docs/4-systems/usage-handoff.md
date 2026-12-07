@@ -66,7 +66,9 @@ trips the commit check.
 existing `handover_commit_check`), the branch is not pushed, the handoff note is older than the
 branch's newest commit, the note carries a published page link, a session link or Claude credit, or
 `docs/5-today/Today.md` was not touched by a turn that changed other files. A git command that fails
-is reported as "could not tell". `HOUSE_RULES_HANDOFF=off` turns the check off.
+is reported as "could not tell". `HOUSE_RULES_HANDOFF=off` turns the check off. Since plugin
+hardening (#674) it sends nothing back in a repo with no `docs/5-today/` folder or no git remote; it
+writes a line to the hook log instead (`handover_handoff_check` in `safe_git.py`).
 
 **The note.** Five short sections written by the agent: what the work is for, where it stands, the
 next step, what is unverified, and the issue numbers.

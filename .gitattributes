@@ -3,3 +3,8 @@
 # cmd.exe mis-parses an LF-only batch file with goto labels, and update.bat is full
 # of them. Pinned rather than left to the checking-out machine's core.autocrlf.
 *.bat text eol=crlf
+
+# Lanes of one feature on separate branches each add lines at the top of these two files;
+# union keeps every side instead of a conflict (docs/4-systems/plugin-hardening.md).
+CHANGELOG.md merge=union
+docs/5-today/Today.md merge=union

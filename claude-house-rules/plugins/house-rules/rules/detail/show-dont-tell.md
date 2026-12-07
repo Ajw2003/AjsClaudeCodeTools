@@ -54,19 +54,19 @@ check visible.
 A simple question gets a short, direct answer. Reasoning at length, options nobody asked for, or
 restating the question — none of it scales down for an easy problem just because more is
 possible. Each reply ends with one question or one next step. A reply of 160 words or more with no
-page or picture is blocked by the end-of-reply check; the detail belongs on a page.
+page or picture is reported once by the end-of-reply check; the detail belongs on a page.
 
 **Why:** over-explaining costs the same attention a real decision needs, and a wall of text makes
 the next step harder to find instead of easier.
 
 ## No code before an approved design
 
-Every session starts with a design block on. While it is on, a hook refuses edits to source
+In a repo that has the design loop on, a design block is on. While it is on, a hook refuses edits to source
 files; `docs/`, `.md` files and `.claude/` stay open, so design pages can still be written. The
-block lifts when the user's own message contains "approved" and names what was approved; what
-they named is saved. A bare "approved" or "looks good" does not lift it — I ask which proposal
-they mean. "skip design" in their message lets exactly one edit through, then the block is on
-again. The next design starts locked.
+block lifts when the user's own message holds a stage phrase that names the feature: "Design approved: <feature>",
+"Build plan approved: <feature>" or "QA passed: <feature>"; what they named is saved. A bare "approved" or "looks good" does not lift it, and neither do
+"Idea A approved" or "approved 1A 2C": I ask which proposal they mean. "skip design" in their message
+lets that turn's edits through, then the block is on again. The next design starts locked.
 
 The hook reads the user's message before I do, so I cannot approve on their behalf.
 
@@ -144,12 +144,12 @@ whose own palette uses orange; now one colour means you act in each project (aj,
 
 Checkpoints: at reply end one table runs the page, editor, evidence, commit and plain-summary rules.
 A miss blocks the reply once with the exact fix; on the retry it only reports. The page rule is the
-exception: it blocks every retry until the reply links a page, and after three blocks in a row it lets
-the reply through with a note that no page could be made. Only "no page" in aj's own message skips it;
-the block never offers that phrase to me. `HOUSE_RULES_LOOP=off` turns them all off.
+exception: it only reports, once per message from aj (`design_loop.py:3503`), and never blocks the reply.
+Only "no page" in aj's own message skips it; the report never offers that phrase to me.
+`HOUSE_RULES_LOOP=off` turns them all off.
 
 **Why:** a page that the agent could skip by replying "no page" was skipped (aj, 2026-10-15, #281); the
-three-block limit stops a broken page builder from looping a session with nobody watching. 
+page rule became report-only (#309) so a broken page builder cannot loop a session with nobody watching. 
 
 **Why:** a rule the model must remember to follow was skipped; a check at a fixed point doesn't depend
 on that.

@@ -3427,6 +3427,22 @@ _SHELL_FENCE_LANGS = ("bash", "sh", "zsh", "shell", "console", "powershell", "pw
 _SHELL_FENCE_RE = re.compile(r"```\s*(%s)\b" % "|".join(_SHELL_FENCE_LANGS), re.IGNORECASE)
 
 
+_FENCE_BODY_RE = re.compile(r"```[ \t]*(?:%s)\b[^\n]*\n(.*?)```" % "|".join(_SHELL_FENCE_LANGS), re.IGNORECASE | re.DOTALL)
+_HEREDOC_RE = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?[^\n]*\n.*?^\s*\1\s*$", re.DOTALL | re.MULTILINE)
+_PLACEHOLDER_RE = re.compile(r"<[a-z][a-z0-9_-]*>")
+
+
+def placeholder_check(reply):
+    """#684, check 4: the first <placeholder> in a shell fence outside heredocs, else None. Record only.
+    shortcut: approximate (a <tag> inside a quoted string still counts), upgrade if the log shows noise."""
+    for body in _FENCE_BODY_RE.findall(reply or ""):
+        body = _HEREDOC_RE.sub("", body).replace("AjsAgent/<topic>", "")
+        m = _PLACEHOLDER_RE.search(body)
+        if m:
+            return m.group(0)
+    return None
+
+
 def _reply_is_already_a_card(reply):
     return all(mark in reply for mark in _CARD_MARKERS)
 
@@ -3450,7 +3466,7 @@ def _reply_needs_card_check(payload):
 # Word-boundary catches these forms; it naturally MISSES "untested"/"unverified" ("un" + word has
 # no boundary between them, so \btested\b never matches inside "untested") without extra logic.
 _CLAIM_WORD_RE = re.compile(
-    r"\b(works|working|fixed|passes|passing|passed|verified|tested|confirmed|succeeded)\b",
+    r"\b(works|working|fixed|passes|passing|passed|pass|verified|tested|confirmed|succeeded|resolved|done)\b",
     re.IGNORECASE,
 )
 
@@ -3471,12 +3487,17 @@ _EVIDENCE_QUOTE_RE = re.compile(
 )
 
 
+_CLAUSE_BREAK_RE = re.compile(r"[.;:,!?\n—]|\b(?:but|and|so|then)\b", re.IGNORECASE)
+
+
 def _claim_words(text):
     """Claim words found in text, each checked against the ~25 chars right before it for a
     negation cue - a window, not a full-sentence parse, same posture as every other regex here."""
     found = []
     for m in _CLAIM_WORD_RE.finditer(text or ""):
-        window = text[max(0, m.start() - 25) : m.start()]
+        # lane B: a negation only counts inside the claim's own clause, so a "not" before a comma, a
+        # full stop or a "but/and" does not switch the check off for a later claim
+        window = _CLAUSE_BREAK_RE.split(text[max(0, m.start() - 25) : m.start()])[-1]
         if _NEGATION_RE.search(window):
             continue
         found.append(m.group(1).lower())
@@ -3651,6 +3672,53 @@ def _tool_use_since_last_user_message(transcript_path):
     for _block in _turn_tool_uses(records):
         return True, None
     return False, None
+
+
+_COMMAND_TOOLS = ("Bash", "PowerShell")
+_FENCE_BODY_RE = re.compile(r"```[^\n]*\n(.*?)```", re.DOTALL)
+_QUOTED_LINE_RE = re.compile(r"RESULT:\s*(?:PASS|FAIL)\b.*|^\s*\d+\s+passed\b.*|\bexit\s+0\b", re.IGNORECASE | re.MULTILINE)
+
+
+def _record_results(record):
+    """All tool_result text of one transcript record."""
+    content = (record.get("message") or {}).get("content") if isinstance(record, dict) else None
+    out = []
+    for block in content if isinstance(content, list) else []:
+        if isinstance(block, dict) and block.get("type") == "tool_result":
+            body = block.get("content")
+            if isinstance(body, list):
+                body = " ".join(b.get("text", "") for b in body if isinstance(b, dict))
+            out.append(body if isinstance(body, str) else "")
+    return "\n".join(out)
+
+
+def _turn_has_proof(transcript_path, reply_text):
+    """(True/False/None, detail). Lane B (R1 finding 3): proof is a command run after the last edit of
+    the turn, or output quoted in the reply that really appears in a tool result of this turn. An
+    unrelated Read, a made-up fence and a bare 'exit 0' are not proof. None means could not tell."""
+    records, detail = _records_since_last_user_message(transcript_path)
+    if records is None:
+        return None, detail
+    last_edit = last_command = -1
+    results = []
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        for block in (((rec.get("message") or {}).get("content")) if rec.get("type") == "assistant" else None) or []:
+            if isinstance(block, dict) and block.get("type") == "tool_use":
+                if block.get("name") in _AUDIT_WRITE_TOOLS:
+                    last_edit = i
+                elif block.get("name") in _COMMAND_TOOLS:
+                    last_command = i
+        if rec.get("type") == "user":
+            results.append(_record_results(rec))
+    if last_command > last_edit:
+        return True, None
+    shown = "\n".join(results)
+    quoted = [m.group(0) for m in _QUOTED_LINE_RE.finditer(reply_text or "")]
+    for body in _FENCE_BODY_RE.findall(reply_text or ""):
+        quoted += [ln for ln in body.splitlines() if len(ln.strip()) >= 6]
+    return any(q.strip() in shown for q in quoted if q.strip()), None
 
 
 def _written_since_last_user_message(transcript_path):
@@ -3873,12 +3941,12 @@ def handover_evidence_check(payload):
         claims = _claim_words(reply_text)
         impossible = _impossibility_claims(reply_text)
         not_checked = _unreasoned_not_checked(reply_text)
-        if (claims or impossible) and not _EVIDENCE_QUOTE_RE.search(reply_text):
+        if claims or impossible:
             transcript_path = _field(_TRANSCRIPT_RE, payload)
             if not transcript_path:
                 could_not_tell = "the Stop payload carried no transcript_path"
             else:
-                has_tool, detail = _tool_use_since_last_user_message(transcript_path)
+                has_tool, detail = _turn_has_proof(transcript_path, reply_text)
                 if has_tool is None:
                     could_not_tell = detail
                 elif has_tool is False:
@@ -3888,11 +3956,57 @@ def handover_evidence_check(payload):
     return reply_text, needs_evidence, evidence_words, impossible_words, not_checked, could_not_tell
 
 
+_PROMPTED_RE = re.compile(r"notification|prompted|background task", re.IGNORECASE)
+
+
+def _last_user_record_origin_is_person(transcript_path):
+    """(True/False/None, text). Newest user record of ANY origin (tool_result carriers aside), since
+    _read_turn skips non-human ones. None: could not tell."""
+    try:
+        with open(transcript_path, "rb") as f:
+            f.seek(0, 2)
+            f.seek(max(0, f.tell() - _TAIL_BYTES))
+            lines = f.read().decode("utf-8", errors="replace").splitlines()
+    except OSError as exc:
+        sys.stderr.write("house-rules: could not read the transcript for the prompted-by check (%s); nothing was recorded.\n" % exc)
+        return None, ""
+    for line in reversed(lines):
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            continue
+        content = ((rec.get("message") or {}).get("content")) if isinstance(rec, dict) else None
+        if not isinstance(rec, dict) or rec.get("type") != "user" or content is None:
+            continue
+        if isinstance(content, list) and content and all(
+                isinstance(b, dict) and b.get("type") == "tool_result" for b in content):
+            continue
+        return _is_genuine_user_message(rec), json.dumps(content)
+    return None, ""
+
+
+def prompted_by_check(payload, reply_text):
+    """Record only (#683): a hook-log line when a non-person opened the turn and the reply names no cause
+    (fixed words: notification, prompted, background task; or a task name quoted from the opener)."""
+    path = _field(_TRANSCRIPT_RE, payload)
+    if not path or not reply_text or re.search(r'"stop_hook_active"\s*:\s*true', payload):
+        return
+    person, opener = _last_user_record_origin_is_person(path)
+    if person is not False or _PROMPTED_RE.search(reply_text):
+        return
+    names = re.findall(r"<task-name>([^<]+)</task-name>", opener)
+    if any(n.strip().lower() in reply_text.lower() for n in names):
+        return
+    _log_line("house-rules: reply to a non-person prompt names no cause (rule: I say what prompted me)")
+
+
 # --- roadblock claims (#571, docs/4-systems/roadblocks.md): blocked twice per user message, then a warning ---
 _ROADBLOCK_RE = re.compile(
-    r"\b((?:is|isn['’]t|is not|are|aren['’]t|are not|not) installed|"
+    # lane B (R4 finding 4): negative phrases only; "pytest is installed" and "I couldn't reproduce it" pass
+    r"\b((?:isn['’]t|is not|aren['’]t|are not|not) installed|"
     r"not on your machine|no access to|you(?:['’]ll| will)? (?:need|have) to install|"
-    r"(?:can|won)['’]t verify|couldn['’]t|don['’]t have access|not available here|"
+    r"(?:can|won)['’]t verify|couldn['’]t (?:find|access|run|install|reach|connect|open|locate|load|start|verify)|"
+    r"don['’]t have access|not available here|"
     r"isn['’]t available)\b",
     re.IGNORECASE,
 )
@@ -4212,6 +4326,30 @@ def _judge_check(transcript_path, reply_text):
                _JUDGE_FORMS)), None
 
 
+def _judge_step(payload, transcript_path, reply_text, note):
+    """The model judge, started only for a reply the phrase check found a claim in and the record passed
+    (lane B, R4 finding 3). (block reason or None, systemMessage or None)."""
+    try:
+        done, write = _block_peek(transcript_path)
+    except (OSError, ValueError) as exc:
+        return None, "house-rules: roadblock judge could not read its block count (%s), so it did not block." % type(exc).__name__
+    if done >= ROADBLOCK_BLOCKS:
+        return None, ("house-rules: the checks blocked %d times in a row and now let the reply go; unverified: "
+                      "the roadblock judge did not rule on this reply (no tool call since the last block)." % done)
+    from house_rules import design_loop  # lazy: design_loop imports core
+    if design_loop.judge_blocked(payload):  # #640: once per step set
+        return None, note
+    jblock, jmsg = _judge_check(transcript_path, reply_text)
+    if jblock:
+        design_loop.judge_blocked(payload, mark=True)
+        try:
+            write(done + 1)
+        except OSError as exc:
+            return None, "house-rules: roadblock judge could not write its block count (%s), so it did not block." % type(exc).__name__
+        jblock += " (block %d of %d)" % (done + 1, ROADBLOCK_BLOCKS)
+    return jblock, jmsg or note
+
+
 def roadblock_check(payload, reply_text, retry):
     """(block reason or None, systemMessage or None). Blocks an unchecked roadblock claim twice per
     user message, then warns. Anything it cannot read: says so, never blocks."""
@@ -4229,27 +4367,7 @@ def roadblock_check(payload, reply_text, retry):
                     "scanned (treated as attended).")
     transcript_path = _field(_TRANSCRIPT_RE, payload)
     if not claims and not stalls:
-        if not transcript_path or "NEEDS YOU" in reply_text:
-            return None, note
-        try:
-            done, write = _block_peek(transcript_path)
-        except (OSError, ValueError) as exc:
-            return None, "house-rules: roadblock judge could not read its block count (%s), so it did not block." % type(exc).__name__
-        if done >= ROADBLOCK_BLOCKS:
-            return None, ("house-rules: the checks blocked %d times in a row and now let the reply go; unverified: "
-                          "the roadblock judge did not rule on this reply (no tool call since the last block)." % done)
-        from house_rules import design_loop  # lazy: design_loop imports core
-        if design_loop.judge_blocked(payload):  # #640: once per step set
-            return None, note
-        jblock, jmsg = _judge_check(transcript_path, reply_text)
-        if jblock:
-            design_loop.judge_blocked(payload, mark=True)
-            try:
-                write(done + 1)
-            except OSError as exc:
-                return None, "house-rules: roadblock judge could not write its block count (%s), so it did not block." % type(exc).__name__
-            jblock += " (block %d of %d)" % (done + 1, ROADBLOCK_BLOCKS)
-        return jblock, jmsg or note
+        return None, note  # lane B (R4 finding 3): no roadblock phrase, so no model judge and no 3 s call
     if not transcript_path:
         return None, "house-rules: roadblock check could not run (the Stop payload carried no transcript_path)."
     need = ""
@@ -4258,7 +4376,7 @@ def roadblock_check(payload, reply_text, retry):
         if best is None:
             return None, "house-rules: roadblock check could not tell whether this turn tried enough (%s)." % detail
         if len(best) >= 3 or (best and _ROADBLOCK_REASON_RE.search(reply_text)):
-            return None, None
+            return _judge_step(payload, transcript_path, reply_text, note)  # lane B: judge only after a claim
         need = (" Only %d failed method(s) named in the reply, in %d class(es); %d more different method(s) "
                 "are needed (existence check, disk search, package database, run it, ask the environment, "
                 "other tool), all related to the thing claimed, or say why no other method exists."

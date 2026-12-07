@@ -7,7 +7,9 @@ could not tell* says so out loud, naming what it could not do and why.
 - A caught exception that produces no output is a bug, not a safeguard. `except: pass` is never
   the answer; if there is genuinely nothing to say, there was nothing to catch.
 - Failing loudly is not the same as failing closed. A check that must not obstruct still
-  announces that it did not run.
+  announces that it did not run. Three checks are silent by design, and each is named in
+  `rules/checks.json`: `docstiers` when all six tiers exist, `harvest` on files that are not
+  source, and `handover` on a plain reply.
 - A diagnostic channel that ships switched off does not count. Nobody enables it until they are
   already lost, so the **default** output has to answer "did this run, on what, and what did it
   decide". A verbose flag sits on top of that, not in place of it.

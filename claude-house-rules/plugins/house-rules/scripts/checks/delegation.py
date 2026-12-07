@@ -660,6 +660,40 @@ commit_case(
     not _gq, "; ".join(_gq) or "both passed with no output",
 )
 
+# #682: the first source edit follows a docs read. The transcript is a fixture file; Read is the tool, cat and grep are not.
+def _dr_try(d, reads, sid, **extra):
+    """Run commitgate on an Edit of d/b.py with a transcript holding the given tool calls; the hook's stdout."""
+    tp = os.path.join(d, "t-%s.jsonl" % sid)
+    with open(tp, "w", encoding="utf-8") as f:
+        for name, inp in reads:
+            f.write(json.dumps({"message": {"content": [{"type": "tool_use", "name": name, "input": inp}]}}) + "\n")
+    pl = json.loads(_as_payload("PreToolUse", "Edit", os.path.join(d, "b.py"), d))
+    pl.update(session_id=sid, transcript_path=tp, **extra)
+    return run_hook("commitgate", json.dumps(pl), env=_as_env())[1]
+
+
+_stamp = int(time.time() * 1000)
+_dd, _ = _as_repo("main")
+os.makedirs(os.path.join(_dd, "docs", "1-landing"))
+open(os.path.join(_dd, "docs", "1-landing", "README.md"), "w").write("x\n")
+_noread = [("Read", {"file_path": os.path.join(_dd, "base.py")}), ("Bash", {"command": "cat docs/1-landing/README.md"})]
+_d1 = _dr_try(_dd, _noread, "dr-fire-%d" % _stamp)
+_d2 = _dr_try(_dd, _noread, "dr-fire-%d" % _stamp)
+commit_case(
+    "commitgate: the first source edit with no docs Read is blocked once, naming docs/1-landing/README.md; the next try goes through",
+    '"permissionDecision":"deny"' in _d1 and "docs/1-landing/README.md" in _d1 and _d2.strip() == "",
+    "first %r; second %r" % (_d1[:140], _d2[:80]),
+)
+_dn, _ = _as_repo("main")
+_d3 = _dr_try(_dn, _noread, "dr-nodocs-%d" % _stamp)
+_d4 = _dr_try(_dd, [("Read", {"file_path": os.path.join(_dd, "docs", "1-landing", "README.md")})], "dr-read-%d" % _stamp)
+_d5 = _dr_try(_dd, _noread, "dr-sub-%d" % _stamp, agent_id="a1")
+commit_case(
+    "commitgate: a repo with no docs/, a session that Read a docs file, and a subagent edit are not blocked",
+    _d3.strip() == "" and _d4.strip() == "" and _d5.strip() == "",
+    "no docs: %r; read: %r; subagent: %r" % (_d3[:80], _d4[:80], _d5[:80]),
+)
+
 _ds, _bs = _as_repo("worktree-agent-done")
 _ps = _as_write(_ds, "s.py")
 run_hook("autosave", _as_payload("PostToolUse", "Write", _ps, _ds), env=_as_env())
@@ -1407,6 +1441,28 @@ commit_case(
     "agentcap: a record is cleared by SubagentStop, so a spawn is allowed again",
     not _cap_denied(_c3[1]) and "capA" not in open(_cap_state, encoding="utf-8").read(),
     "after stop: %r" % open(_cap_state, encoding="utf-8").read()[:120],
+)
+_cap_start("capD")
+run_hook("verdict", sub_payload(hook_event_name="SubagentStop", agent_type="house-rules:builder", agent_id="capD"),
+         env=_cap_env(HOUSE_RULES_DELEGATION="off"))
+commit_case(
+    "agentcap: a record is cleared by SubagentStop even when the helpers switch is off",
+    "capD" not in open(_cap_state, encoding="utf-8").read(),
+    "after stop: %r" % open(_cap_state, encoding="utf-8").read()[:120],
+)
+def _sub_ctx(agent_type):
+    _o = run_hook("subagentrules", sub_payload(hook_event_name="SubagentStart", agent_type=agent_type, agent_id="rc1"))[1]
+    try:
+        return json.loads(_o)["hookSpecificOutput"]["additionalContext"]
+    except Exception:
+        return ""
+
+
+_ro, _bd = _sub_ctx("house-rules:scout"), _sub_ctx("house-rules:builder")
+commit_case(
+    "subagentrules: a read-only helper gets the short note, a builder keeps the full core",
+    0 < len(_ro) < 1_200 and "read-only" in _ro and len(_bd) > 2000 and "Evidence before claims" in _bd,
+    "scout %d chars, builder %d chars" % (len(_ro), len(_bd)),
 )
 _stale = time.time() - 46 * 60
 with open(_cap_state, "w", encoding="utf-8") as _f:
@@ -2156,12 +2212,13 @@ else:
 # Not a drift check - nothing else in hook.py restates this rule's wording, since it's a
 # verification habit like its two neighbors, not something mechanically checkable at a hook
 # boundary. A straightforward presence check, same shape as the standards/tiered-docs ones above.
-if "## A reported update is not a completed one" in rules_text:
+# Lane C (#677, finding 11) folded the heading into the Evidence rule, so the check looks for its sentence.
+if "An install or update counts only once the target changed" in rules_text:
     report("PASS", "house-rules.md states the reported-update-is-not-a-completed-one rule")
-    print("          the rule heading is present")
+    print("          the rule sentence is present in the Evidence rule")
 else:
     report("FAIL", "house-rules.md states the reported-update-is-not-a-completed-one rule")
-    print("          heading missing from rules/house-rules.md")
+    print("          sentence missing from rules/house-rules.md")
 _nb_cases = []
 _, _o, _ = run_hook("agentcap", json.dumps({"session_id": "v293", "agent_id": "sub1", "tool_name": "Agent",
                                              "tool_input": {"prompt": "x"}}), env=_e293)

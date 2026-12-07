@@ -191,6 +191,15 @@ def _is_tier_agent(agent_type):
     return (agent_type or "").split(":")[-1].strip() in TIER_AGENTS
 
 
+# Plugin hardening lane C: a helper that cannot run commands or write files (agents/scout.md and editor.md list
+# only Read, Grep and Glob) gets this short note instead of the full core, which is about 3,700 characters.
+READ_ONLY_AGENTS = ("scout", "editor")
+READ_ONLY_NOTE = (
+    "House rules for a read-only helper: report only what you read, with file and line. Say what you could not "
+    "find or check, and why. Never state a guess as a fact. You change nothing.\n"
+)
+
+
 def _subagent_core(rules_path=None, agent_type=""):
     """The marked sections of house-rules.md, in file order, plus SUBAGENT_MANDATE.
 
@@ -200,6 +209,8 @@ def _subagent_core(rules_path=None, agent_type=""):
     build-time signal, not something the subagent needs to read.
     """
     problems = []
+    if (agent_type or "").split(":")[-1].strip() in READ_ONLY_AGENTS:
+        return READ_ONLY_NOTE, problems
     if rules_path is None:
         here = SCRIPTS_DIR
         rules_path = os.path.join(here, "..", "rules", "house-rules.md")
@@ -765,6 +776,9 @@ def event_verdict():
         payload = read_payload()
         _store_reviewer_verdict(payload)  # #641: runs even when helpers are off (unattended mode turns them off)
         if not _delegation_enabled():
+            _off_id = _field(_AGENT_ID_RE, payload) if payload else ""
+            if _off_id:
+                _agentcap_update(remove=_off_id)  # a stopped agent must not hold a place for 45 minutes
             return 0
         if not payload:
             emit(
@@ -1707,7 +1721,7 @@ def event_autosave_final():
                 trace("house-rules autosave (end of turn): committed %s as `wip: autosave` on %s and pushed it to GitHub."
                       % (after[:7], branch))
             elif is_owned_branch(branch):
-                trace("house-rules autosave (end of turn): nothing changed on %s since the last commit, so nothing was saved." % branch)
+                trace_noop("house-rules autosave (end of turn): nothing changed on %s since the last commit, so nothing was saved." % branch)
             return 0
         saved = _autosave_read(_autosave_state_path(top, branch, "pushed")).split()
         since = float(saved[0]) if len(saved) == 2 else 0.0  # a file changed after the last save
@@ -1721,7 +1735,7 @@ def event_autosave_final():
             # aj, 2026-11-17: say the work is saved, not only that nothing changed (the mid-turn save already pushed it)
             n = len(_dirty_files(top))
             if not n:
-                trace("house-rules autosave (end of turn): nothing on %s is uncommitted; your work is in its commits." % branch)
+                trace_noop("house-rules autosave (end of turn): nothing on %s is uncommitted; your work is in its commits." % branch)
                 return 0
             on_github = len(saved) == 2 and rc == 0 and saved[1] == cur.strip()
             at = time.strftime("%H:%M UTC", time.gmtime(since)) if since else "earlier"
@@ -1736,6 +1750,54 @@ def event_autosave_final():
     return 0
 
 
+def _docs_read_once(payload):
+    """#682: block the session's first source Edit/Write once when the repo has docs/ and the transcript holds no
+    earlier Read-tool call of a file under docs/ (cat and grep do not count). The once-memory is a per-session
+    marker in the temp dir, like core._outdated_marker_path. Subagent edits are skipped (agent_id in the payload).
+    True when it answered; any doubt says so and lets the edit through."""
+    try:
+        data = json.loads(payload)
+    except ValueError as exc:
+        sys.stderr.write("house-rules: the docs-read check could not parse the payload (%s); the edit was allowed.\n" % exc)
+        return False
+    if not isinstance(data, dict) or data.get("tool_name") not in ("Write", "Edit", "NotebookEdit") or data.get("agent_id"):
+        return False
+    ti = data.get("tool_input") if isinstance(data.get("tool_input"), dict) else {}
+    fp = ti.get("file_path") or ti.get("notebook_path")
+    cwd = data.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+    top = core._issues_locate(cwd)[0] if fp else None
+    if not top or not os.path.isdir(os.path.join(top, "docs")):
+        return False
+    from house_rules import design_loop as _dl
+    if not _dl._is_source_path(fp, cwd, top):
+        return False
+    sid, tp = data.get("session_id") or "", data.get("transcript_path") or ""
+    if not sid or not os.path.isfile(tp):
+        trace("docs-read check: could not tell (no session id or transcript in the payload); the edit went on to the other gates.")
+        return False  # not True: answering here would skip the lock and issue gates that follow in event_commitgate
+    marker = os.path.join(tempfile.gettempdir(), "house-rules-docsread-%s" % re.sub(r"[^0-9A-Za-z_-]", "_", sid)[:100])
+    if os.path.exists(marker):
+        return False
+    open(marker, "w").close()  # block once, whatever the answer: the next try goes through
+    with open(tp, encoding="utf-8", errors="replace") as f:  # the whole transcript, not the 1 MiB tail
+        for line in f:
+            if '"Read"' not in line or "docs" not in line:
+                continue
+            try:
+                content = (json.loads(line).get("message") or {}).get("content")
+            except (ValueError, AttributeError):
+                continue
+            for c in content if isinstance(content, list) else []:
+                rp = (c.get("input") or {}).get("file_path") if isinstance(c, dict) and c.get("name") == "Read" else None
+                if rp and os.path.relpath(os.path.normcase(os.path.abspath(os.path.join(cwd, rp))), os.path.normcase(top)).replace("\\", "/").startswith("docs/"):
+                    return False
+    entry = "docs/1-landing/README.md" if os.path.isfile(os.path.join(top, "docs", "1-landing", "README.md")) else "docs/"
+    emit({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason":
+          "House rules, read the docs first: this repo has a docs/ folder and no docs file has been read with the Read tool "
+          "in this session. Read %s, then repeat this edit (it is blocked only this once)." % entry}})
+    return True
+
+
 def event_commitgate():
     """PreToolUse (Write|Edit|NotebookEdit) on a worktree-agent- branch: once COMMITGATE_THRESHOLD
     files are uncommitted, deny the edit and say commit first. Asked once and ignored (HEAD has not
@@ -1747,6 +1809,8 @@ def event_commitgate():
         if refusal:
             emit({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                          "permissionDecisionReason": refusal}})
+            return 0
+        if payload and _docs_read_once(payload):
             return 0
         if not _autosave_enabled() and not _issues_enabled() and not _loop_enabled():
             return 0

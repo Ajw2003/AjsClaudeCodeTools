@@ -7,6 +7,30 @@ pointer, when a later entry replaces it.
 
 ---
 
+## 2026-12-06 - Design approved: plugin hardening rule enforcement and trim (1A 2A 3A)
+
+**Context.** aj said unenforced rules get enforced and the rest are measured and trimmed. Proposal page: `docs/plans/2026-12-06-plugin-hardening-lane-c-enforce-and-trim.html`; systems doc: `docs/4-systems/rule-enforcement.md`; issues #680 (parent) and #681 to #686.
+
+**Decision.** 1A: four checks (a new dependency needs a free-first note, the first source edit follows a docs read, a reply after a notification says what prompted it, a handed-over command has no placeholders). 2A: checks 1 and 2 block once; checks 3 and 4 only record. 3A: the 11,000-character aim is retired and the rule text is trimmed to about 12,400 with every rule kept. The wait rule is reclassified as already watched; Build for a human working alone stays text because no honest signal exists.
+
+**Rejected.** Moving rules to detail files (reverses the earlier decision that unenforced rules stay in the always-loaded text and get checks); blocking on the two approximate checks (a wrong guess would stop work).
+
+**Status.** Active. Supersedes the "11,000 aim" line of the plugin hardening decision below. The build plan page waits for "Build plan approved: plugin hardening rule enforcement and trim".
+
+---
+
+## 2026-12-06 - Design approved: plugin hardening
+
+**Context.** aj ran `/house-rules:review` on the whole codebase and asked for a build plan that three accounts can build at once, so the plugin can be used in production without the friction it causes now. Findings: `docs/qa/review-ajsclaudecodetools-2026-12-06/report.md`. Plan page: `docs/plans/2026-12-06-plugin-hardening-plan-v2.html`. Systems doc: `docs/4-systems/plugin-hardening.md`.
+
+**Decision.** Fix the 21 serious findings in three lanes split by file ownership (A guards, B end-of-reply checks and the edit lock, C rule text and cost). Guards move from matching command text to git's own `pre-commit` and `pre-push` hooks where git can enforce it. Rule text is cut only after aj approves a keep, change and drop list.
+
+**Alternatives rejected.** The per-batch codebase sweep (158 six-file batches, about 4.7 million tokens, unable to see a rule in one file and its enforcement in another; decision K1). A separate bypass reviewer (reviewer 2 already tested the bypasses; decision K2). One lane per account by topic without file ownership (every lane would edit `core.py` and conflict).
+
+**Supersedes.** The design loop's feature "switch scopes" (in Build, issues #668 to #672) is kept with its issues; this starts a new feature.
+
+**Status.** Active.
+
 ## 2026-12-02 - Design approved: switch scopes (reverses message-only over a session form)
 
 **Context.** aj asked for one distinct phrase per span for turning the design loop off: this turn, this session, this folder, this repo, everywhere. Until now only three spans existed (this message, the repo-wide switch, everywhere); folder and repo were the same place and there was no session span. Proposal page: `docs/plans/2026-12-02-switch-scopes-v2.html`.
@@ -3941,3 +3965,23 @@ approval (`docs/4-systems/issue-closing.md`, "As built").
 **Why.** Local work stays on disk; cloud work is lost with the container.
 
 **Status.** Standing. Detail: [autosave.md](../4-systems/autosave.md).
+
+## 2026-12-06 - Approved: apply the rules review, and enforce the unenforced rules instead of moving them
+
+**Context.** The lane C rule-by-rule review (`docs/plans/2026-12-06-plugin-hardening-lane-c-rules-review.html`) found 21 problems in the session-start rule text. Seven rules had no check (open source first, read the docs first, build alone, what prompted me, deliver a whole workflow, shim that compiles, reported update).
+
+**Decision.** aj approved applying all 21 findings with the second cut list's trims (1A), and that a cloud session both publishes a page and sends the file (2A). On the seven unenforced rules aj gave his own answer: rules without enforcement get ignored, so make the rules enforced. They stay in the always-loaded text and get checks, built after a build plan is approved.
+
+**Why.** A rule moved out of sight cannot change what I do; a check can.
+
+**Status.** Text edits first; enforcement planned in `docs/4-systems/rule-enforcement.md`. Supersedes option B on the cut list (move rules to detail files).
+
+## 2026-12-06 - Approved: build the lane C rule text (1A, 2A, 3A) as issues #677, #678 and #679
+
+**Context.** aj answered the merged lane C page (`docs/plans/2026-12-06-plugin-hardening-lane-c-next-step.html`) with 1A, 2A and 3A, then typed "Build plan approved: plugin hardening lane C rule text". The plan is three issues under #676: apply the 21 review findings (#677), apply the five trims (#678), then sync with lanes A and B, verify and measure (#679).
+
+**Decision.** Apply all 21 findings, keep the cloud rule as "publish the page and also send the file", and make the five trims with every rule kept (about 11,600 characters against the aim of 11,000). One builder runs at a time, in this branch's working tree and not a worktree, because the three issues edit the same sentences and the same check files in turn and a worktree would only add a merge. `NEEDS YOU` stays as the roadblock record's label (the roadblock check requires it); the `[HARD STOP]` list is the one list. The checks for the seven unenforced rules, which an earlier entry (same date) asked for, are not in this build: no plan for them exists yet, and `docs/4-systems/rule-enforcement.md` is not written.
+
+**Why.** Findings and trims edit the same sentences, so doing them in order costs less than twice. Enforcement checks need their own plan and approval.
+
+**Status.** In progress on `AjsAgent/gifted-franklin-3r0xwh`. Detail: `docs/4-systems/plugin-hardening.md`.

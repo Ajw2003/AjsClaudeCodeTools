@@ -1,0 +1,5 @@
+# Round 1
+C1: PASS - real hook.py, session-start events from the repo root: inject emitted 9132 characters of additionalContext, showrule 3892, standards 1507, each under 10,000; the driver printed each SIZE line and TOTAL: 14531 - docs/qa/plugin-hardening-lane-c-rule-text/evidence/run-3.txt
+C2: PASS - the joined injected text contains "Every wait has a done-test and a deadline", "An install or update counts only once the target changed", "Rewrite approved: <file>" and "unless it is a constant I measured" (read in context: "...never in code, unless it is a constant I measured. See rules/detail/code-standards.md."); the branch prefixes appear together as "On a branch starting `AjsAgent/`, `claude/`, `ccr-` or `agent/`" - docs/qa/plugin-hardening-lane-c-rule-text/evidence/run-3.txt
+C3: PASS - real hook.py pretool: "while ! test -f /nonexistent; do sleep 5; done" refused; "echo hi" with timeout 61000 refused with "foreground timeout of 61000 ms, over the 60000 ms limit"; "echo hi" with timeout 45000 allowed (empty output, exit 0) - docs/qa/plugin-hardening-lane-c-rule-text/evidence/run-3.txt
+STATUS: pass

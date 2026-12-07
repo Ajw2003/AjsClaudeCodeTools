@@ -1,0 +1,28 @@
+--- hook inject exit=0 stdout=9669 chars stderr=317 chars
+SIZE inject: 9132
+CHECK PASS: inject emits 9132 characters, under 10,000
+--- hook showrule exit=0 stdout=4303 chars stderr=0 chars
+SIZE showrule: 3892
+CHECK PASS: showrule emits 3892 characters, under 10,000
+--- hook standards exit=0 stdout=1635 chars stderr=0 chars
+SIZE standards: 1507
+CHECK PASS: standards emits 1507 characters, under 10,000
+TOTAL: 14531
+CHECK PASS: injected text contains 'Every wait has a done-test and a deadline'
+CHECK PASS: injected text contains 'An install or update counts only once the target changed'
+CHECK PASS: injected text contains 'AjsAgent/'
+CHECK PASS: injected text contains 'claude/'
+CHECK PASS: injected text contains 'ccr-'
+CHECK PASS: injected text contains 'agent/'
+CHECK PASS: injected text contains 'Rewrite approved: <file>'
+CHECK PASS: injected text contains 'unless it is a constant I measured'
+--- hook pretool exit=0 stdout=353 chars stderr=0 chars
+=> while ! test -f /nonexistent; do sleep 5; done REFUSED
+CHECK PASS: a foreground sleep-until loop is refused
+--- hook pretool exit=0 stdout=867 chars stderr=0 chars
+=> echo hi REFUSED
+CHECK PASS: a foreground tool timeout of 61000 ms is refused
+--- hook pretool exit=0 stdout=0 chars stderr=0 chars
+=> echo hi ALLOWED
+CHECK PASS: a foreground tool timeout of 45000 ms is allowed
+RESULT: PASS

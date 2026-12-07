@@ -105,6 +105,14 @@ CHANGELOG_NOTE = (
 def event_docstiers():
     try:
         root = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+        # Plugin hardening lane C: both notes are for aj's own repos. A remote owned by someone else is silent
+        # (a repo with no readable remote stays noisy: ownership is unknown there, not someone else's).
+        _gd = _git_dir(root)
+        if _gd is not None:
+            _owner, _ = _repo_owner_from_config(_gd)
+            if _owner is not None and _owner.strip().lower() != (
+                    os.environ.get("HOUSE_RULES_GITHUB_OWNER", "").strip() or DEFAULT_GITHUB_OWNER).lower():
+                return 0
         changelog_note = "" if os.path.isfile(os.path.join(root, "CHANGELOG.md")) else " " + CHANGELOG_NOTE
         missing = []
         moves = []

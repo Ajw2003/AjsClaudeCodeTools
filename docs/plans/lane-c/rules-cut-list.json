@@ -1,0 +1,308 @@
+{
+ "title": "Plugin hardening, lane C: what the rule text keeps, changes and drops",
+ "eyebrow": "Proposal · nothing cut yet",
+ "pageType": "proposal",
+ "approval": "Design approved: plugin hardening rules cut list",
+ "short": {
+  "lead": "I propose cutting the rule text sent at session start from 18,581 to about 10,400 characters, and fixing five sentences that no longer match the code; nothing is cut until you approve this list.",
+  "hint": "Tap a step to see it.",
+  "key": [
+   [
+    "We work on it",
+    ""
+   ],
+   [
+    "You act on it",
+    "you"
+   ]
+  ],
+  "items": [
+   [
+    "search",
+    "Measure",
+    "Count today's text",
+    "",
+    "I counted 18,581 characters: main rules 9,140, show and clear writing 5,680, standards 3,761.",
+    "Nothing from you.",
+    {
+     "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22252%22 viewBox=%220 0 360 252%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22250%22 rx=%228%22/%3E%3Ctext x=%2210%22 y=%2250%22%3EMain rules%3C/text%3E%3Crect x=%2210%22 y=%2256%22 width=%2298%22 height=%229%22 rx=%223%22 fill=%22%238b97ad%22/%3E%3Ctext class=%22t%22 x=%22114%22 y=%2264%22%3E9,140 now%3C/text%3E%3Crect x=%2210%22 y=%2269%22 width=%2255%22 height=%229%22 rx=%223%22 fill=%22%232f7de1%22/%3E%3Ctext class=%22t%22 x=%2271%22 y=%2277%22%3E5,100 proposed%3C/text%3E%3Ctext x=%2210%22 y=%2298%22%3EShow %2B clear writing%3C/text%3E%3Crect x=%2210%22 y=%22104%22 width=%2261%22 height=%229%22 rx=%223%22 fill=%22%238b97ad%22/%3E%3Ctext class=%22t%22 x=%2277%22 y=%22112%22%3E5,680 now%3C/text%3E%3Crect x=%2210%22 y=%22117%22 width=%2232%22 height=%229%22 rx=%223%22 fill=%22%232f7de1%22/%3E%3Ctext class=%22t%22 x=%2248%22 y=%22125%22%3E3,000 proposed%3C/text%3E%3Ctext x=%2210%22 y=%22146%22%3ECoding standards%3C/text%3E%3Crect x=%2210%22 y=%22152%22 width=%2240%22 height=%229%22 rx=%223%22 fill=%22%238b97ad%22/%3E%3Ctext class=%22t%22 x=%2256%22 y=%22160%22%3E3,761 now%3C/text%3E%3Crect x=%2210%22 y=%22165%22 width=%2225%22 height=%229%22 rx=%223%22 fill=%22%232f7de1%22/%3E%3Ctext class=%22t%22 x=%2241%22 y=%22173%22%3E2,300 proposed%3C/text%3E%3Ctext x=%2210%22 y=%22194%22%3ETotal%3C/text%3E%3Crect x=%2210%22 y=%22200%22 width=%22200%22 height=%229%22 rx=%223%22 fill=%22%238b97ad%22/%3E%3Ctext class=%22t%22 x=%22216%22 y=%22208%22%3E18,581 now%3C/text%3E%3Crect x=%2210%22 y=%22213%22 width=%22112%22 height=%229%22 rx=%223%22 fill=%22%232f7de1%22/%3E%3Ctext class=%22t%22 x=%22128%22 y=%22221%22%3E10,400 proposed%3C/text%3E%3Ctext class=%22t%22 x=%2210%22 y=%22244%22%3ECharacters sent at session start. Aim: 11,000 or fewer.%3C/text%3E%3C/svg%3E",
+     "alt": "Bar chart of characters sent at session start. Main rules 9,140 now, 5,100 proposed. Show and clear writing 5,680 now, 3,000 proposed. Standards 3,761 now, 2,300 proposed. Total 18,581 now, 10,400 proposed.",
+     "caption": "Characters sent at session start, now and proposed."
+    }
+   ],
+   [
+    "list",
+    "List",
+    "This page",
+    "",
+    "Each rule is marked keep, change or drop, with the reason.",
+    "Nothing from you."
+   ],
+   [
+    "lock",
+    "Approve",
+    "You approve the list",
+    "you",
+    "Your reply unlocks the cut.",
+    "Answer the one question, then send the approval line."
+   ],
+   [
+    "hammer",
+    "Cut",
+    "I cut and re-measure",
+    "",
+    "Rule text is rewritten to the approved list; I re-run the footprint measure.",
+    "Nothing from you."
+   ],
+   [
+    "next",
+    "Sync",
+    "You send the sync prompt",
+    "you",
+    "After lanes A and B merge, I fix any text that no longer matches.",
+    "You paste the sync prompt."
+   ]
+  ]
+ },
+ "changes": [
+  [
+   "chg",
+   "Approval phrases and the edit lock",
+   "The rule names only phrases the design loop accepts.",
+   null,
+   "The loop accepts \"Design approved: <feature>\", \"Build plan approved: <feature>\" and \"QA passed: <feature>\". \"Idea A approved\" and \"approved 1A 2C\" do nothing today. Under the plan, the lock is opt-in per repo and \"skip design\" lasts a whole turn.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22204%22 viewBox=%220 0 360 204%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22202%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3EIdea A approved, or approved 1A 2C, unlocks%3C/text%3E%3Ctext x=%2214%22 y=%2262%22%3Eedits. A bare %22approved%22 does not count.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%2294%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%22114%22%3EDesign approved: %26lt%3Bfeature%3E unlocks edits.%3C/text%3E%3Ctext x=%2214%22 y=%22132%22%3E%22skip design%22 opens the lock for one whole%3C/text%3E%3Ctext x=%2214%22 y=%22150%22%3Eturn. The lock is on only in repos that opt%3C/text%3E%3Ctext x=%2214%22 y=%22168%22%3Ein.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: Idea A approved, or approved 1A 2C, unlocks edits. A bare \"approved\" does not count. Proposed: Design approved: <feature> unlocks edits. \"skip design\" opens the lock for one whole turn. The lock is on only in repos that opt in.",
+    "caption": "Approval wording, now and proposed."
+   }
+  ],
+  [
+   "chg",
+   "The page rule says what it does",
+   "A missing page is reported once, not blocked three times.",
+   null,
+   "The code reports a missing page once per message from you (design_loop.py:3503). The rule says it blocks up to three times. The new text says it is reported once.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22186%22 viewBox=%220 0 360 186%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22184%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3EA missing page keeps blocking until the reply%3C/text%3E%3Ctext x=%2214%22 y=%2262%22%3Elinks one, up to three blocks in a row.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%2294%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%22114%22%3EA reply of 160 words or more with no page link%3C/text%3E%3Ctext x=%2214%22 y=%22132%22%3Eis reported once per message from you. %22no%3C/text%3E%3Ctext x=%2214%22 y=%22150%22%3Epage%22 in your message skips it.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: A missing page keeps blocking until the reply links one, up to three blocks in a row. Proposed: A reply of 160 words or more with no page link is reported once per message from you. \"no page\" in your message skips it.",
+    "caption": "Page rule, now and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Subagent limit",
+   "\"One at a time, max two\" becomes \"up to two at once\".",
+   null,
+   "The sentence contradicts itself today. The cap in the code allows two running subagents at once.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22150%22 viewBox=%220 0 360 150%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22148%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3EOne at a time, max two%3B none start more.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%2276%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%2296%22%3EUp to two subagents run at once%3B a third%3C/text%3E%3Ctext x=%2214%22 y=%22114%22%3Ewaits.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: One at a time, max two; none start more. Proposed: Up to two subagents run at once; a third waits.",
+    "caption": "Subagent limit, now and proposed."
+   }
+  ],
+  [
+   "chg",
+   "What the writing check covers",
+   "Pages and issues are checked; replies are not, unless the editor switch is on.",
+   null,
+   "Today the rule says a checker flags problems in replies, pages and issues. In the code, replies are checked only when HOUSE_RULES_EDITOR is on. The new text says so.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22204%22 viewBox=%220 0 360 204%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22202%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3EA checker flags vague claims, bare references,%3C/text%3E%3Ctext x=%2214%22 y=%2262%22%3Erepetition, jargon and long sentences in%3C/text%3E%3Ctext x=%2214%22 y=%2280%22%3Ereplies, pages and issues.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%22112%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%22132%22%3EA checker flags these in pages and issues.%3C/text%3E%3Ctext x=%2214%22 y=%22150%22%3EReplies are checked only when%3C/text%3E%3Ctext x=%2214%22 y=%22168%22%3EHOUSE_RULES_EDITOR=on.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: A checker flags vague claims, bare references, repetition, jargon and long sentences in replies, pages and issues. Proposed: A checker flags these in pages and issues. Replies are checked only when HOUSE_RULES_EDITOR=on.",
+    "caption": "Writing-check scope, now and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Silent checks are named",
+   "Three checks are silent by design, and the rule names them.",
+   null,
+   "\"A non-blocking check still announces it ran\" is false for three checks: docstiers when all six tiers exist, harvest on non-source files, and handover on a plain reply. checks.json gets the same three names.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22168%22 viewBox=%220 0 360 168%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22166%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3EA non-blocking check still announces it ran.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%2276%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%2296%22%3EA check announces what it did, except three%3C/text%3E%3Ctext x=%2214%22 y=%22114%22%3Ethat are silent by design: docstiers, harvest%3C/text%3E%3Ctext x=%2214%22 y=%22132%22%3Eand handover.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: A non-blocking check still announces it ran. Proposed: A check announces what it did, except three that are silent by design: docstiers, harvest and handover.",
+    "caption": "Silent checks, now and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Three handover headings become one",
+   "871 characters become about 450.",
+   [
+    "Three headings, a card section and a template pointer",
+    "One section: six items and the card pointer"
+   ],
+   "The six-item list stays word for word, because verify.py checks it against the output style. The \"The card\" sub-section goes; its text already lives in the output style and rules/detail/handover-command.md.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%2276%22 viewBox=%220 0 360 76%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%2274%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2226%22%3EHandover%3C/text%3E%3Ctext x=%2214%22 y=%2252%22%3ESix items kept. The card template stays in the%3C/text%3E%3Ctext x=%2214%22 y=%2270%22%3Eoutput style and its detail file.%3C/text%3E%3C/svg%3E",
+    "alt": "Handover: Six items kept. The card template stays in the output style and its detail file.",
+    "caption": "Handover"
+   }
+  ],
+  [
+   "chg",
+   "Detail pointers get shorter",
+   "28 long pointers become \"Detail: name.md\".",
+   null,
+   "Each rule ends with the full plugin path to its detail file. One line at the top says where detail files live, and each rule keeps only the file name. This saves about 700 characters and loses nothing.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%2276%22 viewBox=%220 0 360 76%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%2274%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2226%22%3EPointers%3C/text%3E%3Ctext x=%2214%22 y=%2252%22%3EDetail: evidence-before-claims.md %28instead of%3C/text%3E%3Ctext x=%2214%22 y=%2270%22%3Ethe full path%29%3C/text%3E%3C/svg%3E",
+    "alt": "Pointers: Detail: evidence-before-claims.md (instead of the full path)",
+    "caption": "Pointers"
+   }
+  ],
+  [
+   "chg",
+   "Show, don't tell: 3,589 to about 2,000",
+   "The design-quality paragraph and page-builder detail move to the detail file.",
+   null,
+   "Kept in the rule: the request is the scope; plans arrive as pages; the seven basics; the approval phrases; the deviate and park commands. Dropped from the rule only: the design-quality paragraph and the style-file and reference-page sentences. They are already in rules/detail/show-dont-tell.md. The deviate and park commands are in no detail file, so they stay.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%2276%22 viewBox=%220 0 360 76%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%2274%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2226%22%3EMoved, not lost%3C/text%3E%3Ctext x=%2214%22 y=%2252%22%3EThe deviate and park commands stay in the%3C/text%3E%3Ctext x=%2214%22 y=%2270%22%3Erule: no detail file holds them.%3C/text%3E%3C/svg%3E",
+    "alt": "Moved, not lost: The deviate and park commands stay in the rule: no detail file holds them.",
+    "caption": "Moved, not lost"
+   }
+  ],
+  [
+   "chg",
+   "Write it so nothing is left to guess: 1,948 to about 1,000",
+   "Ten bullets keep their name and one line each.",
+   null,
+   "Each bullet keeps its name and one short example. The voice paragraph stays in two lines. Full examples are already in rules/detail/clear-writing.md.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%2276%22 viewBox=%220 0 360 76%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%2274%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2226%22%3EWriting rule%3C/text%3E%3Ctext x=%2214%22 y=%2252%22%3ETen bullets stay. Each loses its second%3C/text%3E%3Ctext x=%2214%22 y=%2270%22%3Esentence.%3C/text%3E%3C/svg%3E",
+    "alt": "Writing rule: Ten bullets stay. Each loses its second sentence.",
+    "caption": "Writing rule"
+   }
+  ],
+  [
+   "chg",
+   "Output style loses its history",
+   "About 1,400 characters move to a doc.",
+   null,
+   "The reversal story (why the style is forced) moves to docs/4-systems/handover-output-style.md. The style keeps the six-item list and the card format. verify.py checks the forced field and the six items, so both stay.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%2276%22 viewBox=%220 0 360 76%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%2274%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2226%22%3EOutput style%3C/text%3E%3Ctext x=%2214%22 y=%2252%22%3EHistory moves to docs/4-systems/handover-%3C/text%3E%3Ctext x=%2214%22 y=%2270%22%3Eoutput-style.md.%3C/text%3E%3C/svg%3E",
+    "alt": "Output style: History moves to docs/4-systems/handover-output-style.md.",
+    "caption": "Output style"
+   }
+  ],
+  [
+   "chg",
+   "Read-only subagents get a short note",
+   "About 3,700 characters become about 600 for scout and editor.",
+   null,
+   "Today every subagent gets all marked sections. A scout or editor cannot run commands or edit files, so it needs only: report what you read, name what you could not check. Builders and reviewers keep the full core. The 4,500-character budget check stays.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%2276%22 viewBox=%220 0 360 76%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%2274%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2226%22%3ESubagent note%3C/text%3E%3Ctext x=%2214%22 y=%2252%22%3Escout and editor: short note. builder and%3C/text%3E%3Ctext x=%2214%22 y=%2270%22%3Ereviewer: full core.%3C/text%3E%3C/svg%3E",
+    "alt": "Subagent note: scout and editor: short note. builder and reviewer: full core.",
+    "caption": "Subagent note"
+   }
+  ],
+  [
+   "keep",
+   "Safety rules",
+   "Destructive action, edit in place, branches, local paths: meaning unchanged.",
+   null,
+   "Wording is shortened by about a third. The guards behind them are lane A's work; this lane only keeps the text true to them. Claude credit is described as checked in aj's repos only, as the plan sets.",
+   null,
+   null,
+   null
+  ],
+  [
+   "keep",
+   "Evidence and testing rules",
+   "Evidence, green suite, shim, reported update: meaning unchanged.",
+   null,
+   "Each loses its second example. The rule that a claim needs an applied test stays word for word.",
+   null,
+   null,
+   null
+  ],
+  [
+   "keep",
+   "Working rules",
+   "Machine, open source, read docs, tiers, long-form, build alone, prompted-me, user's hands, whole workflow, artifact location, issues.",
+   null,
+   "Meaning unchanged; each is trimmed to its core sentence plus the pointer. The issues rule keeps every label and the \"Refs, never Closes\" line.",
+   null,
+   null,
+   null
+  ],
+  [
+   "chg",
+   "Coding standards: 3,761 to about 2,300",
+   "Needs your answer below.",
+   null,
+   "The standards file is copied from Ajw2003/Coding-Standards and overwritten at each sync. Cutting three sections here reverts on the next sync unless the source repo changes too. See the question.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%2294%22 viewBox=%220 0 360 94%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%2292%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2226%22%3ECut candidates%3C/text%3E%3Ctext x=%2214%22 y=%2252%22%3EGit %26amp%3B commits, Working with Claude Code%3C/text%3E%3Ctext x=%2214%22 y=%2270%22%3Especifically, Quick review checklist, scope%3C/text%3E%3Ctext x=%2214%22 y=%2288%22%3Enote.%3C/text%3E%3C/svg%3E",
+    "alt": "Cut candidates: Git & commits, Working with Claude Code specifically, Quick review checklist, scope note.",
+    "caption": "Cut candidates"
+   }
+  ]
+ ],
+ "choices": [
+  [
+   "standards",
+   "Where do the coding-standards cuts go?",
+   [
+    [
+     "A",
+     "Cut the copy here; you apply the same cut to Coding-Standards",
+     1,
+     "Reaches 10,400 characters. I list the exact sections in lane-c-requests.md. Without your matching edit, the next sync restores them."
+    ],
+    [
+     "B",
+     "Leave the standards alone and cut the rules harder",
+     0,
+     "Standards stay at 3,761, so the rules must fall to 7,200. That removes real wording; I would not suggest it."
+    ],
+    [
+     "C",
+     "Leave the standards alone and accept about 11,900",
+     0,
+     "Misses the 11,000 aim by about 900 characters. Nothing else changes."
+    ]
+   ],
+   "A fits the aim, and the three sections are the ones that repeat or contradict the house rules (\"ask aj before...\")."
+  ]
+ ],
+ "wrapup": {
+  "summary": "Cut the session-start rule text to about 10,400 characters, fix five sentences that no longer match the code, and keep every rule's meaning.",
+  "changing": "Only rule text in the plugin's rules folder, the output style and one subagent note; no guard code changes.",
+  "blocking": "Your approval of this list, and your answer on the coding standards.",
+  "next": "After you approve, I rewrite to this list, re-measure, push and stop.",
+  "todo": [
+   "Read the rows marked Changed.",
+   "Pick A, B or C under Your choices.",
+   "Tap <b>Copy my reply</b> and send it, or say what to change."
+  ]
+ }
+}

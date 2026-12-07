@@ -38,6 +38,7 @@ name as `argv[1]`; the payload always arrives on stdin
 |---|---|---|
 | `SessionStart` | `event_inject` | every session — prints the rules + machine profile |
 | `SessionStart` | `event_standards` | every session — prints applicable per-repo coding standards |
+| `SessionStart` | `event_githooks` (`house_rules/githooks.py`) | every session — writes git's own `pre-commit` and `pre-push` hooks in aj's repos (#674) |
 | `UserPromptSubmit` | `event_scope` | every prompt — restates the short rule reminder |
 | `PreToolUse` (`Bash`/`PowerShell`) | `event_guard` | before a shell command runs |
 | `PreToolUse` (`Write`) | `event_guardwrite` | before a `Write` would replace an existing file's entire contents |

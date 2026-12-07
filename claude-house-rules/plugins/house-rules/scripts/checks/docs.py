@@ -22,6 +22,8 @@ print("=" * 43)
 print()
 
 for _event, _margin, _env in _size_cases[4:]:  # docstiers
+    # A repo owned by someone else is silent now (lane C), so the size is measured on the noisiest case left.
+    _env = env_in(DOCSTIERS_GARBAGE_CONFIG)
     _code, _ctx, _err = _additional_context(_event, "", env=_env)
     if _ctx is None:
         report("FAIL", f"{_event} stays under the per-hook additionalContext limit")
@@ -46,9 +48,9 @@ _docstiers_cases = [
         {"missing": True, "exclude": False, "owned": True},
     ),
     (
-        "missing tiers, https remote NOT owned - exclude instruction present",
+        "missing tiers, https remote owned by someone else - silent (the notes are for aj's repos)",
         DOCSTIERS_NOT_OWNED,
-        {"missing": True, "exclude": True, "owned": False},
+        {"empty": True},
     ),
     (
         "missing tiers, ssh-form remote owned by the configured account",
@@ -2002,11 +2004,11 @@ _mr_a = _commit_repo("AjsAgent/mr", committed=("a.txt",))
 _mr_b = _commit_repo("AjsAgent/mr", committed=("b.txt",))
 _mr_scratch = tempfile.mkdtemp(prefix="house-rules-scratch-", dir=_FIXTURE_ROOT)
 _, _, _mr_two = _stop_notes(_wrote_transcript("mr-two", [os.path.join(_mr_a, "a.txt"), os.path.join(_mr_b, "b.txt")]),
-                            "Done.")
-_, _, _mr_one = _stop_notes(_wrote_transcript("mr-one", [os.path.join(_mr_a, "a.txt")]), "Done.")
+                            "All wrapped up.")
+_, _, _mr_one = _stop_notes(_wrote_transcript("mr-one", [os.path.join(_mr_a, "a.txt")]), "All wrapped up.")
 _, _, _mr_scr = _stop_notes(_wrote_transcript("mr-scr", [os.path.join(_mr_a, "a.txt"),
                                                          os.path.join(_mr_scratch, "x.txt"),
-                                                         os.path.join(_mr_b, ".claude", "n.md")]), "Done.")
+                                                         os.path.join(_mr_b, ".claude", "n.md")]), "All wrapped up.")
 # #517: git prints C:/... on Windows; compare by folder name so the test holds on every platform.
 report("PASS" if ("one task per session" in _mr_two and os.path.basename(_mr_a) in _mr_two
                   and os.path.basename(_mr_b) in _mr_two) else "FAIL",
@@ -2038,6 +2040,8 @@ def _checks_problems(rules_text, checks, hooks_text, check_sources):
             continue
         if not mapped[sec] and not unenforced.get(sec):
             bad.append("section maps to [] and is not in unenforced with a reason: %s" % sec)
+        if mapped[sec] and unenforced.get(sec):
+            bad.append("section has handlers and is still listed under unenforced: %s" % sec)
         for name in mapped[sec]:
             if name not in handlers and name not in check_sources:
                 bad.append("%s names %r, which is neither a hooks.json handler nor a verify case title" % (sec, name))
@@ -2064,6 +2068,11 @@ _cj_bad_p = _checks_problems(_cj_rules, _cj_bad, _cj_hooks, _cj_src)
 report("PASS" if (any(_cj_ghost in b for b in _cj_bad_p)
                   and any("Evidence before claims" in b for b in _cj_bad_p)) else "FAIL",
        "#228: an unknown handler, and a [] section outside the unenforced list, both fail")
+
+_cj_both = dict(_cj_checks, unenforced=dict(_cj_checks["unenforced"], **{"Nothing fails silently": "stale"}))
+_cj_both_p = _checks_problems(_cj_rules, _cj_both, _cj_hooks, _cj_src)
+report("PASS" if any("Nothing fails silently" in b and "unenforced" in b for b in _cj_both_p) else "FAIL",
+       "#685: a section with handlers that is still listed under unenforced fails")
 
 
 # --- #44 / #46 / #137 / #205 (Refs #534) -------------------------------------------------------
@@ -2372,6 +2381,6 @@ _ss_m = re.search(r"^## 2026-12-02\b[^\n]*switch scopes[^\n]*\n(.*?)(?=^## |\Z)"
 report("PASS" if _ss_m and "message-only" in _ss_m.group(0) and "Reverses" in _ss_m.group(0) else "FAIL",
        "switch scopes docs: Decisions.md holds a dated 2026-12-02 switch scopes entry that reverses the message-only choice")
 _ss_v = json.loads(read(os.path.join(ROOT, "claude-house-rules", "plugins", "house-rules", ".claude-plugin", "plugin.json"))).get("version")
-report("PASS" if _ss_v == "2.96.0" else "FAIL", "switch scopes docs: plugin.json version is exactly 2.96.0 (got %r)" % _ss_v)
+report("PASS" if tuple(int(n) for n in _ss_v.split(".")) >= (2, 96, 0) else "FAIL", "switch scopes docs: plugin.json version is at least 2.96.0 (got %r)" % _ss_v)
 
 finish()

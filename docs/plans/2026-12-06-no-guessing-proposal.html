@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="house-rules-reviewed" content="e0b96f0122d6ad0846aef7273fac3cadd329decaa15a0ab136baf749c15530aa;open-risks;2">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="house-rules-page" content="proposal">
+<title>Proposal: read it, don't guess it</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#5c5a55;--card:#fff;--line:#e3e0d8;--accent:#2f6f4f;--warn:#a2462b;--soft:#eef5f0}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#ecebe6;--muted:#a9a69e;--card:#1f1f1c;--line:#34332e;--accent:#7fc29b;--warn:#e08a6c;--soft:#1f2b24}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 140px}
+h1{font-size:1.5rem;line-height:1.25;margin:.2em 0 .4em}
+h2{font-size:1.1rem;margin:1.8em 0 .5em}
+p,li{margin:.4em 0}
+.summary{font-size:1.05rem;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.opt{border-left:4px solid var(--line)}
+.opt.pick{border-left-color:var(--accent);background:var(--soft)}
+.tag{display:inline-block;font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--accent);color:var(--bg);margin-left:6px;vertical-align:middle}
+code{font-size:.88em;background:var(--soft);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.warn{border-left:4px solid var(--warn)}
+.phrase{display:block;font-family:ui-monospace,Consolas,monospace;font-size:.95rem;background:var(--soft);padding:8px 10px;border-radius:8px;margin:6px 0;user-select:all}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:520px){.flow{grid-template-columns:minmax(0,1fr)}}
+.flow h3{font-size:.95rem;margin:0 0 6px}
+svg{width:100%;max-width:340px;height:auto;display:block}
+svg text{fill:var(--fg);font:15px system-ui,sans-serif}
+svg .box{fill:var(--card);stroke-width:2}
+svg .bad{stroke:var(--warn)} svg .good{stroke:var(--accent)}
+svg .arrow{stroke:var(--muted);stroke-width:2;fill:none}
+.next{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--accent);padding:12px 16px}
+.next div{max-width:760px;margin:0 auto}
+label{display:block;margin:.35em 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Read it, don't guess it</h1>
+<p class="summary" data-basic="summary">A proposal to stop me acting on guesses. The rule covers what I do as well as what I say, refusals name the check that made them, and a repeated refusal locks until I read that check.</p>
+
+<h2>What went wrong</h2>
+<div class="card">
+<p>In your screenshot I admit to guessing the wording a gate reads, twice, instead of opening the gate. I searched <code>docs/</code> for a record of either incident and found none, so I cannot point to the sessions.</p>
+<p>I did it again while writing this page. I wrote "Idea 3 approved" as your approval phrase. The design loop does not recognise it, and nothing happens: no refusal, no warning. I only caught it by testing the phrase against the loop's pattern.</p>
+</div>
+
+<h2>What already exists</h2>
+<div class="card" data-basic="exists">
+<p><b>"Evidence before claims"</b> (<code>rules/house-rules.md:51</code>) covers what I <em>say</em>. Nothing covers what I <em>do</em>, such as writing a phrase, flag or field that a script will read.</p>
+<p><b>Most refusals share one sender.</b> <code>emit()</code> at <code>scripts/house_rules/core.py:51</code> is called from 159 places. Eight other paths block through the error stream instead, for example <code>hook.py:426</code>. Each is a hook that could not read its input or crashed, so it names the hook that failed, not a check.</p>
+<p><b>The roadblock record check</b> already reads the turn's tool calls from the transcript (<code>core.py:3993</code>). The lock reuses that reading.</p>
+</div>
+
+<h2>How it changes the loop</h2>
+<div class="flow">
+<div>
+<h3>Today</h3>
+<svg viewBox="0 0 340 250" role="img" aria-label="Today: I write a guessed phrase, the gate ignores it or refuses without saying why, and I guess again">
+<rect class="box bad" x="10" y="8" width="320" height="56" rx="10"/><text x="26" y="42">I write a guessed phrase</text>
+<rect class="box bad" x="10" y="96" width="320" height="56" rx="10"/><text x="26" y="120">Gate ignores it, or refuses</text><text x="26" y="140">without naming its source</text>
+<rect class="box bad" x="10" y="184" width="320" height="56" rx="10"/><text x="26" y="218">I guess again</text>
+<path class="arrow" d="M170 64V92M164 86L170 94L176 86"/><path class="arrow" d="M170 152V180M164 174L170 182L176 174"/>
+</svg>
+</div>
+<div>
+<h3>After option 3</h3>
+<svg viewBox="0 0 340 250" role="img" aria-label="After: I read the matcher first, a refusal names the check's file and line, and a third try is refused until I read that file">
+<rect class="box good" x="10" y="8" width="320" height="56" rx="10"/><text x="26" y="42">I read the matcher first</text>
+<rect class="box good" x="10" y="96" width="320" height="56" rx="10"/><text x="26" y="120">A refusal names the file</text><text x="26" y="140">and line of its check</text>
+<rect class="box good" x="10" y="184" width="320" height="56" rx="10"/><text x="26" y="208">A third try is refused</text><text x="26" y="228">until I read that file</text>
+<path class="arrow" d="M170 64V92M164 86L170 94L176 86"/><path class="arrow" d="M170 152V180M164 174L170 182L176 174"/>
+</svg>
+</div>
+</div>
+
+<h2>The options</h2>
+<div class="card opt">
+<p><b>1. Rule text only.</b> Rename the rule "Evidence before claims and actions" and add one line: before I write anything a script, gate, config or API will read, I read how it reads it. It covers every case, but it is the kind of text I already ignored.</p>
+</div>
+<div class="card opt">
+<p><b>2. Rule plus a named source.</b> Option 1, and every refusal carries "This check is <code>file:line</code>". Each refusal passes in its own check's location, because the line that calls <code>emit()</code> is often a shared helper, not the check.</p>
+</div>
+<div class="card opt pick" data-basic="suggested">
+<p><b>3. Rule, named source and a lock.</b><span class="tag">My suggestion</span> Option 2, and when the same check refuses twice in one turn, a third try is refused until any tool has read that file in the turn.</p>
+</div>
+<div class="card warn">
+<p><b>The limit, stated plainly.</b> Options 2 and 3 only act when a check refuses. A phrase a gate silently ignores, like "Idea 3 approved", triggers neither. Only the rule from option 1 covers that case.</p>
+</div>
+
+<h2>What gets built (option 3)</h2>
+<ol data-basic="steps">
+<li>Add the action line to <code>rules/house-rules.md</code> and <code>rules/detail/evidence-before-claims.md</code>, and rename the rule's key in <code>rules/checks.json:20</code> to match.</li>
+<li>Make every refusal sent through <code>emit()</code> name its check's file and line.</li>
+<li>Count refusals per check per turn, and refuse the third until a Read, Grep or shell command has read that file.</li>
+<li>Add <code>verify.py</code> cases for steps 2 and 3, run both verify scripts, and log the change in <code>CHANGELOG.md</code>.</li>
+</ol>
+
+<h2>Before you approve</h2>
+<div class="card warn">
+<p>The design loop is in the Build stage on the feature "switch scopes". Approving this design starts a new feature. "switch scopes" is kept with its issues, and the loop says so (<code>design_loop.py:1708-1713</code>).</p>
+</div>
+
+<h2>Your checklist</h2>
+<div data-basic="checklist">
+<label><input type="checkbox"> Pick option 1, 2 or 3.</label>
+<label><input type="checkbox"> Reply with exactly one of these lines, on its own. I tested each against the design loop's pattern.</label>
+<span class="phrase">Design approved: no-guessing option 3</span>
+<span class="phrase">Design approved: no-guessing option 2</span>
+<span class="phrase">Design approved: no-guessing option 1</span>
+</div>
+</main>
+<div class="next" data-basic="next"><div><b>Next:</b> reply with one of the three "Design approved" lines from the checklist, or say what to change.</div></div>
+</body>
+</html>

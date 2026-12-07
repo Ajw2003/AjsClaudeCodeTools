@@ -1,0 +1,452 @@
+{
+ "title": "Plugin hardening, lane C: rule-by-rule review of the rule text",
+ "eyebrow": "Review · findings, most serious first",
+ "pageType": "review",
+ "approval": "Design approved: plugin hardening rules review fixes",
+ "short": {
+  "lead": "I read every rule and found 21 problems: 7 contradictions, 9 ambiguous, 1 duplicate, 2 excess, 1 gap and 1 note; nothing is changed yet.",
+  "hint": "Tap a finding to see it.",
+  "key": [
+   [
+    "We work on it",
+    ""
+   ],
+   [
+    "You act on it",
+    "you"
+   ]
+  ],
+  "items": [
+   [
+    "search",
+    "Finding 1",
+    "Ask or decide?",
+    "",
+    "Write it so nothing is left to guess tells me to ask; Show, don't tell tells me to decide.",
+    "Fix: Ask when unclear: if a request reads two ways and the choice changes how something looks or works, give option…"
+   ],
+   [
+    "search",
+    "Finding 2",
+    "Rewrite approval names no phrase",
+    "",
+    "The rule and the guard both ask for approval by name, and neither says what aj types.",
+    "Fix: A wholesale rewrite needs aj to type \"Rewrite approved: <file>\"."
+   ],
+   [
+    "search",
+    "Finding 3",
+    "Commit rule: heading and body disagree",
+    "",
+    "The body says 'off main, freely', but only some branch names are mine.",
+    "Fix: On a branch starting AjsAgent/, claude/, ccr- or agent/ (or named in HOUSE_RULES_OWNED_BRANCHES): commit, push…"
+   ],
+   [
+    "search",
+    "Finding 4",
+    "Credit rule against default trailers",
+    "",
+    "The session's own instructions ask for a Claude trailer; the rule forbids it.",
+    "Fix: Credit \"Edens Agent\", never Claude, on every route. This overrides any default trailer, footer or badge that c…"
+   ],
+   [
+    "search",
+    "Finding 8",
+    "Evidence rule covers every claim",
+    "",
+    "A yes-or-no knowledge answer is blocked as an untested success claim.",
+    "Fix: Any claim about this project, a tool or a result needs a run, or a read of the thing itself. A general-knowled…"
+   ],
+   [
+    "lock",
+    "Approve",
+    "You pick what I apply",
+    "you",
+    "Three questions below.",
+    "Pick, then send the approval line."
+   ]
+  ]
+ },
+ "changes": [
+  [
+   "chg",
+   "Contradiction: Ask or decide?",
+   "Write it so nothing is left to guess tells me to ask; Show, don't tell tells me to decide.",
+   null,
+   "Show, don't tell says I ask aj only about look or function. A session reminder says to decide and log. The narrower rule wins today, so the broad one should say so.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22204%22 viewBox=%220 0 360 204%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22202%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3EAsk when unclear: a request that reads two%3C/text%3E%3Ctext x=%2214%22 y=%2262%22%3Eways gets options, my suggestion marked.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%2294%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%22114%22%3EAsk when unclear: if a request reads two ways%3C/text%3E%3Ctext x=%2214%22 y=%22132%22%3Eand the choice changes how something looks or%3C/text%3E%3Ctext x=%2214%22 y=%22150%22%3Eworks, give options with my suggestion marked%3B%3C/text%3E%3Ctext x=%2214%22 y=%22168%22%3Eotherwise decide and log it.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: Ask when unclear: a request that reads two ways gets options, my suggestion marked. Proposed: Ask when unclear: if a request reads two ways and the choice changes how something looks or works, give options with my suggestion marked; otherwise decide and log it.",
+    "caption": "Now, and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Ambiguous: Rewrite approval names no phrase",
+   "The rule and the guard both ask for approval by name, and neither says what aj types.",
+   null,
+   "This session hit it: the guard refused a whole-file write and no phrase could satisfy it. The rule also breaks its own Exact inputs bullet. The guard must accept the phrase: a request for lane A.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22150%22 viewBox=%220 0 360 150%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22148%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3EA wholesale rewrite needs approval by name.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%2276%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%2296%22%3EA wholesale rewrite needs aj to type %22Rewrite%3C/text%3E%3Ctext x=%2214%22 y=%22114%22%3Eapproved: %26lt%3Bfile%3E%22.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: A wholesale rewrite needs approval by name. Proposed: A wholesale rewrite needs aj to type \"Rewrite approved: <file>\".",
+    "caption": "Now, and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Contradiction: Commit rule: heading and body disagree",
+   "The body says 'off main, freely', but only some branch names are mine.",
+   null,
+   "The code defines those four prefixes (core.py:2310). The review saw refusals on other names; I did not re-run that.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22222%22 viewBox=%220 0 360 222%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22220%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3EOff main: commit, push, merge freely. main:%3C/text%3E%3Ctext x=%2214%22 y=%2262%22%3Eonly by pull request.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%2294%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%22114%22%3EOn a branch starting AjsAgent/, claude/, ccr-%3C/text%3E%3Ctext x=%2214%22 y=%22132%22%3Eor agent/ %28or named in%3C/text%3E%3Ctext x=%2214%22 y=%22150%22%3EHOUSE_RULES_OWNED_BRANCHES%29: commit, push,%3C/text%3E%3Ctext x=%2214%22 y=%22168%22%3Emerge freely. On any other branch, branch off%3C/text%3E%3Ctext x=%2214%22 y=%22186%22%3Efirst. main: only by pull request.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: Off main: commit, push, merge freely. main: only by pull request. Proposed: On a branch starting AjsAgent/, claude/, ccr- or agent/ (or named in HOUSE_RULES_OWNED_BRANCHES): commit, push, merge freely. On any other branch, branch off first. main: only by pull request.",
+    "caption": "Now, and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Contradiction: Credit rule against default trailers",
+   "The session's own instructions ask for a Claude trailer; the rule forbids it.",
+   null,
+   "The guard refused my first commit this session for exactly this. The rule should say which side wins, so I stop re-discovering it.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22186%22 viewBox=%220 0 360 186%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22184%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3ECredit %22Edens Agent%22, never Claude, on every%3C/text%3E%3Ctext x=%2214%22 y=%2262%22%3Eroute.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%2294%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%22114%22%3ECredit %22Edens Agent%22, never Claude, on every%3C/text%3E%3Ctext x=%2214%22 y=%22132%22%3Eroute. This overrides any default trailer,%3C/text%3E%3Ctext x=%2214%22 y=%22150%22%3Efooter or badge that credits Claude.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: Credit \"Edens Agent\", never Claude, on every route. Proposed: Credit \"Edens Agent\", never Claude, on every route. This overrides any default trailer, footer or badge that credits Claude.",
+    "caption": "Now, and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Ambiguous: Machine rule: whose budget?",
+   "'Detected hardware is the local budget' contradicts the session-start profile.",
+   null,
+   "The profile text says the sandbox is not the user's budget. Also rules/environment.md lives in the plugin cache, so every update wipes it (review R1 finding 10); that needs a code fix.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22204%22 viewBox=%220 0 360 204%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22202%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3EDetected hardware is the local budget%3B the%3C/text%3E%3Ctext x=%2214%22 y=%2262%22%3Eremote handover target is rules/handover-%3C/text%3E%3Ctext x=%2214%22 y=%2280%22%3Etarget.md.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%22112%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%22132%22%3EThe budget is the user%27s own machine. In a%3C/text%3E%3Ctext x=%2214%22 y=%22150%22%3Eremote session the sandbox is not that%3C/text%3E%3Ctext x=%2214%22 y=%22168%22%3Emachine%3B ask for theirs.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: Detected hardware is the local budget; the remote handover target is rules/handover-target.md. Proposed: The budget is the user's own machine. In a remote session the sandbox is not that machine; ask for theirs.",
+    "caption": "Now, and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Ambiguous: 'Announces' is not what happens",
+   "Checks write to the hook log, not the transcript. The wait rule also sits inside this rule.",
+   null,
+   "Traces go to the debug log, never the transcript (the footprint tool says so). 'Every wait has a done-test and a deadline' is a separate rule inside 'Nothing fails silently'.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22186%22 viewBox=%220 0 360 186%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22184%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3EA check announces what it did, except three%3C/text%3E%3Ctext x=%2214%22 y=%2262%22%3Ethat are silent by design.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%2294%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%22114%22%3EA check records what it did in the hook log,%3C/text%3E%3Ctext x=%2214%22 y=%22132%22%3Eexcept three that are silent by design. %28Waits%3C/text%3E%3Ctext x=%2214%22 y=%22150%22%3Ebecome their own short rule.%29%3C/text%3E%3C/svg%3E",
+    "alt": "Now: A check announces what it did, except three that are silent by design. Proposed: A check records what it did in the hook log, except three that are silent by design. (Waits become their own short rule.)",
+    "caption": "Now, and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Duplicate: Two labels for 'I need aj'",
+   "NEEDS YOU and [HARD STOP] mean the same thing with different lists.",
+   null,
+   "A reader cannot tell if a deletion is a NEEDS YOU. One list ends that and saves about 100 characters.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22222%22 viewBox=%220 0 360 222%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22220%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3ENEEDS YOU: licences, logins, purchases. /%3C/text%3E%3Ctext x=%2214%22 y=%2262%22%3E%5BHARD STOP%5D: licence, login, purchase,%3C/text%3E%3Ctext x=%2214%22 y=%2280%22%3Edeletion, money, secrets, other people,%3C/text%3E%3Ctext x=%2214%22 y=%2298%22%3Eoutward posts.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%22130%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%22150%22%3EOne label, %5BHARD STOP%5D, one list, kept in%3C/text%3E%3Ctext x=%2214%22 y=%22168%22%3EShow, don%27t tell. The users-hands rule points%3C/text%3E%3Ctext x=%2214%22 y=%22186%22%3Eto it.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: NEEDS YOU: licences, logins, purchases. / [HARD STOP]: licence, login, purchase, deletion, money, secrets, other people, outward posts. Proposed: One label, [HARD STOP], one list, kept in Show, don't tell. The users-hands rule points to it.",
+    "caption": "Now, and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Ambiguous: Evidence rule covers every claim",
+   "A yes-or-no knowledge answer is blocked as an untested success claim.",
+   null,
+   "The review found 'yes, the flag exists' blocked (R4 finding 10). It also fights 'a simple question gets a short answer'.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22204%22 viewBox=%220 0 360 204%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22202%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3EAny claim that something is true or correct%3C/text%3E%3Ctext x=%2214%22 y=%2262%22%3Eneeds an applied test behind it.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%2294%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%22114%22%3EAny claim about this project, a tool or a%3C/text%3E%3Ctext x=%2214%22 y=%22132%22%3Eresult needs a run, or a read of the thing%3C/text%3E%3Ctext x=%2214%22 y=%22150%22%3Eitself. A general-knowledge answer says it is%3C/text%3E%3Ctext x=%2214%22 y=%22168%22%3Efrom memory.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: Any claim that something is true or correct needs an applied test behind it. Proposed: Any claim about this project, a tool or a result needs a run, or a read of the thing itself. A general-knowledge answer says it is from memory.",
+    "caption": "Now, and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Contradiction: Page delivery: rule and check disagree",
+   "The rule says publish in the cloud; the end-of-reply check also demanded the file send, twice this session.",
+   null,
+   "This is aj's pick, because it changes what the check does. The check is lane B's file.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22186%22 viewBox=%220 0 360 186%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22184%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3EIn a cloud session I publish it as an artifact%3C/text%3E%3Ctext x=%2214%22 y=%2262%22%3Eand link it%3B locally I send the file.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%2294%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%22114%22%3ESee the choice below: the rule says both in%3C/text%3E%3Ctext x=%2214%22 y=%22132%22%3Ethe cloud, or the check accepts an artifact%3C/text%3E%3Ctext x=%2214%22 y=%22150%22%3Elink.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: In a cloud session I publish it as an artifact and link it; locally I send the file. Proposed: See the choice below: the rule says both in the cloud, or the check accepts an artifact link.",
+    "caption": "Now, and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Gap: Design lock leaves the rules open",
+   "The lock lets every .md file through, so a locked session can rewrite the rules.",
+   null,
+   "design_loop.py:170 opens .md, .txt and .csv. The rule files are loaded as instructions into every session, so they are code in effect. Lane B owns the lock: a request.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22150%22 viewBox=%220 0 360 150%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22148%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3EDocs and .md files stay editable.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%2276%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%2296%22%3EDocs and .md files stay editable, except the%3C/text%3E%3Ctext x=%2214%22 y=%22114%22%3Eplugin%27s own rules and output styles.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: Docs and .md files stay editable. Proposed: Docs and .md files stay editable, except the plugin's own rules and output styles.",
+    "caption": "Now, and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Excess: Three rules restate the Evidence rule",
+   "Shim, reported update and Evidence each say 'a claim needs a run of the thing claimed'.",
+   null,
+   "Saves about 350 characters. The UNTESTED label stays in the handover rule.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22186%22 viewBox=%220 0 360 186%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22184%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3EThree headings, about 750 characters.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%2276%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%2296%22%3EOne Evidence rule, with one sentence each for%3C/text%3E%3Ctext x=%2214%22 y=%22114%22%3Ea compile claim %28the real compiler%29 and an%3C/text%3E%3Ctext x=%2214%22 y=%22132%22%3Einstall or update claim %28check the target%3C/text%3E%3Ctext x=%2214%22 y=%22150%22%3Echanged%29.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: Three headings, about 750 characters. Proposed: One Evidence rule, with one sentence each for a compile claim (the real compiler) and an install or update claim (check the target changed).",
+    "caption": "Now, and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Ambiguous: Green suite: cryptic phrases",
+   "'Touched twice', 'as what ships' and 'against the mechanism' need the detail file to decode.",
+   null,
+   "I read green-suite.md to get these meanings. The rewrite is longer by about 50 characters but needs no decoding.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22258%22 viewBox=%220 0 360 258%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22256%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3ERun it: realistic scale, the parts I touched%3C/text%3E%3Ctext x=%2214%22 y=%2262%22%3Etwice %28the rest once%3B CI runs it all%29, as what%3C/text%3E%3Ctext x=%2214%22 y=%2280%22%3Eships, against the mechanism.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%22112%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%22132%22%3ERun it on a realistic input, on what ships%3C/text%3E%3Ctext x=%2214%22 y=%22150%22%3E%28the installed copy, not my working tree%29. Run%3C/text%3E%3Ctext x=%2214%22 y=%22168%22%3Ethe parts I changed twice, the rest once.%3C/text%3E%3Ctext x=%2214%22 y=%22186%22%3ECheck how the thing really behaves rather than%3C/text%3E%3Ctext x=%2214%22 y=%22204%22%3Ereasoning. When a run and a test disagree, the%3C/text%3E%3Ctext x=%2214%22 y=%22222%22%3Erun wins.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: Run it: realistic scale, the parts I touched twice (the rest once; CI runs it all), as what ships, against the mechanism. Proposed: Run it on a realistic input, on what ships (the installed copy, not my working tree). Run the parts I changed twice, the rest once. Check how the thing really behaves rather than reasoning. When a run and a test disagree, the run wins.",
+    "caption": "Now, and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Ambiguous: Issues rule: three vague phrases",
+   "'Completed (not by me)', 'its own task' and a switch name nobody needs here.",
+   null,
+   "This session was told to work in another repo, which the old wording forbade. HOUSE_RULES_ISSUES=off moves to the production profile page.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22222%22 viewBox=%220 0 360 222%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22220%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3EI close an issue that is ... completed %28not by%3C/text%3E%3Ctext x=%2214%22 y=%2262%22%3Eme%29. A session finishes its own task: another%3C/text%3E%3Ctext x=%2214%22 y=%2280%22%3Erepo%27s work becomes an issue there.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%22112%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%22132%22%3EI close an issue that is ... completed by%3C/text%3E%3Ctext x=%2214%22 y=%22150%22%3Esomeone other than me. Work for another repo%3C/text%3E%3Ctext x=%2214%22 y=%22168%22%3Ebecomes an issue there, unless aj asks me to%3C/text%3E%3Ctext x=%2214%22 y=%22186%22%3Edo it here.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: I close an issue that is ... completed (not by me). A session finishes its own task: another repo's work becomes an issue there. Proposed: I close an issue that is ... completed by someone other than me. Work for another repo becomes an issue there, unless aj asks me to do it here.",
+    "caption": "Now, and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Ambiguous: Docs rule: which repos?",
+   "'Every change adds a CHANGELOG.md line' reads as every repo, including other people's.",
+   null,
+   "The docstiers check already goes quiet in other people's repos, so the rule should match.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22186%22 viewBox=%220 0 360 186%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22184%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3EWrite to the tier that changed, add a%3C/text%3E%3Ctext x=%2214%22 y=%2262%22%3ECHANGELOG.md line, cite file:line.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%2294%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%22114%22%3EIn aj%27s repos: write to the tier that changed,%3C/text%3E%3Ctext x=%2214%22 y=%22132%22%3Eadd a CHANGELOG.md line, and cite file:line in%3C/text%3E%3Ctext x=%2214%22 y=%22150%22%3Edocs.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: Write to the tier that changed, add a CHANGELOG.md line, cite file:line. Proposed: In aj's repos: write to the tier that changed, add a CHANGELOG.md line, and cite file:line in docs.",
+    "caption": "Now, and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Ambiguous: Long-form rule: what is an essay?",
+   "The rule never says how long a comment may be.",
+   null,
+   "The harvest check uses 500 (HARVEST_MIN_CHARS, docs.py:437). Stating it lets me avoid the check instead of meeting it.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22168%22 viewBox=%220 0 360 168%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22166%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3EA comment grown into an essay moves before%3C/text%3E%3Ctext x=%2214%22 y=%2262%22%3Eturn end.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%2294%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%22114%22%3EA comment over 500 characters moves before%3C/text%3E%3Ctext x=%2214%22 y=%22132%22%3Eturn end.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: A comment grown into an essay moves before turn end. Proposed: A comment over 500 characters moves before turn end.",
+    "caption": "Now, and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Contradiction: Artifact rule against the scratchpad",
+   "'Scripts ... never scratchpad' conflicts with the session's instruction to use the scratchpad for temporary files.",
+   null,
+   "I put this session's page generators in the scratchpad. By the old wording that broke the rule; by the new one it does not.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22186%22 viewBox=%220 0 360 186%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22184%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3EPlans, reports, scripts, findings: real files%3C/text%3E%3Ctext x=%2214%22 y=%2262%22%3Eunder docs/, never chat-only or scratchpad.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%2294%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%22114%22%3EAnything aj or a later session needs is a real%3C/text%3E%3Ctext x=%2214%22 y=%22132%22%3Efile under docs/. Throwaway working files may%3C/text%3E%3Ctext x=%2214%22 y=%22150%22%3Euse the scratchpad.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: Plans, reports, scripts, findings: real files under docs/, never chat-only or scratchpad. Proposed: Anything aj or a later session needs is a real file under docs/. Throwaway working files may use the scratchpad.",
+    "caption": "Now, and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Contradiction: Destructive rule contradicts itself",
+   "'A delete goes through only for a committed, unchanged file' and 'untracked build output may be removed'.",
+   null,
+   "I added the second clause for the plan. The sentence now reads as an exception to itself.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22186%22 viewBox=%220 0 360 186%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22184%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3EA delete goes through only for a committed,%3C/text%3E%3Ctext x=%2214%22 y=%2262%22%3Eunchanged file%3B untracked build output may be%3C/text%3E%3Ctext x=%2214%22 y=%2280%22%3Eremoved.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%22112%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%22132%22%3EA delete goes through only for a committed,%3C/text%3E%3Ctext x=%2214%22 y=%22150%22%3Eunchanged file, or untracked build output.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: A delete goes through only for a committed, unchanged file; untracked build output may be removed. Proposed: A delete goes through only for a committed, unchanged file, or untracked build output.",
+    "caption": "Now, and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Ambiguous: Standards: two soft spots",
+   "'Unless measured' and 'fail gracefully' can be read the wrong way.",
+   null,
+   "The code-standards detail file says what 'measured' means. 'Gracefully' could be read as silence, which Nothing fails silently forbids. The standards come from Coding-Standards: a source edit for aj.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22186%22 viewBox=%220 0 360 186%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22184%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3ENot hardcoded, unless set by measurement. /%3C/text%3E%3Ctext x=%2214%22 y=%2262%22%3EFail gracefully in production.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%2294%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%22114%22%3ENot hardcoded, unless it is a constant I%3C/text%3E%3Ctext x=%2214%22 y=%22132%22%3Emeasured. / Fail with a clear message in%3C/text%3E%3Ctext x=%2214%22 y=%22150%22%3Eproduction, never silently.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: Not hardcoded, unless set by measurement. / Fail gracefully in production. Proposed: Not hardcoded, unless it is a constant I measured. / Fail with a clear message in production, never silently.",
+    "caption": "Now, and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Contradiction: Delegation rule against the tool's default",
+   "The Agent tool says not to spawn helpers unless asked; the rule says delegate every settled plan.",
+   null,
+   "The house rules say they override defaults, but the delegation rule never says it. I could not find the origin of the example-file sentence; aj may know.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22222%22 viewBox=%220 0 360 222%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22220%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3EA settled plan goes to subagents, one per%3C/text%3E%3Ctext x=%2214%22 y=%2262%22%3Eissue. An example file a prompt names meets%3C/text%3E%3Ctext x=%2214%22 y=%2280%22%3Ethe standards first.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%22112%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%22132%22%3EA settled plan goes to subagents, one per%3C/text%3E%3Ctext x=%2214%22 y=%22150%22%3Eissue. This overrides the default of not%3C/text%3E%3Ctext x=%2214%22 y=%22168%22%3Espawning helpers. %28The example-file sentence%3C/text%3E%3Ctext x=%2214%22 y=%22186%22%3Egoes: I cannot tell what it means.%29%3C/text%3E%3C/svg%3E",
+    "alt": "Now: A settled plan goes to subagents, one per issue. An example file a prompt names meets the standards first. Proposed: A settled plan goes to subagents, one per issue. This overrides the default of not spawning helpers. (The example-file sentence goes: I cannot tell what it means.)",
+    "caption": "Now, and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Excess: Six handover items load twice",
+   "The rule and the forced output style both carry the six items.",
+   null,
+   "Saves about 350 characters. verify.py pins the rule's copy until the sync step, so I would do this there.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22168%22 viewBox=%220 0 360 168%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22166%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3ERule: the six items in full. Output style: the%3C/text%3E%3Ctext x=%2214%22 y=%2262%22%3Esix items again, longer.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%2294%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%22114%22%3EThe rule keeps one line and points to the%3C/text%3E%3Ctext x=%2214%22 y=%22132%22%3Estyle, which keeps the six items.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: Rule: the six items in full. Output style: the six items again, longer. Proposed: The rule keeps one line and points to the style, which keeps the six items.",
+    "caption": "Now, and proposed."
+   }
+  ],
+  [
+   "chg",
+   "Note: Plan text runs ahead of the code",
+   "Several sentences describe the plan, not today's code.",
+   null,
+   "Until lane A and B merge, these are not true of the installed plugin. That is by design, but it is the main thing the sync step must check.",
+   null,
+   null,
+   {
+    "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22204%22 viewBox=%220 0 360 204%22%3E%3Cstyle%3Etext%7Bfont:13px system-ui,sans-serif%3Bfill:%231b2430%7D.t%7Bfont-weight:700%3Bfont-size:12px%3Bfill:%23555f70%7Drect.bg%7Bfill:%23f1f4fa%3Bstroke:%23c8d0de%7D%40media %28prefers-color-scheme:dark%29%7Btext%7Bfill:%23e8edf5%7D.t%7Bfill:%23a9b4c6%7Drect.bg%7Bfill:%231b2230%3Bstroke:%233a4558%7D%7D%3C/style%3E%3Crect class=%22bg%22 x=%221%22 y=%221%22 width=%22358%22 height=%22202%22 rx=%228%22/%3E%3Ctext class=%22t%22 x=%2214%22 y=%2224%22%3ENOW%3C/text%3E%3Ctext x=%2214%22 y=%2244%22%3ELock opt-in per repo%3B skip design lasts a%3C/text%3E%3Ctext x=%2214%22 y=%2262%22%3Eturn%3B credit check only in aj%27s repos%3B%3C/text%3E%3Ctext x=%2214%22 y=%2280%22%3Euntracked output may be deleted%3B docstiers%3C/text%3E%3Ctext x=%2214%22 y=%2298%22%3Equiet outside aj%27s repos.%3C/text%3E%3Ctext class=%22t%22 x=%2214%22 y=%22130%22%3EPROPOSED%3C/text%3E%3Ctext x=%2214%22 y=%22150%22%3ENo change now. At the sync step I recheck each%3C/text%3E%3Ctext x=%2214%22 y=%22168%22%3Eagainst the merged lanes A and B.%3C/text%3E%3C/svg%3E",
+    "alt": "Now: Lock opt-in per repo; skip design lasts a turn; credit check only in aj's repos; untracked output may be deleted; docstiers quiet outside aj's repos. Proposed: No change now. At the sync step I recheck each against the merged lanes A and B.",
+    "caption": "Now, and proposed."
+   }
+  ],
+  [
+   "keep",
+   "Read the docs first; Deliver a whole workflow; Never name a local path; Code follows the standards (apart from 'measured')",
+   "No contradiction or ambiguity found.",
+   null,
+   "These say one thing each in plain words. Only their pointer lines are shortened in the second cut list.",
+   null,
+   null,
+   null
+  ]
+ ],
+ "choices": [
+  [
+   "apply",
+   "Which findings do I apply?",
+   [
+    [
+     "A",
+     "All 21, together with the second cut list's trims",
+     1,
+     "One careful in-place edit, then verify and a real measurement. Findings that need other lanes go to the requests file."
+    ],
+    [
+     "B",
+     "Only the 7 contradictions",
+     0,
+     "Smaller edit; the ambiguity and excess stay."
+    ],
+    [
+     "C",
+     "None; keep the text as it is",
+     0,
+     "Nothing changes."
+    ]
+   ],
+   "The findings are small edits to sentences I am already trimming, so doing them together costs less than twice."
+  ],
+  [
+   "pages",
+   "How should a cloud session deliver a page?",
+   [
+    [
+     "A",
+     "The rule says to publish it and also send the file",
+     1,
+     "No code change; matches what the end-of-reply check demands today."
+    ],
+    [
+     "B",
+     "The check accepts the artifact link alone",
+     0,
+     "Less work for me, but it changes lane B's check; a request."
+    ]
+   ],
+   "A works now. B is cleaner if you only ever read the artifact."
+  ],
+  [
+   "soft",
+   "Seven rules that no check enforces: keep them in the always-loaded text?",
+   [
+    [
+     "A",
+     "Keep them, shortened (about 11,200 characters in all)",
+     1,
+     "Open source, read docs, build alone, prompted me, whole workflow, shim, reported update stay visible every session."
+    ],
+    [
+     "B",
+     "Move them to their detail files (about 10,600 in all)",
+     0,
+     "Meets the 11,000 aim. They then load only when I open their detail files, so I may not see them."
+    ]
+   ],
+   "A rule I cannot see cannot change what I do; the 400 characters it would cost is small."
+  ]
+ ],
+ "wrapup": {
+  "summary": "A rule-by-rule read of the session-start rule text found 21 problems, each with a proposed fix.",
+  "changing": "Nothing yet. If you approve, only rule text and the vendored standards copy change.",
+  "blocking": "Your three picks.",
+  "next": "After you reply, I edit in place, run verify, re-measure, and push.",
+  "todo": [
+   "Read the findings that interest you.",
+   "Pick under Your choices.",
+   "Tap <b>Copy my reply</b> and send it."
+  ]
+ }
+}

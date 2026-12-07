@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="house-rules-reviewed" content="2fea3a0b9850bb33df4f0d14709d7bf73058284754a8a067a3656f28a5153e08;open-risks;2">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="house-rules-page" content="build-plan">
+<title>Build plan: plugin hardening</title>
+<style>
+/* VOICE plain work order. IDEA three lanes that meet at one merge. PICTURE three coloured lanes into one.
+   COLOUR one colour per lane on white. TYPE system sans. LAYOUT one column of cards. */
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#5c5a55;--card:#fff;--line:#e3e0d8;--soft:#eef1f5;
+--a:#2f5f9e;--b:#2f6f4f;--c:#8a4f9e;--warn:#a2462b}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#ecebe6;--muted:#a9a69e;--card:#1f1f1c;--line:#34332e;--soft:#23262b;
+--a:#86aee6;--b:#7fc29b;--c:#cf9ce0;--warn:#e08a6c}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+main{max-width:800px;margin:0 auto;padding:20px 16px 150px}
+h1{font-size:1.55rem;line-height:1.2;margin:.2em 0 .4em}
+h2{font-size:1.15rem;margin:1.9em 0 .5em}
+p,li{margin:.35em 0}
+.summary{font-size:1.05rem;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.lane{border-left:5px solid var(--k)}
+.la{--k:var(--a)}.lb{--k:var(--b)}.lc{--k:var(--c)}
+.pill{display:inline-block;font-size:.78rem;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--k);color:var(--bg);vertical-align:middle}
+.warn{border-left:5px solid var(--warn)}
+code{font-size:.86em;background:var(--soft);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:10px 12px;border-radius:8px;overflow-x:auto;font-size:.85rem;white-space:pre-wrap}
+details{margin:.6em 0}summary{cursor:pointer;font-weight:600}
+.done{background:var(--soft);border-radius:8px;padding:8px 12px;margin-top:8px}.done ul{margin:.3em 0;padding-left:1.2em}
+svg{width:100%;height:auto;display:block;max-width:420px;margin:0 auto}
+svg text{fill:var(--fg);font:20px system-ui,sans-serif}
+.phrase{display:block;font-family:ui-monospace,Consolas,monospace;background:var(--soft);padding:8px 10px;border-radius:8px;margin:6px 0;user-select:all}
+.next{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--a);padding:12px 16px}
+.next div{max-width:800px;margin:0 auto}
+label{display:block;margin:.35em 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Plugin hardening: three accounts, three lanes</h1>
+<p class="summary" data-basic="summary">A plan to fix all 21 serious findings from the review, plus the smaller ones that share their code, in three lanes that three accounts build at once and then merge into one pull request.</p>
+
+<h2>What already exists</h2>
+<div class="card" data-basic="exists">
+<p><b>The review.</b> <code>docs/qa/review-ajsclaudecodetools-2026-12-06/report.md</code> lists 56 findings from three reviewers (R1, R2 and R4 below), with a re-run result beside each serious one.</p>
+<p><b>The root cause.</b> Most guards match words in the command text. Other spellings slip through, such as <code>git push -fu</code>, a git alias or Python's <code>os.remove</code>. Harmless commands were refused five times in this session.</p>
+<p><b>Already a setting.</b> Extra branch names the agent may commit to are set with <code>HOUSE_RULES_OWNED_BRANCHES</code> (<code>core.py:2314</code>). That fix is documentation, not code.</p>
+</div>
+
+<h2>How the work splits</h2>
+<svg viewBox="0 0 420 430" role="img" aria-label="Lanes A, B and C build at the same time; B merges into A; C takes in A and B, then merges into A; A opens one pull request">
+<rect x="6" y="6" width="128" height="80" rx="10" fill="none" stroke="var(--a)" stroke-width="3"/><text x="18" y="38" font-weight="700">Lane A</text><text x="18" y="68">Guards</text>
+<rect x="146" y="6" width="128" height="80" rx="10" fill="none" stroke="var(--b)" stroke-width="3"/><text x="158" y="38" font-weight="700">Lane B</text><text x="158" y="68">Checks</text>
+<rect x="286" y="6" width="128" height="80" rx="10" fill="none" stroke="var(--c)" stroke-width="3"/><text x="298" y="38" font-weight="700">Lane C</text><text x="298" y="68">Rules</text>
+<path d="M70 86V126M210 86V126" fill="none" stroke="var(--muted)" stroke-width="2.5"/>
+<rect x="6" y="126" width="268" height="70" rx="10" fill="none" stroke="var(--a)" stroke-width="3" stroke-dasharray="7 5"/><text x="18" y="168">1. B merges into A</text>
+<path d="M140 196V236M350 86V236" fill="none" stroke="var(--muted)" stroke-width="2.5"/>
+<rect x="6" y="236" width="408" height="70" rx="10" fill="none" stroke="var(--c)" stroke-width="3" stroke-dasharray="7 5"/><text x="18" y="278">2. C takes in A+B, fixes the text</text>
+<path d="M210 306V346" fill="none" stroke="var(--muted)" stroke-width="2.5"/>
+<rect x="6" y="346" width="408" height="70" rx="10" fill="none" stroke="var(--fg)" stroke-width="3"/><text x="18" y="388">3. C merges into A, one PR</text>
+</svg>
+
+<h2>Shared files: settled before anyone starts</h2>
+<div class="card warn">
+<p><b>Notes at the top of a file.</b> All three lanes may add lines to <code>CHANGELOG.md</code> and <code>Today.md</code>. A union merge rule in <code>.gitattributes</code> combines them. I tested it in a scratch repo: two branches' lines merged with no conflict.</p>
+<p>A paragraph that two lanes both edited comes out twice, so every merge prompt ends by reading both files and removing doubled or outdated text.</p>
+<p><b>The design-loop state file.</b> <code>.claude/house-rules-loop.json</code> will conflict on merge. Lane A keeps its own copy (<code>git checkout --ours</code> on that one file) and re-marks the issue labels afterwards.</p>
+<p><b>Files only lane A edits.</b> <code>hook.py</code>, <code>hooks/hooks.json</code>, <code>scripts/verify.py</code>, <code>scripts/checks/common.py</code>, <code>bigfiles.py</code> and the version. Lanes B and C write what they need there in <code>docs/qa/plugin-hardening/lane-b-requests.md</code> or <code>lane-c-requests.md</code>.</p>
+<p><b>Logging.</b> Every lane logs its choices with <code>ledger_note.py decide "plugin hardening"</code>.</p>
+</div>
+
+<h2>Lane A: the guards <span class="pill la">account 1</span></h2>
+<div class="card lane la">
+<p><b>Owns:</b> <code>house_rules/safe_git.py</code>, <code>waits.py</code>, <code>bigfiles.py</code>, a new <code>githooks.py</code>, <code>rules/waits.json</code>, <code>hook.py</code>, <code>hooks.json</code>, <code>verify.py</code>, <code>checks/safe_git.py</code>, <code>checks/common.py</code>. Docs: <code>guards.md</code>, <code>wait-and-visual-checks.md</code>, <code>hook-engine.md</code>, <code>hook-speed.md</code>, <code>usage-handoff.md</code>, <code>modular-tests.md</code>.</p>
+<ol>
+<li><b>Git's own hooks.</b> At session start, in repos aj owns, write <code>.git/hooks/pre-commit</code> and <code>pre-push</code>. They refuse commits on <code>main</code> and force pushes on every route that runs them, except autosave's own refs under <code>refs/house-rules/saves/</code>. Refuse <code>--no-verify</code>.</li>
+<li><b>Routes git's hooks miss.</b> Refuse <code>commit-tree</code>, <code>update-ref</code>, <code>git pull</code> onto <code>main</code>, a tab between words, a <code>+</code> branch, <code>-fu</code>, and GitHub tool writes to <code>refs/heads/main</code>. Stop returning <code>allow</code>, which hides Claude Code's own prompt.</li>
+<li><b>Deletes and overwrites.</b> Catch <code>os.remove</code>, <code>shutil.rmtree</code>, <code>\rm</code>, quoted <code>rm</code>, <code>xargs rm</code>, <code>shred</code>, <code>rsync --delete</code>, <code>mv x /dev/null</code>, <code>cp /dev/null</code>, <code>dd</code>, redirects over changed tracked files, <code>reflog delete</code> and <code>gc --prune=now</code>. Allow removing untracked build output.</li>
+<li><b>The full-rewrite guard.</b> Record which files the agent created. Resolve symlinks. Protect git-ignored files such as <code>.env</code>. Allow regenerating files the agent wrote this session.</li>
+<li><b>GitHub routes.</b> Guard <code>gh pr merge</code>, <code>gh repo delete</code>, merges and deletes through <code>gh api</code>, and the GitHub tool's merge and delete-file calls. Check every PR and issue writer for local paths.</li>
+<li><b>Claude credit.</b> Read it from every route (<code>commit --file=</code>, <code>-t</code>, <code>-F -</code>, <code>$(cat …)</code>, <code>merge -m</code>, <code>tag -m</code>, <code>gh api …/git/commits</code>), and run the credit check only in aj's repos.</li>
+<li><b>No more word matching.</b> Match a long-running program only as the command itself. Treat <code>nohup … &amp;</code> as background. Raise the foreground limit to 600 seconds. Make the waits switch turn the foreground limit off too.</li>
+<li><b>Handoff block.</b> In <code>safe_git.py:2214-2290</code>: block only where <code>docs/5-today/</code> exists and the branch has a remote; report everywhere else.</li>
+</ol>
+<div class="done" data-basic="done-when"><b>Done when:</b><ul><li><code>checks/safe_git.py</code> has a <b>now refused</b> case for each route in R1 finding 2 and R2 findings 4, 5, 6, 8, 10, 11 and 12.</li><li>It has a <b>now allowed</b> case for R1 finding 1 (<code>echo pytest</code>), R4 finding 5 (removing untracked build output), R4 finding 6 (a 300-second build) and one autosave push with the git hooks installed.</li><li>Both test suites pass.</li></ul></div>
+</div>
+
+<h2>Lane B: end-of-reply checks and the edit lock <span class="pill lb">account 2</span></h2>
+<div class="card lane lb">
+<p><b>Owns:</b> <code>house_rules/core.py</code>, <code>design_loop.py</code>, <code>writing.py</code>, <code>scripts/clarity.py</code>, <code>checks/core.py</code>, <code>checks/design_loop.py</code>, <code>checks/writing.py</code>. Docs: <code>design-loop.md</code>, <code>per-task-design-loop.md</code>, <code>roadblocks.md</code>, <code>roadblock-judge-and-segments.md</code>, <code>issue-closing.md</code>, <code>speed-switches.md</code>, <code>switch-scopes.md</code>, <code>clear-writing.md</code>, <code>flexible-pages.md</code>, <code>handover-pages.md</code>.</p>
+<ol>
+<li><b>Roadblock check.</b> Start the model judge only after the phrase check finds a claim. Match only negative phrases, so "pytest is installed" and "I couldn't reproduce it" pass.</li>
+<li><b>Evidence check.</b> Count only a command run after the last edit, or output quoted from a real tool result. Add "pass", "resolved" and "done". Limit the "not" exception to its own clause.</li>
+<li><b>Edit lock.</b> Make it opt-in per repo. Make "skip design" last a whole turn. When on, refuse shell writes of source, and lock <code>.claude/hooks/</code> and scripts under <code>docs/</code>. "Never skip design" must not unlock it.</li>
+<li><b>Issue guards.</b> Refuse "Closes #N" on every PR and issue writer. Record who set <code>needs review</code> before a close counts. Guard milestone removal, GraphQL <code>closeIssue</code> and <code>gh issue delete</code>.</li>
+<li><b>Quieter defaults.</b> Block the changelog check only where an "Unreleased" heading exists. Fix the false "blocks every retry" text at <code>design_loop.py:3549</code>. Send the version check to aj, not the model. Cut the machine profile to 800 characters or fewer when nothing is recorded.</li>
+<li><b>Production switches.</b> Add <code>HOUSE_RULES_PROFILE=lite</code>. Make "house rules off" also cover the judge, the goal check and the version check. Refuse agent writes that disable hooks or the plugin in any settings file.</li>
+</ol>
+<div class="done" data-basic="done-when"><b>Done when</b> lane B's test files have one case each for:<ul><li>the judge not starting on a reply with no roadblock phrase (R4 finding 3), and "pytest is installed" passing (R4 finding 4);</li><li>the five fake proofs in R1 finding 3 being flagged;</li><li>a fresh repo editing without a refusal (R4 finding 1), and a shell write of source refused with the lock on (R2 finding 2);</li><li>"Closes #N" refused on <code>gh pr edit</code> (R2 finding 7), and a self-set <code>needs review</code> not allowing a close (R2 finding 9);</li><li>no changelog block in a repo without "Unreleased" (R4 finding 2).</li><li>And <code>verify.py</code> passes.</li></ul></div>
+</div>
+
+<h2>Lane C: rules text and day-to-day cost <span class="pill lc">account 3</span></h2>
+<div class="card lane lc">
+<p><b>Owns:</b> <code>rules/</code> (all rule and detail files, <code>checks.json</code>, standards), <code>output-styles/</code>, <code>house_rules/docs.py</code>, <code>delegation.py</code>, <code>checks/docs.py</code>, <code>checks/delegation.py</code>. Docs: every other file in <code>docs/4-systems/</code>.</p>
+<ol>
+<li><b>Rules that match the code.</b> Write the text for the behaviour this plan sets: the real approval phrases, the page rule that reports, "up to two subagents at once", replies not checked for clear writing, and the named silent-by-design checks.</li>
+<li><b>The rule map.</b> Remove the stale key from <code>checks.json</code>, map the roadblocks hook, map <code>show-dont-tell.md</code> and <code>clear-writing.md</code>, and give each entry a short "covers" note.</li>
+<li><b>Shorter rule text.</b> First write a keep, change and drop list for the 18,581 characters of rule and standards text sent at session start, and wait for aj to approve it. The aim is 11,000 or fewer. Move the output style's 1,400-character history into a doc, and send read-only subagents a short note in place of 3,727 characters.</li>
+<li><b>Quiet outside aj's repos.</b> Silence the six-tier and changelog notes at session start in repos aj does not own. Expire a subagent record when it stops. Keep autosave quiet when it saves nothing. Document a production profile, including <code>HOUSE_RULES_OWNED_BRANCHES</code>.</li>
+<li><b>Sync after A and B.</b> Merge the merged lane A branch, then fix any rule text or test that no longer matches the code. In this step only, lane C may edit the pinned rule clauses in <code>checks/core.py</code>.</li>
+</ol>
+<div class="done" data-basic="done-when"><b>Done when:</b><ul><li>aj has approved the keep, change and drop list;</li><li>after <code>python tools/use_branch.py AjsAgent/hardening-rules</code>, <code>python tools/measure_footprint.py</code> shows the rule text at the approved size;</li><li>the rule names only phrases the design loop accepts (R2 finding 3) and names each silent-by-design check (R1 finding 4);</li><li><code>checks.json</code> has no stale key, and <code>verify.py</code> passes on the synced branch.</li></ul></div>
+</div>
+
+<h2>Order of work</h2>
+<ol data-basic="steps">
+<li>You approve this plan here. The parent issue is #673 and the lane issues are #674 (A), #675 (B) and #676 (C); the union merge rule is added and the branch is pushed.</li>
+<li>You paste the three start prompts into new cloud sessions, one per account.</li>
+<li>When lanes A and B have both said done, you paste merge prompt 1 into lane A's session.</li>
+<li>Then you paste the sync prompt into lane C's session.</li>
+<li>When lane C says done, you paste merge prompt 2 into lane A's session. Lane A opens one pull request and builds the QA page.</li>
+</ol>
+
+<h2>Prompts to paste</h2>
+<details><summary>Lane A start (account 1)</summary>
+<pre>You are lane A (guards) of "plugin hardening" in Ajw2003/AjsClaudeCodeTools. Your issue is #674 (lane A); the parent is #673.
+Run: git fetch origin AjsAgent/jolly-gates-779fo3 &amp;&amp; git switch -c AjsAgent/hardening-guards FETCH_HEAD
+Read docs/plans/2026-12-06-plugin-hardening-plan-v2.html (lane A) and the findings it names in docs/qa/review-ajsclaudecodetools-2026-12-06/report.md.
+Edit only lane A's files. Turn each named bypass into a failing test first, then fix it. Log each choice with: python claude-house-rules/plugins/house-rules/scripts/ledger_note.py decide "plugin hardening" --step "&lt;step&gt;" --choice "&lt;what&gt;" --assumption "&lt;assumed&gt;" --why "&lt;why&gt;" --undo "&lt;how to undo&gt;"
+When done: push, mark your issue needs review, and stop.</pre></details>
+<details><summary>Lane B start (account 2)</summary>
+<pre>You are lane B (end-of-reply checks and the edit lock) of "plugin hardening" in Ajw2003/AjsClaudeCodeTools. Your issue is #675 (lane B); the parent is #673.
+Run: git fetch origin AjsAgent/jolly-gates-779fo3 &amp;&amp; git switch -c AjsAgent/hardening-checks FETCH_HEAD
+Read docs/plans/2026-12-06-plugin-hardening-plan-v2.html (lane B) and the findings it names in docs/qa/review-ajsclaudecodetools-2026-12-06/report.md.
+Edit only lane B's files; anything needed in lane A's files goes in docs/qa/plugin-hardening/lane-b-requests.md. Failing test first, then the fix. Log each choice with: python claude-house-rules/plugins/house-rules/scripts/ledger_note.py decide "plugin hardening" --step "&lt;step&gt;" --choice "&lt;what&gt;" --assumption "&lt;assumed&gt;" --why "&lt;why&gt;" --undo "&lt;how to undo&gt;"
+When done: push, mark your issue needs review, and stop.</pre></details>
+<details><summary>Lane C start (account 3)</summary>
+<pre>You are lane C (rules text and day-to-day cost) of "plugin hardening" in Ajw2003/AjsClaudeCodeTools. Your issue is #676 (lane C); the parent is #673.
+Run: git fetch origin AjsAgent/jolly-gates-779fo3 &amp;&amp; git switch -c AjsAgent/hardening-rules FETCH_HEAD
+Read docs/plans/2026-12-06-plugin-hardening-plan-v2.html (lane C). Write rule text for the behaviour the plan sets, not for today's code.
+Edit only lane C's files; anything needed in lane A's files goes in docs/qa/plugin-hardening/lane-c-requests.md. Log each choice with: python claude-house-rules/plugins/house-rules/scripts/ledger_note.py decide "plugin hardening" --step "&lt;step&gt;" --choice "&lt;what&gt;" --assumption "&lt;assumed&gt;" --why "&lt;why&gt;" --undo "&lt;how to undo&gt;"
+Measure with: python tools/use_branch.py AjsAgent/hardening-rules, then python tools/measure_footprint.py. Before cutting any rule text, publish the keep, change and drop list as a page for aj and stop until aj approves it. When steps 1 to 4 are done: push and stop; aj sends the sync prompt.</pre></details>
+<details><summary>Merge prompt 1 (lane A's session, after lanes A and B are done)</summary>
+<pre>Lane B is done. Run git fetch origin AjsAgent/hardening-checks and merge FETCH_HEAD into AjsAgent/hardening-guards. If .claude/house-rules-loop.json conflicts, keep yours with git checkout --ours on that file only.
+Apply docs/qa/plugin-hardening/lane-b-requests.md. Run python claude-house-rules/plugins/house-rules/scripts/verify.py and python tools/verify_tools.py. Read CHANGELOG.md and docs/5-today/Today.md and remove doubled or outdated text. Push, and stop.</pre></details>
+<details><summary>Sync prompt (lane C's session, after merge prompt 1)</summary>
+<pre>Lanes A and B are merged. Run git fetch origin AjsAgent/hardening-guards and merge FETCH_HEAD into AjsAgent/hardening-rules (keep yours for .claude/house-rules-loop.json).
+Fix any rule text or test that no longer matches the code (you may edit the pinned clauses in checks/core.py). Run python claude-house-rules/plugins/house-rules/scripts/verify.py. Read CHANGELOG.md and docs/5-today/Today.md and remove doubled or outdated text. Push, mark your issue needs review, and stop.</pre></details>
+<details><summary>Merge prompt 2 (lane A's session, after the sync)</summary>
+<pre>Lane C is done. Run git fetch origin AjsAgent/hardening-rules and merge FETCH_HEAD into AjsAgent/hardening-guards (keep yours for .claude/house-rules-loop.json).
+Apply docs/qa/plugin-hardening/lane-c-requests.md. Run python claude-house-rules/plugins/house-rules/scripts/verify.py and python tools/verify_tools.py. Read CHANGELOG.md and docs/5-today/Today.md and remove doubled or outdated text. Bump the plugin version once, re-mark the issue labels, and open one pull request to main that says Refs, never Closes. Then build the QA page.</pre></details>
+
+<h2>Not in this plan</h2>
+<div class="card">
+<p><b>Smaller findings left for later:</b> R1 findings 5 to 10 and 12 to 14; R2 findings 13, 16, 18, 19, 20 and 22; R4 findings 9, 10, 17 and 18. Each stays in the report. Every other finding is fixed in one of the lanes above.</p>
+<p><b>The "read it, don't guess it" proposal</b> waits on your own pick. Its rule text would go to lane C, and its refusal-source change to lane B.</p>
+<p><b>Not testable here:</b> Windows behaviour, because this session has no Windows machine.</p>
+</div>
+
+<h2>Before you approve</h2>
+<div class="card warn">
+<p>The design loop's current feature is "switch scopes", in Build. Approving this plan starts "plugin hardening". "switch scopes" is kept with its issues, and the loop notes that no design page was approved first.</p>
+<p>Each lane session is guarded by the plugin version installed on its account, not by its own branch's code, until it runs <code>tools/use_branch.py</code>.</p>
+</div>
+
+<h2>Your checklist</h2>
+<div data-basic="checklist">
+<label><input type="checkbox"> On each of your three accounts, check that Claude Code can reach <code>Ajw2003/AjsClaudeCodeTools</code> on GitHub.</label>
+<label><input type="checkbox"> On each account, check that the house-rules plugin is installed.</label>
+<label><input type="checkbox"> Reply with this line on its own (tested against the design loop):</label>
+<span class="phrase">Build plan approved: plugin hardening</span>
+<label><input type="checkbox"> After the page is republished with issue numbers, paste the three start prompts.</label>
+</div>
+</main>
+<div class="next" data-basic="next"><div><b>Next:</b> reply "Build plan approved: plugin hardening", or tell me what to change.</div></div>
+</body>
+</html>
