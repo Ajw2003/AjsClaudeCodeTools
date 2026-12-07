@@ -1,0 +1,8 @@
+# Round 1 findings (reviewer)
+
+The reviewer's negative probes are in evidence/probes-round-1.txt (script: evidence/probe-round-1.py). Findings 2 and 4 were fixed after the round: the C5 driver check now uses `git checkout <branch-name>` and matches the full log line, and the criteria wording says 728 measured here. Finding 3 is left as a minor limit.
+
+1. Deviation D1 (C7 changed from a fixed 13,592 limit to "at least 700 under 7708b46e") is honest and does not soften the product. The fixed number came from the builder's environment. Here the pre-trim text is 14,531, the same total lane C's round 1 measured, so 13,592 could only be reached by cutting 939 characters, not the 733 the trim claimed. The new check compares two real hook runs in the same environment, and the rule files themselves shrank by 732 bytes. The 700 threshold allows 33 characters less than the claimed 733, which is a small tolerance.
+2. drive.py c5 (line 160) tests `cat <placeholder>`, but criteria.md C5 names `git checkout <branch-name>`; it also checks `"placeholder" in a`, which the token `<placeholder>` alone would satisfy. Probe P6 shows the real criterion holds. Fix: use the criterion's example and assert on "shell fence holds the placeholder <branch-name>".
+3. drive.py c4/c5 "writes none" checks (lines 156, 165) would also pass if the hook crashed and wrote no log at all. The positive half of each pair shows the hook runs in that setup, so this is a small weakness, not a failure.
+4. criteria.md C7 still says "the trim measured a saving of 733"; this environment measures 728. That is explanatory text only and does not change the verdict.
