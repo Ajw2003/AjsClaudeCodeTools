@@ -1,0 +1,17 @@
+first: '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, open source first: this commit adds `chalk` to package.json, and the feature ledger has no decide row saying what free or open source options were weighed (a row mentioning free, '
+again: ''
+bump: ''
+CHECK PASS: C1 first commit adding chalk is refused, naming ledger_note.py decide
+CHECK PASS: C1 the second try of the same commit is allowed
+CHECK PASS: C2 a version bump of left-pad 1.0.0 -> 1.1.0 is allowed
+first: '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"House rules, read the docs first: this repo has a docs/ folder and no docs file has been rea'
+second: ''
+CHECK PASS: C3 first Edit with no docs Read is refused, naming docs/1-landing/README.md
+CHECK PASS: C3 the second try goes through
+CHECK PASS: C3 an Edit after a Read of docs/x.md is allowed
+CHECK PASS: C3 a repo with no docs/ is allowed
+CHECK PASS: C4 a no-cause reply to a task notification writes a hook-log line
+CHECK PASS: C4 the same reply to a person-opened turn writes none
+CHECK PASS: C5 a bash fence holding `cat <placeholder>` writes a hook-log line
+CHECK PASS: C5 a bash fence with heredoc `cat <<EOF` writes none
+RESULT: PASS
