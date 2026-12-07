@@ -184,7 +184,20 @@ def c7():
         print("SIZE %s: %d" % (ev, len(texts[ev])))
     total = sum(len(t) for t in texts.values())
     print("TOTAL: %d" % total)
-    check(0 < total <= 13592, "C7 combined additionalContext is %d characters, 13,592 or fewer" % total)
+    # The inject text carries a machine-profile section that differs per environment, so the size is compared with the
+    # pre-trim commit measured in this same run, not with a fixed number (round 1 showed 13,592 does not reproduce here).
+    pre_dir = os.path.join(BASE, "pre")
+    os.makedirs(pre_dir)
+    arc = subprocess.run(["git", "-C", ROOT, "archive", "7708b46e", "claude-house-rules/plugins/house-rules"], stdout=subprocess.PIPE, timeout=30)
+    subprocess.run(["tar", "-x", "-C", pre_dir], input=arc.stdout, timeout=30, check=True)
+    pre_hook = os.path.join(pre_dir, "claude-house-rules", "plugins", "house-rules", "scripts", "hook.py")
+    pre_total = 0
+    for ev in ("inject", "showrule", "standards"):
+        p = subprocess.run([sys.executable, pre_hook, ev], input=json.dumps({"session_id": "S1", "cwd": ROOT, "hook_event_name": "SessionStart", "source": "startup"}).encode(),
+                           env=env(), cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
+        pre_total += len(context(p.stdout.decode("utf-8", "replace")))
+    print("PRE-TRIM TOTAL: %d (commit 7708b46e)" % pre_total)
+    check(0 < total and pre_total - total >= 700, "C7 combined additionalContext is %d, at least 700 characters under the pre-trim %d (saved %d)" % (total, pre_total, pre_total - total))
     allt = "\n".join(texts.values())
     for n in ("An install or update counts only once the target changed", "my suggestion marked", "#### The card", "[HARD STOP]"):
         check(n in allt, "C7 injected text contains %r" % n)
