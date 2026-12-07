@@ -6,15 +6,15 @@ Plugin hardening lane C (#676, with #680 as the enforce-and-trim parent). Four n
 
 ## Where it stands
 
-This branch is `AjsAgent/gifted-franklin-3r0xwh` (lanes A, B and C) fast-forwarded, plus new work. Done and merged here: step 1 (#685, wait rule reclassified, new verify case), step 2 (#681, `_dependency_guard` in `house_rules/safe_git.py`) and step 3 (#682, `_docs_read_once` in `house_rules/delegation.py`). Step 4 (#683, a reply after a notification says what prompted it) is with a builder in a worktree and not yet merged. Steps 5 (#684, no placeholders in a handed-over command) and 6 (#686, the trim) are not started. The recorded step list in `.claude/house-rules-loop.json` still shows steps 2 to 10 open.
+This branch is `AjsAgent/gifted-franklin-3r0xwh` (lanes A, B and C) fast-forwarded, plus new work. Done and merged here: step 1 (#685, wait rule reclassified, new verify case), step 2 (#681, `_dependency_guard` in `house_rules/safe_git.py`) and step 3 (#682, `_docs_read_once` in `house_rules/delegation.py`). Step 4 (#683, a reply after a notification says what prompted it, record only) is merged too. Two builders are running in worktrees and not yet merged: step 5 (#684, no placeholders in a handed-over command) and step 6 (#686, the four trim cuts). The recorded step list in `.claude/house-rules-loop.json` still shows steps 2 to 10 open.
 
 ## The next step
 
-Merge the #683 builder's branch (check for committed conflict markers with `git grep -n -E '^(<<<<<<<|>>>>>>>) '` at once; autosave can commit them), run its cases, then start #684, then the trim #686 (measure with `python tools/measure_footprint.py --repo`), then the Finish steps and the QA page. At most two builders at once; #683 and #684 both edit `core.py`.
+Merge the #684 and #686 builder branches (check for committed conflict markers with `git grep -n -E '^(<<<<<<<|>>>>>>>) '` at once; autosave can commit them, and the status line of `docs/4-systems/rule-enforcement.md` conflicts every time), run their cases, record the real measured size, then consider the optional fifth cut, then the Finish steps and the QA page. At most two builders at once.
 
 ## What is unverified
 
-Passing on the merged tree, each run alone: the two `dependency:` cases (54.5 s, close to the 60 s limit), all six `commitgate:` cases, and the two unenforced-list cases. Not run: the full verify parts and `tools/verify_tools.py`. Check 1 was written before its cases and tested only for `package.json`. Check 2 uses a hand-built transcript fixture, not a captured one, and whether a subagent sees the parent transcript is unconfirmed. Windows was not tested.
+Passing on the merged tree, each run alone: the two `dependency:` cases (54.5 s, close to the 60 s limit), all six `commitgate:` cases, the two unenforced-list cases and the three check 3 cases (`a reply to a`, 28.3 s). Not run: the full verify parts and `tools/verify_tools.py`. Check 1 was written before its cases and tested only for `package.json`. Check 2 uses a hand-built transcript fixture, not a captured one, and whether a subagent sees the parent transcript is unconfirmed. Windows was not tested.
 
 ## The issue numbers
 
