@@ -6,13 +6,11 @@ Plugin hardening lane C (#676, with #680 as the enforce-and-trim parent). Four n
 
 ## Where it stands
 
-Pull request 687 (plugin hardening lanes A, B and C, plugin 2.97.0) is merged into `main`; aj skipped the optional fifth trim cut. This branch is `main` plus the QA material for the feature "plugin hardening rule enforcement and trim" under `docs/qa/plugin-hardening-rule-enforcement-and-trim/`: criteria C1 to C7, `drive.py`, an independent acceptance round 1 (all seven pass; its findings are in `round-1-findings.md`), deviation D1 in the ledger (C7 compares with the pre-trim commit 7708b46e instead of a fixed 13,592, because the inject size differs by environment: 13,803 now against 14,531 before, a saving of 728), and a stamped `acceptance-stamp.json`. The QA page is built at `docs/plans/2026-12-07-plugin-hardening-rule-enforcement-and-trim-qa.html` and recorded in `.claude/house-rules-loop.json`; the editor's fixes are applied and it is rebuilt. Issues #680 to #686 now say `needs review`, so QA has started.
+Pull request 687 (plugin hardening lanes A, B and C, plugin 2.97.0) is merged into `main`; aj skipped the optional fifth trim cut. This branch is `main` plus the QA material for the feature "plugin hardening rule enforcement and trim" under `docs/qa/plugin-hardening-rule-enforcement-and-trim/`: criteria C1 to C7, `drive.py`, an independent acceptance round 1 (all seven pass; its findings are in `round-1-findings.md`), deviation D1 in the ledger (C7 compares with the pre-trim commit 7708b46e instead of a fixed 13,592, because the inject size differs by environment: 13,803 now against 14,531 before, a saving of 728), and a stamped `acceptance-stamp.json`. The QA page is built at `docs/plans/2026-12-07-plugin-hardening-rule-enforcement-and-trim-qa.html` and recorded in `.claude/house-rules-loop.json`; the editor's fixes are applied and it is rebuilt. Issues #680 to #686 say `needs review`; aj passed QA on 2026-12-07.
 
 ## The next step
 
-1. Publish the rebuilt page as a private artifact and link it for aj, then open a docs-only pull request for the QA material (`Refs #680`, never Closes).
-2. If aj answers QA failed, return the issues to `in progress` and fix what aj names.
-3. aj answers "QA passed: plugin hardening rule enforcement and trim" or "QA failed: ..." in aj's own message; aj's earlier "pass the qa once it's done and tested" does not name the feature, so it was not treated as the phrase.
+aj typed "QA passed: plugin hardening rule enforcement and trim" (2026-12-07), so the feature is Done and recorded in `docs/6-decisions/Decisions.md`. Issues #680 to #686 keep `needs review` until aj closes them; never close one unasked. Pull request 688 (docs only: the QA material) is open and not merged; offer aj "Close as completed: #N" for the seven issues after it merges. Nothing else is owed.
 
 ## What is unverified
 
