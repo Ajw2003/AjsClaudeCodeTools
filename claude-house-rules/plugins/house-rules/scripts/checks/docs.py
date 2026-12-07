@@ -2381,6 +2381,6 @@ _ss_m = re.search(r"^## 2026-12-02\b[^\n]*switch scopes[^\n]*\n(.*?)(?=^## |\Z)"
 report("PASS" if _ss_m and "message-only" in _ss_m.group(0) and "Reverses" in _ss_m.group(0) else "FAIL",
        "switch scopes docs: Decisions.md holds a dated 2026-12-02 switch scopes entry that reverses the message-only choice")
 _ss_v = json.loads(read(os.path.join(ROOT, "claude-house-rules", "plugins", "house-rules", ".claude-plugin", "plugin.json"))).get("version")
-report("PASS" if _ss_v == "2.96.0" else "FAIL", "switch scopes docs: plugin.json version is exactly 2.96.0 (got %r)" % _ss_v)
+report("PASS" if tuple(int(n) for n in _ss_v.split(".")) >= (2, 96, 0) else "FAIL", "switch scopes docs: plugin.json version is at least 2.96.0 (got %r)" % _ss_v)
 
 finish()

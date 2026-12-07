@@ -8,6 +8,8 @@ Plugin hardening lane C (#684): `handover` now writes a hook-log line when a she
 
 Plugin hardening lane C (#680): full verification found three regressions in the new checks and fixed them: the docs-read check (#682) now logs and lets the other edit gates run when the payload has no session id or transcript (it had answered and skipped them, failing 22 design-loop cases), the error handlers of checks 1 to 3 now say so on stderr, and the evidence rule keeps its pinned word "only" (#686).
 
+Plugin version 2.97.0 (pull request 687): plugin hardening lanes A, B and C change plugin files, and CI refuses a plugin-file change with no bump. The two switch-scopes cases that pinned 2.96.0 now require at least 2.96.0.
+
 Plugin hardening lane C (#680): the handoff note and Today now record that all six build steps are merged and the full verification passes, with the Finish steps (QA page, acceptance stamp) and aj's two choices (fifth trim cut, pull request) still open.
 
 Plugin hardening lane C (#686): four rule-text trims, every rule kept. Show, don't tell 198, Write it so nothing is left to guess 154, the standards copy 333, Evidence and Commit 48 characters; session start measured 14,325 to 13,592 (inject 8,878, showrule 3,540, standards 1,174). One pinned phrase in `checks/core.py` follows the text ("my suggestion marked").

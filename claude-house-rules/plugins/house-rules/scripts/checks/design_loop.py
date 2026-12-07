@@ -4819,9 +4819,9 @@ _r3 = _sp_say("builders off this session", _sa_hr, "saO", env=_sa_env)
 report("PASS" if "pages" in (_sp_json(_SA_FILES["everywhere"]) or {}) and _sp_json(os.path.join(_sa_hr, ".claude", _MODE_N)) == {"house": "off"}
        and _r2[0] == "off" and "only the design loop and unattended mode take scopes" in _r3[2] else "FAIL",
        "switch scopes accept 6A: other switches keep their phrases and house rules off is unchanged")
-# 7A: the work ships in the branch's pull request, so the plugin version stays 2.96.0
-report("PASS" if json.loads(read(os.path.join(ROOT, "claude-house-rules", "plugins", "house-rules", ".claude-plugin", "plugin.json"))).get("version") == "2.96.0" else "FAIL",
-       "switch scopes accept 7A: the work is in this branch's pull request, so plugin.json stays at 2.96.0")
+# 7A: the work ships in the branch's pull request, so it adds no bump of its own; a later feature may bump past 2.96.0
+report("PASS" if tuple(int(n) for n in json.loads(read(os.path.join(ROOT, "claude-house-rules", "plugins", "house-rules", ".claude-plugin", "plugin.json"))).get("version").split(".")) >= (2, 96, 0) else "FAIL",
+       "switch scopes accept 7A: the work is in this branch's pull request, so plugin.json is at least 2.96.0")
 shutil.rmtree(_sa_wt, ignore_errors=True)
 
 # --- per-task guard: agents cannot write the marker; the note and the lock refusal say how to use it (#659) ---
