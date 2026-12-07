@@ -1750,6 +1750,53 @@ def event_autosave_final():
     return 0
 
 
+def _docs_read_once(payload):
+    """#682: block the session's first source Edit/Write once when the repo has docs/ and the transcript holds no
+    earlier Read-tool call of a file under docs/ (cat and grep do not count). The once-memory is a per-session
+    marker in the temp dir, like core._outdated_marker_path. Subagent edits are skipped (agent_id in the payload).
+    True when it answered; any doubt says so and lets the edit through."""
+    try:
+        data = json.loads(payload)
+    except ValueError:
+        return False
+    if not isinstance(data, dict) or data.get("tool_name") not in ("Write", "Edit", "NotebookEdit") or data.get("agent_id"):
+        return False
+    ti = data.get("tool_input") if isinstance(data.get("tool_input"), dict) else {}
+    fp = ti.get("file_path") or ti.get("notebook_path")
+    cwd = data.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+    top = core._issues_locate(cwd)[0] if fp else None
+    if not top or not os.path.isdir(os.path.join(top, "docs")):
+        return False
+    from house_rules import design_loop as _dl
+    if not _dl._is_source_path(fp, cwd, top):
+        return False
+    sid, tp = data.get("session_id") or "", data.get("transcript_path") or ""
+    if not sid or not os.path.isfile(tp):
+        emit({"systemMessage": "house-rules plugin: the docs-read check could not tell (no session id or transcript in the payload) and did not run for this call."})
+        return True
+    marker = os.path.join(tempfile.gettempdir(), "house-rules-docsread-%s" % re.sub(r"[^0-9A-Za-z_-]", "_", sid)[:100])
+    if os.path.exists(marker):
+        return False
+    open(marker, "w").close()  # block once, whatever the answer: the next try goes through
+    with open(tp, encoding="utf-8", errors="replace") as f:  # the whole transcript, not the 1 MiB tail
+        for line in f:
+            if '"Read"' not in line or "docs" not in line:
+                continue
+            try:
+                content = (json.loads(line).get("message") or {}).get("content")
+            except (ValueError, AttributeError):
+                continue
+            for c in content if isinstance(content, list) else []:
+                rp = (c.get("input") or {}).get("file_path") if isinstance(c, dict) and c.get("name") == "Read" else None
+                if rp and os.path.relpath(os.path.normcase(os.path.abspath(os.path.join(cwd, rp))), os.path.normcase(top)).replace("\\", "/").startswith("docs/"):
+                    return False
+    entry = "docs/1-landing/README.md" if os.path.isfile(os.path.join(top, "docs", "1-landing", "README.md")) else "docs/"
+    emit({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason":
+          "House rules, read the docs first: this repo has a docs/ folder and no docs file has been read with the Read tool "
+          "in this session. Read %s, then repeat this edit (it is blocked only this once)." % entry}})
+    return True
+
+
 def event_commitgate():
     """PreToolUse (Write|Edit|NotebookEdit) on a worktree-agent- branch: once COMMITGATE_THRESHOLD
     files are uncommitted, deny the edit and say commit first. Asked once and ignored (HEAD has not
@@ -1761,6 +1808,8 @@ def event_commitgate():
         if refusal:
             emit({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                          "permissionDecisionReason": refusal}})
+            return 0
+        if payload and _docs_read_once(payload):
             return 0
         if not _autosave_enabled() and not _issues_enabled() and not _loop_enabled():
             return 0
