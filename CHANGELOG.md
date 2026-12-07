@@ -4,6 +4,10 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Plugin hardening lane C (#684): `handover` now writes a hook-log line when a shell fence holds a `<placeholder>` outside heredocs (`placeholder_check`; `AjsAgent/<topic>` skipped); record only. Plugin hardening lane C (#681): a `git commit` that adds a new name to a package manifest is refused once unless the feature ledger has a decide row naming the free options weighed (`_dependency_guard`). Both rules left `unenforced` in `rules/checks.json`.
+
+Plugin hardening lane C (#680): full verification found three regressions in the new checks and fixed them: the docs-read check (#682) now logs and lets the other edit gates run when the payload has no session id or transcript (it had answered and skipped them, failing 22 design-loop cases), the error handlers of checks 1 to 3 now say so on stderr, and the evidence rule keeps its pinned word "only" (#686).
+
 Plugin hardening lane C (#686): four rule-text trims, every rule kept. Show, don't tell 198, Write it so nothing is left to guess 154, the standards copy 333, Evidence and Commit 48 characters; session start measured 14,325 to 13,592 (inject 8,878, showrule 3,540, standards 1,174). One pinned phrase in `checks/core.py` follows the text ("my suggestion marked").
 Plugin hardening lane C (#682): `commitgate` now blocks the first source Edit or Write of a session once when the repo has a `docs/` folder and the whole transcript holds no Read-tool call of a docs file; it names `docs/1-landing/README.md`, skips subagent edits, and the rule moved out of `unenforced` in `rules/checks.json`. Two new `delegation` verify cases.
 Plugin hardening lane C (#683): rule-enforcement check 3 is built: when a notification, hook or task result opened the turn and the reply names no cause (notification, prompted, background task, or the task name), the end-of-reply hook writes a line to the hook log; it never blocks and stays quiet on a turn a person opened. Registered in `rules/checks.json`; three `verify.py` core cases.
