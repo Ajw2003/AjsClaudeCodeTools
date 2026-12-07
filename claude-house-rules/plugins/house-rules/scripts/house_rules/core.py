@@ -3940,6 +3940,49 @@ def handover_evidence_check(payload):
     return reply_text, needs_evidence, evidence_words, impossible_words, not_checked, could_not_tell
 
 
+_PROMPTED_RE = re.compile(r"notification|prompted|background task", re.IGNORECASE)
+
+
+def _last_user_record_origin_is_person(transcript_path):
+    """(True/False/None, text). Newest user record of ANY origin (tool_result carriers aside), since
+    _read_turn skips non-human ones. None: could not tell."""
+    try:
+        with open(transcript_path, "rb") as f:
+            f.seek(0, 2)
+            f.seek(max(0, f.tell() - _TAIL_BYTES))
+            lines = f.read().decode("utf-8", errors="replace").splitlines()
+    except OSError:
+        return None, ""
+    for line in reversed(lines):
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            continue
+        content = ((rec.get("message") or {}).get("content")) if isinstance(rec, dict) else None
+        if not isinstance(rec, dict) or rec.get("type") != "user" or content is None:
+            continue
+        if isinstance(content, list) and content and all(
+                isinstance(b, dict) and b.get("type") == "tool_result" for b in content):
+            continue
+        return _is_genuine_user_message(rec), json.dumps(content)
+    return None, ""
+
+
+def prompted_by_check(payload, reply_text):
+    """Record only (#683): a hook-log line when a non-person opened the turn and the reply names no cause
+    (fixed words: notification, prompted, background task; or a task name quoted from the opener)."""
+    path = _field(_TRANSCRIPT_RE, payload)
+    if not path or not reply_text or re.search(r'"stop_hook_active"\s*:\s*true', payload):
+        return
+    person, opener = _last_user_record_origin_is_person(path)
+    if person is not False or _PROMPTED_RE.search(reply_text):
+        return
+    names = re.findall(r"<task-name>([^<]+)</task-name>", opener)
+    if any(n.strip().lower() in reply_text.lower() for n in names):
+        return
+    _log_line("house-rules: reply to a non-person prompt names no cause (rule: I say what prompted me)")
+
+
 # --- roadblock claims (#571, docs/4-systems/roadblocks.md): blocked twice per user message, then a warning ---
 _ROADBLOCK_RE = re.compile(
     # lane B (R4 finding 4): negative phrases only; "pytest is installed" and "I couldn't reproduce it" pass

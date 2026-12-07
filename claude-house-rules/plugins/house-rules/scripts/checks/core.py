@@ -1156,6 +1156,32 @@ hand_case(
         last_assistant_message="Fixed the bug, it works now.",
     ),
 )
+# Check 3 (#683): a reply to a turn a non-person opened records, never blocks, when it names no cause.
+def _prompted_transcript(name, opener):
+    return _hand_transcript(name, [
+        json.dumps(opener),
+        json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": "ok"}]}}),
+    ])
+
+
+def _prompted_case(title, opener, reply, want_logged):
+    path = _prompted_transcript("prompted-" + str(abs(hash(title))), opener)
+    env = dict(os.environ, HOUSE_RULES_LOOP="off")
+    _c, _o, _e, log = run_hook_log("handover", stop_payload(transcript_path=path, last_assistant_message=reply), env=env)
+    got = "I say what prompted me" in log
+    report("PASS" if got == want_logged else "FAIL", title)
+    print(f"          expected logged={want_logged}, got logged={got}")
+
+
+_NOTE = {"type": "user", "origin": {"kind": "task-notification"},
+         "message": {"content": "<task-notification>build done</task-notification>"}}
+_PERSON = {"type": "user", "origin": {"kind": "human"}, "message": {"content": "please fix the bug"}}
+_prompted_case("a reply to a notification that names no cause is recorded in the hook log",
+               _NOTE, "All good, moving on.", True)
+_prompted_case("a reply to a notification that says a background task finished is not recorded",
+               _NOTE, "The background task finished, moving on.", False)
+_prompted_case("a reply to a turn a person opened is never recorded as unprompted",
+               _PERSON, "All good, moving on.", False)
 # Lane B (plugin hardening, R1 finding 3): only a command run after the last edit, or output that really
 # appears in a tool result this turn, counts as proof. The fake proofs below must all be flagged.
 def _ev_turn(name, steps):

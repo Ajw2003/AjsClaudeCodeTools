@@ -5,6 +5,7 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 ## Unreleased
 
 Plugin hardening lane C (#682): `commitgate` now blocks the first source Edit or Write of a session once when the repo has a `docs/` folder and the whole transcript holds no Read-tool call of a docs file; it names `docs/1-landing/README.md`, skips subagent edits, and the rule moved out of `unenforced` in `rules/checks.json`. Two new `delegation` verify cases.
+Plugin hardening lane C (#683): rule-enforcement check 3 is built: when a notification, hook or task result opened the turn and the reply names no cause (notification, prompted, background task, or the task name), the end-of-reply hook writes a line to the hook log; it never blocks and stays quiet on a turn a person opened. Registered in `rules/checks.json`; three `verify.py` core cases.
 
 Plugin hardening lane C (#680): logged aj's design approval for rule enforcement and trim (1A 2A 3A) in `docs/6-decisions/Decisions.md`; the build plan still waits for aj's approval.
 

@@ -60,6 +60,7 @@ from house_rules.writing import *  # noqa: F401,F403
 from house_rules.bigfiles import event_diskreport  # noqa: F401
 from house_rules.githooks import event_githooks  # noqa: F401
 from house_rules.core import (  # noqa: F401
+    prompted_by_check,
     _PARITY_ACCOUNTED_RE,
     _PARITY_RE,
     _TOGGLE_OFF,
@@ -158,6 +159,7 @@ def event_handover():
     (reply_text, needs_evidence, evidence_words, impossible_words, not_checked,
      could_not_tell) = handover_evidence_check(payload)
     have_reply = reply_text is not None
+    prompted_by_check(payload, reply_text)
 
     uncommitted, commit_could_not_tell = handover_commit_check(payload)
 
