@@ -228,6 +228,9 @@ def event_handover():
             "(%s)." % commit_could_not_tell
         )
 
+    _ph = placeholder_check(reply_text) if have_reply else None  # #684: record only, never blocks
+    if _ph:
+        core.trace("handover: Deliver a whole workflow - shell fence holds the placeholder %s" % _ph)
     handover_record_offers(payload, have_reply, reply_text, trace_lines)
     long_words = handover_long_reply(payload, have_reply, reply_text)
     page_note = handover_page_row(payload, transcript_path, have_reply, reply_text, long_words, trace_lines)

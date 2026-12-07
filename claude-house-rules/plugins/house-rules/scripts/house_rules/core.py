@@ -3427,6 +3427,22 @@ _SHELL_FENCE_LANGS = ("bash", "sh", "zsh", "shell", "console", "powershell", "pw
 _SHELL_FENCE_RE = re.compile(r"```\s*(%s)\b" % "|".join(_SHELL_FENCE_LANGS), re.IGNORECASE)
 
 
+_FENCE_BODY_RE = re.compile(r"```[ \t]*(?:%s)\b[^\n]*\n(.*?)```" % "|".join(_SHELL_FENCE_LANGS), re.IGNORECASE | re.DOTALL)
+_HEREDOC_RE = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?[^\n]*\n.*?^\s*\1\s*$", re.DOTALL | re.MULTILINE)
+_PLACEHOLDER_RE = re.compile(r"<[a-z][a-z0-9_-]*>")
+
+
+def placeholder_check(reply):
+    """#684, check 4: the first <placeholder> in a shell fence outside heredocs, else None. Record only.
+    shortcut: approximate (a <tag> inside a quoted string still counts), upgrade if the log shows noise."""
+    for body in _FENCE_BODY_RE.findall(reply or ""):
+        body = _HEREDOC_RE.sub("", body).replace("AjsAgent/<topic>", "")
+        m = _PLACEHOLDER_RE.search(body)
+        if m:
+            return m.group(0)
+    return None
+
+
 def _reply_is_already_a_card(reply):
     return all(mark in reply for mark in _CARD_MARKERS)
 
