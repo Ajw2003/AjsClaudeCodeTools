@@ -660,6 +660,40 @@ commit_case(
     not _gq, "; ".join(_gq) or "both passed with no output",
 )
 
+# #682: the first source edit follows a docs read. The transcript is a fixture file; Read is the tool, cat and grep are not.
+def _dr_try(d, reads, sid, **extra):
+    """Run commitgate on an Edit of d/b.py with a transcript holding the given tool calls; the hook's stdout."""
+    tp = os.path.join(d, "t-%s.jsonl" % sid)
+    with open(tp, "w", encoding="utf-8") as f:
+        for name, inp in reads:
+            f.write(json.dumps({"message": {"content": [{"type": "tool_use", "name": name, "input": inp}]}}) + "\n")
+    pl = json.loads(_as_payload("PreToolUse", "Edit", os.path.join(d, "b.py"), d))
+    pl.update(session_id=sid, transcript_path=tp, **extra)
+    return run_hook("commitgate", json.dumps(pl), env=_as_env())[1]
+
+
+_stamp = int(time.time() * 1000)
+_dd, _ = _as_repo("main")
+os.makedirs(os.path.join(_dd, "docs", "1-landing"))
+open(os.path.join(_dd, "docs", "1-landing", "README.md"), "w").write("x\n")
+_noread = [("Read", {"file_path": os.path.join(_dd, "base.py")}), ("Bash", {"command": "cat docs/1-landing/README.md"})]
+_d1 = _dr_try(_dd, _noread, "dr-fire-%d" % _stamp)
+_d2 = _dr_try(_dd, _noread, "dr-fire-%d" % _stamp)
+commit_case(
+    "commitgate: the first source edit with no docs Read is blocked once, naming docs/1-landing/README.md; the next try goes through",
+    '"permissionDecision":"deny"' in _d1 and "docs/1-landing/README.md" in _d1 and _d2.strip() == "",
+    "first %r; second %r" % (_d1[:140], _d2[:80]),
+)
+_dn, _ = _as_repo("main")
+_d3 = _dr_try(_dn, _noread, "dr-nodocs-%d" % _stamp)
+_d4 = _dr_try(_dd, [("Read", {"file_path": os.path.join(_dd, "docs", "1-landing", "README.md")})], "dr-read-%d" % _stamp)
+_d5 = _dr_try(_dd, _noread, "dr-sub-%d" % _stamp, agent_id="a1")
+commit_case(
+    "commitgate: a repo with no docs/, a session that Read a docs file, and a subagent edit are not blocked",
+    _d3.strip() == "" and _d4.strip() == "" and _d5.strip() == "",
+    "no docs: %r; read: %r; subagent: %r" % (_d3[:80], _d4[:80], _d5[:80]),
+)
+
 _ds, _bs = _as_repo("worktree-agent-done")
 _ps = _as_write(_ds, "s.py")
 run_hook("autosave", _as_payload("PostToolUse", "Write", _ps, _ds), env=_as_env())

@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Plugin hardening lane C (#682): `commitgate` now blocks the first source Edit or Write of a session once when the repo has a `docs/` folder and the whole transcript holds no Read-tool call of a docs file; it names `docs/1-landing/README.md`, skips subagent edits, and the rule moved out of `unenforced` in `rules/checks.json`. Two new `delegation` verify cases.
+
 Plugin hardening lane C (#680): logged aj's design approval for rule enforcement and trim (1A 2A 3A) in `docs/6-decisions/Decisions.md`; the build plan still waits for aj's approval.
 
 Plugin hardening lane C (#680): aj approved the enforce-and-trim design (1A 2A 3A), so the Plan stage now has its systems doc (`docs/4-systems/rule-enforcement.md`), issues #680 to #686 and a six-step build plan page (`docs/plans/2026-12-06-plugin-hardening-lane-c-enforce-and-trim-build-plan.html`). No check code is written until aj approves the plan.

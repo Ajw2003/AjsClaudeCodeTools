@@ -1,6 +1,6 @@
 # Rule enforcement: checks for the unenforced rules, then a measured trim
 
-Status: designed and approved (aj, 2026-12-06: "Design approved: plugin hardening rule enforcement and trim 1A 2A 3A"). No check code is written yet. Part of plugin hardening lane C (#676). The page aj answered is `docs/plans/2026-12-06-plugin-hardening-lane-c-enforce-and-trim.html`.
+Status: designed and approved (aj, 2026-12-06: "Design approved: plugin hardening rule enforcement and trim 1A 2A 3A"). Check 2 (first source edit follows a docs read) is built in `_docs_read_once` (`scripts/house_rules/delegation.py`, called first by `event_commitgate`, #682): once-memory is a per-session marker file `house-rules-docsread-<session>` in the temp folder (the `_outdated_marker_path` pattern); the whole transcript scan took 42 ms on a 47 MB transcript with no Read lines, and runs only on the first source edit of a session; subagent edits are skipped. Checks 1, 3 and 4 are not written yet. Part of plugin hardening lane C (#676). The page aj answered is `docs/plans/2026-12-06-plugin-hardening-lane-c-enforce-and-trim.html`.
 
 ## What aj chose
 
