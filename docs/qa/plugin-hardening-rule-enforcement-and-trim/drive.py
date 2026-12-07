@@ -157,12 +157,12 @@ def c4():
 
 
 def c5():
-    fire = "Run:\n\n```bash\ncat <placeholder>\n```\n"
+    fire = "Run:\n\n```bash\ngit checkout <branch-name>\n```\n"
     quiet = "Run:\n\n```bash\ncat <<EOF\nuse <thing> here\nEOF\n```\n"
     h = {"type": "user", "origin": {"kind": "human"}, "message": {"content": "go"}}
     a, b = stop_log([h], fire), stop_log([h], quiet)
-    check("placeholder" in a, "C5 a bash fence holding `cat <placeholder>` writes a hook-log line")
-    check("placeholder" not in b, "C5 a bash fence with heredoc `cat <<EOF` writes none")
+    check("shell fence holds the placeholder <branch-name>" in a, "C5 a bash fence holding `git checkout <branch-name>` writes a hook-log line naming <branch-name>")
+    check("shell fence holds the placeholder" not in b, "C5 a bash fence with heredoc `cat <<EOF` writes none")
 
 
 def c6():

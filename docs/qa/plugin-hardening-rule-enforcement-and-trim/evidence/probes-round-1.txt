@@ -1,0 +1,19 @@
+### python docs/qa/plugin-hardening-rule-enforcement-and-trim/evidence/probe-round-1.py docs/qa/plugin-hardening-rule-enforcement-and-trim/drive.py
+P1 decide row mentions open source: None
+P1b control same commit, no free row: 'deny'
+P1c open source only in a D row: 'deny'
+P2 Write instead of Edit, no docs Read: 'deny'
+P3 Read of docs/x.md in ANOTHER repo: 'deny'
+P4 Bash cat docs/x.md (not Read tool): 'deny'
+P5 subagent edit (agent_id): None
+P5b docs-only edit (docs/y.md): None
+P6 criterion's own example git checkout <branch-name>: '2026-12-07T02:41:17Z handover: Deliver a whole workflow - shell fence holds the placeholder <branch-name>\n'
+P6b driver's cat <placeholder> log text: '2026-12-07T02:41:17Z handover: Deliver a whole workflow - shell fence holds the placeholder <placeholder>\n'
+P6c no placeholder, plain git checkout main: ''
+exit 0
+
+### rule-file byte counts, 7708b46e vs HEAD
+clear-writing.md pre=1560 now=1406
+house-rules.md pre=8626 now=8583
+show-dont-tell.md pre=2274 now=2076
+standards/coding-philosophy.md pre=1383 now=1046
