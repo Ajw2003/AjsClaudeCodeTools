@@ -49,7 +49,7 @@ _sdt_missing = [p for p in (
     "The request is the scope",
     "Every page is a proposal",
     "what the change merges, cuts or reuses",
-    "one marked as my suggestion",
+    "my suggestion marked",
     "160 words or more needs a page",
     "A bare\n\"approved\" does not count",
     "rules/detail/show-dont-tell.md",
