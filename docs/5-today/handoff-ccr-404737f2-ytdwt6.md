@@ -10,7 +10,7 @@ This branch is `AjsAgent/gifted-franklin-3r0xwh` (lanes A, B and C) fast-forward
 
 ## The next step
 
-The Finish steps remain: the before-and-after pictures, the QA page built with `make_page.py` in QA mode and stamped by an acceptance reviewer, then setting the issues to `needs review` and waiting on aj's "QA passed" or "QA failed". Two choices wait on aj: whether to make the optional fifth trim cut (shrink Open source first and Read the docs first to a directive now the checks exist, about 445 characters before the saving is counted), and whether to open a pull request. `.claude/house-rules-loop.json` still lists steps 2 to 10 open and needs the step checks run against this tree.
+The Finish steps remain: the before-and-after pictures, the QA page built with `make_page.py` in QA mode and stamped by an acceptance reviewer, then setting the issues to `needs review` and waiting on aj's "QA passed" or "QA failed". Two choices wait on aj: whether to make the optional fifth trim cut (shrink Open source first and Read the docs first to a directive now the checks exist, about 445 characters before the saving is counted), and whether to open a pull request. Latest commit when this note was saved: the changelog lines for checks 1 and 4 (`9e4f5032`), pushed. `.claude/house-rules-loop.json` still lists steps 2 to 10 open and needs the step checks run against this tree.
 
 ## What is unverified
 
