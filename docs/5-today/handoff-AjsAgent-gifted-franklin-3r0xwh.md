@@ -10,7 +10,9 @@ This branch is `AjsAgent/hardening-rules` (lane C) with `AjsAgent/hardening-guar
 
 ## The next step
 
-Update (newest): the build plan page is reviewed (13 findings applied; stamped open-risks, 1 round), published and sent. It waits for aj's "Build plan approved: plugin hardening rule enforcement and trim". Then build step 1 (#685) in a worktree, test first, one builder at a time. Two plan choices were logged as ledger row K2 and are open to aj's override: checks 1 and 3 match fixed word lists, and the trim's fifth cut is optional and waits for steps 2 and 3.
+Update (2026-12-07): aj repeated the design approval after a resume; it is now in Decisions.md. Still waiting on "Build plan approved: plugin hardening rule enforcement and trim" before step 1 (#685).
+
+Update (before that): the build plan page is reviewed (13 findings applied; stamped open-risks, 1 round), published and sent. It waits for aj's "Build plan approved: plugin hardening rule enforcement and trim". Then build step 1 (#685) in a worktree, test first, one builder at a time. Two plan choices were logged as ledger row K2 and are open to aj's override: checks 1 and 3 match fixed word lists, and the trim's fifth cut is optional and waits for steps 2 and 3.
 
 Update (previous): the Plan stage is written. Systems doc `docs/4-systems/rule-enforcement.md`, issues #680 (parent) and #681 to #686 (four checks, the waits reclassification, the trim), and the build plan page `docs/plans/2026-12-06-plugin-hardening-lane-c-enforce-and-trim-build-plan.html` exist; a reviewer is checking the page. When it reports, apply its findings, rebuild with `--reviewed`, publish and send the page, and wait for "Build plan approved: plugin hardening rule enforcement and trim". Then build step 1 (#685) first, one builder at a time in a worktree, test first. The file:line references in the systems doc come from a scout's read and were spot-checked only by function name.
 

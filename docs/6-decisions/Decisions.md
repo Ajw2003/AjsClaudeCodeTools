@@ -7,6 +7,18 @@ pointer, when a later entry replaces it.
 
 ---
 
+## 2026-12-06 - Design approved: plugin hardening rule enforcement and trim (1A 2A 3A)
+
+**Context.** aj said unenforced rules get enforced and the rest are measured and trimmed. Proposal page: `docs/plans/2026-12-06-plugin-hardening-lane-c-enforce-and-trim.html`; systems doc: `docs/4-systems/rule-enforcement.md`; issues #680 (parent) and #681 to #686.
+
+**Decision.** 1A: four checks (a new dependency needs a free-first note, the first source edit follows a docs read, a reply after a notification says what prompted it, a handed-over command has no placeholders). 2A: checks 1 and 2 block once; checks 3 and 4 only record. 3A: the 11,000-character aim is retired and the rule text is trimmed to about 12,400 with every rule kept. The wait rule is reclassified as already watched; Build for a human working alone stays text because no honest signal exists.
+
+**Rejected.** Moving rules to detail files (reverses the earlier decision that unenforced rules stay in the always-loaded text and get checks); blocking on the two approximate checks (a wrong guess would stop work).
+
+**Status.** Active. Supersedes the "11,000 aim" line of the plugin hardening decision below. The build plan page waits for "Build plan approved: plugin hardening rule enforcement and trim".
+
+---
+
 ## 2026-12-06 - Design approved: plugin hardening
 
 **Context.** aj ran `/house-rules:review` on the whole codebase and asked for a build plan that three accounts can build at once, so the plugin can be used in production without the friction it causes now. Findings: `docs/qa/review-ajsclaudecodetools-2026-12-06/report.md`. Plan page: `docs/plans/2026-12-06-plugin-hardening-plan-v2.html`. Systems doc: `docs/4-systems/plugin-hardening.md`.
