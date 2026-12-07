@@ -1048,6 +1048,23 @@ def hand_case(expect, title, payload, mode=""):
     print(f"          expected {expect}, got {got}")
 
 
+# Check 4 (#684): a shell fence holding a <placeholder> is recorded in the hook log, never blocked.
+def _ph_log(reply):
+    return _hl_run("handover", stop_payload(last_assistant_message=reply), None)[2]
+
+
+_PH_FIRE = "Run:\n\n```bash\ngit checkout <branch-name>\n```\n"
+_PH_QUIET = (
+    ("a heredoc", "Run:\n\n```bash\ncat <<EOF\nuse <thing> here\nEOF\n```\n"),
+    ("the AjsAgent/<topic> wording and a redirect",
+     "Run:\n\n```bash\ngit switch -c AjsAgent/<topic>\nsort < file.txt\ndiff <(ls) b\n```\n"),
+)
+report("PASS" if "placeholder" in _ph_log(_PH_FIRE) else "FAIL",
+       "#684: a shell fence with a <placeholder> is recorded in the hook log")
+for _t, _r in _PH_QUIET:
+    report("PASS" if "placeholder" not in _ph_log(_r) else "FAIL",
+           f"#684: {_t} in a shell fence is not recorded as a placeholder")
+
 # The firing condition IS the behaviour under test: this check used to fire on every turn,
 # including turns that handed over nothing, which forced Claude to answer it in the user's
 # view. It now reads last_assistant_message - the documented field for the just-written reply.
