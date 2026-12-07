@@ -1757,7 +1757,8 @@ def _docs_read_once(payload):
     True when it answered; any doubt says so and lets the edit through."""
     try:
         data = json.loads(payload)
-    except ValueError:
+    except ValueError as exc:
+        sys.stderr.write("house-rules: the docs-read check could not parse the payload (%s); the edit was allowed.\n" % exc)
         return False
     if not isinstance(data, dict) or data.get("tool_name") not in ("Write", "Edit", "NotebookEdit") or data.get("agent_id"):
         return False

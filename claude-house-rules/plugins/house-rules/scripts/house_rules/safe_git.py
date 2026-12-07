@@ -2385,6 +2385,7 @@ def _dependency_guard(subject, payload):
         return ("deny", DEPENDENCY_DENY % (", ".join("`%s`" % n for _f, n in added[:5]), added[0][0]), None)
     except Exception as exc:
         trace("dependency: could not tell (%s: %s); allowed." % (type(exc).__name__, exc))
+        sys.stderr.write("house-rules: the new-dependency check could not tell (%s: %s); the commit was allowed.\n" % (type(exc).__name__, exc))
         return None
 
 

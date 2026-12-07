@@ -3967,7 +3967,8 @@ def _last_user_record_origin_is_person(transcript_path):
             f.seek(0, 2)
             f.seek(max(0, f.tell() - _TAIL_BYTES))
             lines = f.read().decode("utf-8", errors="replace").splitlines()
-    except OSError:
+    except OSError as exc:
+        sys.stderr.write("house-rules: could not read the transcript for the prompted-by check (%s); nothing was recorded.\n" % exc)
         return None, ""
     for line in reversed(lines):
         try:
