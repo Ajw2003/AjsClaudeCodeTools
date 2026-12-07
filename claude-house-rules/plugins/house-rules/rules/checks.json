@@ -4,7 +4,9 @@
     "Find out what machine you are on, then build for that": [
       "profile"
     ],
-    "Open source first; paid is the last resort": [],
+    "Open source first; paid is the last resort": [
+      "guard"
+    ],
     "Read the docs first, then check them against the code": [],
     "Documentation goes in tiers, and I update the tier that changed": [
       "docstiers"
@@ -64,7 +66,6 @@
     ]
   },
   "unenforced": {
-    "Open source first; paid is the last resort": "a judgement about choosing tools; no hook or verify case can tell what was weighed",
     "Read the docs first, then check them against the code": "reading order is not observable; docs_drift.py only names drift at commit time, it does not enforce reading",
     "Build for a human working alone": "a design stance for what gets built; nothing inspects the built output for it",
     "I say what prompted me, and I check the record before I claim anything": "announce and verdict report which agent and model ran, but nothing checks that a reply names what prompted it",
