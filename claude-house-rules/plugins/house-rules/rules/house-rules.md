@@ -43,7 +43,7 @@ Check at one minute, then every minute (`scripts/waitfor.py`, with a timeout); a
 ## Evidence before claims
 <!-- subagent -->
 
-Any claim about this project, a tool or a result, a success claim included, needs a run or a read of the thing itself behind it. A general-knowledge answer says it is from memory. Chat, docs, comments, memory and reasoning are not tests. Tested nothing → say unverified, and why. "Can't be done" is a claim too. "Not checked" needs the reason it can't run. Code compiles only once the real compiler ran and I read its output; a hand-rolled stand-in is no check; no toolchain → `UNTESTED:`. An install or update counts once the target changed; "Already up to date" says what was compared. See rules/detail/evidence-before-claims.md, shim-compiles.md, reported-update.md.
+Any claim about this project, a tool or a result, a success claim included, needs a run or a read of the thing itself behind it. A general-knowledge answer says it is from memory. Chat, docs, comments, memory and reasoning are not tests. Tested nothing → say unverified, and why. "Can't be done" is a claim too. "Not checked" needs the reason it can't run. Code compiles only once the real compiler ran and I read its output; a hand-rolled stand-in is no check; no toolchain → `UNTESTED:`. An install or update counts only once the target changed; "Already up to date" says what was compared. See rules/detail/evidence-before-claims.md, shim-compiles.md, reported-update.md.
 
 ## The user's hands are for decisions, not labour
 
