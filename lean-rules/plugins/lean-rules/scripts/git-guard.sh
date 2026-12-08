@@ -16,6 +16,7 @@ DISCARD) m="throws away changes that are not committed. They cannot be got back.
 DISCARD-FIND) m="deletes every file find matches, which the guard cannot check.";;
 DELETE) m="deletes $2, which $3. It cannot be got back.";;
 DELETE-UNKNOWN) m="deletes files named by a pattern or variable, which the guard cannot check.";;
+CD-UNKNOWN) m="comes after a folder change the guard cannot follow, so it cannot check it.";;
 DELETE-MANY) m="deletes more than 20 items, too many to check.";;
 OVERWRITE) m="overwrites $2, which $3. The old content cannot be got back.";;
 OVERWRITE-UNKNOWN) m="writes over files named by a pattern or variable, which the guard cannot check.";;
@@ -26,7 +27,7 @@ cl(){ case $1 in --*) return 1;; -[A-Za-z][A-Za-z]*) case $1 in *[$2]*) return 0
 tchk(){
 case $2 in /dev/null|/dev/stdout|/dev/stderr|/dev/tty|nul|'$null'|'') return;; esac
 case $2 in *[']*?[{}~%$`'\"\']*) ask "$1-UNKNOWN"; return;; esac
-case $2 in /*|[A-Za-z]:*) tp=$2;; *) tp=$3/$2;; esac
+case $2 in /*|[A-Za-z]:*) tp=$2;; *) [ -n "$UNK" ] && { ask CD-UNKNOWN; return; }; tp=$3/$2;; esac
 [ -e "$tp" ] || [ -L "$tp" ] || return
 if [ -d "$tp" ]; then td=$tp; tf=.; else td=${tp%/*}; tf=${tp##*/}; fi
 git -C "$td" rev-parse --is-inside-work-tree >/dev/null 2>&1 || { ask "$1" "$2" 'is not in a git repository'; return; }
@@ -92,6 +93,7 @@ done
 case $sub in restore) { [ -n "$st" ] && [ -z "$ot" ]; } || k=DISCARD;; worktree) [ -n "$rm_" ] && [ -n "$ff" ] && k=DISCARD;; rm) [ -n "$ff" ] && del "$G" x "$@";; esac
 [ -n "$k" ] && ask $k
 case $sub in commit|merge|cherry-pick|revert|am)
+[ -n "$UNK" ] && ask CD-UNKNOWN
 sk=; for a; do case $a in --abort|--quit) sk=1;; esac; done
 [ -z "$sk" ] && [ "$(git -C "$G" symbolic-ref --short -q HEAD 2>/dev/null)" = main ] && DENY='lean-rules git-guard: committing on the main branch is blocked, with no override. Make a branch first (git switch -c <name>) and commit there.';;
 esac
@@ -123,7 +125,9 @@ nz
 set -- $s; [ $# -gt 0 ] || continue
 qn=$#; for a; do case $a in \'?*\'|\"?*\") a=${a#?}; a=${a%?};; *\"|*\') a=${a%?};; esac; set -- "$@" "$a"; done; shift $qn
 case $1 in
-cd|pushd|sl|set-location) case $2 in /*|[A-Za-z]:*) Q=$2;; ''|-*) ;; *) Q=$Q/$2;; esac;;
+cd|pushd|push-location|sl|set-location) case $C in *'('*|*'|'*|*'`'*) UNK=1;; esac
+case $2 in /*|[A-Za-z]:*) [ -d "$2" ] && Q=$2 || UNK=1;; ''|-*) UNK=1;; *) [ -d "$Q/$2" ] && Q=$Q/$2 || UNK=1;; esac;;
+popd|pop-location) UNK=1;;
 git) gitchk "$@";;
 find) x=; for a; do [ "$a" = -delete ] && ask DISCARD-FIND; [ -n "$x" ] && case $a in rm|unlink|shred) ask DISCARD-FIND;; esac
 case $a in -exec|-execdir|-ok|-okdir) x=1;; *) x=;; esac; done;;

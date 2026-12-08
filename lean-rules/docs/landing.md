@@ -43,12 +43,12 @@ Hard limits (test S5): ≤ 15 files, ≤ 40,960 bytes. Texts are measured; scrip
 | `hooks/hooks.json` | ≤ 1,200 |
 | `rules/rules.md` | 2,995 |
 | `scripts/unattended.sh` | ≤ 900 |
-| `scripts/git-guard.sh` | ≤ 8,400 |
+| `scripts/git-guard.sh` | ≤ 8,600 |
 | `scripts/handoff-reminder.sh` | ≤ 1,800 |
 | `agents/research.md` | 1,070 |
 | `agents/documentation.md` | 1,196 |
 | `agents/implementation.md` | 1,201 |
-| `agents/reviewer.md` | 1,168 |
+| `agents/reviewer.md` | 1,170 |
 | `agents/helper.md` | 586 |
 | `skills/living-docs/SKILL.md` | 2,743 |
 | `skills/coding-standards/SKILL.md` | 5,980 |

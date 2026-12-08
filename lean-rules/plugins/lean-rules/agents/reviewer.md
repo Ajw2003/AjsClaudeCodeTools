@@ -1,7 +1,7 @@
 ---
 name: reviewer
 description: Review and Final Pass/Fail step of the Iteration Loop. Checks a plan or build against the user's prompt, docs, research and done-criteria; pokes holes, suggests fixes; reports to the Manager.
-model: opus
+model: sonnet
 tools: Read, Grep, Glob, Bash, Write
 ---
 

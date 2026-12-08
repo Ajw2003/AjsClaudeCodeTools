@@ -70,4 +70,17 @@ Mode: standard. Can be undone: yes.
 - Mode: standard. Decided by: the user (option A on the decision page `docs/plans/2026-12-08-git-guard-gaps-decision.html`). Can be undone: yes.
 - Result: the Reviewer gave Final Fail. Three ordinary commands were silent: a quoted filename with a space, a leading `cd` (the folder used was always the hook's `cwd`), and the last command in a quoted `sh -c` string with two commands.
 - Decision (A): fix all three. Budget for `git-guard.sh` raised from 8,000 to 8,400 bytes (now 8,110); tests G74 to G78; Known gaps rewritten; the plugin total stays under its 30,626 limit (29,851).
-- Left as known gaps: `>&file`, `--` in `git restore --staged`, `cd` to `~`, a variable or `-`.
+- Left as known gaps: `>&file`, `--` in `git restore --staged`. (Correction, round 2: `cd` to `~`, a variable or `-` is not a silent gap; see the next entry.)
+
+## 2026-12-08 - Reviewer model
+- Mode: standard. Decided by: the user ("the reviewer being opus is too expensive; pin it to sonnet unless overridden or the task necessitates the extra compute"). Can be undone: yes.
+- Reverses: decision 13 (reviewer default `opus`, confirmed at the gate, Q1 a).
+- Decision: the `lean-rules` reviewer defaults to `sonnet`. The Manager passes `model: "opus"` when the user asks, or when it judges the review needs the extra compute (a large, security-critical or already-failed-once review). The judgement is policy in `systems/agents.md`; no code enforces it.
+- Not changed: the older `house-rules:reviewer` agent stays on `opus`; it belongs to another plugin.
+
+## 2026-12-08 - Reviewer round 2 (the cd fix)
+- Mode: standard. Decided by: me, inside the user's option A (fix all three). Can be undone: yes.
+- Result: Final Fail. Following every `cd` made later commands silent when the `cd` ran in a subshell, after `||`, with `popd`, or named a quoted, `~` or variable folder, and `-Path` was never followed in PowerShell. The Reviewer ran the same inputs against the earlier script; each was silent now and had asked before.
+- Decision: follow `cd` only when its target is an existing folder and the line holds no `(`, `|` or backtick; otherwise mark the folder unknown and ask (CD-UNKNOWN) for later relative deletes, overwrites and commits. A commit in the starting folder on `main` is still denied. Fail safe: an unknown folder asks, never stays silent.
+- Cost: `git-guard.sh` 8,422 bytes; limit raised again from 8,400 to 8,600. Tests G79 to G87; 149 cases pass.
+- Left as known gaps: a backslash-escaped space in a name (`my\ notes.txt`), `>&file`, `--` in `git restore --staged`. Asks that are false alarms: `npm test >"out.log"`, `mv "a b" dir/`.

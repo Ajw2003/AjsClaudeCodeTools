@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-08 (reviewer round 2)
+- Fixed: `cd` is followed only when its target is an existing folder and the line has no subshell, pipe or backtick; otherwise later relative deletes, overwrites and commits ask (CD-UNKNOWN). `git-guard.sh` 8,422 bytes (limit 8,600); tests G79 to G87; 149 cases pass. `lean-rules/plugins/lean-rules/scripts/git-guard.sh`, `lean-rules/docs/`.
+
+## 2026-12-08 (reviewer model)
+- Changed: the reviewer agent defaults to `sonnet` (was `opus`); Opus on request or when the Manager judges the review needs it; reviewer.md 1,170 bytes; decision 13 reversed in decisions-log.md. `lean-rules/plugins/lean-rules/agents/reviewer.md`, `lean-rules/docs/`.
+
 ## 2026-12-08 (reviewer round 1)
 - Fixed: git-guard now asks for a quoted name with a space, follows a leading `cd`, and reads the last command in a quoted `sh -c` string; script 8,110 bytes (limit 8,400); tests G74 to G78, 140 cases pass. `lean-rules/plugins/lean-rules/scripts/git-guard.sh`, `lean-rules/docs/`.
 

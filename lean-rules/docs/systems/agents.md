@@ -9,10 +9,10 @@ Five subagents started by the Manager, named `lean-rules:<name>`.
 | research | Finds facts, cites sources, writes the log to a file | haiku |
 | documentation | Writes specs and living docs | sonnet |
 | implementation | Builds exactly what the docs say | sonnet |
-| reviewer | Checks work; Final Pass/Fail | opus |
+| reviewer | Checks work; Final Pass/Fail | sonnet |
 | helper | Repetitive bulk work the Manager fully describes | haiku |
 
-Defaults: decision 13, confirmed at the gate (Q1 a). Override: the user says "use Opus for the reviewer"; the Manager passes `model: "opus"` (alias only; beats the file's).
+Defaults: decision 13, confirmed at the gate (Q1 a). Reviewer: sonnet unless overridden (decisions-log, 2026-12-08 "Reviewer model"). Override: the user says "use Opus for the reviewer", or the Manager judges the review needs the extra compute (a large, security-critical or already-failed-once review) and says so in one line; either way the Manager passes `model: "opus"` (alias only; beats the file's).
 
 Facts: plugin agents cannot use `hooks`, `mcpServers`, `permissionMode`; subagents get no parent conversation or SessionStart output, so each file repeats its rules; no `AskUserQuestion` (questions go to the Manager); git-guard runs on their tool calls.
 
@@ -88,7 +88,7 @@ You are the Implementation agent. You build exactly what the approved docs say.
 ---
 name: reviewer
 description: Review and Final Pass/Fail step of the Iteration Loop. Checks a plan or build against the user's prompt, docs, research and done-criteria; pokes holes, suggests fixes; reports to the Manager.
-model: opus
+model: sonnet
 tools: Read, Grep, Glob, Bash, Write
 ---
 
@@ -124,7 +124,7 @@ You are the Helper agent. You do repetitive work exactly as the Manager describe
 
 - A1 five files, each starting with a `---` frontmatter block.
 - A2 `name` = file name without `.md`.
-- A3 `model`: research `haiku`, documentation `sonnet`, implementation `sonnet`, reviewer `opus`, helper `haiku`
+- A3 `model`: research `haiku`, documentation `sonnet`, implementation `sonnet`, reviewer `sonnet`, helper `haiku`
 - A4 `tools` exactly as above.
 - A5 no `hooks`, `mcpServers`, `permissionMode` keys.
 - A6 each `description` ≤ 250 characters.

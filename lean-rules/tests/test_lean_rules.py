@@ -227,7 +227,8 @@ KEYS = {"DELETE": " deletes ", "DELETE-UNKNOWN": "deletes files named by a patte
         "OVERWRITE": " overwrites ", "OVERWRITE-UNKNOWN": "writes over files named by a pattern or variable",
         "PUSH": "on the remote", "BRANCH": "force-moves a branch", "TAG": "moves a tag",
         "REWRITE": "rewrites git history", "DISCARD": "throws away changes that are not committed",
-        "DISCARD-FIND": "deletes every file find matches"}
+        "DISCARD-FIND": "deletes every file find matches",
+        "CD-UNKNOWN": "comes after a folder change the guard cannot follow"}
 
 
 def fixture(branch="feature"):
@@ -342,6 +343,14 @@ gcase("G74", 'rm "my notes.txt"', "ask", "DELETE-UNKNOWN")
 gcase("G75", 'sh -c "git status; git reset --hard"', "ask", "REWRITE")
 gcase("G76", "cd dir && rm a.txt", "ask", "DELETE")
 gcase("G77", "cd dir && ls", "none")
+# Reviewer round 2: a cd the guard cannot follow must make later relative checks ask, never stay silent.
+for cid, c in [("G79", "(cd dir && ls); rm untracked.txt"), ("G80", "pushd dir; popd; rm untracked.txt"),
+               ("G81", "cd dir || rm untracked.txt"), ("G82", 'cd "my dir" && rm untracked.txt'),
+               ("G83", "cd ~ && rm untracked.txt"), ("G84", "cd nothere && rm untracked.txt")]:
+    gcase(cid, c, "ask", "CD-UNKNOWN")
+gcase("G85", "Set-Location -Path dir; Remove-Item a.txt", "ask", "CD-UNKNOWN", tool="PowerShell")
+gcase("G86", 'cd "my dir" && git commit -m x', "ask", "CD-UNKNOWN")
+gcase("G87", "cd dir && npm test", "none")
 gcase("G78", "cd then commit on main from outside the repo", "deny", "MAIN", branch="main",
       raw=lambda d: {"session_id": "s", "cwd": str(d.parent), "permission_mode": "default", "tool_name": "Bash",
                      "tool_input": {"command": f"cd {d.name} && git commit -m x"}})
@@ -469,8 +478,8 @@ speed("H11", "handoff-reminder speed", "handoff-reminder.sh", lambda: stop(d), 2
 rmtree(d)
 
 # ---------------------------------------------------------------- A: agents
-BUDGET = {"research": 1070, "documentation": 1196, "implementation": 1201, "reviewer": 1168, "helper": 586}
-MODEL = {"research": "haiku", "documentation": "sonnet", "implementation": "sonnet", "reviewer": "opus",
+BUDGET = {"research": 1070, "documentation": 1196, "implementation": 1201, "reviewer": 1170, "helper": 586}
+MODEL = {"research": "haiku", "documentation": "sonnet", "implementation": "sonnet", "reviewer": "sonnet",
          "helper": "haiku"}
 TOOLS = {"research": "Read, Grep, Glob, Bash, WebFetch, WebSearch, Write",
          "documentation": "Read, Grep, Glob, Write, Edit, WebFetch",

@@ -12,7 +12,7 @@ A safety net, not a sandbox (Known gaps). Segment = one simple command in a long
 
 ## Files
 
-- `lean-rules/plugins/lean-rules/scripts/git-guard.sh`: POSIX `sh`, no Python, no `jq`; ≤ 8,400 bytes.
+- `lean-rules/plugins/lean-rules/scripts/git-guard.sh`: POSIX `sh`, no Python, no `jq`; ≤ 8,600 bytes.
 - `hooks/hooks.json`: two `PreToolUse` groups, one handler each, no `if` (a missing or crashing script blocks the command via `onFailure`; Claude Code ≥ v2.1.295):
 
 ```json
@@ -39,7 +39,7 @@ Checked: `{"command":"git commit -m \"fix \\\"x\\\"\" && del a"}` → `git commi
 2. Per segment: trim; then up to 5 passes until unchanged: drop leading `'`/`"`; a leading `NAME=value`; a leading `sudo|env|exec|eval|command|builtin|nohup|nice|time|stdbuf|xargs` plus following `-options`; `timeout` plus one word; `sh -c|bash -c|zsh -c|sh -lc|bash -lc`.
 3. Strip a folder path from the first word (`/usr/bin/rm` → `rm`, `C:\...\git.exe` → `git.exe`), then a trailing `.exe`.
 4. Split on spaces; strip one pair of surrounding quotes per word; then strip one trailing `'` or `"` left on a word (the last word of a quoted `sh -c` string keeps its closing quote: `--hard"` becomes `--hard`).
-5. A first word of `cd`, `pushd`, `sl` or `set-location` changes the folder every later segment uses (an absolute path replaces it; a relative one is added to it; no argument, `-`, or an option changes nothing). The delete and overwrite checks also treat a target word that still holds a `'` or `"` as unknown: an unbalanced quote means a quoted name with spaces, split in two (decision 2026-12-08, "Reviewer round 1").
+5. A first word of `cd`, `pushd`, `push-location`, `sl` or `set-location` changes the folder later segments use, but only when its target is an existing folder (an absolute path replaces the folder; a relative one is added to it). Otherwise the folder becomes unknown (flag `UNK`, never cleared): no argument, `-`, an option such as `-Path`, a quoted or `~` or `$VAR` name, a folder that does not exist, any `popd` or `pop-location`, and any command line that also holds `(`, `|` or a backtick (a subshell, `||`, a pipe or `$(...)` may undo the change). While `UNK` is set, a delete or overwrite of a relative path, and any `commit`, `merge`, `cherry-pick`, `revert` or `am`, ask with key CD-UNKNOWN; a commit in the starting folder on `main` is still denied. The delete and overwrite checks also treat a target word that still holds a `'` or `"` as unknown: an unbalanced quote means a quoted name with spaces, split in two (decision 2026-12-08, "Reviewer round 1").
 
 ## Checks (A–C, E, F: the first word decides; D, G: any word; PowerShell commands are lower-cased whole, paths included)
 
@@ -135,6 +135,7 @@ First word `tee`. Skip if `-a`, `--append` or a cluster with `a`. Targets = non-
 | DISCARD-FIND | `lean-rules git-guard: "<cmd>" deletes every file find matches, which the guard cannot check. Allow only if you asked for exactly this.` |
 | DELETE | `lean-rules git-guard: "<cmd>" deletes <path>, which <reason>. It cannot be got back. Allow only if you asked for exactly this.` |
 | DELETE-UNKNOWN | `lean-rules git-guard: "<cmd>" deletes files named by a pattern or variable, which the guard cannot check. Allow only if you asked for exactly this.` |
+| CD-UNKNOWN | `lean-rules git-guard: "<cmd>" comes after a folder change the guard cannot follow, so it cannot check it. Allow only if you asked for exactly this.` |
 | DELETE-MANY | `lean-rules git-guard: "<cmd>" deletes more than 20 items, too many to check. Allow only if you asked for exactly this.` |
 | MAIN (deny) | `lean-rules git-guard: committing on the main branch is blocked, with no override. Make a branch first (git switch -c <name>) and commit there.` |
 | OVERWRITE | `lean-rules git-guard: "<cmd>" overwrites <path>, which <reason>. The old content cannot be got back. Allow only if you asked for exactly this.` |
@@ -144,7 +145,7 @@ First word `tee`. Skip if `-a`, `--append` or a cluster with `a`. Targets = non-
 
 ## Known gaps
 
-Not caught: deletes or writes by other programs (`python -c "os.remove(...)"`, `perl`, `node -e`, `sed -i`, `dd of=`, `rsync`); Write/Edit tool overwrites (D-DOC-14: the main agent's can be undone with `/rewind`; a subagent's usually cannot, so a subagent rewriting an uncommitted file is a gap); `git reset` soft/mixed; `git pull` merge commits on `main`; `cd` to `~`, a variable or `-` (the folder is not followed, so later relative paths are checked in the old folder); a `cd` or `-C` that names a folder that does not exist; `echo x >&notes.txt` (the `>&` is removed as if it were `2>&1`); `git restore --staged -- file` asks although harmless (`--` counts as an option). Fixed 2026-12-08: a quoted name with a space, a leading `cd`, and the last command in a quoted `sh -c` string. `echo "a > b"` may ask about a file named `b` (quotes are not parsed); it asks, never blocks. Windows needs Git Bash; without it `onFailure` blocks.
+Not caught: deletes or writes by other programs (`python -c "os.remove(...)"`, `perl`, `node -e`, `sed -i`, `dd of=`, `rsync`); Write/Edit tool overwrites (D-DOC-14: the main agent's can be undone with `/rewind`; a subagent's usually cannot, so a subagent rewriting an uncommitted file is a gap); `git reset` soft/mixed; `git pull` merge commits on `main`; a name with a backslash-escaped space (`my\ notes.txt`: split into two words with no quote to catch); a `-C` that names a folder that does not exist; `echo x >&notes.txt` (the `>&` is removed as if it were `2>&1`); a quoted name with a space written straight after a redirect (`>"my notes.txt"` is split, and the part with a quote asks, but `> "my notes.txt"` with a space is not seen). Asks although harmless (it asks, never blocks): `git restore --staged -- file` (`--` counts as an option), `npm test >"out.log"` (a quote left on the target), `mv "a b" dir/`, and any relative delete, overwrite or commit after a `cd` the guard cannot follow (CD-UNKNOWN). Fixed 2026-12-08: a quoted name with a space, a leading `cd` (when it can be followed; otherwise it asks), and the last command in a quoted `sh -c` string. `echo "a > b"` may ask about a file named `b` (quotes are not parsed); it asks, never blocks. Windows needs Git Bash; without it `onFailure` blocks.
 
 ## Tests
 
@@ -165,9 +166,10 @@ Not caught: deletes or writes by other programs (`python -c "os.remove(...)"`, `
 - G66 `make | tee untracked.txt` ask. G67 `make | tee -a untracked.txt` none.
 - G68 PowerShell `Set-Content untracked.txt x` ask. G69 PowerShell `"x" | Out-File -FilePath untracked.txt` ask. G70 PowerShell `"x" | Out-File -Append untracked.txt` none. G71 PowerShell `Move-Item a.txt -Destination untracked.txt` ask. G72 PowerShell `Copy-Item a.txt new.txt` none. G73 `ls > out.txt` with `bypassPermissions`, `out.txt` untracked: deny + BYPASS.
 - G74 `rm "my notes.txt"` ask DELETE-UNKNOWN. G75 `sh -c "git status; git reset --hard"` ask REWRITE. G76 `cd dir && rm a.txt` (`dir/a.txt` untracked, root `a.txt` committed) ask DELETE. G77 `cd dir && ls` none. G78 `cd <repo> && git commit -m x` with `cwd` the repo's parent folder, repo on `main`: deny MAIN.
+- G79 `(cd dir && ls); rm untracked.txt`, G80 `pushd dir; popd; rm untracked.txt`, G81 `cd dir || rm untracked.txt`, G82 `cd "my dir" && rm untracked.txt`, G83 `cd ~ && rm untracked.txt`, G84 `cd nothere && rm untracked.txt`: ask CD-UNKNOWN. G85 PowerShell `Set-Location -Path dir; Remove-Item a.txt` ask CD-UNKNOWN. G86 `cd "my dir" && git commit -m x` on `feature` ask CD-UNKNOWN. G87 `cd dir && npm test` none.
 - G43 `git -C ../other push --force` ask. G44 `FOO=1 git reset --hard` ask. G45 `git merge --abort` on `main` none. G46 `git checkout feature-x` (not a path) none. G47 `rm -rf build/` holding an ignored file: ask DELETE. G48 `git rm file` (no `-f`) none.
 
-Speed: median of 5 runs > 200 ms fails (CI varies); target ≤ 20 ms. Budget: script ≤ 8,400 bytes; ~14 ms on every Bash and PowerShell call (measured).
+Speed: median of 5 runs > 200 ms fails (CI varies); target ≤ 20 ms. Budget: script ≤ 8,600 bytes; ~14 ms on every Bash and PowerShell call (measured).
 
 ## Sources (fetched 2026-12-08)
 
