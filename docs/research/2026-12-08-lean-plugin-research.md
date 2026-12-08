@@ -529,3 +529,17 @@ repo (`$S/repo`). This kept hook side effects out of the real repo and home.
 Side effects: running the repo's own tools (C11, C14) left `scripts/.python-cache` and
 `scripts/house_rules/__pycache__/` in the real plugin folder. Both are git-ignored, and
 `git status` stays clean. I left them in place.
+
+## F. aj's answers (2026-12-08, verbatim)
+
+> 1. A 2. A 3. A. 4. A 5. A. but no way around it even in unattended mode 6. a 7. keep all but plan
+> over three steps, build for human working alone, find out machine you are on and never name a
+> local path 8. A but decisions log and change log for both runs. as well as the handoff document
+> that gets updated periodically to guard against usage limits losing work and to allow multiple
+> account setups to work. 9. A 10. A 11. at the start of every session like I typed this one for
+> you. 12. B 13. B by default but each with an override so we can test each agent and determine
+> which makes sense. normally I want to run opus as an orchestrator and sonnet for the rest with
+> haiku doing the repetitive tasks that would eat tokens on the others. 14. a 15. a
+
+Questions numbered as on `docs/plans/2026-12-08-lean-plugin-research-gate.html`. Answers 7, 8, 11
+and 13 leave open points; the follow-up questions and answers are recorded below once given.
