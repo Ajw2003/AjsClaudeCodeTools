@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+lean-rules (pull request 689): the Reviewer failed git-guard on three silent gaps (quoted filename with a space, leading `cd`, two commands in `sh -c`), recorded in `lean-rules/docs/learnings.md`; a decision page for aj is `docs/plans/2026-12-08-git-guard-gaps-decision.html`. No plugin code changed.
+
 Plugin version 2.97.1 (pull request 689): the lean-rules pull request changes files under `docs/`, which CI counts as plugin-relevant, so the house-rules plugin gets a patch bump. No house-rules behaviour changed.
 
 Plugin hardening lane C (#684): `handover` now writes a hook-log line when a shell fence holds a `<placeholder>` outside heredocs (`placeholder_check`; `AjsAgent/<topic>` skipped); record only. Plugin hardening lane C (#681): a `git commit` that adds a new name to a package manifest is refused once unless the feature ledger has a decide row naming the free options weighed (`_dependency_guard`). Both rules left `unenforced` in `rules/checks.json`.
