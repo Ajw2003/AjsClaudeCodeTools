@@ -90,13 +90,6 @@ hooks = json.loads(read(PLUG / "hooks" / "hooks.json"))
 plugin = json.loads(read(PLUG / ".claude-plugin" / "plugin.json"))
 market = json.loads(read(REPO / ".claude-plugin" / "marketplace.json"))
 
-BASH_IF = ["git *", "*/git *", "rm *", "*/rm *", "unlink *", "shred *", "find *-delete*",
-           "find *-exec*", "sudo *", "env *", "exec *", "eval *", "xargs *", "sh *", "bash *",
-           "zsh *", "*>*", "mv *", "*/mv *", "cp *", "*/cp *", "tee *"]
-PS_IF = ["git *", "*git.exe *", "Remove-Item *", "remove-item *", "rm *", "del *", "erase *",
-         "ri *", "rd *", "rmdir *", "*>*", "*Set-Content *", "*set-content *", "sc *",
-         "*Out-File *", "*out-file *", "Move-Item *", "move-item *", "mi *", "move *", "mv *",
-         "Copy-Item *", "copy-item *", "cpi *", "copy *", "cp *"]
 
 ok = (plugin.get("name") == "lean-rules" and re.fullmatch(r"\d+\.\d+\.\d+", plugin.get("version", ""))
       and plugin.get("description"))
@@ -107,16 +100,10 @@ rec("S2", "hooks.json events", evs == sorted(["SessionStart", "UserPromptSubmit"
     "SessionStart UserPromptSubmit PreToolUse Stop", evs)
 
 pre = hooks["hooks"]["PreToolUse"]
-s3_ok = len(pre) == 2
-got_if = {}
-for grp in pre:
-    hs = grp["hooks"]
-    got_if[grp["matcher"]] = [h.get("if") for h in hs]
-    for h in hs:
-        if h.get("onFailure") != "block" or h.get("timeout") != 10 or "if" not in h:
-            s3_ok = False
-want_if = {"Bash": [f"Bash({x})" for x in BASH_IF], "PowerShell": [f"PowerShell({x})" for x in PS_IF]}
-rec("S3", "PreToolUse handlers", s3_ok and got_if == want_if, "if lists, onFailure block, timeout 10", "mismatch")
+GCMD = 'sh "${CLAUDE_PLUGIN_ROOT}/scripts/git-guard.sh"'
+want = [{"matcher": m, "hooks": [{"type": "command", "command": GCMD, "timeout": 10, "onFailure": "block"}]}
+        for m in ("Bash", "PowerShell")]
+rec("S3", "PreToolUse: two groups, one handler each, no if", pre == want, want, pre)
 
 cmds = [h["command"] for g in hooks["hooks"].values() for e in g for h in e["hooks"]]
 missing = []
@@ -364,6 +351,7 @@ def gspeed():
     d = fixture()
     try:
         speed("GS", "git-guard speed (one risky command)", "git-guard.sh", lambda: guard("git push -f", d), 200)
+        speed("GS2", "git-guard speed (ls)", "git-guard.sh", lambda: guard("ls", d), 200)
     finally:
         rmtree(d)
 
