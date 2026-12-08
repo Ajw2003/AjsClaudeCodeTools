@@ -109,7 +109,7 @@ Measured in C10 and C12:
 So about 50 to 75 ms of every hook call is fixed overhead: start Python, then import 0.9 MB of code.
 The work each check actually does is small next to that. The repo's own speed work agrees: it cut
 a Write from 649 ms (18 processes) to 145 ms (4 processes), and judged that "load less per event" is
-"worth at most about 40 ms per process" (`docs/qa/speed-first/results.md:7-8,19`).
+"worth at most about 40 ms per process" (`docs/qa/speed-first/results.md:7,22`).
 
 ### A.4 Cost per session, per prompt, per tool call
 
@@ -118,7 +118,7 @@ in parallel", hooks docs). Measured with `par.py`, 5 runs, inside a clone of thi
 
 | When | Hooks | Wall time (median) | Context added (chars, about 4 chars = 1 token) |
 |---|---|---|---|
-| Session start | 10 | 688 ms (range 588-801) | 16,506 in this sandbox = 8,819 + 3,540 + 2,193 + 1,174 + 780. The installed 2.96.0 measured 22,800 in the real repo (review report, `docs/qa/review-ajsclaudecodetools-2026-12-06/report.md:37-38`). Plus the forced output style, 3,391 chars, sent with every request |
+| Session start | 10 | 688 ms (range 588-801) | 16,506 in this sandbox = 8,819 + 3,540 + 2,193 + 1,174 + 780. The installed 2.96.0 measured 22,800 in the real repo (review report, `docs/qa/review-ajsclaudecodetools-2026-12-06/report.md:34-35`). Plus the forced output style, 3,391 chars, sent with every request |
 | Each prompt | 3 | 113 ms | 257 to 908 |
 | Each Bash call | pretool + posttool | 147 ms (repo tool, C14) | 0 normally; up to 460 on some calls |
 | Each Write call | pretool + posttool | 160 ms (repo tool, C14) | 0 normally |
@@ -157,8 +157,8 @@ them was harmful:
 
 The repo's own review lists the same kind of false positive. For example, `echo pytest is great` was
 denied by the wait guard (`docs/qa/review-ajsclaudecodetools-2026-12-06/report.md:15`). The same
-review lists many guard bypasses (force push with `-fu`, `os.remove`, `echo > file`; report lines
-39-43). So the guards are both too strict and easy to get around.
+review lists many guard bypasses (force push with `-fu`, `os.remove`, `echo > file`; report lines 49-51).
+So the guards are both too strict and easy to get around.
 
 ## B. Old features mapped to the four goals
 
@@ -179,7 +179,7 @@ before claiming.
 | `agents/builder.md` (sonnet) | G2 | **Reuse** as the Implementation agent | Same role |
 | `agents/reviewer.md` (opus, modes) | G2, G4 | **Reuse** as the Reviewer agent (Final Pass/Fail) | Same role; drop the page modes |
 | `agents/editor.md` (plain English rewrite) | G3 | **Merge** into Documentation agent, or drop | G3 rules go in the core text that every agent sees |
-| Design loop (`design_loop.py`, 4,266 lines + 5,000-line tests, HTML pages, labels, GitHub gates, edit lock) | G2 | **Drop the code, keep the idea** | It is the old Iteration Loop. It is also the largest source of size, latency (GitHub label reads, 591 ms, `docs/qa/speed-first/results.md:10`) and friction. Review: unlock phrases did not match, shell writes slip past the lock (report lines 37-38) |
+| Design loop (`design_loop.py`, 4,266 lines + 5,000-line tests, HTML pages, labels, GitHub gates, edit lock) | G2 | **Drop the code, keep the idea** | It is the old Iteration Loop. It is also the largest source of size, latency (GitHub label reads, 591 ms, `docs/qa/speed-first/results.md:10`) and friction. Review: unlock phrases did not match, shell writes slip past the lock (report lines 47-48) |
 | Quiet unattended mode, `/mode`, switch scopes (5 scope files, typed phrases) | G2 | **Replace** | The new trigger is simpler: the prompt starts or ends with "unattended". One `sh` hook can detect it |
 | Decision log in unattended mode | G2 | **Keep the idea** | The new unattended mode must log every decision; one markdown file is enough |
 | `rules/clear-writing.md` + detail (10 KB) | G3 | **Keep, condense** | The heart of G3. Condense it to about 1,000 chars of rules in the core text |
@@ -192,7 +192,7 @@ before claiming.
 | Evidence check at Stop (`handover`) | G4 | **Drop the hook, keep the rule** | Review finding 3: it "accepts any proof" (report line 17). A rule plus the Reviewer agent does it better |
 | `visual-loop` skill / `visualcheck.py` / `sendcheck` | G4 | **Keep the skill only** | "Check work visually" is G4. The skill loads only when used. The 300 s `sendcheck` hook goes |
 | `roadblocks` (model judge at Stop) | none directly | **Drop** | It blocked a test session "12 times in a row" (Decisions.md:71). It costs a model call |
-| `profile`, `versioncheck`, `diskreport`, `pickup`, autosave, `worktreesweep`, `issuelist`, `labels` | none | **Drop** | Not in any goal. `pickup` alone took 1.12 s (review report line 38) |
+| `profile`, `versioncheck`, `diskreport`, `pickup`, autosave, `worktreesweep`, `issuelist`, `labels` | none | **Drop** | Not in any goal. `pickup` alone took 1.12 s (review report lines 34-35) |
 | `standards` (C#/Unity, web coding standards) | none | **Drop or move to a skill** | Not one of the four goals; ask user |
 | Subagent hooks: `announce`, `subagentrules`, `verdict`, `subagentcommit`, `audit`, agent cap | G2 (weakly) | **Drop** | New agents carry their own short rules in their own file. Subagents already get CLAUDE.md (docs/architecture.md:23) |
 | `prompttimer`, `promptran`, `runnable`, `artifact`, `delegate`, commit gate, credit checks, GitHub guards | none | **Drop** | Not in the goals |
@@ -222,7 +222,7 @@ Headings from `rules/house-rules.md` (grep, C15). Mapping:
 
 - Speed: one process per tool phase took a Write from 649 ms to 145 ms
   (`docs/qa/speed-first/results.md:7`). Only "about 40 ms per process" was left to win by loading
-  less (same file, line 19).
+  less (same file, line 22).
 - The roadblock model judge blocked a test session 12 times in a row (`docs/6-decisions/Decisions.md:71`).
 - The old executor agent was "too slow (a build ran 32 minutes), too costly (about 54k tokens just
   to start)". Spawn cost is mostly tool definitions, so a short tool allow-list is the main lever
@@ -399,7 +399,7 @@ Estimates:
 
 Trade-off: real enforcement of the gate. But it is a small copy of the old design-loop lock, the
 part that grew to 4,266 lines and drew most of the review's bypass and false-positive findings
-(report lines 37-38). Shell writes still get past it.
+(report lines 47-48). Shell writes still get past it.
 
 ### Option 3: fork house-rules and delete modules
 
@@ -464,8 +464,8 @@ being skipped. Measure that first.
 - `claude-house-rules/plugins/house-rules/agents/*.md`, `skills/*/SKILL.md`, `commands/*.md` (frontmatter)
 - `docs/1-landing/README.md`, `docs/architecture.md:23-29`, `docs/measuring-footprint.md`
 - `docs/4-systems/hook-speed.md`, `design-loop.md`, `quiet-unattended-mode.md`, `clear-writing.md`, `speed-switches.md`
-- `docs/qa/speed-first/results.md:7-19`
-- `docs/qa/review-ajsclaudecodetools-2026-12-06/report.md:15-17, 35-43`
+- `docs/qa/speed-first/results.md:7-22`
+- `docs/qa/review-ajsclaudecodetools-2026-12-06/report.md:15-17, 34-35, 47-51`
 - `docs/6-decisions/Decisions.md:10-14, 20-30, 66-75, 2303-2315`
 - `CHANGELOG.md:36, 151-167`
 - https://code.claude.com/docs/en/hooks
