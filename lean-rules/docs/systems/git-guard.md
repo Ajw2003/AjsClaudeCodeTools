@@ -3,7 +3,7 @@
 Status: specified, 0%.
 
 Runs just before a Bash (or Windows PowerShell) command that looks risky.
-- Asks the user first (permission pop-up with a reason) before: force-push, deleting a branch or tag, rewriting history, throwing away uncommitted changes, deleting files that are not committed.
+- Asks the user first (permission pop-up with a reason) before: force-push, deleting a branch or tag, rewriting history, throwing away uncommitted changes, deleting files that are not committed, overwriting or moving onto a file that is not committed (`>`, `mv`, `cp`, `tee`, PowerShell equivalents).
 - Blocks any commit while the current branch is `main` (the command does not run; Claude is told why).
 - Nothing turns it off: no setting, phrase, variable or mode, unattended included.
 - Ordinary commands (`ls`, `npm test`) never start it: 0 ms.
@@ -12,7 +12,7 @@ A safety net, not a sandbox (Known gaps). Segment = one simple command in a long
 
 ## Files
 
-- `lean-rules/plugins/lean-rules/scripts/git-guard.sh`: POSIX `sh`, no Python, no `jq`; ≤ 5,500 bytes.
+- `lean-rules/plugins/lean-rules/scripts/git-guard.sh`: POSIX `sh`, no Python, no `jq`; ≤ 8,000 bytes.
 - `hooks/hooks.json`: two `PreToolUse` groups. Every handler runs `sh "${CLAUDE_PLUGIN_ROOT}/scripts/git-guard.sh"` with `"timeout": 10`, `"onFailure": "block"` (a missing or crashing script blocks the command; Claude Code ≥ v2.1.295):
 
 ```json
@@ -20,12 +20,13 @@ A safety net, not a sandbox (Known gaps). Segment = one simple command in a long
 ```
 
 Group `"matcher": "Bash"`, `if` values in order:
-`Bash(git *)` `Bash(*/git *)` `Bash(rm *)` `Bash(*/rm *)` `Bash(unlink *)` `Bash(shred *)` `Bash(find *-delete*)` `Bash(find *-exec*)` `Bash(sudo *)` `Bash(env *)` `Bash(exec *)` `Bash(eval *)` `Bash(xargs *)` `Bash(sh *)` `Bash(bash *)` `Bash(zsh *)`
+`Bash(git *)` `Bash(*/git *)` `Bash(rm *)` `Bash(*/rm *)` `Bash(unlink *)` `Bash(shred *)` `Bash(find *-delete*)` `Bash(find *-exec*)` `Bash(sudo *)` `Bash(env *)` `Bash(exec *)` `Bash(eval *)` `Bash(xargs *)` `Bash(sh *)` `Bash(bash *)` `Bash(zsh *)` `Bash(*>*)` `Bash(mv *)` `Bash(*/mv *)` `Bash(cp *)` `Bash(*/cp *)` `Bash(tee *)`
 
 Group `"matcher": "PowerShell"`:
-`PowerShell(git *)` `PowerShell(*git.exe *)` `PowerShell(Remove-Item *)` `PowerShell(remove-item *)` `PowerShell(rm *)` `PowerShell(del *)` `PowerShell(erase *)` `PowerShell(ri *)` `PowerShell(rd *)` `PowerShell(rmdir *)`
+`PowerShell(git *)` `PowerShell(*git.exe *)` `PowerShell(Remove-Item *)` `PowerShell(remove-item *)` `PowerShell(rm *)` `PowerShell(del *)` `PowerShell(erase *)` `PowerShell(ri *)` `PowerShell(rd *)` `PowerShell(rmdir *)` `PowerShell(*>*)` `PowerShell(*Set-Content *)` `PowerShell(*set-content *)` `PowerShell(sc *)` `PowerShell(*Out-File *)` `PowerShell(*out-file *)` `PowerShell(Move-Item *)` `PowerShell(move-item *)` `PowerShell(mi *)` `PowerShell(move *)` `PowerShell(mv *)` `PowerShell(Copy-Item *)` `PowerShell(copy-item *)` `PowerShell(cpi *)` `PowerShell(copy *)` `PowerShell(cp *)`
 
-`if` takes one rule, hence many handlers; wrapper handlers let the script look inside `bash -c`, `sudo`, `/bin/rm`. Two matches run it twice, same answer.
+`if` takes one rule, hence many handlers; wrapper handlers let the script look inside `bash -c`, `sudo`, `/bin/rm`. Two matches run it twice, same answer. `*>*` also starts the guard for harmless redirects (`2>&1`, `> /dev/null`): ~5 ms, then no output.
+Unverified: that `if` sees a redirect as part of the subcommand text (the permissions docs say Bash rules "match the whole command text"). Live check 7 tests it. Fallback if it does not fire: add `Bash(echo *)` `Bash(printf *)` `Bash(cat *)` (they then start the guard every time).
 
 ## Input
 
@@ -40,7 +41,7 @@ Checked: `{"command":"git commit -m \"fix \\\"x\\\"\" && del a"}` → `git commi
 
 ## Segments
 
-1. Replace with newline: `&&`, `||` (first), then `;` `|` `&` `$(` `` ` `` `(` `)` `{` `}`.
+1. First: `&>>` → ` >> `; `&>` → ` > `; `>|` → ` > `; delete `[0-9]*>&[0-9-]*` and `<&[0-9-]*` (descriptor copies such as `2>&1`); `|&` → `|`. Then replace with newline: `&&`, `||`, then `;` `|` `&` `$(` `` ` `` `(` `)` `{` `}`.
 2. Per segment: trim; then up to 5 passes until unchanged: drop leading `'`/`"`; a leading `NAME=value`; a leading `sudo|env|exec|eval|command|builtin|nohup|nice|time|stdbuf|xargs` plus following `-options`; `timeout` plus one word; `sh -c|bash -c|zsh -c|sh -lc|bash -lc`.
 3. Strip a folder path from the first word (`/usr/bin/rm` → `rm`, `C:\...\git.exe` → `git.exe`), then a trailing `.exe`.
 4. Split on spaces; strip one pair of surrounding quotes per word.
@@ -82,16 +83,40 @@ Ask DISCARD-FIND if a word is `-delete`, or `-exec|-execdir|-ok|-okdir` is follo
 ### C. File deletes
 
 First word `rm|unlink|shred`; or, for PowerShell, `remove-item|ri|del|erase|rd|rmdir|rm`. (Bash `rmdir` removes only empty folders: not covered.)
-1. Targets = later words not starting `-`; after `--`, all words. More than 20 → ask DELETE-MANY.
-2. Per target, in order:
-   - contains `* ? [ ] $ { } ~ %` or backtick → ask DELETE-UNKNOWN.
-   - full path = as typed if it starts `/` or a drive letter, else `cwd/` + target (`git rm`: the `-C` dir).
-   - `[ ! -e p ] && [ ! -L p ]` → skip.
-   - folder: `d`=path, `spec`=`.`; else `d`=its folder, `spec`=file name.
-   - `git -C "$d" rev-parse --is-inside-work-tree` fails → ask DELETE, reason `is not in a git repository`.
-   - `git -C "$d" ls-files -- "$spec"` empty → ask DELETE, reason `has never been committed`.
-   - `git -C "$d" status --porcelain --ignored --untracked-files=all -- "$spec"` non-empty → ask DELETE, reason `has changes that are not committed`.
-   - else safe.
+Targets = later words not starting `-`; after `--`, all words. More than 20 → ask DELETE-MANY. Each target → target check, keys DELETE / DELETE-UNKNOWN.
+
+### Target check (used by C to G)
+
+For one target, with message key K, in order:
+- `/dev/null`, `/dev/stdout`, `/dev/stderr`, `/dev/tty`, `nul`, `$null` → safe.
+- contains `* ? [ ] $ { } ~ %` or backtick → ask K-UNKNOWN.
+- full path = as typed if it starts `/` or a drive letter, else `cwd/` + target (`git rm`: the `-C` dir).
+- `[ ! -e p ] && [ ! -L p ]` → safe (nothing to lose; a new file).
+- folder: `d`=path, `spec`=`.`; else `d`=its folder, `spec`=file name.
+- `git -C "$d" rev-parse --is-inside-work-tree` fails → ask K, reason `is not in a git repository`.
+- `git -C "$d" ls-files -- "$spec"` empty → ask K, reason `has never been committed`.
+- `git -C "$d" status --porcelain --ignored --untracked-files=all -- "$spec"` non-empty → ask K, reason `has changes that are not committed`.
+- else safe (committed and unchanged: `git checkout` restores it).
+
+### D. Redirects (every segment, whatever the first word)
+
+A word `>` or `N>` (N = digits) → target = next word. A word `>X` or `N>X` → target = `X`. Words starting `>>` or `N>>` (append) are ignored. Each target → target check, keys OVERWRITE / OVERWRITE-UNKNOWN.
+
+### E. Moves and copies
+
+First word `mv`, `cp`; for PowerShell also `move-item`, `mi`, `move`, `copy-item`, `cpi`, `copy`.
+- Skip if `-n`, `--no-clobber`, `--update=none` or a cluster with `n` is present.
+- Destination: Bash: the value of `-t` / `--target-directory[=]`, else the last non-option word. PowerShell: the word after `-Destination`, else the second non-option word.
+- Sources = the other non-option words. Destination is an existing folder → targets = `destination/<source file name>` per source; else target = destination.
+- Each target → target check, OVERWRITE keys.
+
+### F. tee
+
+First word `tee`. Skip if `-a`, `--append` or a cluster with `a`. Targets = non-option words → target check, OVERWRITE keys.
+
+### G. PowerShell writers
+
+`tool_name` PowerShell and any word is `set-content`, `sc` or `out-file`. Skip if `-Append` or `-NoClobber` is present. Target = word after `-Path`, `-FilePath` or `-LiteralPath`, else the first non-option word after the cmdlet → target check, OVERWRITE keys.
 
 ## Answer
 
@@ -116,12 +141,14 @@ First word `rm|unlink|shred`; or, for PowerShell, `remove-item|ri|del|erase|rd|r
 | DELETE-UNKNOWN | `lean-rules git-guard: "<cmd>" deletes files named by a pattern or variable, which the guard cannot check. Allow only if you asked for exactly this.` |
 | DELETE-MANY | `lean-rules git-guard: "<cmd>" deletes more than 20 items, too many to check. Allow only if you asked for exactly this.` |
 | MAIN (deny) | `lean-rules git-guard: committing on the main branch is blocked, with no override. Make a branch first (git switch -c <name>) and commit there.` |
+| OVERWRITE | `lean-rules git-guard: "<cmd>" overwrites <path>, which <reason>. The old content cannot be got back. Allow only if you asked for exactly this.` |
+| OVERWRITE-UNKNOWN | `lean-rules git-guard: "<cmd>" writes over files named by a pattern or variable, which the guard cannot check. Allow only if you asked for exactly this.` |
 | READ-FAIL | `lean-rules git-guard: could not read this command, so it asks to be safe.` |
 | BYPASS (appended) | ` This permission mode cannot show a confirmation, so the command is blocked. Ask the user in chat. If they agree, they run it themselves or switch to a mode that asks.` |
 
 ## Known gaps
 
-Not caught: deletes by other programs (`python -c "os.remove(...)"`, `perl`, `node -e`); overwrites (`> file`, `mv`/`cp`, the Write tool on an uncommitted file); `git reset` soft/mixed; `git pull` merge commits on `main`. Windows needs Git Bash; without it `onFailure` blocks.
+Not caught: deletes or writes by other programs (`python -c "os.remove(...)"`, `perl`, `node -e`, `sed -i`, `dd of=`, `rsync`); Write/Edit tool overwrites (D-DOC-14: the main agent's can be undone with `/rewind`; a subagent's usually cannot, so a subagent rewriting an uncommitted file is a gap); `git reset` soft/mixed; `git pull` merge commits on `main`. `echo "a > b"` may ask about a file named `b` (quotes are not parsed); it asks, never blocks. Windows needs Git Bash; without it `onFailure` blocks.
 
 ## Tests
 
@@ -137,12 +164,18 @@ Not caught: deletes by other programs (`python -c "os.remove(...)"`, `perl`, `no
 - G31 `rm committed.txt` (unchanged) none. G32 `rm changed.txt` ask DELETE. G33 `rm untracked.txt` ask DELETE. G34 `rm *.txt` ask DELETE-UNKNOWN. G35 `rm nothere.txt` none.
 - G36 `npm test && git push -f` ask. G37 `bash -c 'git reset --hard'` ask. G38 `echo "git push --force"` none. G39 `find . -name x -delete` ask.
 - G40 `git commit -m "say \"hi\""` none, exit 0, no output. G41 PowerShell `Remove-Item untracked.txt` ask. G42 input without `command`: ask READ-FAIL.
+- G49 `echo x > new.txt` (does not exist) none. G50 `echo x > committed.txt` none. G51 `echo x > untracked.txt` ask OVERWRITE. G52 `echo x >> untracked.txt` none. G53 `echo x >| changed.txt` ask. G54 `npm test 2>&1` none. G55 `ls > /dev/null` none. G56 `echo x>untracked.txt` ask. G57 `make &> untracked.txt` ask. G58 `echo x > $OUT` ask OVERWRITE-UNKNOWN.
+- G59 `mv a.txt untracked.txt` ask. G60 `mv a.txt new.txt` none. G61 `mv a.txt committed.txt` none. G62 `mv -n a.txt untracked.txt` none. G63 `cp a.txt dir/` where `dir/a.txt` is untracked: ask. G64 `cp -t dir a.txt`, same: ask. G65 `cp a.txt changed.txt` ask.
+- G66 `make | tee untracked.txt` ask. G67 `make | tee -a untracked.txt` none.
+- G68 PowerShell `Set-Content untracked.txt x` ask. G69 PowerShell `"x" | Out-File -FilePath untracked.txt` ask. G70 PowerShell `"x" | Out-File -Append untracked.txt` none. G71 PowerShell `Move-Item a.txt -Destination untracked.txt` ask. G72 PowerShell `Copy-Item a.txt new.txt` none. G73 `ls > out.txt` with `bypassPermissions`, `out.txt` untracked: deny + BYPASS.
 - G43 `git -C ../other push --force` ask. G44 `FOO=1 git reset --hard` ask. G45 `git merge --abort` on `main` none. G46 `git checkout feature-x` (not a path) none. G47 `rm -rf build/` holding an ignored file: ask DELETE. G48 `git rm file` (no `-f`) none.
 
-Speed: median of 5 runs > 200 ms fails (CI varies); target ≤ 20 ms. Budget: script ≤ 5,500 bytes; 0 ms for non-matching commands, ~5-20 ms for matched.
+Speed: median of 5 runs > 200 ms fails (CI varies); target ≤ 20 ms. Budget: script ≤ 8,000 bytes; 0 ms for non-matching commands, ~5-20 ms for matched.
 
 ## Sources (fetched 2026-12-08)
 
 - https://code.claude.com/docs/en/hooks ("Common fields", "How `if` patterns match Bash commands", "PreToolUse decision control", "Block the action when a hook fails")
-- https://code.claude.com/docs/en/permissions ("Wildcard patterns", "Wrappers")
+- https://code.claude.com/docs/en/permissions ("Wildcard patterns", "Wrappers", "Redirections")
+- https://code.claude.com/docs/en/checkpointing (Write/Edit changes are tracked for `/rewind`; Bash changes and most subagent edits are not)
+
 - https://code.claude.com/docs/en/permission-modes (`dontAsk` auto-denies prompts)
