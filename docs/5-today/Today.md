@@ -1,5 +1,7 @@
 # Today — 2026-12-06
 
+2026-12-08: lean plugin rewrite: aj's follow-up answers (7a 8b 11a 13a) are recorded in section F.1 of the research log; the Documentation step has started and writes to `lean-rules/docs/`.
+
 2026-12-08: lean plugin rewrite: aj answered the 15 research questions (recorded verbatim in section F of `docs/research/2026-12-08-lean-plugin-research.md`); four follow-up questions on answers 7, 8, 11 and 13 wait on aj before the Documentation step starts.
 
 2026-12-08: lean plugin rewrite (branch `ajsagent/zen-davinci-phn5fv`): step 1 of 4 (Research) is done. The research log `docs/research/2026-12-08-lean-plugin-research.md` measured the old plugin at 113 files, 2.3 MB and 27 hooks (688 ms at session start, 113 ms per prompt) and recommends a text-first design (prototype: 4 ms each). The approval page `docs/plans/2026-12-08-lean-plugin-research-gate.html` asks aj 15 questions. Nothing is built; waiting on aj.
