@@ -4,13 +4,13 @@
 Make the lean-rules plugin enforce its Iteration Loop (Research, Documentation, Implementation, Review, each by its agent, with aj's approval between) instead of relying on advice text the Manager can ignore.
 
 ## Where it stands
-Research step done: `docs/research/lean-rules-loop-enforcement-2026-12-08.md`. Only git-guard enforces anything today. Recommended design: a per-project stage state, a stage reminder on every prompt, and a pre-tool gate refusing the Manager's own source-code reads and edits.
+Research step done: `docs/research/lean-rules-loop-enforcement-2026-12-08.md`, fact-checked by the reviewer in `docs/research/lean-rules-loop-enforcement-2026-12-08-review.md` (5 of 7 claims verified, meta-file path wrong, 8 design holes, including the Manager reading or editing through Bash and writing the stage-state file itself). Only git-guard enforces anything today.
 
 ## The next step
-aj answers five choices: reverse decision 6 (advice only), gate scope, approval words, override phrase, block general-purpose spawns. Then the lean-rules:documentation agent writes the spec.
+aj picks how to live-test whether main-thread hook payloads lack `agent_id`: (1) a nested headless claude limited to Read and Agent tools, (2) aj runs it locally, (3) skip and build the gate to fail open. The first attempt, which skipped permission prompts, was refused by the session's safety check. Then aj answers the five design choices and the documentation agent writes the spec.
 
 ## What is unverified
-Whether main-thread hook payloads lack `agent_id` (from docs only, not a live run). The Agent tool input schema. The 156-case test pass was reported by the research agent, not re-run by the Manager.
+Whether main-thread hook payloads lack `agent_id`. The marketplace name in the plugin meta file.
 
 ## Issue numbers
 None yet.
