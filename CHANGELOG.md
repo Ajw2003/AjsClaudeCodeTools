@@ -4,6 +4,22 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+lean-rules (pull request 689): added `lean-rules/README.md` listing every slash command (three, all skills), the five agents, the trigger phrases and how to use each.
+
+lean-rules (pull request 689): aj accepted git-guard as a safety net with its listed gaps and asked for lean-rules to replace house-rules on their machine; decision logged in `lean-rules/docs/decisions-log.md`. No code changed.
+
+lean-rules (pull request 689): git-guard now checks commands after `if`, `then`, `do` and `else` (a force-push inside a loop used to run silently); 156 tests pass.
+
+lean-rules (pull request 689): git-guard follows `cd` only when it is sure of the folder and asks otherwise (a subshell, `||`, `popd`, a quoted or `~` folder no longer leaves later deletes silent); 149 tests pass.
+
+lean-rules (pull request 689): the reviewer agent now defaults to Sonnet instead of Opus to cut cost; Opus on request or when the review needs it (decision 13 reversed in `lean-rules/docs/decisions-log.md`).
+
+lean-rules (pull request 689): git-guard now asks about a quoted filename with a space, follows a leading `cd` (so a commit on `main` after `cd` is blocked) and reads the last command in a quoted `sh -c` string; script 8,110 bytes, 140 tests pass.
+
+lean-rules (pull request 689): the Reviewer failed git-guard on three silent gaps (quoted filename with a space, leading `cd`, two commands in `sh -c`), recorded in `lean-rules/docs/learnings.md`; a decision page for aj is `docs/plans/2026-12-08-git-guard-gaps-decision.html`. No plugin code changed.
+
+Plugin version 2.97.1 (pull request 689): the lean-rules pull request changes files under `docs/`, which CI counts as plugin-relevant, so the house-rules plugin gets a patch bump. No house-rules behaviour changed.
+
 Plugin hardening lane C (#684): `handover` now writes a hook-log line when a shell fence holds a `<placeholder>` outside heredocs (`placeholder_check`; `AjsAgent/<topic>` skipped); record only. Plugin hardening lane C (#681): a `git commit` that adds a new name to a package manifest is refused once unless the feature ledger has a decide row naming the free options weighed (`_dependency_guard`). Both rules left `unenforced` in `rules/checks.json`.
 
 Plugin hardening lane C (#680): full verification found three regressions in the new checks and fixed them: the docs-read check (#682) now logs and lets the other edit gates run when the payload has no session id or transcript (it had answered and skipped them, failing 22 design-loop cases), the error handlers of checks 1 to 3 now say so on stderr, and the evidence rule keeps its pinned word "only" (#686).

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lean-rules: three safety gaps and what to do</title>
+<meta name="claude:search" content="A decision page for the lean-rules plugin. It shows three commands the git-guard safety check lets through, a picture of each, and three options for fixing them. Looks like a short report with cards and a checklist.">
+<meta name="house-rules-page" content="proposal">
+<style>
+:root{--bg:#fafaf7;--fg:#1c1c1a;--card:#fff;--line:#d9d6cc;--ok:#1b7a43;--bad:#b3261e;--accent:#1d4ed8;--soft:#eef2ff}
+@media(prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ececE6;--card:#202020;--line:#3a3a36;--ok:#5fd08a;--bad:#ff8a80;--accent:#8ab4ff;--soft:#1c2438}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;padding:16px;max-width:760px;margin-inline:auto}
+h1{font-size:1.4rem;margin:.2em 0}h2{font-size:1.1rem;margin:1.6em 0 .5em}
+.next{position:sticky;top:0;background:var(--soft);border:2px solid var(--accent);border-radius:10px;padding:10px 14px;margin:12px 0;z-index:2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+.card h3{margin:.1em 0 .4em;font-size:1rem}
+code{font:.9em ui-monospace,monospace;background:var(--soft);padding:1px 5px;border-radius:4px;word-break:break-word}
+svg{width:100%;height:auto;display:block;margin:6px 0}
+.tag{font-size:.8rem;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid currentColor}
+.bad{color:var(--bad)}.ok{color:var(--ok)}
+ol,ul{padding-left:1.3em}li{margin:.3em 0}
+label{display:block;margin:.4em 0}
+</style>
+</head>
+<body>
+<h1>lean-rules: three safety gaps</h1>
+<p data-basic="summary"><b>The plugin passes CI, but the Reviewer failed it because its guard says nothing about three ordinary commands; pick how to fix them.</b></p>
+
+<div class="next" data-basic="next"><b>Next step:</b> pick option A, B or C below and reply with the letter. Nothing is built until you do.</div>
+
+<h2>What already exists</h2>
+<div class="card" data-basic="exists">
+<p>The plugin is built and matches its specs. 135 tests pass and CI is green on pull request 689. The guard asks before a force-push, a branch delete or an overwrite, and blocks commits on <code>main</code>. These three gaps are not in its "Known gaps" list.</p>
+</div>
+
+<h2>The three gaps</h2>
+
+<div class="card">
+<h3>1. A quoted filename with a space <span class="tag bad">silent</span></h3>
+<svg viewBox="0 0 320 70" role="img" aria-label="rm my notes.txt is split into two words, so neither is found">
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+<rect x="4" y="8" width="150" height="26" rx="5" fill="none" stroke="currentColor"/>
+<text x="12" y="26" font-size="13" fill="currentColor">rm "my notes.txt"</text>
+<path d="M160 21h24" stroke="currentColor" marker-end="url(#a)"/>
+<rect x="190" y="8" width="56" height="26" rx="5" fill="none" stroke="currentColor"/><text x="198" y="26" font-size="13" fill="currentColor">"my</text>
+<rect x="252" y="8" width="64" height="26" rx="5" fill="none" stroke="currentColor"/><text x="258" y="26" font-size="13" fill="currentColor">notes.txt"</text>
+<text x="4" y="58" font-size="12" fill="currentColor">neither half is a real file, so the guard stays quiet</text>
+</svg>
+<p>The command runs without asking. Spaces in paths are common, above all on Windows.</p>
+</div>
+
+<div class="card">
+<h3>2. A leading <code>cd</code> <span class="tag bad">silent</span></h3>
+<svg viewBox="0 0 320 70" role="img" aria-label="The guard checks the folder the session started in, not the folder cd moved to">
+<rect x="4" y="8" width="120" height="26" rx="5" fill="none" stroke="currentColor"/><text x="12" y="26" font-size="13" fill="currentColor">folder A (checked)</text>
+<rect x="196" y="8" width="120" height="26" rx="5" fill="none" stroke="currentColor"/><text x="204" y="26" font-size="13" fill="currentColor">repo on main</text>
+<path d="M130 21h60" stroke="currentColor" stroke-dasharray="4 3"/>
+<text x="4" y="58" font-size="12" fill="currentColor">cd ../repo &amp;&amp; git commit: a commit on main is not blocked</text>
+</svg>
+<p><code>git -C ../repo commit</code> is blocked. Only the <code>cd</code> form slips through.</p>
+</div>
+
+<div class="card">
+<h3>3. Two commands inside <code>sh -c "…"</code> <span class="tag bad">silent</span></h3>
+<svg viewBox="0 0 320 70" role="img" aria-label="The closing quote stays on the last word, so reset --hard no longer matches">
+<text x="4" y="22" font-size="13" fill="currentColor">sh -c "git status; git reset --hard"</text>
+<text x="4" y="44" font-size="13" fill="currentColor">the last word becomes  --hard"  (quote attached)</text>
+<text x="4" y="64" font-size="12" fill="currentColor">the rule looks for --hard and finds --hard" : no match</text>
+</svg>
+<p>The docs describe this gap as "bash -c with cd", which is wrong and too narrow.</p>
+</div>
+
+<h2>The options</h2>
+<div class="card" data-basic="suggested"><h3>A. Fix all three <span class="tag ok">suggested</span></h3>
+<p>Raise the 8,000-byte limit, change the spec, fix the script, add tests, re-run the Reviewer. The guard then covers the common cases. It costs the most work.</p></div>
+<div class="card"><h3>B. Fix 1 and 2 only</h3>
+<p>The two most common cases get fixed. Gap 3 goes into "Known gaps". It still needs a spec change and more bytes.</p></div>
+<div class="card"><h3>C. List all three as known gaps</h3>
+<p>No code change. The Reviewer's Fail stays, and you accept that the guard misses these three commands.</p></div>
+
+<h2>What I do after you choose</h2>
+<ol data-basic="steps">
+<li>Update <code>lean-rules/docs/systems/git-guard.md</code> and the decisions log with your choice.</li>
+<li>For A or B: change <code>git-guard.sh</code>, add a test per fixed gap, run <code>python lean-rules/tests/test_lean_rules.py</code>.</li>
+<li>Push and read the CI result on pull request 689.</li>
+<li>Run the Reviewer again for a new Pass or Fail.</li>
+</ol>
+
+<h2>Still unverified</h2>
+<ul>
+<li>Live check 3 (force-push asks first) after the change. It needs you to approve the command.</li>
+<li>The interactive pop-up label, a clean-machine install, and Windows.</li>
+</ul>
+
+<h2>Your checklist</h2>
+<div data-basic="checklist">
+<label><input type="checkbox"> I picked A, B or C and replied with the letter.</label>
+<label><input type="checkbox"> I will approve or run live check 3 when asked.</label>
+</div>
+</body>
+</html>

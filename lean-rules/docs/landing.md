@@ -1,0 +1,62 @@
+# lean-rules
+
+Status: built (commit 51ccb18); per-feature percent in [roadmap.md](roadmap.md).
+
+A small, fast Claude Code plugin: fixed rules at every session start; standard mode (three approval stops) and unattended mode; an unswitchable git-safety check; living project docs; five helper agents. Manager = the main Claude; Iteration Loop = Research → approval → Documentation → approval → Implementation → approval → Final Pass/Fail.
+
+## Using it
+
+- Standard mode (default): asks when unclear; stops for approval after Research, Documentation and Implementation (short summary, numbered options).
+- Unattended: start or end a prompt with `run unattended` ([unattended-mode](systems/unattended-mode.md)).
+- Agent model: say `use Opus for the reviewer` ([agents](systems/agents.md)).
+- Git safety: risky git, delete or overwrite commands ask first; commits on `main` are blocked ([git-guard](systems/git-guard.md)).
+- Install: `claude plugin marketplace add <owner>/<repo>`, then `claude plugin install lean-rules@<marketplace>` (`name` in `.claude-plugin/marketplace.json`). Run one rules plugin at a time. Windows needs Git Bash (hooks run in `sh`). Check: ask "what are your rules?".
+
+## Files
+
+Shipped, under `lean-rules/plugins/lean-rules/`:
+
+| File | System doc |
+|---|---|
+| `.claude-plugin/plugin.json` | [marketplace-listing](systems/marketplace-listing.md) |
+| `hooks/hooks.json` | each hook's doc |
+| `rules/rules.md` | [rules-injection](systems/rules-injection.md) |
+| `scripts/unattended.sh` | [unattended-mode](systems/unattended-mode.md) |
+| `scripts/git-guard.sh` | [git-guard](systems/git-guard.md) |
+| `scripts/handoff-reminder.sh` | [handoff-reminder](systems/handoff-reminder.md) |
+| `agents/{research,documentation,implementation,reviewer,helper}.md` | [agents](systems/agents.md) |
+| `skills/living-docs/SKILL.md` | [living-docs-skill](systems/living-docs-skill.md) |
+| `skills/coding-standards/SKILL.md` | [coding-standards-skill](systems/coding-standards-skill.md) |
+| `skills/visual-check/SKILL.md` | [visual-check-skill](systems/visual-check-skill.md) |
+
+Not shipped: `lean-rules/tests/test_lean_rules.py` ([tests-and-ci](systems/tests-and-ci.md)); a step in `.github/workflows/verify.yml`; an entry in `.claude-plugin/marketplace.json`.
+
+Docs (`lean-rules/docs/`): [roadmap](roadmap.md), `systems/`, [spec-rules-text](spec-rules-text.md), [learnings](learnings.md), [decisions-log](decisions-log.md), [CHANGELOG](CHANGELOG.md), [handoff](handoff.md), [open-questions](open-questions.md).
+
+## Budget
+
+Hard limits (test S5): ≤ 15 files, ≤ 40,960 bytes. Texts are measured; scripts and hooks.json are caps.
+
+| Shipped file | Bytes |
+|---|---|
+| `plugin.json` | 260 |
+| `hooks/hooks.json` | ≤ 1,200 |
+| `rules/rules.md` | 2,995 |
+| `scripts/unattended.sh` | ≤ 900 |
+| `scripts/git-guard.sh` | ≤ 8,600 |
+| `scripts/handoff-reminder.sh` | ≤ 1,800 |
+| `agents/research.md` | 1,070 |
+| `agents/documentation.md` | 1,196 |
+| `agents/implementation.md` | 1,201 |
+| `agents/reviewer.md` | 1,170 |
+| `agents/helper.md` | 586 |
+| `skills/living-docs/SKILL.md` | 2,743 |
+| `skills/coding-standards/SKILL.md` | 5,980 |
+| `skills/visual-check/SKILL.md` | 1,527 |
+| 14 files | ≤ 30,626 |
+
+Runtime: session start ~4 ms and ~750 tokens of rules plus ~1,750 chars of agent/skill descriptions; each prompt ~4 ms, 0 tokens unless triggered; every Bash/PowerShell call ~14 ms (git-guard); reply end ≤ 30 ms.
+
+## Maintenance
+
+Every change to a shipped file bumps `version` in `plugin.json`, keeps `python lean-rules/tests/test_lean_rules.py` passing, and updates the system doc, roadmap row and CHANGELOG.

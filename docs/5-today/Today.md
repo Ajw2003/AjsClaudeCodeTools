@@ -1,5 +1,39 @@
 # Today — 2026-12-06
 
+2026-12-08: lean plugin rewrite: aj asked for a readme listing every slash command; `lean-rules/README.md` is written (3 slash commands confirmed from a real session, 5 agents, 2 trigger phrases, hooks, git-guard, install); CI on the new head still to read, then aj's merge.
+
+2026-12-08: lean plugin rewrite: aj accepted git-guard as a safety net (gaps listed; revisit later) and asked to install lean-rules and remove house-rules; install checked from a local marketplace (0.1.0); waiting on CI for the head, then aj's merge, then the install steps on aj's machine.
+
+2026-12-08: lean plugin rewrite: Reviewer round 3 (Sonnet) found commands after `if`/`then`/`do`/`else` were never checked; fixed with the absolute-path delete bug, 156 tests pass, script 8,503 bytes; waiting on aj to choose another review round or accept the listed gaps.
+
+2026-12-08: lean plugin rewrite: Reviewer round 2 failed my `cd` fix (a regression); git-guard now asks when it cannot follow a `cd`, 149 tests pass, script 8,422 bytes (limit 8,600); the lean-rules reviewer agent now defaults to Sonnet at aj's request; round 3 and CI are next.
+
+2026-12-08: lean plugin rewrite: aj chose option A; the three git-guard gaps are fixed (`git-guard.sh` 8,110 bytes, limit 8,400), tests G74 to G78 added, 140 tests pass locally; CI and the Reviewer's round 2 are next.
+
+2026-12-08: lean plugin rewrite: a decision page for the three git-guard gaps is published and sent (`docs/plans/2026-12-08-git-guard-gaps-decision.html`); waiting on aj's choice of A, B or C. CI is green on the pull request.
+
+2026-12-08: lean plugin rewrite: CI is green on pull request 689; the Reviewer gave Final Fail because git-guard misses three ordinary commands (quoted filename with a space, leading `cd`, `sh -c` with two commands); waiting on aj's choice of fix. F9 is now 100.
+
+2026-12-08: lean plugin rewrite: pull request 689 is open and watched; CI failed once at the version-bump step, so the house-rules plugin is bumped to 2.97.1 (changelog line added); waiting on the new CI run.
+
+2026-12-08: lean plugin rewrite: 135 tests pass; live check 7 passes (guard refuses a plain redirect over an uncommitted file); live check 3 still to re-run; system-doc status lines now match the roadmap (F3 75, F9 and F10 66, rest 100).
+
+2026-12-08: lean plugin rewrite: the user chose to run git-guard on every shell call (live check 7 fix a) and approved three departures; spec updated, build of the change under way.
+
+2026-12-08: lean plugin rewrite: the plugin is built (`lean-rules/plugins/lean-rules/`, 14 files, 36,148 bytes, 134 tests pass, hooks 2-15 ms); live check 7 failed (redirects do not start git-guard) and waits on the user's choice of fix.
+
+2026-12-08: lean plugin rewrite: D-DOC-14 approved (option a, Write and Edit not checked); the Implementation step has started.
+
+2026-12-08: lean plugin rewrite: the Documentation gate is answered (Q1-Q6 a, Q7 b) and the overwrite check is specified; D-DOC-14 (cover Write and Edit or not) waits on the user before the build starts.
+
+2026-12-08: lean plugin rewrite: the Documentation step is written and trimmed (18 files under `lean-rules/docs/`, 87,520 to 69,170 bytes; rules text 2,995 bytes); the user's approval of the rules text, 13 proposals and 6 open questions is next.
+
+2026-12-08: lean plugin rewrite: aj's follow-up answers (7a 8b 11a 13a) are recorded in section F.1 of the research log; the Documentation step has started and writes to `lean-rules/docs/`.
+
+2026-12-08: lean plugin rewrite: aj answered the 15 research questions (recorded verbatim in section F of `docs/research/2026-12-08-lean-plugin-research.md`); four follow-up questions on answers 7, 8, 11 and 13 wait on aj before the Documentation step starts.
+
+2026-12-08: lean plugin rewrite (branch `ajsagent/zen-davinci-phn5fv`): step 1 of 4 (Research) is done. The research log `docs/research/2026-12-08-lean-plugin-research.md` measured the old plugin at 113 files, 2.3 MB and 27 hooks (688 ms at session start, 113 ms per prompt) and recommends a text-first design (prototype: 4 ms each). The approval page `docs/plans/2026-12-08-lean-plugin-research-gate.html` asks aj 15 questions. Nothing is built; waiting on aj.
+
 2026-12-07: plugin hardening lane C (#680): all six steps are built and merged on `ccr-404737f2-ytdwt6`: four checks (new dependency note #681, docs read before the first edit #682, what prompted a reply #683, placeholders in handed-over commands #684), the wait rule reclassified (#685) and the trim (#686). The trim saved 733 characters (14,325 to 13,592), far short of the estimated 1,800. The full `verify.py` passes all seven parts, `docs_drift.py` finds 0 drifted citations and `tools/verify_tools.py` exits 0; the full run first found three regressions the builders missed (silent handlers, a docs-read check that skipped later gates, a pinned word dropped in the trim), all fixed. The changelog lines for checks 1 and 4, missing after the merges, are added. Pull request 687 is open; its first CI run failed only at the version-bump step, so the plugin is now 2.97.0. Left: the Finish steps (pictures, QA page, acceptance stamp, `needs review`), and aj's choices on the optional fifth cut and a pull request.
 
 2026-12-06: plugin hardening lanes A, B and C are on one branch, `AjsAgent/gifted-franklin-3r0xwh` (lane C's branch with `AjsAgent/hardening-guards` merged in; the ledger's lane C choice rows are now KC1 to KC13). At aj's request the foreground wait limit stays 60 seconds, so lane A's raise to 600 is reverted (ledger row KC14); verify parts core, docs, writing and safe_git pass, parts delegation, make_page and design_loop are not confirmed. The lane C rules review and second cut list are merged into one page for aj, `docs/plans/2026-12-06-plugin-hardening-lane-c-next-step.html`, with three questions (the review's seven-rules question and the cut list's target question became one, so they cannot contradict); the older two pages stay in `docs/plans/`. Reviewed in two rounds and stamped open-risks: a few bare references (the review round names, the sync prompt's location, the production profile page path) are still unnamed. aj answered 1A 2A 3A: all 21 findings, publish and also send the page, five trims with every rule kept (about 11,600 characters). Planning is done: systems section in `docs/4-systems/plugin-hardening.md`, issues #677 (findings), #678 (trims) and #679 (sync, verify, measure) under #676. aj then typed "Build plan approved: plugin hardening lane C rule text" and the build started: #674 and #675 are back to `in progress`, the decisions entry is added, the 21 findings (#677) are applied and committed (`7265250b`; verify parts core, docs and writing pass; where each finding landed is in `docs/qa/plugin-hardening-lane-c-rule-text/findings-table.md`), the five trims (#678) are applied too, and the measured session-start size is 14,093 characters (inject 8,694 + showrule 3,892 + standards 1,507), down from 15,666 and well short of the cut list's estimate of about 11,600: the aim of 11,000 is missed by about 3,100, verify parts core, docs, writing, delegation and safe_git pass, `tools/verify_tools.py` exits 0, `docs_drift.py` finds 0 drifted citations, git's own hooks and `HOUSE_RULES_GITHOOKS` are named in the commit rule (#679), and make_page and design_loop are running in the background (each takes more than 60 seconds and `--only` does not shorten them; no CI run exists for this branch until a pull request opens), updating pinned phrases in `checks/core.py` and `rules/checks.json` with the text. #678 (trims) and #679 (sync, verify, measure) follow one at a time. The recorded 8-step list belongs to the switch-scopes plan and is logged as a deviation (D1 in `docs/qa/plugin-hardening-lane-c-rule-text/ledger.md`). The checks for the seven unenforced rules are not in this build.
