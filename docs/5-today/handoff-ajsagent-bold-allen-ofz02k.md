@@ -1,7 +1,9 @@
 # Handoff: ajsagent/bold-allen-ofz02k
 
+Updated 2026-12-08 because aj's account is near its usage limit; aj's other account picks this up.
+
 ## What the work is for
-Make the lean-rules plugin enforce its Iteration Loop (Research, Documentation, Implementation, Review, each by its agent, with aj's approval between) instead of relying on advice text the Manager can ignore.
+Make the lean-rules plugin (`lean-rules/plugins/lean-rules/`) enforce its Iteration Loop (Research, Documentation, Implementation, Review, each by its lean-rules agent, with aj's approval between) instead of relying on advice text the Manager can ignore. In a real session the Manager read game code itself instead of spawning the research agent.
 
 ## Where it stands
 Research step done: `docs/research/lean-rules-loop-enforcement-2026-12-08.md`, fact-checked by the reviewer in `docs/research/lean-rules-loop-enforcement-2026-12-08-review.md` (5 of 7 claims verified, meta-file path wrong, 8 design holes, including the Manager reading or editing through Bash and writing the stage-state file itself). Only git-guard enforces anything today.
