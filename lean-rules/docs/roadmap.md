@@ -14,3 +14,4 @@
 | F8 | visual-check-skill | 1. `SKILL.md` matches the spec byte for byte. 2. V1–V4 pass. | 100 | F5 |
 | F9 | tests-and-ci | 1. `lean-rules/tests/test_lean_rules.py` runs every listed case and prints `RESULT:`. 2. S1–S9 pass. 3. The verify.yml step exists and a CI run is green. | 100 | F1–F8, F10 |
 | F10 | marketplace-listing | 1. marketplace.json entry and plugin.json exist as specified. 2. M1–M3 pass. 3. `claude plugin install lean-rules@<marketplace>` succeeds on a clean machine. | 66 | none |
+| F11 | loop-enforcement | 1. `scripts/loop-gate.sh` and its hooks.json entries (UserPromptSubmit, PreToolUse, SubagentStop) exist as specified in systems/loop-enforcement.md. 2. E1–E137 pass. 3. S2, S3, S5, S7, R2, R3 updated and pass. 4. Live checks 8–14 pass. 5. Reviewer gives FINAL: PASS. | 0 | F1, F2, F3, F5, F9; the user's approval of the spec and of the rules-text sentence |

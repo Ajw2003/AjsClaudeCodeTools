@@ -20,7 +20,7 @@ Cited as `R:n`, `V:n`, `T:n` (line n). Nothing about Claude Code behaviour is st
 - R = `docs/research/lean-rules-loop-enforcement-2026-12-08.md`
 - V = `docs/research/lean-rules-loop-enforcement-2026-12-08-review.md`
 - T = `docs/research/lean-rules-agent-id-live-test-2026-12-08.md` (one run, CLI 2.1.339)
-- Other lean-rules docs: `systems/git-guard.md` (G), `systems/unattended-mode.md` (UM), `systems/agents.md`, `systems/tests-and-ci.md`, `decisions-log.md`.
+- Other lean-rules docs, cited `G:n`, `UM:n` (line n): `systems/git-guard.md` (G), `systems/unattended-mode.md` (UM); also `systems/agents.md`, `systems/tests-and-ci.md`, `decisions-log.md`.
 
 ## Files
 
@@ -104,7 +104,7 @@ An agent name is `NAME` or `lean-rules:NAME`; the gate strips a leading `lean-ru
 
 ## Shared reading rules
 
-- Read stdin; `tr '\n' ' '`. Read string fields with the reader in G ("Input", lines 29-33: regex with the leading `[{,]`, unescape order). Fields nested in `tool_input` match the same way.
+- Read stdin; `tr '\n' ' '`. Read string fields with the reader in G:29-33 ("Input": regex with the leading `[{,]`, unescape order). Fields nested in `tool_input` match the same way.
 - Why the leading `[{,]` also defeats forgery: text inside a JSON string has its quotes escaped (`\"`), so the Manager cannot fake a top-level `"agent_id":"..."` key by putting it in a command or file content (E4).
 - "Has `agent_id`" = the raw text matches `[{,][[:space:]]*"agent_id"[[:space:]]*:[[:space:]]*"[^"]`.
 - Any failure to read a needed field, any non-JSON input, an unknown mode argument: fail open (section Fail open).
@@ -179,7 +179,7 @@ Input: the raw JSON. Case-insensitive (lower-case the text). Steps:
    - Approval and `done` = 0: nothing changes; print EARLY.
    - Not an approval and `done` = 1 and the prompt is not empty: nothing changes; print WAIT.
 6. Write state if anything changed or the file was missing.
-7. Exit 0 always on success. Output is plain stdout, which Claude Code adds to Claude's context (UM line "UserPromptSubmit stdout goes into Claude's context"; R:87). Zero output (zero tokens) when none of the above applies.
+7. Exit 0 always on success. Output is plain stdout, which Claude Code adds to Claude's context (UM:35; R:87). Zero output (zero tokens) when none of the above applies.
 
 Option 1 is always "Approve" (rules text, D-LOOP-3). A pick `2` or a reply such as `looks good, go on` is not an approval (hole e); with `done` = 1 the Manager gets WAIT so the miss is said out loud, not dropped.
 
@@ -195,7 +195,7 @@ Option 1 is always "Approve" (rules text, D-LOOP-3). A pick `2` or a reply such 
 
 - Same gate: source reads and edits by the Manager, and bad or out-of-order spawns, are still denied. Rules text: unattended skips "the three approval stops", not the agents (R:65; R:153 notes the text never lets the Manager skip agents, so this is a reading of it, D-LOOP-7).
 - Differences: stages advance when each stage agent returns (`stop` step 4); approvals are ignored.
-- The flag ends when the loop completes (reviewer returns without `FINAL: FAIL`). A later prompt without the phrase does not end it (decisions-log Q2 a; a background-agent report or scheduled prompt would otherwise end it mid-run, UM line 200). A new prompt with the phrase sets it again. If it is stuck on, the bypass phrase gives one turn; the state file is the only reset.
+- The flag ends when the loop completes (reviewer returns without `FINAL: FAIL`). A later prompt without the phrase does not end it (decisions-log Q2 a; a background-agent report or scheduled prompt would otherwise end it mid-run, UM:18). A new prompt with the phrase sets it again. If it is stuck on, the bypass phrase gives one turn; the state file is the only reset.
 
 ## Messages (exact)
 
@@ -236,7 +236,7 @@ V:52-61 lists ten holes (the handoff note says eight); the Manager's brief lette
 | c. State keying and survival (V:58, V:60) | Keyed by `session_id`, in `$HOME`, not in git; `/clear`, resume, compact unverified (U4, LC11). |
 | d. Fail open or closed (V:59) | Section above. |
 | e. Loose approvals (V:56) | Only a bare `1` or `approved`, only after the stage agent returned; misses are said aloud (WAIT, EARLY). |
-| f. Subagents pass (V:57) | Intended and confirmed by decision 2 ("the Manager") and by `pre` step 1. Safe enough because: no lean-rules agent has the `Agent` tool (R:72-78), so none can spawn another; the Manager cannot hand a task to a non-lean-rules agent (NONLEAN); stage agents' own limits are tool lists and written rules (R:100). Not enforced: a lean-rules agent with `Write` can write any file, including source (documentation's "docs only" is advice). |
+| f. Subagents pass (V:57) | Intended and confirmed by decision 2 ("the Manager") and by `pre` step 1. Safe enough because: no lean-rules agent has the `Agent` tool (R:74-78), so none can spawn another; the Manager cannot hand a task to a non-lean-rules agent (NONLEAN); stage agents' own limits are tool lists and written rules (R:100). Not enforced: a lean-rules agent with `Write` can write any file, including source (documentation's "docs only" is advice). |
 | g. Unattended (V:61; R:153) | Section Unattended: approvals skipped, agents and gate kept. |
 | h. The rest of V:52-61 | #1 main-thread detection: `agent_id`, never `agent_type` (V:16), live-confirmed once (T:100). #2 spawn bypass: NONLEAN via `subagent_type` (V:37). #9 `/clear` and resume: LC11. #10 override: the bypass phrase, visible in the transcript (R:210). |
 
@@ -252,10 +252,10 @@ Known gaps (the gate is an accident stopper, not a sandbox, like git-guard):
 - New source files by `cp`, `mv` or `touch` are denied only when the target is named in the command; a name built from a variable (`$f`) is not seen.
 - `cd` into a folder the gate cannot follow (quoted, `~`, variable, subshell, after `||`): later relative words resolve against the payload `cwd`, so `cd src; cat a.cs` can pass.
 - A quoted pattern holding a path (`grep "src/x" docs/a.md`) is not a false alarm; a commit message in a non-git wrapper (`echo "cat src/x"`) may be.
-- Symlinks inside the project are not resolved; case-insensitive file systems (Windows, macOS) compare as typed; Windows paths and PowerShell names are unverified (U11; landing: Windows needs Git Bash).
+- Symlinks inside the project are not resolved; case-insensitive file systems (Windows, macOS) compare as typed; Windows paths and PowerShell names are unverified (U10; landing: Windows needs Git Bash).
 - MCP tools, `NotebookEdit` (name unverified, U6) and any other tool outside the matcher are not gated.
 - The Manager editing hook settings (`.claude/settings.json`, user settings) to switch the gate off is not blocked.
-- `approved` or `1` relayed from another session or a scheduled prompt is indistinguishable from the user's (UserPromptSubmit also fires for them, UM line 200; U13).
+- `approved` or `1` relayed from another session or a scheduled prompt is indistinguishable from the user's (UserPromptSubmit also fires for them, UM:18; U11).
 - A background agent's report arriving as a prompt clears `bypass` early (safe direction).
 - `src/docs/x.cs` counts as docs (any part named `docs`): the Manager could hide code there on purpose. The gate stops accidents, not intent.
 
@@ -272,8 +272,8 @@ Known gaps (the gate is an accident stopper, not a sandbox, like git-guard):
 | U7 | Exit 1 with no `onFailure` lets the action proceed | R:120 says "most hook failures"; not run | LC14 |
 | U8 | Two handlers on UserPromptSubmit both run and both print into context; two PreToolUse groups for Bash both run | Docs read for PreToolUse precedence only (R:115) | LC10 |
 | U9 | SubagentStop fires for a foreground lean-rules agent and carries `last_assistant_message` | Fires and carries it for `general-purpose` (T:58, T:78) | LC9 |
-| U11 | `$HOME` and `sh` work under Git Bash on Windows | Windows not tested (R:178) | by hand |
-| U13 | UserPromptSubmit text cannot be told from a relayed message | UM line 200 | none; known gap |
+| U10 | `$HOME` and `sh` work under Git Bash on Windows | Windows not tested (R:178) | by hand |
+| U11 | UserPromptSubmit text cannot be told from a relayed message | UM:18 | none; known gap |
 
 ## Edge cases
 
@@ -298,9 +298,9 @@ File becomes 3,168 bytes. Also: test R2 limit 3,000 → 3,200; R3 `PHRASES` gain
 1. `scripts/loop-gate.sh` exists; `sh -n` passes; ≤ 9,000 bytes; no `jq`, no Python.
 2. `hooks/hooks.json` parses; has the events SessionStart, UserPromptSubmit, PreToolUse, SubagentStop, Stop exactly; the handlers, matchers and timeouts equal the exact block above; ≤ 1,800 bytes; no handler of loop-gate has `onFailure`.
 3. `rules.md` equals the approved text plus the sentence above; ≤ 3,200 bytes; `plugin.json` version is `0.2.0`.
-4. E1-E130 pass (below), including the speed cases.
+4. E1-E137 pass (below), including the speed cases.
 5. Updated structure tests pass: S2 (five events), S3 (three PreToolUse groups: the two git-guard groups unchanged, then the loop-gate group), S5 (≤ 15 files, ≤ 40,960 bytes), S7 (list plus `scripts/loop-gate.sh`), R2 (≤ 3,200), R3 (two phrases); `python lean-rules/tests/test_lean_rules.py` prints `RESULT: PASS`.
-6. The gate never prints `ask`: every stdout in E1-E130 is empty, plain text lines from the Messages table (prompt mode), or a `deny` JSON.
+6. The gate never prints `ask`: every stdout in E1-E137 is empty, plain text lines from the Messages table (prompt mode), or a `deny` JSON.
 7. Live checks LC8-LC14 are run in a real session and each result is recorded in the Reviewer's report; every Unverified row is marked confirmed or refuted in this doc.
 8. Docs updated in the same change: this doc's status and %, `roadmap.md` F11, `tests-and-ci.md` (S2, S3, S5, S7, R2, R3, E-cases, live checks), `landing.md` (file table, budget table, status line), `unattended-mode.md` (one line: the gate and its end rule), `CHANGELOG.md`, `handoff.md`.
 9. The Reviewer returns `FINAL: PASS` (agents.md).
@@ -403,8 +403,6 @@ Group K, speed (median of 5, as `speed()`)
 
 Group L, structure
 - E134 `loop-gate.sh` ≤ 9,000 bytes. E135 `hooks.json` ≤ 1,800 bytes. E136 no loop-gate handler has `onFailure`. E137 `rules.md` holds the new sentence.
-
-So done-criterion 4 reads E1-E137. (The count in criterion 4 above is the range; keep both in step.)
 
 ## Live checks (by hand; add to tests-and-ci.md "Live check" as 8-14)
 

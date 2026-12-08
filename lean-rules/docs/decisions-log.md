@@ -97,3 +97,31 @@ Mode: standard. Can be undone: yes.
 - Decision: no fourth Reviewer round. The Reviewer's last verdict was Final Fail (round 3); its findings are fixed and reproduced, and the gaps still open are listed in `systems/git-guard.md` under Known gaps. The user accepts them. This is an acceptance by the user, not a Pass: F3 stays at 75 until live check 3 is re-run.
 - Revisit: the open gaps (`env -C dir cmd`, `sudo -u root cmd`, a `cd` inside a quoted `bash -c` string, a backslash-escaped space, `>&file`) and a Reviewer round 4.
 - Install: lean-rules installs from the repo's marketplace (`aj-house-rules`): checked in a throwaway config folder from a local path, version 0.1.0, 3 skills, 5 agents, 4 hooks, about 513 tokens always on. Not yet checked: an install from GitHub (needs the pull request merged to `main`). house-rules is removed by the user, since a hook refuses an agent turning plugins off.
+
+## 2026-12-08 - Loop enforcement (reverses decision 6)
+- Mode: standard. Decided by: the user (final design decisions, 2026-12-08). Can be undone: yes.
+- Reverses: decision 6, "Approval stops and decision log are written instructions only". The approval stops and the loop order are now enforced by hooks. The decision log stays written instructions.
+- Why: in a real session the Manager read game code itself and skipped the research agent; only a user stop made it spawn one. Written advice did not hold (research `docs/research/lean-rules-loop-enforcement-2026-12-08.md`, reviewer fact-check `...-review.md`, live test `docs/research/lean-rules-agent-id-live-test-2026-12-08.md`: main-thread PreToolUse payloads carry no `agent_id`, subagent payloads do).
+- Decision:
+  1. Reverse decision 6 (this entry).
+  2. A hook blocks the Manager from reading and editing source itself; docs and `.md` files stay open.
+  3. A stage advances on a numbered pick answering the Manager's approval question, or a message that is exactly "approved".
+  4. A phrase the user types lets one blocked turn through.
+  5. The Manager may not spawn a non-lean-rules subagent to do stage work.
+- Spec: `systems/loop-enforcement.md` (roadmap F11). Not built yet.
+- Options considered: advice only (failed); reminder only; stop-time check (works after the reads, and the transcript lags the turn, V:40); pre-tool gate (chosen, per the research ranking).
+
+## Documentation agent proposals - loop enforcement (need the user's approval)
+
+Mode: standard. Can be undone: yes. Each is a choice the user's five decisions left open; details in `systems/loop-enforcement.md`.
+
+- D-LOOP-1 State: one line `<stage> <done> <unattended> <bypass>` in `$HOME/.claude/lean-rules-state/<session_id>`, outside every project and git; a session id that is not `[A-Za-z0-9_-]+` fails open. Why: keyed by session so parallel sessions and worktrees do not mix (V:58); no file in git. Alternative: a file under the project's `.claude/`.
+- D-LOOP-2 "Source" = every file inside the project (nearest `.git` folder upward from `cwd`) except: any path part named `docs`, any `.md` file, `.claude/`, `.git/`. Files outside the project are open. Why: deny by default needs no language list; outside-project open keeps Claude Code's own saved tool-output files readable. Alternative: an extension list of source types.
+- D-LOOP-3 Approval = the whole message is `approved` or a bare `1` (`1.`, `1)`, `option 1`, any case, trailing `.!` allowed), and only after the stage's agent returned. Option 1 of every approval question is "Approve" (one rules-text sentence). Anything else is not an approval; the Manager is told so. Alternative: a hidden marker in the Manager's question.
+- D-LOOP-4 Bypass phrase `lean-rules: bypass this turn`, at the start or end of the prompt, any case; lasts until the user's next message; opens the gate (reads, edits, spawn order, non-lean-rules agents) but never the loop-state protection. Alternative wording `gate off this turn` (the research's example, R:208); it could occur in game talk.
+- D-LOOP-5 Spawn rules: only the five lean-rules agents, in loop order; spawning an earlier stage's agent is allowed and moves the loop back; `helper` only in Implementation; `reviewer` also in Implementation (the visual-check skill spawns it). A missing or other agent type is refused.
+- D-LOOP-6 When the gate itself breaks (bad input, missing field, state directory unusable) it fails open and logs; a corrupt state file fails closed (treated as Research). No `onFailure: block`, because a script bug would lock the Manager out of Read and Edit (V:59).
+- D-LOOP-7 Unattended: the gate stays on; stages advance when each agent returns; the flag ends when the reviewer returns without `FINAL: FAIL`; a later prompt without the phrase does not end it (keeps Q2 a of the Documentation gate).
+- D-LOOP-8 One script `scripts/loop-gate.sh` with a mode argument (`pre`, `prompt`, `stop`), so the plugin stays at 15 files (test S5). Budget: script ≤ 9,000 bytes, hooks.json ≤ 1,800, rules.md ≤ 3,200. Test ids `E1`-`E137`; live checks 8-14. Plugin version 0.1.0 → 0.2.0.
+- D-LOOP-9 Rules text: append 173 bytes to the Standard-mode paragraph (exact text in the spec); test R2 limit 3,000 → 3,200. Needs the user's approval of the exact text (decision 11).
+- D-LOOP-10 Shell commands: the Manager's `cat`/`sed`/`grep`/`find`/`vim`-type commands and writes (`>`, `tee`, `cp`, `mv`, `touch`) naming a source path, and `git show|grep|blame|cat-file|diff|log -p`, are refused; running tests and builds is allowed (a known gap). Why: reading is what failed; blocking test runs would stop the Manager checking work (rules text 2).
