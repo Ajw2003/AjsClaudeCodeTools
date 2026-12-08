@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08 (live check 7 passes)
+- Changed: live check 7 now passes; status lines in `systems/*.md` copy the roadmap; roadmap cites 135 cases. `lean-rules/docs/`.
+
 ## 2026-12-08 (live check 7)
 - Changed: git-guard runs on every Bash/PowerShell call (no `if`; ~14 ms each) after live check 7 failed; departures 1–3 recorded; S3 now checks for no `if`; hooks.json budget 1,200 bytes, plugin budget 30,626. `lean-rules/docs/`.
 

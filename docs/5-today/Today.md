@@ -1,5 +1,7 @@
 # Today — 2026-12-06
 
+2026-12-08: lean plugin rewrite: 135 tests pass; live check 7 passes (guard refuses a plain redirect over an uncommitted file); live check 3 still to re-run; system-doc status lines now match the roadmap (F3 75, F9 and F10 66, rest 100).
+
 2026-12-08: lean plugin rewrite: the user chose to run git-guard on every shell call (live check 7 fix a) and approved three departures; spec updated, build of the change under way.
 
 2026-12-08: lean plugin rewrite: the plugin is built (`lean-rules/plugins/lean-rules/`, 14 files, 36,148 bytes, 134 tests pass, hooks 2-15 ms); live check 7 failed (redirects do not start git-guard) and waits on the user's choice of fix.
