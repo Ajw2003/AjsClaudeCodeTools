@@ -1,6 +1,7 @@
 <!doctype html>
 <!-- house-rules make_page 2.97.1 -->
 <meta charset="utf-8">
+<meta name="house-rules-reviewed" content="353280c472cee25fc7a49c4884fed3918cb526809f66a27c44630a7bc789cf99;clean;1">
 <meta name="house-rules-page" content="build-plan">
 <title>lean-rules loop enforcement: build plan</title><!-- also set this to PAGE.title: galleries read this tag, not the script -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
@@ -238,7 +239,7 @@ dialog.lightbox button{margin-top:10px}
   <section class="panel" data-part="short" aria-labelledby="h-short">
     <h2 id="h-short" tabindex="-1">In short</h2>
     <div class="card">
-      <p class="lead" id="lead" data-basic="summary">The approved loop gate gets built in four steps, issues #691 to #694, each run by a lean-rules agent; you approve this plan once and are next asked at the reviewer's Final Pass or Fail.</p>
+      <p class="lead" id="lead" data-basic="summary">The approved loop gate gets built in four steps, issues #691 to #694: the lean-rules implementation agent builds and tests, I run the live checks, and the lean-rules reviewer gives the verdict. You approve this plan once and are next asked at that verdict.</p>
       <div class="key" id="key"></div>
       <div class="glance" id="glance" role="group" aria-label="Tap an item for detail."></div>
       <p class="muted" style="font-size:.85rem" id="hint"></p>
@@ -259,7 +260,7 @@ dialog.lightbox button{margin-top:10px}
     <h2 id="h-wrapup" tabindex="-1">Wrap-up</h2>
     <div class="wrapup" id="wrapup"></div>
     <div class="wu do"><span class="c" style="background:var(--you-soft);color:var(--you)"><svg class="ico"><use href="#i-hand"/></svg></span><div><h3>What you need to do</h3><div data-basic="checklist"><ol id="todo" data-basic="steps"><li><label><input type="checkbox"> Read the steps in order.</label></li><li><label><input type="checkbox"> Tap <b>Copy my reply</b> and send it: "Build plan approved: lean-rules loop enforcement", or say what to change.</label></li></ol></div></div></div>
-    <div class="wrapup" id="facts"><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Gate script, hooks and rules sentence (#691)</h3><p data-basic="done-when">Done when: the files match the spec, loop-gate.sh is at most 9,000 bytes, hooks.json at most 1,800, rules.md at most 3,200 (measured with wc -c), and the plugin has at most 15 files.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Test suite (#692)</h3><p data-basic="done-when">Done when: python lean-rules/tests/test_lean_rules.py prints RESULT: PASS with every case, and the CI run on the branch is green.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Live checks (#693)</h3><p data-basic="done-when">Done when: each of live checks 8 to 14 is recorded in the spec as passed, or failed with the output quoted and a fix issue opened. Checks the sandbox cannot run (for example Windows) are marked not run, with the reason.</p></div></div></div>
+    <div class="wrapup" id="facts"><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Gate script, hooks and rules sentence (#691)</h3><details><summary>Show</summary><p data-basic="done-when">Done when: loop-gate.sh passes sh -n, uses no jq or Python, and is at most 9,000 bytes; hooks.json parses, matches the spec's block, has no onFailure on a loop-gate handler, and is at most 1,800 bytes; rules.md is 3,168 bytes; plugin.json says 0.2.0; the plugin has at most 15 files and 40,960 bytes.</p></details></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Test suite (#692)</h3><p data-basic="done-when">Done when: python lean-rules/tests/test_lean_rules.py prints RESULT: PASS with every earlier case plus E1 to E137, no E-case output holds ask, the CI run on the branch is green, and the docs in spec done-criterion 8 are updated in the same change.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Live checks (#693)</h3><details><summary>Show</summary><p data-basic="done-when">Done when: each of live checks 8 to 14 is recorded in lean-rules/docs/systems/tests-and-ci.md as passed, failed with the output quoted and a fix issue opened, or not run with the reason (for example /clear and /compact if a nested -p run cannot issue them); rows U1 to U9 in the spec are marked confirmed or refuted.</p></details></div></div></div>
     <div class="reply">
       <pre id="out" aria-live="polite"></pre>
       <p class="status" id="miss"></p>
@@ -285,7 +286,7 @@ const PAGE = {
   "pageType": "build-plan",
   "approval": "Build plan approved: lean-rules loop enforcement",
   "short": {
-    "lead": "The approved loop gate gets built in four steps, issues #691 to #694, each run by a lean-rules agent; you approve this plan once and are next asked at the reviewer's Final Pass or Fail.",
+    "lead": "The approved loop gate gets built in four steps, issues #691 to #694: the lean-rules implementation agent builds and tests, I run the live checks, and the lean-rules reviewer gives the verdict. You approve this plan once and are next asked at that verdict.",
     "hint": "Tap a step to see it.",
     "key": [
       [
@@ -324,8 +325,16 @@ const PAGE = {
         "Step 3",
         "Live checks 8 to 14 (#693)",
         "",
-        "I run each live check in a nested Claude Code session in this sandbox with only lean-rules loaded, the way the earlier agent-id live test ran, and quote what the hook did.",
+        "I run each live check as a nested claude -p in a scratch git repo, with --plugin-dir lean-rules/plugins/lean-rules and house-rules switched off in --settings. I confirm from the hook log that no house-rules hook fired, note that the sandbox's own launcher hooks still run, and quote what the gate did.",
         "Nothing from you."
+      ],
+      [
+        "check",
+        "Step 4",
+        "Reviewer's Final Pass or Fail (#694)",
+        "",
+        "The lean-rules reviewer checks the build against your request, the spec, the research and roadmap row F11, and writes FINAL: PASS or FINAL: FAIL.",
+        "Read the verdict and answer it."
       ],
       [
         "lock",
@@ -343,7 +352,7 @@ const PAGE = {
       "Gate script, hooks and rules sentence (#691)",
       "Three plugin files change, exactly as the spec says.",
       null,
-      "Done when: the files match the spec, loop-gate.sh is at most 9,000 bytes, hooks.json at most 1,800, rules.md at most 3,200 (measured with wc -c), and the plugin has at most 15 files.",
+      "Done when: loop-gate.sh passes sh -n, uses no jq or Python, and is at most 9,000 bytes; hooks.json parses, matches the spec's block, has no onFailure on a loop-gate handler, and is at most 1,800 bytes; rules.md is 3,168 bytes; plugin.json says 0.2.0; the plugin has at most 15 files and 40,960 bytes.",
       null,
       null
     ],
@@ -352,7 +361,7 @@ const PAGE = {
       "Test suite (#692)",
       "137 new cases plus six updated checks.",
       null,
-      "Done when: python lean-rules/tests/test_lean_rules.py prints RESULT: PASS with every case, and the CI run on the branch is green.",
+      "Done when: python lean-rules/tests/test_lean_rules.py prints RESULT: PASS with every earlier case plus E1 to E137, no E-case output holds ask, the CI run on the branch is green, and the docs in spec done-criterion 8 are updated in the same change.",
       null,
       null
     ],
@@ -361,7 +370,7 @@ const PAGE = {
       "Live checks (#693)",
       "Seven checks in a real session.",
       null,
-      "Done when: each of live checks 8 to 14 is recorded in the spec as passed, or failed with the output quoted and a fix issue opened. Checks the sandbox cannot run (for example Windows) are marked not run, with the reason.",
+      "Done when: each of live checks 8 to 14 is recorded in lean-rules/docs/systems/tests-and-ci.md as passed, failed with the output quoted and a fix issue opened, or not run with the reason (for example /clear and /compact if a nested -p run cannot issue them); rows U1 to U9 in the spec are marked confirmed or refuted.",
       null,
       null
     ],
@@ -370,14 +379,14 @@ const PAGE = {
       "Acceptance tests (#694)",
       "The lean-rules reviewer checks the build against your request, the spec, the research and roadmap row F11.",
       null,
-      "For each design item: the Manager reading or editing source is refused (E tests and live checks); stages advance only on 1 or approved; the phrase lean-rules: bypass this turn passes one turn; helper is refused at every stage; a non-lean-rules agent is refused. The reviewer writes FINAL: PASS or FINAL: FAIL into lean-rules/docs/.",
+      "Each design item: the Manager reading or editing source is refused; stages advance only on 1 or approved; lean-rules: bypass this turn passes one turn; helper is refused at every stage; a non-lean-rules agent is refused. Verdict goes to lean-rules/docs/loop-enforcement-review.md; F11 in roadmap.md shows the matching percentage. A failed or not-run live check blocks FINAL: PASS unless you accept it.",
       null,
       null
     ]
   ],
   "wrapup": {
     "summary": "A four-step build of the approved lean-rules loop gate, one issue per step under #690.",
-    "changing": "lean-rules/plugins/lean-rules/scripts/loop-gate.sh (new), hooks/hooks.json, rules/rules.md, plugin version 0.1.0 to 0.2.0, lean-rules/tests/test_lean_rules.py, and the spec's live-check records.",
+    "changing": "lean-rules/plugins/lean-rules/scripts/loop-gate.sh (new), hooks/hooks.json, rules/rules.md, .claude-plugin/plugin.json (0.1.0 to 0.2.0), lean-rules/tests/test_lean_rules.py, and in lean-rules/docs: the spec, roadmap F11, tests-and-ci, landing, unattended-mode, spec-rules-text, rules-injection, CHANGELOG and handoff.",
     "blocking": "Your approval of this plan; after that, nothing until the reviewer's verdict.",
     "next": "After you approve, the implementation agent builds step 1.",
     "todo": [

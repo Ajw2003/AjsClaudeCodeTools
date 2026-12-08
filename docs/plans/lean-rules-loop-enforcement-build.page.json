@@ -4,29 +4,112 @@
  "pageType": "build-plan",
  "approval": "Build plan approved: lean-rules loop enforcement",
  "short": {
-  "lead": "The approved loop gate gets built in four steps, issues #691 to #694, each run by a lean-rules agent; you approve this plan once and are next asked at the reviewer's Final Pass or Fail.",
+  "lead": "The approved loop gate gets built in four steps, issues #691 to #694: the lean-rules implementation agent builds and tests, I run the live checks, and the lean-rules reviewer gives the verdict. You approve this plan once and are next asked at that verdict.",
   "hint": "Tap a step to see it.",
-  "key": [["We work on it", ""], ["You act on it", "you"]],
+  "key": [
+   [
+    "We work on it",
+    ""
+   ],
+   [
+    "You act on it",
+    "you"
+   ]
+  ],
   "items": [
-   ["list", "Step 1", "Build the gate (#691)", "", "The lean-rules implementation agent writes lean-rules/plugins/lean-rules/scripts/loop-gate.sh, adds its hooks.json entries, appends the approved rules sentence and bumps the version to 0.2.0.", "Nothing from you.",
-    {"src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect width=%22320%22 height=%22180%22 fill=%22%23e3eafc%22/%3E%3Crect x=%2216%22 y=%2224%22 width=%2270%22 height=%2236%22 fill=%22%23fff%22 stroke=%22%23333%22/%3E%3Ctext x=%2228%22 y=%2247%22 font-family=%22sans-serif%22 font-size=%2213%22%3EBuild%3C/text%3E%3Crect x=%22122%22 y=%2224%22 width=%2270%22 height=%2236%22 fill=%22%23fff%22 stroke=%22%23333%22/%3E%3Ctext x=%22134%22 y=%2247%22 font-family=%22sans-serif%22 font-size=%2213%22%3ETests%3C/text%3E%3Crect x=%2216%22 y=%22100%22 width=%2290%22 height=%2236%22 fill=%22%23fff%22 stroke=%22%23333%22/%3E%3Ctext x=%2224%22 y=%22123%22 font-family=%22sans-serif%22 font-size=%2213%22%3ELive checks%3C/text%3E%3Crect x=%22140%22 y=%22100%22 width=%2280%22 height=%2236%22 fill=%22%23fff%22 stroke=%22%23333%22/%3E%3Ctext x=%22148%22 y=%22123%22 font-family=%22sans-serif%22 font-size=%2213%22%3EReviewer%3C/text%3E%3Ctext x=%2294%22 y=%2247%22 font-family=%22sans-serif%22 font-size=%2216%22%3E%E2%86%92%3C/text%3E%3Ctext x=%22114%22 y=%22123%22 font-family=%22sans-serif%22 font-size=%2216%22%3E%E2%86%92%3C/text%3E%3C/svg%3E",
-     "alt": "Four boxes in order: Build, Tests, Live checks, Reviewer", "caption": "The four steps, one issue each, in order."}],
-   ["hammer", "Step 2", "Add the tests (#692)", "", "The same agent adds test cases E1 to E137 to lean-rules/tests/test_lean_rules.py and updates checks S2, S3, S5, S7, R2 and R3.", "Nothing from you."],
-   ["hammer", "Step 3", "Live checks 8 to 14 (#693)", "", "I run each live check in a nested Claude Code session in this sandbox with only lean-rules loaded, the way the earlier agent-id live test ran, and quote what the hook did.", "Nothing from you."],
-   ["lock", "Approve", "You approve the plan", "you", "The build starts with step 1; the reviewer's verdict (#694) comes back to you.", "Send the approval line."]
+   [
+    "list",
+    "Step 1",
+    "Build the gate (#691)",
+    "",
+    "The lean-rules implementation agent writes lean-rules/plugins/lean-rules/scripts/loop-gate.sh, adds its hooks.json entries, appends the approved rules sentence and bumps the version to 0.2.0.",
+    "Nothing from you.",
+    {
+     "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect width=%22320%22 height=%22180%22 fill=%22%23e3eafc%22/%3E%3Crect x=%2216%22 y=%2224%22 width=%2270%22 height=%2236%22 fill=%22%23fff%22 stroke=%22%23333%22/%3E%3Ctext x=%2228%22 y=%2247%22 font-family=%22sans-serif%22 font-size=%2213%22%3EBuild%3C/text%3E%3Crect x=%22122%22 y=%2224%22 width=%2270%22 height=%2236%22 fill=%22%23fff%22 stroke=%22%23333%22/%3E%3Ctext x=%22134%22 y=%2247%22 font-family=%22sans-serif%22 font-size=%2213%22%3ETests%3C/text%3E%3Crect x=%2216%22 y=%22100%22 width=%2290%22 height=%2236%22 fill=%22%23fff%22 stroke=%22%23333%22/%3E%3Ctext x=%2224%22 y=%22123%22 font-family=%22sans-serif%22 font-size=%2213%22%3ELive checks%3C/text%3E%3Crect x=%22140%22 y=%22100%22 width=%2280%22 height=%2236%22 fill=%22%23fff%22 stroke=%22%23333%22/%3E%3Ctext x=%22148%22 y=%22123%22 font-family=%22sans-serif%22 font-size=%2213%22%3EReviewer%3C/text%3E%3Ctext x=%2294%22 y=%2247%22 font-family=%22sans-serif%22 font-size=%2216%22%3E%E2%86%92%3C/text%3E%3Ctext x=%22114%22 y=%22123%22 font-family=%22sans-serif%22 font-size=%2216%22%3E%E2%86%92%3C/text%3E%3C/svg%3E",
+     "alt": "Four boxes in order: Build, Tests, Live checks, Reviewer",
+     "caption": "The four steps, one issue each, in order."
+    }
+   ],
+   [
+    "hammer",
+    "Step 2",
+    "Add the tests (#692)",
+    "",
+    "The same agent adds test cases E1 to E137 to lean-rules/tests/test_lean_rules.py and updates checks S2, S3, S5, S7, R2 and R3.",
+    "Nothing from you."
+   ],
+   [
+    "hammer",
+    "Step 3",
+    "Live checks 8 to 14 (#693)",
+    "",
+    "I run each live check as a nested claude -p in a scratch git repo, with --plugin-dir lean-rules/plugins/lean-rules and house-rules switched off in --settings. I confirm from the hook log that no house-rules hook fired, note that the sandbox's own launcher hooks still run, and quote what the gate did.",
+    "Nothing from you."
+   ],
+   [
+    "check",
+    "Step 4",
+    "Reviewer's Final Pass or Fail (#694)",
+    "",
+    "The lean-rules reviewer checks the build against your request, the spec, the research and roadmap row F11, and writes FINAL: PASS or FINAL: FAIL.",
+    "Read the verdict and answer it."
+   ],
+   [
+    "lock",
+    "Approve",
+    "You approve the plan",
+    "you",
+    "The build starts with step 1; the reviewer's verdict (#694) comes back to you.",
+    "Send the approval line."
+   ]
   ]
  },
  "changes": [
-  ["chg", "Gate script, hooks and rules sentence (#691)", "Three plugin files change, exactly as the spec says.", null, "Done when: the files match the spec, loop-gate.sh is at most 9,000 bytes, hooks.json at most 1,800, rules.md at most 3,200 (measured with wc -c), and the plugin has at most 15 files.", null, null],
-  ["chg", "Test suite (#692)", "137 new cases plus six updated checks.", null, "Done when: python lean-rules/tests/test_lean_rules.py prints RESULT: PASS with every case, and the CI run on the branch is green.", null, null],
-  ["chg", "Live checks (#693)", "Seven checks in a real session.", null, "Done when: each of live checks 8 to 14 is recorded in the spec as passed, or failed with the output quoted and a fix issue opened. Checks the sandbox cannot run (for example Windows) are marked not run, with the reason.", null, null],
-  ["chg", "Acceptance tests (#694)", "The lean-rules reviewer checks the build against your request, the spec, the research and roadmap row F11.", null, "For each design item: the Manager reading or editing source is refused (E tests and live checks); stages advance only on 1 or approved; the phrase lean-rules: bypass this turn passes one turn; helper is refused at every stage; a non-lean-rules agent is refused. The reviewer writes FINAL: PASS or FINAL: FAIL into lean-rules/docs/.", null, null]
+  [
+   "chg",
+   "Gate script, hooks and rules sentence (#691)",
+   "Three plugin files change, exactly as the spec says.",
+   null,
+   "Done when: loop-gate.sh passes sh -n, uses no jq or Python, and is at most 9,000 bytes; hooks.json parses, matches the spec's block, has no onFailure on a loop-gate handler, and is at most 1,800 bytes; rules.md is 3,168 bytes; plugin.json says 0.2.0; the plugin has at most 15 files and 40,960 bytes.",
+   null,
+   null
+  ],
+  [
+   "chg",
+   "Test suite (#692)",
+   "137 new cases plus six updated checks.",
+   null,
+   "Done when: python lean-rules/tests/test_lean_rules.py prints RESULT: PASS with every earlier case plus E1 to E137, no E-case output holds ask, the CI run on the branch is green, and the docs in spec done-criterion 8 are updated in the same change.",
+   null,
+   null
+  ],
+  [
+   "chg",
+   "Live checks (#693)",
+   "Seven checks in a real session.",
+   null,
+   "Done when: each of live checks 8 to 14 is recorded in lean-rules/docs/systems/tests-and-ci.md as passed, failed with the output quoted and a fix issue opened, or not run with the reason (for example /clear and /compact if a nested -p run cannot issue them); rows U1 to U9 in the spec are marked confirmed or refuted.",
+   null,
+   null
+  ],
+  [
+   "chg",
+   "Acceptance tests (#694)",
+   "The lean-rules reviewer checks the build against your request, the spec, the research and roadmap row F11.",
+   null,
+   "Each design item: the Manager reading or editing source is refused; stages advance only on 1 or approved; lean-rules: bypass this turn passes one turn; helper is refused at every stage; a non-lean-rules agent is refused. Verdict goes to lean-rules/docs/loop-enforcement-review.md; F11 in roadmap.md shows the matching percentage. A failed or not-run live check blocks FINAL: PASS unless you accept it.",
+   null,
+   null
+  ]
  ],
  "wrapup": {
   "summary": "A four-step build of the approved lean-rules loop gate, one issue per step under #690.",
-  "changing": "lean-rules/plugins/lean-rules/scripts/loop-gate.sh (new), hooks/hooks.json, rules/rules.md, plugin version 0.1.0 to 0.2.0, lean-rules/tests/test_lean_rules.py, and the spec's live-check records.",
+  "changing": "lean-rules/plugins/lean-rules/scripts/loop-gate.sh (new), hooks/hooks.json, rules/rules.md, .claude-plugin/plugin.json (0.1.0 to 0.2.0), lean-rules/tests/test_lean_rules.py, and in lean-rules/docs: the spec, roadmap F11, tests-and-ci, landing, unattended-mode, spec-rules-text, rules-injection, CHANGELOG and handoff.",
   "blocking": "Your approval of this plan; after that, nothing until the reviewer's verdict.",
   "next": "After you approve, the implementation agent builds step 1.",
-  "todo": ["Read the steps in order.", "Tap <b>Copy my reply</b> and send it."]
+  "todo": [
+   "Read the steps in order.",
+   "Tap <b>Copy my reply</b> and send it."
+  ]
  }
 }
