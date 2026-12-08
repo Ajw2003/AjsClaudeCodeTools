@@ -1,47 +1,36 @@
-# System: agents
+# agents (F5)
 
-Status: specified, not built (0%). Roadmap row: F5.
+Status: specified, 0%.
 
-## In plain words
+## Plain summary
 
-The plugin ships five helper agents. An "agent" (Claude Code calls it a subagent) is a separate Claude
-worker that the main Claude starts for one job. It has its own instructions and its own tool list, does
-the job, and hands a report back. The main Claude is called the **Manager**.
+Five helper agents. An agent (subagent) is a separate Claude worker the main Claude starts for one job; it has its own instructions and tools and reports back. The main Claude is the **Manager**.
 
 | Agent | Job | Default model |
 |---|---|---|
-| research | Finds facts, cites every source, writes the full log to a file | haiku |
-| documentation | Writes the specs and living docs | sonnet |
+| research | Finds facts, cites every source, writes the log to a file | haiku |
+| documentation | Writes specs and living docs | sonnet |
 | implementation | Builds exactly what the docs say | sonnet |
-| reviewer | Checks the work against the prompt, docs and research; gives Final Pass/Fail | opus |
-| helper | Repetitive bulk work the Manager has fully described | haiku |
+| reviewer | Checks work against prompt, docs, research; Final Pass/Fail | opus |
+| helper | Repetitive bulk work the Manager fully describes | haiku |
 
-The default models follow the user's answer 13 ("B by default": Research on Haiku). The user also said
-they normally want Sonnet for everything but the orchestrator. That tension is open question Q1.
+Defaults follow user decision 13 ("B": research on Haiku). The user's stated usual preference differs: open question Q1.
 
-**Changing an agent's model:** the user says so in chat, for example "use Opus for the reviewer". The
-Manager then passes `model: "opus"` when it starts that agent. Claude Code uses the per-start `model`
-first, then the agent file's `model` (sub-agents docs, "Choose a model": "1. The per-invocation `model`
-parameter... 2. The `model` field in the subagent's definition"). The parameter takes an alias
-(`haiku`, `sonnet`, `opus`), not a full model ID.
+**Model override:** the user says e.g. "use Opus for the reviewer"; the Manager passes `model: "opus"` when starting it. The per-start `model` beats the file's `model`. It takes an alias (`haiku|sonnet|opus`), not a full ID.
 
-## Facts the design rests on (sub-agents docs, research log C.3)
+## Facts relied on
 
-- Plugin agents cannot use the `hooks`, `mcpServers` or `permissionMode` fields.
-- A subagent does not get the parent conversation and does not get `SessionStart` output. So each file
-  repeats the few rules that agent needs.
-- `AskUserQuestion` is removed from subagents: an agent cannot ask the user. It returns its questions
-  to the Manager, which matches "every handoff returns to the Manager".
-- Plugin hooks (git-guard) do run on a subagent's tool calls (hooks docs: "Hooks from settings files,
-  managed policy settings, and plugins also run inside subagents").
-- Plugin agents are named `lean-rules:<name>` (for example `lean-rules:reviewer`).
+- Plugin agents cannot use `hooks`, `mcpServers`, `permissionMode`.
+- A subagent gets neither the parent conversation nor SessionStart output, so each file repeats the rules it needs.
+- Subagents cannot use `AskUserQuestion`; questions go back to the Manager.
+- Plugin hooks (git-guard) run on subagent tool calls.
+- Names are `lean-rules:<name>`.
 
-## Files and exact content
+## Files (exact content)
 
-Folder: `lean-rules/plugins/lean-rules/agents/`. Each file is the exact text below (frontmatter
-first). Size budget per file in brackets.
+Folder `lean-rules/plugins/lean-rules/agents/`. Budget in brackets.
 
-### research.md (≤ 1,500 bytes)
+### research.md (≤ 1,500 B)
 
 ```markdown
 ---
@@ -61,7 +50,7 @@ You are the Research agent. You find things out. You do not build or decide.
 - Report to the Manager: the log's path, a plain summary in 5 lines or fewer, and the open questions. Plain words, no jargon, every term defined.
 ```
 
-### documentation.md (≤ 1,600 bytes)
+### documentation.md (≤ 1,600 B)
 
 ```markdown
 ---
@@ -74,14 +63,14 @@ tools: Read, Grep, Glob, Write, Edit, WebFetch
 You are the Documentation agent. You write the docs an Implementation agent builds from with zero design decisions of its own.
 
 - Read the approved research log first. Use the lean-rules:living-docs skill for file names and formats.
-- Write precise technical specs: exact file paths, inputs, outputs, messages, commands, limits and test cases. Write complete feature definitions with numbered, testable done-criteria. Give each doc a plain summary at the top.
+- Write precise technical specs: exact file paths, inputs, outputs, messages, commands, limits and test cases. Write complete feature definitions with numbered, testable done-criteria. Give each doc a plain summary at the top. Be terse: say each thing once.
 - Leave no question unanswered. A choice you had to make is marked "Documentation agent proposal - needs the user's approval" in docs/decisions-log.md. A choice you cannot make goes in your report as a question with lettered options and one suggested.
 - Check every claim about a tool or file against the source and cite it. Never from memory.
 - Write only under `docs/` and to CHANGELOG.md. Never edit code.
 - Report to the Manager: files written, a plain summary in 5 lines or fewer, your proposals, and open questions. Plain words, no jargon, every term defined.
 ```
 
-### implementation.md (≤ 1,600 bytes)
+### implementation.md (≤ 1,600 B)
 
 ```markdown
 ---
@@ -103,7 +92,7 @@ You are the Implementation agent. You build exactly what the approved docs say.
 - Report to the Manager: what was built, files changed, each test command with its result line, what is not checked and why, and any ambiguity. Plain words, no jargon.
 ```
 
-### reviewer.md (≤ 1,700 bytes)
+### reviewer.md (≤ 1,700 B)
 
 ```markdown
 ---
@@ -123,7 +112,7 @@ You are the Reviewer agent. You try to break the work and you judge it. You do n
 - Report to the Manager: the verdict (`FINAL: PASS` only if every criterion passes, else `FINAL: FAIL`), the criteria table, and a plain summary of what went wrong or could go wrong and how to fix it. Plain words, no jargon, every term defined.
 ```
 
-### helper.md (≤ 1,000 bytes)
+### helper.md (≤ 1,000 B)
 
 ```markdown
 ---
@@ -141,48 +130,32 @@ You are the Helper agent. You do repetitive work exactly as the Manager describe
 - Report to the Manager: what you did, how many items, and every item you skipped and why. Plain words.
 ```
 
-## How the Manager uses them (carried by the rules text)
+## Use (from the rules text)
 
-- Standard mode: Research → user approves → Documentation → user approves → Implementation → user
-  approves → reviewer gives Final Pass/Fail. The Manager shows each step's result to the user in chat:
-  a short plain summary, then numbered options (for example "1. Approve. 2. Change something (say
-  what). 3. Stop.").
-- Unattended mode: the same order, with no stops.
-- The helper can be used inside any step for bulk work.
+Standard: Research → approval → Documentation → approval → Implementation → approval → reviewer Final Pass/Fail. Each approval in chat: short plain summary, then numbered options, e.g. `1. Approve. 2. Change something (say what). 3. Stop.` Unattended: same order, no stops. Helper: inside any step.
 
 ## Edge cases
 
-| Case | Result |
-|---|---|
-| User says "use sonnet for research" | Manager passes `model: "sonnet"` when starting `lean-rules:research` |
-| User names a model the account cannot use | The start fails; the Manager reports it and asks |
-| An agent needs to ask the user | It cannot; it returns the question to the Manager |
-| Subagent tries a risky git command | git-guard runs for it too |
+- Unusable model named: the start fails; the Manager reports and asks.
+- An agent needs the user: returns the question to the Manager.
 
-## How it is tested
+## Tests
 
-In `lean-rules/tests/test_lean_rules.py`:
+- A1 five files exist, each starting with a `---` frontmatter block.
+- A2 `name` = file name without `.md`.
+- A3 `model`: research `haiku`, documentation `sonnet`, implementation `sonnet`, reviewer `opus`, helper `haiku` (update if Q1 changes defaults).
+- A4 `tools` exactly as above.
+- A5 no `hooks`, `mcpServers`, `permissionMode` keys.
+- A6 each `description` ≤ 250 characters.
+- A7 each body contains `Manager`.
+- A8 each file within budget.
 
-- A1: each of the five files exists and starts with a frontmatter block between `---` lines.
-- A2: frontmatter `name` equals the file name without `.md`.
-- A3: `model` is exactly: research `haiku`, documentation `sonnet`, implementation `sonnet`, reviewer
-  `opus`, helper `haiku` (update this test if the user changes defaults, see Q1).
-- A4: `tools` is exactly the list given above for that agent.
-- A5: no frontmatter key `hooks`, `mcpServers` or `permissionMode` (not supported for plugin agents).
-- A6: each `description` is ≤ 250 characters (keeps the always-loaded list small).
-- A7: each body mentions "Manager" (every agent reports back to the Manager).
-- A8: each file is within its size budget.
+## Budget
 
-## Size and speed budget
+~6,000 bytes total; ~1,000 characters of descriptions always in context; bodies load on start; 0 ms hook time.
 
-- Five files, about 7,000 bytes in total. Only the five descriptions (about 1,000 characters) sit in
-  context all the time; a body loads only when that agent starts. 0 ms hook time.
+## Sources (fetched 2026-12-08)
 
-## Sources
-
-- Sub-agents, https://code.claude.com/docs/en/sub-agents — frontmatter fields, "Choose a model" order,
-  plugin agents cannot use `hooks`/`mcpServers`/`permissionMode`. Fetched 2026-12-08.
-- Hooks reference, https://code.claude.com/docs/en/hooks — plugin hooks run inside subagents.
-- Old plugin agents reused for wording: `claude-house-rules/plugins/house-rules/agents/scout.md`,
-  `builder.md`, `reviewer.md`.
-- The user's decisions 13 and 13a (research log F, F.1).
+- https://code.claude.com/docs/en/sub-agents — frontmatter fields; "Choose a model" order (per-invocation `model` first, then the file's `model`; alias only); plugin-agent field limits; no AskUserQuestion; no SessionStart output.
+- https://code.claude.com/docs/en/hooks — plugin hooks run inside subagents.
+- User decisions 13, 13a.

@@ -1,22 +1,16 @@
-# System: visual-check-skill
+# visual-check-skill (F8)
 
-Status: specified, not built (0%). Roadmap row: F8.
+Status: specified, 0%.
 
-## In plain words
+## Plain summary
 
-When work changes how something looks (a web page, an app screen), Claude takes pictures of it
-(screenshots) at phone size and desktop size, in light colours and dark colours. That is four pictures
-per page. The reviewer agent then looks at each picture and says pass or fail for each thing the page
-must get right. There is no automatic "fix and try again" loop: the reviewer reports, and the normal
-Iteration Loop decides what happens next.
+For work that changes how something looks, Claude takes four screenshots per page (phone and desktop size, light and dark colours). The reviewer agent looks at each and says pass or fail per criterion. No automatic fix-and-retry loop: results go back through the normal steps.
 
 ## Files
 
-| File | Size budget |
-|---|---|
-| `lean-rules/plugins/lean-rules/skills/visual-check/SKILL.md` | ≤ 2,400 bytes |
+`lean-rules/plugins/lean-rules/skills/visual-check/SKILL.md` — ≤ 1,800 bytes.
 
-## SKILL.md (exact text)
+## SKILL.md (exact)
 
 ````markdown
 ---
@@ -37,35 +31,28 @@ description: Check visual work with screenshots at phone and desktop size, light
 7. Show the user the result: the verdict, the failed criteria in plain words, and the image paths. Do not loop to fix automatically; fixes go through the normal steps.
 ````
 
+Measured: 1,527 bytes.
+
 ## Edge cases
 
-| Case | Result |
-|---|---|
-| Page has no dark mode | Still take the dark pictures; a criterion can say "dark mode not supported, page stays readable" |
-| Feature has no screen (a script) | Skill not used |
-| Playwright not installed and cannot be installed | "visual check not done" with the reason; the reviewer marks visual criteria FAIL |
-| Unattended mode | Same steps; no question to the user |
+- No dark mode: still take dark shots; a criterion may say "stays readable".
+- No screen (a script): skill not used.
+- No screenshot tool installable: "visual check not done" + reason; reviewer marks visual criteria FAIL.
+- Unattended: same steps.
 
-Unverified: the exact Playwright CLI flag names for viewport and colour scheme. Running
-`npx playwright` to check was refused by this session's permission classifier (it downloads a
-package). That is why step 4 tells Claude to read `--help` first instead of naming flags.
+Unverified: Playwright's exact flag names (running `npx playwright` here was refused by the session's permission classifier, as it downloads a package). Hence step 4 reads `--help` first.
 
-## How it is tested
+## Tests
 
-In `lean-rules/tests/test_lean_rules.py`:
+- V1 `name: visual-check`, description ≤ 300 chars.
+- V2 contains `390 x 844`, `1440 x 900`, `phone-light.png`, `phone-dark.png`, `desktop-light.png`, `desktop-dark.png`, `lean-rules:reviewer`.
+- V3 does not contain `max_rounds`, `round 2`, `loop until`.
+- V4 ≤ 1,800 bytes.
 
-- V1: file exists with `name: visual-check`, description ≤ 300 characters.
-- V2: contains `390 x 844`, `1440 x 900`, `phone-light.png`, `phone-dark.png`, `desktop-light.png`,
-  `desktop-dark.png`, `lean-rules:reviewer`.
-- V3: does not contain the words `round 2`, `max_rounds` or `loop until` (no automatic fix loop).
-- V4: size ≤ 2,400 bytes.
+## Budget
 
-## Size and speed budget
+~180 chars of description in context; 0 ms.
 
-- About 180 characters of description in context. 0 ms hook time.
+## Source
 
-## Sources
-
-- The user's decision 14a (research log F; gate page question 14).
-- Old skill used for wording: `claude-house-rules/plugins/house-rules/skills/visual-loop/SKILL.md`
-  (separate reviewer, one line per criterion, "a doubt is a FAIL").
+User decision 14a.
