@@ -91,3 +91,9 @@ Mode: standard. Can be undone: yes.
 - Decision: drop a leading `if|then|do|else|elif|while|until|!` like a leading `NAME=value`; mark the folder unknown after a `cd` on a line holding `then`, `else` or `do`; pass the delete helper only the words after the command. Tests G88 to G94; 156 cases pass; `git-guard.sh` 8,503 bytes (limit 8,600).
 - Left as known gaps (in the spec): `env -C dir cmd` and `sudo -u root cmd` (the option's value is read as the command), a `cd` inside a quoted `bash -c` string, a backslash-escaped space in a name, `>&file`. Harmless asks are listed too.
 - Note for aj: each review round has found something deeper, because a guard written in plain `sh` reads commands as text, not as a shell does. The spec calls it a safety net, not a sandbox.
+
+## 2026-12-08 - Accept the guard as a safety net; install lean-rules, remove house-rules
+- Mode: standard. Decided by: the user ("accept it as a safety net for now, we may revisit another day, but I want this installed and house rules uninstalled"). Can be undone: yes.
+- Decision: no fourth Reviewer round. The Reviewer's last verdict was Final Fail (round 3); its findings are fixed and reproduced, and the gaps still open are listed in `systems/git-guard.md` under Known gaps. The user accepts them. This is an acceptance by the user, not a Pass: F3 stays at 75 until live check 3 is re-run.
+- Revisit: the open gaps (`env -C dir cmd`, `sudo -u root cmd`, a `cd` inside a quoted `bash -c` string, a backslash-escaped space, `>&file`) and a Reviewer round 4.
+- Install: lean-rules installs from the repo's marketplace (`aj-house-rules`): checked in a throwaway config folder from a local path, version 0.1.0, 3 skills, 5 agents, 4 hooks, about 513 tokens always on. Not yet checked: an install from GitHub (needs the pull request merged to `main`). house-rules is removed by the user, since a hook refuses an agent turning plugins off.

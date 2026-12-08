@@ -1,5 +1,7 @@
 # Today — 2026-12-06
 
+2026-12-08: lean plugin rewrite: aj accepted git-guard as a safety net (gaps listed; revisit later) and asked to install lean-rules and remove house-rules; install checked from a local marketplace (0.1.0); waiting on CI for the head, then aj's merge, then the install steps on aj's machine.
+
 2026-12-08: lean plugin rewrite: Reviewer round 3 (Sonnet) found commands after `if`/`then`/`do`/`else` were never checked; fixed with the absolute-path delete bug, 156 tests pass, script 8,503 bytes; waiting on aj to choose another review round or accept the listed gaps.
 
 2026-12-08: lean plugin rewrite: Reviewer round 2 failed my `cd` fix (a regression); git-guard now asks when it cannot follow a `cd`, 149 tests pass, script 8,422 bytes (limit 8,600); the lean-rules reviewer agent now defaults to Sonnet at aj's request; round 3 and CI are next.

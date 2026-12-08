@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08 (accepted as a safety net)
+- Changed: the user accepted git-guard as a safety net with the listed gaps (Reviewer round 3 was Final Fail; findings fixed); install check from a local marketplace passes (0.1.0, 3 skills, 5 agents, 4 hooks). `lean-rules/docs/decisions-log.md`.
+
 ## 2026-12-08 (reviewer round 3)
 - Fixed: a command after `if`, `then`, `do` or `else` is now checked (it ran silently before); an absolute-path delete after an unfollowable `cd` no longer asks. `git-guard.sh` 8,503 bytes (limit 8,600); tests G88 to G94; 156 cases pass. `lean-rules/plugins/lean-rules/scripts/git-guard.sh`, `lean-rules/docs/`.
 

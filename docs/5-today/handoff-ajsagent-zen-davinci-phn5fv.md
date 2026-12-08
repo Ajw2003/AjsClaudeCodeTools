@@ -12,9 +12,7 @@ Round 1 Fail (three silent gaps; aj chose option A). Round 2 Fail (my change-fol
 Model change (aj): the lean-rules reviewer agent defaults to `sonnet` (Opus on request or when the Manager judges the review needs it). The older `house-rules:reviewer` is still `opus`; I pass `model: "sonnet"` when spawning it. Changing that plugin's own default waits on aj.
 
 ## The next step
-1. aj decides whether to run another Reviewer round or accept the guard as a safety net with the listed gaps.
-2. Read the CI run on the pushed fix.
-3. Re-run live check 3 (force-push asks first); the house-rules destructive guard refuses any command containing a force-push, so aj approves it or runs it by hand.
+aj accepted the guard as a safety net (decisions-log, "Accept the guard as a safety net"). To finish: (1) aj merges pull request 689 once CI on the head is green; (2) on aj's machine: update the marketplace, install `lean-rules@aj-house-rules`, uninstall `house-rules@aj-house-rules`, restart Claude Code; (3) re-run live check 3 and an install from GitHub; (4) optional later: Reviewer round 4 on the open gaps.
 
 ## What is unverified
 The decision page was not run through the page reviewer (aj turned house rules off for the session). Live check 3 after the change; the interactive pop-up label (`-p` mode denies an ask, so only the refusal is seen); a green CI run on the bumped head; a clean-machine install; Windows. Timings are from the cloud sandbox.
