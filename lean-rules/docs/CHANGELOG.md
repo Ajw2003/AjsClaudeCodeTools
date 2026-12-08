@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08 (readme)
+- Added: `lean-rules/README.md`: the three slash commands (`/lean-rules:coding-standards`, `/lean-rules:living-docs`, `/lean-rules:visual-check`), the five agents, the two trigger phrases, the hooks, modes, git-guard, install and status. Command list read from a real session; token costs from `claude plugin details`.
+
 ## 2026-12-08 (accepted as a safety net)
 - Changed: the user accepted git-guard as a safety net with the listed gaps (Reviewer round 3 was Final Fail; findings fixed); install check from a local marketplace passes (0.1.0, 3 skills, 5 agents, 4 hooks). `lean-rules/docs/decisions-log.md`.
 

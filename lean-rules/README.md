@@ -1,0 +1,151 @@
+# lean-rules
+
+**A small Claude Code plugin that loads your rules at every session start, adds three slash commands and five helper agents, and asks before risky git and file commands.**
+
+Version 0.1.0. Status and what is not yet checked are at the bottom.
+
+## At a glance
+
+```mermaid
+flowchart LR
+  S[Session starts] --> R[Rules text loaded]
+  R --> P[You type a prompt]
+  P --> M{Mode}
+  M -->|default| STD[Standard mode: you approve each step]
+  M -->|prompt says run unattended| UN[Unattended mode: no approval stops]
+  STD --> G[git-guard checks every shell command]
+  UN --> G
+  G --> E[Reply ends: handoff reminder]
+```
+
+| You want to | Use |
+|---|---|
+| Read the coding standards | `/lean-rules:coding-standards` |
+| Write or update the project docs | `/lean-rules:living-docs` |
+| Check how a page or screen looks | `/lean-rules:visual-check` |
+| Skip the approval stops once | put `run unattended` at the start or end of the prompt |
+| Use a bigger model for one agent | say `use Opus for the reviewer` |
+
+## Slash commands
+
+There are exactly three. Each one is a **skill**: a short instruction sheet that Claude only reads when it is needed, so it costs nothing until used. The list was read from a real Claude Code session with the plugin loaded (2026-12-08).
+
+| Command | What it does | Cost when used |
+|---|---|---|
+| `/lean-rules:coding-standards` | Loads the coding rules for all code, plus C# and Unity, and web (HTML, CSS, JavaScript, TypeScript, Node). A file's existing style wins. | about 2,100 tokens |
+| `/lean-rules:living-docs` | Loads the formats for the project docs: landing, roadmap, one system doc per feature, learnings, decisions log, changelog and handoff note. | about 910 tokens |
+| `/lean-rules:visual-check` | Loads the screenshot check: write criteria first, take four screenshots (phone and desktop, light and dark), have the reviewer agent judge them. | about 480 tokens |
+
+**How to use one:** type the command in the Claude Code prompt and press Enter. Claude then follows that sheet for the rest of the task.
+
+Claude also loads a skill by itself when your task matches its description. You do not have to type the command.
+
+Claude Code's own commands, such as `/agents` and `/plugin`, still work as usual. This plugin adds no others.
+
+## Phrases that change behaviour
+
+These are not slash commands. Type them inside a normal prompt.
+
+| Phrase | Where | What happens |
+|---|---|---|
+| `run unattended` | at the start or end of the prompt | Unattended mode is on for that prompt's goal. |
+| `use Opus for the reviewer` | anywhere in the prompt | The reviewer agent runs on Opus instead of its default. Any agent and model work the same way. |
+
+## The five agents
+
+Claude, called the **Manager** here, starts them. In standard mode the Manager stops for your approval between steps. You can also ask for one by name, for example "use the research agent to find the options".
+
+| Agent | Job | Default model |
+|---|---|---|
+| `lean-rules:research` | Finds things out. Cites every source and writes a full log to a file. | haiku |
+| `lean-rules:documentation` | Writes precise specs and living docs from the approved research. | sonnet |
+| `lean-rules:implementation` | Builds exactly what the approved docs say. Makes no design decisions. | sonnet |
+| `lean-rules:reviewer` | Checks a plan or build against your prompt and the docs. Gives Final Pass or Fail. | sonnet |
+| `lean-rules:helper` | Does repetitive bulk work the Manager has fully specified. | haiku |
+
+The reviewer was Opus at first. It is Sonnet now to cut cost. Ask for Opus when a review needs more compute.
+
+## Modes
+
+**Standard mode** is the default. Claude does exactly what you ask and stops to ask if anything is unclear. Work runs through four steps, and you approve each one.
+
+```mermaid
+flowchart LR
+  A[Research] --> B{You approve}
+  B --> C[Documentation]
+  C --> D{You approve}
+  D --> E[Implementation]
+  E --> F{You approve}
+  F --> G[Reviewer: Final Pass or Fail]
+```
+
+**Unattended mode** skips the three approval stops. Claude decides alone, logs every decision in `docs/decisions-log.md`, and ends with a plain summary of what it decided without you. It lasts for one prompt's goal. Permission prompts and the git-guard still apply.
+
+## What runs by itself
+
+| When | What | You see |
+|---|---|---|
+| Session start | The rules text (about 3,000 characters) is added to the session. | Claude follows the rules. |
+| You send a prompt | A check for `run unattended`. | A line saying unattended mode is on. |
+| Before any Bash or PowerShell command | The git-guard reads the command. | Nothing for safe commands; a question or a block for risky ones. |
+| A reply ends | The handoff reminder. If files changed since `docs/handoff.md` was updated, Claude is told to update it. | Claude updates the handoff note. |
+
+The always-on cost is about 513 tokens per session.
+
+## Git safety: the git-guard
+
+The git-guard asks you first before:
+- a force-push, deleting a branch or tag, or rewriting history,
+- throwing away uncommitted changes,
+- deleting a file that is not committed,
+- overwriting or moving onto a file that is not committed (`>`, `mv`, `cp`, `tee`, and PowerShell equivalents).
+
+It **blocks** any commit while the current branch is `main`. Nothing turns it off, unattended mode included.
+
+When it cannot follow a command, for example after a `cd` into a folder it cannot resolve, it asks instead of staying quiet.
+
+**It is a safety net, not a sandbox.** It reads commands as text, so some forms get past it. The open gaps are listed under "Known gaps" in [docs/systems/git-guard.md](docs/systems/git-guard.md). You accepted them on 2026-12-08 and may revisit them.
+
+## Install and remove
+
+Lean-rules lives in the `aj-house-rules` marketplace. These commands need lean-rules to be on the `main` branch.
+
+```bash
+claude plugin marketplace update aj-house-rules
+claude plugin install lean-rules@aj-house-rules
+```
+
+To remove it:
+
+```bash
+claude plugin uninstall lean-rules@aj-house-rules
+```
+
+Restart Claude Code after installing or removing a plugin.
+
+## Check that it works
+
+From the repo root:
+
+```bash
+python lean-rules/tests/test_lean_rules.py
+```
+
+The last line should read `RESULT: PASS (156 cases)`. The suite does not start Claude Code.
+
+## Where the docs are
+
+| Question | File |
+|---|---|
+| What is built and how far along is it? | [docs/landing.md](docs/landing.md) and [docs/roadmap.md](docs/roadmap.md) |
+| How does each part work? | [docs/systems/](docs/systems) |
+| Why was something decided? | [docs/decisions-log.md](docs/decisions-log.md) |
+| What did we learn? | [docs/learnings.md](docs/learnings.md) |
+| Where did the last session stop? | [docs/handoff.md](docs/handoff.md) |
+
+## Status
+
+- Built and tested: 156 test cases pass, and CI was green on the pull request.
+- Checked in a throwaway Claude Code config from a local copy: it installs (0.1.0, 3 skills, 5 agents, 4 hooks).
+- **Not yet checked:** an install from GitHub on a clean machine, Windows, the interactive pop-up wording, and the force-push question in a live session (live check 3).
+- The last independent review (round 3) was Final Fail. Its findings were fixed. You accepted the remaining gaps as a safety net.
