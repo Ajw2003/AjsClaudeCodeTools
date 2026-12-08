@@ -1,5 +1,7 @@
 # Today — 2026-12-06
 
+2026-12-08: lean plugin rewrite: CI is green on pull request 689; the Reviewer gave Final Fail because git-guard misses three ordinary commands (quoted filename with a space, leading `cd`, `sh -c` with two commands); waiting on aj's choice of fix. F9 is now 100.
+
 2026-12-08: lean plugin rewrite: pull request 689 is open and watched; CI failed once at the version-bump step, so the house-rules plugin is bumped to 2.97.1 (changelog line added); waiting on the new CI run.
 
 2026-12-08: lean plugin rewrite: 135 tests pass; live check 7 passes (guard refuses a plain redirect over an uncommitted file); live check 3 still to re-run; system-doc status lines now match the roadmap (F3 75, F9 and F10 66, rest 100).
