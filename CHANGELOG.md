@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+lean-rules (pull request 689): git-guard now checks commands after `if`, `then`, `do` and `else` (a force-push inside a loop used to run silently); 156 tests pass.
+
 lean-rules (pull request 689): git-guard follows `cd` only when it is sure of the folder and asks otherwise (a subshell, `||`, `popd`, a quoted or `~` folder no longer leaves later deletes silent); 149 tests pass.
 
 lean-rules (pull request 689): the reviewer agent now defaults to Sonnet instead of Opus to cut cost; Opus on request or when the review needs it (decision 13 reversed in `lean-rules/docs/decisions-log.md`).

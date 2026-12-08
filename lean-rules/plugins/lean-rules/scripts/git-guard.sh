@@ -105,7 +105,7 @@ s=${s#"${s%%[![:space:]]*}"}; s=${s%"${s##*[![:space:]]}"}
 case $s in \'*) s=${s#?}; case $s in *\') s=${s%?};; esac;; \"*) s=${s#?}; case $s in *\") s=${s%?};; esac;; esac
 fw=${s%% *}; rs=${s#"$fw"}
 case $fw in
-[A-Za-z_]*=*) s=${rs# };;
+[A-Za-z_]*=*|if|then|do|else|elif|while|until|!) s=${rs# };;
 sudo|env|exec|eval|command|builtin|nohup|nice|time|stdbuf|xargs)
 s=${rs# }; while :; do case $s in -*) fw=${s%% *}; s=${s#"$fw"}; s=${s# };; *) break;; esac; done;;
 timeout) s=${rs# }; fw=${s%% *}; s=${s#"$fw"}; s=${s# };;
@@ -125,19 +125,19 @@ nz
 set -- $s; [ $# -gt 0 ] || continue
 qn=$#; for a; do case $a in \'?*\'|\"?*\") a=${a#?}; a=${a%?};; *\"|*\') a=${a%?};; esac; set -- "$@" "$a"; done; shift $qn
 case $1 in
-cd|pushd|push-location|sl|set-location) case $C in *'('*|*'|'*|*'`'*) UNK=1;; esac
+cd|pushd|push-location|sl|set-location) case $C in *'('*|*'|'*|*'`'*|*then*|*else*|*' do '*|*';do '*) UNK=1;; esac
 case $2 in /*|[A-Za-z]:*) [ -d "$2" ] && Q=$2 || UNK=1;; ''|-*) UNK=1;; *) [ -d "$Q/$2" ] && Q=$Q/$2 || UNK=1;; esac;;
 popd|pop-location) UNK=1;;
 git) gitchk "$@";;
 find) x=; for a; do [ "$a" = -delete ] && ask DISCARD-FIND; [ -n "$x" ] && case $a in rm|unlink|shred) ask DISCARD-FIND;; esac
 case $a in -exec|-execdir|-ok|-okdir) x=1;; *) x=;; esac; done;;
-rm|unlink|shred) del "$Q" x "$@";;
+rm|unlink|shred) shift; del "$Q" x "$@";;
 tee) ta=; for a; do case $a in -a|--append) ta=1;; esac; cl "$a" a && ta=1; done
 [ -n "$ta" ] || for a in "$@"; do case $a in tee|-*) ;; *) tchk OVERWRITE "$a" "$Q";; esac; done;;
 mv|cp) mvcp "$@";;
 esac
 if [ -n "$PS" ]; then
-case $1 in remove-item|ri|del|erase|rd|rmdir) del "$Q" x "$@";; move-item|mi|move|copy-item|cpi|copy) mvcp "$@";; esac
+case $1 in remove-item|ri|del|erase|rd|rmdir) shift; del "$Q" x "$@";; move-item|mi|move|copy-item|cpi|copy) mvcp "$@";; esac
 pa=; af=; nx=; fo=; tg=
 for a; do
 if [ -n "$nx" ]; then tg=$a; nx=; continue; fi

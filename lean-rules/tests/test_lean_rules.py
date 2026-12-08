@@ -351,6 +351,15 @@ for cid, c in [("G79", "(cd dir && ls); rm untracked.txt"), ("G80", "pushd dir; 
 gcase("G85", "Set-Location -Path dir; Remove-Item a.txt", "ask", "CD-UNKNOWN", tool="PowerShell")
 gcase("G86", 'cd "my dir" && git commit -m x', "ask", "CD-UNKNOWN")
 gcase("G87", "cd dir && npm test", "none")
+# Reviewer round 3: a command after if/then/do/else is still a command; an absolute path after an unknown cd is checked as itself.
+for cid, c, k in [("G88", "if true; then git push --force; fi", "PUSH"),
+                  ("G89", "for f in a; do git reset --hard; done", "REWRITE"),
+                  ("G90", "if false; then ls; else git reset --hard; fi", "REWRITE"),
+                  ("G91", "if cd dir; then rm a.txt; fi", "CD-UNKNOWN"),
+                  ("G92", "if true; then rm untracked.txt; fi", "DELETE")]:
+    gcase(cid, c, "ask", k)
+gcase("G93", "cd nothere; rm /nonexistent/zzz", "none")
+gcase("G94", "if true; then ls; fi", "none")
 gcase("G78", "cd then commit on main from outside the repo", "deny", "MAIN", branch="main",
       raw=lambda d: {"session_id": "s", "cwd": str(d.parent), "permission_mode": "default", "tool_name": "Bash",
                      "tool_input": {"command": f"cd {d.name} && git commit -m x"}})

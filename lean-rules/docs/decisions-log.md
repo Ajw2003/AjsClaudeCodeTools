@@ -84,3 +84,10 @@ Mode: standard. Can be undone: yes.
 - Decision: follow `cd` only when its target is an existing folder and the line holds no `(`, `|` or backtick; otherwise mark the folder unknown and ask (CD-UNKNOWN) for later relative deletes, overwrites and commits. A commit in the starting folder on `main` is still denied. Fail safe: an unknown folder asks, never stays silent.
 - Cost: `git-guard.sh` 8,422 bytes; limit raised again from 8,400 to 8,600. Tests G79 to G87; 149 cases pass.
 - Left as known gaps: a backslash-escaped space in a name (`my\ notes.txt`), `>&file`, `--` in `git restore --staged`. Asks that are false alarms: `npm test >"out.log"`, `mv "a b" dir/`.
+
+## 2026-12-08 - Reviewer round 3 (shell keywords)
+- Mode: standard. Decided by: me, inside the user's option A. Can be undone: yes.
+- Result: Final Fail (Reviewer on Sonnet). The round-2 `cd` cases pass. It found a gap that was there from the start: a command after `if`, `then`, `do` or `else` was never checked, so a force-push or hard reset in a loop or an `if` ran silently. I reproduced it (7 silent cases). It also found a bug of mine: after an unfollowable `cd`, an absolute-path delete asked, because the command word was counted as a target.
+- Decision: drop a leading `if|then|do|else|elif|while|until|!` like a leading `NAME=value`; mark the folder unknown after a `cd` on a line holding `then`, `else` or `do`; pass the delete helper only the words after the command. Tests G88 to G94; 156 cases pass; `git-guard.sh` 8,503 bytes (limit 8,600).
+- Left as known gaps (in the spec): `env -C dir cmd` and `sudo -u root cmd` (the option's value is read as the command), a `cd` inside a quoted `bash -c` string, a backslash-escaped space in a name, `>&file`. Harmless asks are listed too.
+- Note for aj: each review round has found something deeper, because a guard written in plain `sh` reads commands as text, not as a shell does. The spec calls it a safety net, not a sandbox.

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08 (reviewer round 3)
+- Fixed: a command after `if`, `then`, `do` or `else` is now checked (it ran silently before); an absolute-path delete after an unfollowable `cd` no longer asks. `git-guard.sh` 8,503 bytes (limit 8,600); tests G88 to G94; 156 cases pass. `lean-rules/plugins/lean-rules/scripts/git-guard.sh`, `lean-rules/docs/`.
+
 ## 2026-12-08 (reviewer round 2)
 - Fixed: `cd` is followed only when its target is an existing folder and the line has no subshell, pipe or backtick; otherwise later relative deletes, overwrites and commits ask (CD-UNKNOWN). `git-guard.sh` 8,422 bytes (limit 8,600); tests G79 to G87; 149 cases pass. `lean-rules/plugins/lean-rules/scripts/git-guard.sh`, `lean-rules/docs/`.
 
