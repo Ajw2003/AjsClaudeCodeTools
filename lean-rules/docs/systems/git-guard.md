@@ -46,7 +46,8 @@ Checked: `{"command":"git commit -m \"fix \\\"x\\\"\" && del a"}` → `git commi
 3. Strip a folder path from the first word (`/usr/bin/rm` → `rm`, `C:\...\git.exe` → `git.exe`), then a trailing `.exe`.
 4. Split on spaces; strip one pair of surrounding quotes per word.
 
-## Checks (first word decides; lower-case PowerShell words)
+## Checks (A–C, E, F: the first word decides; D, G: any word; lower-case PowerShell words)
+
 
 Cluster = one `-` then 2+ letters (`-fu`).
 

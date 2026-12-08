@@ -9,7 +9,7 @@ A small, fast Claude Code plugin: fixed rules at every session start; standard m
 - Standard mode (default): asks when unclear; stops for approval after Research, Documentation and Implementation (short summary, numbered options).
 - Unattended: start or end a prompt with `run unattended` ([unattended-mode](systems/unattended-mode.md)).
 - Agent model: say `use Opus for the reviewer` ([agents](systems/agents.md)).
-- Git safety: risky git or delete commands ask first; commits on `main` are blocked ([git-guard](systems/git-guard.md)).
+- Git safety: risky git, delete or overwrite commands ask first; commits on `main` are blocked ([git-guard](systems/git-guard.md)).
 - Install: `claude plugin marketplace add <owner>/<repo>`, then `claude plugin install lean-rules@<marketplace>` (`name` in `.claude-plugin/marketplace.json`). Run one rules plugin at a time. Windows needs Git Bash (hooks run in `sh`). Check: ask "what are your rules?".
 
 ## Files
@@ -40,10 +40,10 @@ Hard limits (test S5): ≤ 15 files, ≤ 40,960 bytes. Texts are measured; scrip
 | Shipped file | Bytes |
 |---|---|
 | `plugin.json` | 260 |
-| `hooks/hooks.json` | ≤ 4,200 |
+| `hooks/hooks.json` | ≤ 7,200 |
 | `rules/rules.md` | 2,995 |
 | `scripts/unattended.sh` | ≤ 900 |
-| `scripts/git-guard.sh` | ≤ 5,500 |
+| `scripts/git-guard.sh` | ≤ 8,000 |
 | `scripts/handoff-reminder.sh` | ≤ 1,800 |
 | `agents/research.md` | 1,070 |
 | `agents/documentation.md` | 1,196 |
@@ -53,9 +53,9 @@ Hard limits (test S5): ≤ 15 files, ≤ 40,960 bytes. Texts are measured; scrip
 | `skills/living-docs/SKILL.md` | 2,743 |
 | `skills/coding-standards/SKILL.md` | 5,980 |
 | `skills/visual-check/SKILL.md` | 1,527 |
-| 14 files | ≤ 31,126 |
+| 14 files | ≤ 36,626 |
 
-Runtime: session start ~4 ms and ~750 tokens of rules plus ~1,750 chars of agent/skill descriptions; each prompt ~4 ms, 0 tokens unless triggered; non-risky Bash 0 ms; risky Bash ≤ 20 ms; reply end ≤ 30 ms.
+Runtime: session start ~4 ms and ~750 tokens of rules plus ~1,750 chars of agent/skill descriptions; each prompt ~4 ms, 0 tokens unless triggered; non-risky Bash 0 ms; risky Bash (including any redirect) ≤ 20 ms; reply end ≤ 30 ms.
 
 ## Maintenance
 

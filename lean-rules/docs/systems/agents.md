@@ -12,7 +12,7 @@ Five subagents started by the Manager, named `lean-rules:<name>`.
 | reviewer | Checks work; Final Pass/Fail | opus |
 | helper | Repetitive bulk work the Manager fully describes | haiku |
 
-Defaults: decision 13 (Q1). Override: the user says "use Opus for the reviewer"; the Manager passes `model: "opus"` (alias only; beats the file's).
+Defaults: decision 13, confirmed at the gate (Q1 a). Override: the user says "use Opus for the reviewer"; the Manager passes `model: "opus"` (alias only; beats the file's).
 
 Facts: plugin agents cannot use `hooks`, `mcpServers`, `permissionMode`; subagents get no parent conversation or SessionStart output, so each file repeats its rules; no `AskUserQuestion` (questions go to the Manager); git-guard runs on their tool calls.
 
@@ -124,7 +124,7 @@ You are the Helper agent. You do repetitive work exactly as the Manager describe
 
 - A1 five files, each starting with a `---` frontmatter block.
 - A2 `name` = file name without `.md`.
-- A3 `model`: research `haiku`, documentation `sonnet`, implementation `sonnet`, reviewer `opus`, helper `haiku` (update if Q1 changes).
+- A3 `model`: research `haiku`, documentation `sonnet`, implementation `sonnet`, reviewer `opus`, helper `haiku`
 - A4 `tools` exactly as above.
 - A5 no `hooks`, `mcpServers`, `permissionMode` keys.
 - A6 each `description` ≤ 250 characters.

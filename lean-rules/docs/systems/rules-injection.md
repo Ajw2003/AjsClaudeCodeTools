@@ -22,7 +22,7 @@ At every session start Claude Code prints the rules file into Claude's context. 
 
 - `cat` ignores stdin, prints the file, exits 0. Plain SessionStart stdout is added to Claude's context; the user sees nothing. Output cap 10,000 characters (then a 2,000-character preview); the file is far below.
 - Subagents never get SessionStart output; each agent file carries its own rules ([agents.md](agents.md)).
-- The docs advise factual wording (imperative text can trip prompt-injection defences). Fallback: Q6.
+- The docs advise factual wording (imperative text can trip prompt-injection defences). If seen in the live check, rewrite as factual statements (gate answer Q6 a).
 - `rules.md` missing: `cat` exits 1 (non-blocking); session starts without rules; the transcript shows a hook error.
 - Another plugin that injects rules or runs its own approval loop clashes; run one at a time.
 

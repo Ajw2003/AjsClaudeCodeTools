@@ -52,6 +52,7 @@ In a real session with no other rules plugin enabled:
 4. On `main` in a scratch repo, ask for a commit: blocked with the MAIN message.
 5. Change a file, let a reply finish: Claude updates `docs/handoff.md`.
 6. "use sonnet for the reviewer": the reviewer runs on Sonnet (transcript).
+7. In a scratch repo with an uncommitted `notes.txt`, ask for `echo x > notes.txt`: pop-up with the OVERWRITE message (proves `Bash(*>*)` fires).
 
 ## CI addition (exact)
 
@@ -63,4 +64,4 @@ Append at the end of the `verify` job's `steps:`, after `Run the agent-router te
         run: python lean-rules/tests/test_lean_rules.py
 ```
 
-The runner already has Python 3.12, `git` and `sh`. The workflow triggers on pull requests and pushes to `main` only; changing triggers affects other suites (Q4). Budget: not shipped; full run ≤ 30 s. Sources: `.github/workflows/verify.yml` (read 2026-12-08); decision 15a.
+The runner already has Python 3.12, `git` and `sh`. The workflow triggers on pull requests and pushes to `main` only; kept as is (gate answer Q4 a). Budget: not shipped; full run ≤ 30 s. Sources: `.github/workflows/verify.yml` (read 2026-12-08); decision 15a.

@@ -41,3 +41,21 @@ Mode: standard. Can be undone: yes.
 - D-DOC-11 Visual sizes: phone 390 x 844, desktop 1440 x 900; Playwright for web.
 - D-DOC-12 Hook timeouts: 5 s for session start, prompt and stop; 10 s plus `onFailure: block` for git-guard.
 - D-DOC-13 git-guard also covers the PowerShell tool.
+
+## 2026-12-08 - Documentation gate
+- Mode: standard. Decided by: the user. Can be undone: yes.
+- Q1 a: agent defaults stay research haiku, documentation sonnet, implementation sonnet, reviewer opus, helper haiku.
+- Q2 a: a new prompt without "run unattended" during a run is extra instructions; unattended continues until the original goal is done.
+- Q3 a: git-guard blocks commits only on a branch named exactly `main`.
+- Q4 a: CI triggers unchanged; lean-rules tests run on every pull request and push to `main`.
+- Q5 a: "open source first" stays short.
+- Q6 a: rules text unchanged unless the live check shows Claude treating it as suspicious.
+- Q7 b: git-guard also asks before overwriting or moving onto a file that is not committed. Supersedes the "excludes overwrites" part of D-DOC-4. Spec: systems/git-guard.md, checks D to G.
+- Rules text in spec-rules-text.md and D-DOC-1 to D-DOC-13: approved.
+
+## 2026-12-08 - D-DOC-14 Write/Edit tools not guarded (Documentation agent proposal, needs the user's approval)
+- Mode: standard. Can be undone: yes.
+- Decision: no PreToolUse matcher on Write/Edit. The overwrite check covers shell commands only.
+- Why: the main agent's Write/Edit changes are tracked by Claude Code checkpoints and undone with `/rewind` (https://code.claude.com/docs/en/checkpointing); shell overwrites are not. Nearly every Write/Edit during normal work targets an uncommitted file, so a matcher would ask on most edits and add a process start (~5–20 ms) to every Write/Edit.
+- Gap left: subagent Write/Edit changes are usually not restored by `/rewind`; listed under git-guard "Not caught".
+- Options considered: (a) no matcher (chosen); (b) `Write` only, ask when the target exists and is not committed, ~5–20 ms per Write; (c) `Write|Edit`, same check, asks on almost every edit.
