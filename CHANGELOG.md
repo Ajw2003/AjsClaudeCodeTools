@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+lean-rules loop enforcement (build plan written): a four-step build plan, one step per issue #691 to #694, waits on aj's approval. Detail: `docs/plans/lean-rules-loop-enforcement-build.html`.
+
 lean-rules loop enforcement (design approved, not built): aj approved the spec with the `helper` agent refused at every stage; work tracked in issue #690. Detail: `lean-rules/docs/decisions-log.md`, `docs/6-decisions/Decisions.md`.
 
 lean-rules loop enforcement (spec written, not built): the design for a hook gate that stops the main agent reading or editing code itself is written and waits on aj's answers. Detail: `lean-rules/docs/systems/loop-enforcement.md`, proposals D-LOOP-1 to D-LOOP-10 in `lean-rules/docs/decisions-log.md`, questions Q1 to Q7 in `lean-rules/docs/open-questions.md`, approval page `docs/plans/lean-rules-loop-enforcement.html`.

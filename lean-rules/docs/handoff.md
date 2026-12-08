@@ -2,7 +2,7 @@
 
 Format: the nine sections in [systems/living-docs-skill.md](systems/living-docs-skill.md).
 
-0. NEWER WORK (2026-12-08, branch `ajsagent/bold-allen-ofz02k`): loop enforcement. Research approved; Documentation step started. Full pickup note: `docs/5-today/handoff-ajsagent-bold-allen-ofz02k.md` (decisions 1-5, next steps, what is unverified). Items 1-9 below describe the earlier build.
+0. NEWER WORK (2026-12-08, branch `ajsagent/bold-allen-ofz02k`): loop enforcement. Spec approved (helper refused at every stage); build plan waits on the user; issues #690 to #694. Full pickup note: `docs/5-today/handoff-ajsagent-bold-allen-ofz02k.md` (decisions 1-5, next steps, what is unverified). Items 1-9 below describe the earlier build.
 1. Last updated: 2026-12-08, build matches docs; live check 7 passes; 156 tests pass.
 2. Goal: build `lean-rules` exactly to these docs.
 3. Mode: standard. Awaiting approval of the Implementation step.
