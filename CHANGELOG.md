@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+Plugin version 2.97.1 (pull request 689): the lean-rules pull request changes files under `docs/`, which CI counts as plugin-relevant, so the house-rules plugin gets a patch bump. No house-rules behaviour changed.
+
 Plugin hardening lane C (#684): `handover` now writes a hook-log line when a shell fence holds a `<placeholder>` outside heredocs (`placeholder_check`; `AjsAgent/<topic>` skipped); record only. Plugin hardening lane C (#681): a `git commit` that adds a new name to a package manifest is refused once unless the feature ledger has a decide row naming the free options weighed (`_dependency_guard`). Both rules left `unenforced` in `rules/checks.json`.
 
 Plugin hardening lane C (#680): full verification found three regressions in the new checks and fixed them: the docs-read check (#682) now logs and lets the other edit gates run when the payload has no session id or transcript (it had answered and skipped them, failing 22 design-loop cases), the error handlers of checks 1 to 3 now say so on stderr, and the evidence rule keeps its pinned word "only" (#686).
