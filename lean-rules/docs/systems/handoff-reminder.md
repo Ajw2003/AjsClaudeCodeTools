@@ -2,7 +2,7 @@
 
 Status: specified, 0%.
 
-`docs/handoff.md` lets a new session or another account resume after a usage limit. When a reply ends, a small check asks whether files changed since the handoff was last updated; if so, Claude is reminded to update it, otherwise silence. At most once per reply.
+When a reply ends, a check asks whether files changed since `docs/handoff.md` was last updated; if so, Claude is reminded to update it, else silence. At most once per reply.
 
 ## Files
 
@@ -46,7 +46,7 @@ CREATE:
 
 ## Edge cases
 
-Silent: not a git repo; clean repo with no handoff; handoff newer than every change; handoff and code committed together with nothing since; only a deletion. CREATE: changes, no handoff. UPDATE: code changed after handoff; a later commit touching only code; commits pulled from others. Monorepo subfolder docs: uses top-level `docs/handoff.md` (accepted limit). Past 5 s: timeout, reply ends normally.
+Silent: not a git repo; clean repo, no handoff; handoff newer than every change; handoff and code committed together; only a deletion. CREATE: changes, no handoff. UPDATE: code changed after handoff; a later commit touching only code; commits pulled from others. Monorepo: top-level `docs/handoff.md` only. Past 5 s: timeout, reply ends normally.
 
 ## Tests
 

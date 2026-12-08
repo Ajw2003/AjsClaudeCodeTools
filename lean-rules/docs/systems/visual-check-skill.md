@@ -2,13 +2,9 @@
 
 Status: specified, 0%.
 
-## Plain summary
+For work that changes how something looks: four screenshots per page (phone and desktop, light and dark). The reviewer agent looks at each and says pass or fail per criterion. No automatic fix-and-retry loop; fixes go through the normal steps.
 
-For work that changes how something looks, Claude takes four screenshots per page (phone and desktop size, light and dark colours). The reviewer agent looks at each and says pass or fail per criterion. No automatic fix-and-retry loop: results go back through the normal steps.
-
-## Files
-
-`lean-rules/plugins/lean-rules/skills/visual-check/SKILL.md` — ≤ 1,800 bytes.
+File: `lean-rules/plugins/lean-rules/skills/visual-check/SKILL.md`, ≤ 1,800 bytes.
 
 ## SKILL.md (exact)
 
@@ -33,14 +29,7 @@ description: Check visual work with screenshots at phone and desktop size, light
 
 Measured: 1,527 bytes.
 
-## Edge cases
-
-- No dark mode: still take dark shots; a criterion may say "stays readable".
-- No screen (a script): skill not used.
-- No screenshot tool installable: "visual check not done" + reason; reviewer marks visual criteria FAIL.
-- Unattended: same steps.
-
-Unverified: Playwright's exact flag names (running `npx playwright` here was refused by the session's permission classifier, as it downloads a package). Hence step 4 reads `--help` first.
+Edge cases: no dark mode: still take dark shots (a criterion may say "stays readable"); no screen (a script): skill not used; no screenshot tool installable: "visual check not done" + reason, and the reviewer marks visual criteria FAIL; unattended: same steps. Unverified: Playwright's flag names (hence step 4 reads `--help`).
 
 ## Tests
 
@@ -49,10 +38,4 @@ Unverified: Playwright's exact flag names (running `npx playwright` here was ref
 - V3 does not contain `max_rounds`, `round 2`, `loop until`.
 - V4 ≤ 1,800 bytes.
 
-## Budget
-
-~180 chars of description in context; 0 ms.
-
-## Source
-
-User decision 14a.
+Budget: 0 ms. Source: decision 14a.

@@ -8,7 +8,7 @@ Runs just before a Bash (or Windows PowerShell) command that looks risky.
 - Nothing turns it off: no setting, phrase, variable or mode, unattended included.
 - Ordinary commands (`ls`, `npm test`) never start it: 0 ms.
 
-It is a safety net, not a sandbox (Known gaps). Terms: committed and unchanged = in git's last commit and identical on disk. Segment = one simple command in a longer line.
+A safety net, not a sandbox (Known gaps). Segment = one simple command in a longer line.
 
 ## Files
 
@@ -25,7 +25,7 @@ Group `"matcher": "Bash"`, `if` values in order:
 Group `"matcher": "PowerShell"`:
 `PowerShell(git *)` `PowerShell(*git.exe *)` `PowerShell(Remove-Item *)` `PowerShell(remove-item *)` `PowerShell(rm *)` `PowerShell(del *)` `PowerShell(erase *)` `PowerShell(ri *)` `PowerShell(rd *)` `PowerShell(rmdir *)`
 
-`if` takes one rule, so there are many handlers. Wrapper handlers exist because rule matching misses `bash -c '...'`, `sudo`, `/bin/rm`; the script looks inside. Two matching handlers run the script twice with the same answer.
+`if` takes one rule, hence many handlers; wrapper handlers let the script look inside `bash -c`, `sudo`, `/bin/rm`. Two matches run it twice, same answer.
 
 ## Input
 
@@ -96,7 +96,7 @@ First word `rm|unlink|shred`; or, for PowerShell, `remove-item|ri|del|erase|rd|r
 ## Answer
 
 - Check all segments. Any deny → deny. Else first ask → ask. Else no output.
-- `permission_mode` `bypassPermissions` or `dontAsk`: ask becomes deny, message + BYPASS (`dontAsk` auto-denies prompts; whether a hook ask prompts under bypass is undocumented, so not relied on).
+- `permission_mode` `bypassPermissions` or `dontAsk`: ask becomes deny, message + BYPASS (whether a hook ask prompts under bypass is undocumented, so not relied on).
 - Output one JSON line, exit 0 always: `{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"<message>"}}` (or `"deny"`). Escape `\` and `"` in the message.
 - Ask: the user sees the message, labelled `[plugin:lean-rules]`. Deny: Claude sees it. In `claude -p` an ask is denied.
 
@@ -121,7 +121,7 @@ First word `rm|unlink|shred`; or, for PowerShell, `remove-item|ri|del|erase|rd|r
 
 ## Known gaps
 
-Not caught: deletes by other programs (`python -c "os.remove(...)"`, `perl`, `node -e`); overwrites (`> file`, `mv`/`cp` onto a file, the Write tool on an uncommitted file); `git reset` soft/mixed (reflog keeps commits); `git pull` merge commits on `main`. Commands Claude Code cannot split still start the hook; the docs call `if` best-effort. Windows needs Git Bash (`sh`); without it the hook fails and `onFailure` blocks.
+Not caught: deletes by other programs (`python -c "os.remove(...)"`, `perl`, `node -e`); overwrites (`> file`, `mv`/`cp`, the Write tool on an uncommitted file); `git reset` soft/mixed; `git pull` merge commits on `main`. Windows needs Git Bash; without it `onFailure` blocks.
 
 ## Tests
 
@@ -143,6 +143,6 @@ Speed: median of 5 runs > 200 ms fails (CI varies); target ≤ 20 ms. Budget: sc
 
 ## Sources (fetched 2026-12-08)
 
-- https://code.claude.com/docs/en/hooks: "Common fields" (`if`), "How `if` patterns match Bash commands" (best-effort), "PreToolUse decision control" (`[plugin:<name>]` label; deny > defer > ask > allow), "Block the action when a hook fails" (`onFailure`, v2.1.295), plugin hooks run in subagents.
-- https://code.claude.com/docs/en/permissions: "Wildcard patterns", "Wrappers", what a Bash rule does not match.
-- https://code.claude.com/docs/en/permission-modes: `dontAsk` auto-denies prompts; hook asks still prompt in auto mode.
+- https://code.claude.com/docs/en/hooks ("Common fields", "How `if` patterns match Bash commands", "PreToolUse decision control", "Block the action when a hook fails")
+- https://code.claude.com/docs/en/permissions ("Wildcard patterns", "Wrappers")
+- https://code.claude.com/docs/en/permission-modes (`dontAsk` auto-denies prompts)
