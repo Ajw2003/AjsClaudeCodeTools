@@ -2,15 +2,9 @@
 
 Status: specified, 0%.
 
-## Plain summary
+The docs every project keeps current. The rules text lists them; this skill holds their formats and loads only when Claude writes them. No second "plain" copy of any doc (decision 10).
 
-Every project using lean-rules keeps a small set of docs current as it grows. The rules text lists them; this skill holds their formats and loads only when Claude writes them. (A skill = a folder with `SKILL.md`; only its description sits in context until used.)
-
-No second "plain" copy of any doc (user decision 10): the docs are written plainly.
-
-## Files
-
-`lean-rules/plugins/lean-rules/skills/living-docs/SKILL.md` — ≤ 3,000 bytes.
+File: `lean-rules/plugins/lean-rules/skills/living-docs/SKILL.md`, ≤ 3,000 bytes.
 
 ## SKILL.md (exact)
 
@@ -84,28 +78,14 @@ Create all seven files above with their headings. An empty section says "None ye
 
 Measured: 2,743 bytes.
 
-## Paths used elsewhere
-
-`docs/research/<YYYY-MM-DD>-<topic>.md` (research agent), `docs/reviews/<YYYY-MM-DD>-<topic>.md` (reviewer), `docs/visual/<feature>/` (visual-check). CHANGELOG rule (top-level, existing one reused) is proposal D-DOC-7.
-
-## Edge cases
-
-- Project already has other docs: keep them; link from `docs/landing.md`.
-- Project has a different docs layout: standard mode asks before moving files; unattended links them from `docs/landing.md` and logs the decision.
+Other paths: `docs/research/<YYYY-MM-DD>-<topic>.md` (research), `docs/reviews/<YYYY-MM-DD>-<topic>.md` (reviewer), `docs/visual/<feature>/` (visual-check); CHANGELOG rule is D-DOC-7. Existing other docs are kept and linked from `docs/landing.md`. A different docs layout: standard mode asks before moving files; unattended links them and logs the decision.
 
 ## Tests
 
 - L1 frontmatter `name: living-docs`, description ≤ 300 chars.
-- L2 headings present: `## docs/landing.md`, `## docs/roadmap.md`, `## docs/systems/<feature>.md`, `## docs/learnings.md`, `## docs/decisions-log.md`, `## CHANGELOG.md`, `## docs/handoff.md`.
-- L3 handoff section names, in order: `Last updated`, `Goal`, `Mode`, `Done`, `In progress`, `Next step`, `Waiting on the user`, `Where things are`, `Watch out`.
+- L2 headings: `## docs/landing.md`, `## docs/roadmap.md`, `## docs/systems/<feature>.md`, `## docs/learnings.md`, `## docs/decisions-log.md`, `## CHANGELOG.md`, `## docs/handoff.md`.
+- L3 handoff section names in order: `Last updated`, `Goal`, `Mode`, `Done`, `In progress`, `Next step`, `Waiting on the user`, `Where things are`, `Watch out`.
 - L4 contains `÷ all criteria × 100, rounded down`.
 - L5 ≤ 3,000 bytes.
 
-## Budget
-
-~250 chars of description in context; body on use; 0 ms.
-
-## Sources
-
-- https://code.claude.com/docs/en/skills — descriptions always loaded, body on use, keep under 500 lines (fetched 2026-12-08).
-- User decisions 8, 8b, 10.
+Budget: body on use; 0 ms. Sources: https://code.claude.com/docs/en/skills (descriptions always loaded, body on use, under 500 lines; fetched 2026-12-08); decisions 8, 8b, 10.

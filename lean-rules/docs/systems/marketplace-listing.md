@@ -2,17 +2,11 @@
 
 Status: specified, 0%.
 
-## Plain summary
-
-A marketplace is a list of plugins Claude Code can install from. This repo has one at `.claude-plugin/marketplace.json`. lean-rules is added to it, and gets its own manifest.
-
-## Folder shape
-
-`lean-rules/plugins/lean-rules/`, with `.claude-plugin/plugin.json`, `hooks/`, `rules/`, `scripts/`, `agents/`, `skills/` inside, the same shape the repo's other plugins use.
+A marketplace is a list of plugins Claude Code installs from. This repo's is `.claude-plugin/marketplace.json`; lean-rules is added to it and gets its own manifest. Folder: `lean-rules/plugins/lean-rules/` with `.claude-plugin/plugin.json`, `hooks/`, `rules/`, `scripts/`, `agents/`, `skills/`.
 
 ## marketplace.json change (exact)
 
-Append to the end of the `plugins` array:
+Append to the end of the `plugins` array; nothing else changes; no `renames` (decision 3a):
 
 ```json
     {
@@ -21,8 +15,6 @@ Append to the end of the `plugins` array:
       "description": "STATUS: v0.1. Small and fast: the rules at every session start, standard and unattended modes, a git-safety check, living docs and five helper agents."
     }
 ```
-
-Nothing else in the file changes. No `renames` (user decision 3a).
 
 ## plugin.json (exact)
 
@@ -34,9 +26,7 @@ Nothing else in the file changes. No `renames` (user decision 3a).
 }
 ```
 
-No `author` (the plugin is for anyone; proposal D-DOC-9). Only `name` is required. `claude plugin update` compares versions, so **every change to a shipped file bumps `version`** (patch = fix, minor = new behaviour). The repo's version-bump checker does not cover lean-rules, so this is a written rule (landing).
-
-Name check: not starting `claude-`/`anthropic-` (error), no whole word `claude` (warning).
+No `author` (D-DOC-9). Only `name` is required. `claude plugin update` compares versions, so every change to a shipped file bumps `version` (patch = fix, minor = new behaviour); the repo's version-bump checker does not cover lean-rules, so this is a written rule. Name must not start `claude-`/`anthropic-` (error) or contain the whole word `claude` (warning).
 
 ## Tests
 
@@ -44,8 +34,4 @@ Name check: not starting `claude-`/`anthropic-` (error), no whole word `claude` 
 - M2 that folder has `.claude-plugin/plugin.json` with `name` `lean-rules`.
 - M3 all `plugins[].name` unique.
 
-## Sources (fetched 2026-12-08)
-
-- https://code.claude.com/docs/en/plugins-reference — manifest location, `name` only required, files at plugin root, naming rules, `bin/` and plugin `CLAUDE.md` limits.
-- https://code.claude.com/docs/en/plugins/marketplace-reference — entries need `name`, `source`; `Duplicate plugin name` is an error.
-- User decisions 1, 2, 3a.
+Sources (fetched 2026-12-08): https://code.claude.com/docs/en/plugins-reference (manifest, naming, `bin/` and plugin `CLAUDE.md` limits); https://code.claude.com/docs/en/plugins/marketplace-reference (`name`, `source`; `Duplicate plugin name` is an error); decisions 1, 2, 3a.
