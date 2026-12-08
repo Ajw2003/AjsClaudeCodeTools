@@ -12,7 +12,10 @@ Round 1 Fail (three silent gaps; aj chose option A). Round 2 Fail (my change-fol
 Model change (aj): the lean-rules reviewer agent defaults to `sonnet` (Opus on request or when the Manager judges the review needs it). The older `house-rules:reviewer` is still `opus`; I pass `model: "sonnet"` when spawning it. Changing that plugin's own default waits on aj.
 
 ## The next step
-aj accepted the guard as a safety net (decisions-log, "Accept the guard as a safety net"). To finish: (1) aj merges pull request 689 once CI on the head is green; (2) on aj's machine: update the marketplace, install `lean-rules@aj-house-rules`, uninstall `house-rules@aj-house-rules`, restart Claude Code; (3) re-run live check 3 and an install from GitHub; (4) optional later: Reviewer round 4 on the open gaps.
+(Waiting on aj: merge pull request 689 once CI is green, or say "merge it".) aj accepted the guard as a safety net (decisions-log, "Accept the guard as a safety net"). To finish: (1) aj merges pull request 689 once CI on the head is green; (2) on aj's machine: update the marketplace, install `lean-rules@aj-house-rules`, uninstall `house-rules@aj-house-rules`, restart Claude Code; (3) re-run live check 3 and an install from GitHub; (4) optional later: Reviewer round 4 on the open gaps.
+
+## Readme
+`lean-rules/README.md` is written and pushed (769edf9): three slash commands (all skills, read from a real session), five agents, two trigger phrases, hooks, modes, git-guard, install steps, status. It sits outside the plugin folder because test S7 pins the plugin to 14 files.
 
 ## What is unverified
 The decision page was not run through the page reviewer (aj turned house rules off for the session). Live check 3 after the change; the interactive pop-up label (`-p` mode denies an ask, so only the refusal is seen); a green CI run on the bumped head; a clean-machine install; Windows. Timings are from the cloud sandbox.
