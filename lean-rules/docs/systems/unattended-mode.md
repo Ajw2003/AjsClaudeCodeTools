@@ -1,6 +1,6 @@
 # unattended-mode (F2)
 
-Status: specified, 0%.
+Status: built, 100% (roadmap.md, measured 2026-12-08).
 
 Standard mode stops three times for approval. Unattended mode does not: Claude decides, logs each decision, works until the goal is done, then summarises the work and every decision it made alone. Switch on by starting or ending a prompt with `run unattended` (any case): `Run unattended: add dark mode.` / `Add dark mode. Run unattended.` It lasts until that prompt's goal is done. Permission pop-ups and git-guard still apply. The rules text defines the mode; a tiny hook confirms the switch.
 

@@ -1,6 +1,6 @@
 # handoff-reminder (F4)
 
-Status: specified, 0%.
+Status: built, 100% (roadmap.md, measured 2026-12-08).
 
 When a reply ends, a check asks whether files changed since `docs/handoff.md` was last updated; if so, Claude is reminded to update it, else silence. At most once per reply.
 

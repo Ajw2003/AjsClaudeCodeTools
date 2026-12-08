@@ -1,6 +1,6 @@
 # coding-standards-skill (F7)
 
-Status: specified, 0%.
+Status: built, 100% (roadmap.md, measured 2026-12-08).
 
 Rules for how code is written: all code, plus C#/Unity and web (HTML, CSS, JS, TS, Node). One skill, loaded only when Claude writes or reviews code. Shipped text was tightened from the first draft; every rule kept.
 

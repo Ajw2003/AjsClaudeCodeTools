@@ -1,6 +1,6 @@
 # marketplace-listing (F10)
 
-Status: specified, 0%.
+Status: built, 66% (roadmap.md, measured 2026-12-08).
 
 A marketplace is a list of plugins Claude Code installs from. This repo's is `.claude-plugin/marketplace.json`; lean-rules is added to it and gets its own manifest. Folder: `lean-rules/plugins/lean-rules/` with `.claude-plugin/plugin.json`, `hooks/`, `rules/`, `scripts/`, `agents/`, `skills/`.
 

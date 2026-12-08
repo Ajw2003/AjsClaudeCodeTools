@@ -1,6 +1,6 @@
 # visual-check-skill (F8)
 
-Status: specified, 0%.
+Status: built, 100% (roadmap.md, measured 2026-12-08).
 
 For work that changes how something looks: four screenshots per page (phone and desktop, light and dark). The reviewer agent looks at each and says pass or fail per criterion. No automatic fix-and-retry loop; fixes go through the normal steps.
 

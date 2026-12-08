@@ -1,6 +1,6 @@
 # git-guard (F3)
 
-Status: specified, 0%.
+Status: built, 75% (roadmap.md, measured 2026-12-08).
 
 Runs just before every Bash (or Windows PowerShell) command.
 - Asks the user first (permission pop-up with a reason) before: force-push, deleting a branch or tag, rewriting history, throwing away uncommitted changes, deleting files that are not committed, overwriting or moving onto a file that is not committed (`>`, `mv`, `cp`, `tee`, PowerShell equivalents).

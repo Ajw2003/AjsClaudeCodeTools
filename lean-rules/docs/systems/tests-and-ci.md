@@ -1,6 +1,6 @@
 # tests-and-ci (F9)
 
-Status: specified, 0%.
+Status: built, 66% (roadmap.md, measured 2026-12-08).
 
 One script proves the plugin matches these docs; outside the plugin folder (never installed); run by the repo's GitHub workflow (CI).
 

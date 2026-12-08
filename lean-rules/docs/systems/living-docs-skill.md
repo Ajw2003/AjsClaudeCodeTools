@@ -1,6 +1,6 @@
 # living-docs-skill (F6)
 
-Status: specified, 0%.
+Status: built, 100% (roadmap.md, measured 2026-12-08).
 
 The docs every project keeps current. The rules text lists them; this skill holds their formats and loads only when Claude writes them. No second "plain" copy of any doc (decision 10).
 

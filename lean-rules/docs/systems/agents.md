@@ -1,6 +1,6 @@
 # agents (F5)
 
-Status: specified, 0%.
+Status: built, 100% (roadmap.md, measured 2026-12-08).
 
 Five subagents started by the Manager, named `lean-rules:<name>`.
 

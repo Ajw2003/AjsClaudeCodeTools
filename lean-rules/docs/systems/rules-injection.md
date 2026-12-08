@@ -1,6 +1,6 @@
 # rules-injection (F1)
 
-Status: specified, 0%.
+Status: built, 100% (roadmap.md, measured 2026-12-08).
 
 At every session start Claude Code prints the rules file into Claude's context. No CLAUDE.md needs copying into projects.
 
