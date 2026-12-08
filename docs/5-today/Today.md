@@ -1,5 +1,7 @@
 # Today — 2026-12-06
 
+2026-12-08: lean plugin rewrite: D-DOC-14 approved (option a, Write and Edit not checked); the Implementation step has started.
+
 2026-12-08: lean plugin rewrite: the Documentation gate is answered (Q1-Q6 a, Q7 b) and the overwrite check is specified; D-DOC-14 (cover Write and Edit or not) waits on the user before the build starts.
 
 2026-12-08: lean plugin rewrite: the Documentation step is written and trimmed (18 files under `lean-rules/docs/`, 87,520 to 69,170 bytes; rules text 2,995 bytes); the user's approval of the rules text, 13 proposals and 6 open questions is next.
