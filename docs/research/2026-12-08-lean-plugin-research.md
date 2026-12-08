@@ -543,3 +543,17 @@ Side effects: running the repo's own tools (C11, C14) left `scripts/.python-cach
 
 Questions numbered as on `docs/plans/2026-12-08-lean-plugin-research-gate.html`. Answers 7, 8, 11
 and 13 leave open points; the follow-up questions and answers are recorded below once given.
+
+### F.1 Follow-up answers (2026-12-08)
+
+aj: "7. a 8. b 11. A 13. a". Meaning, as the questions were put in chat:
+
+- 7a: drop "a plan over three steps becomes issues", "build for a human working alone", "find out
+  what machine you are on", "never name a local path"; keep "open source first", "every wait has a
+  done-test and a deadline", "code follows the loaded standards".
+- 8b: a small hook reminds Claude at the end of every reply to update the handoff note.
+- 11a: the rules file is aj's prompt condensed, every rule kept, target 3,000 characters; aj
+  approves the exact text at the Documentation step.
+- 13a: each agent file sets a default model; aj overrides in chat ("use Opus for the reviewer") and
+  the main agent passes that model when it spawns the agent; a fifth agent, `helper`, runs on Haiku
+  for repetitive bulk work.
