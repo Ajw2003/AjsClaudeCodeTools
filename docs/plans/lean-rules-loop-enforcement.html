@@ -1,6 +1,7 @@
 <!doctype html>
 <!-- house-rules make_page 2.97.1 -->
 <meta charset="utf-8">
+<meta name="house-rules-reviewed" content="533e7a7b82e59813b4853141382bf7cdd8494218eb6d630be526e536c68303ae;clean;1">
 <meta name="house-rules-page" content="proposal">
 <title>lean-rules: make the Iteration Loop enforced, not advised</title><!-- also set this to PAGE.title: galleries read this tag, not the script -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
@@ -259,7 +260,7 @@ dialog.lightbox button{margin-top:10px}
     <h2 id="h-wrapup" tabindex="-1">Wrap-up</h2>
     <div class="wrapup" id="wrapup"></div>
     <div class="wu do"><span class="c" style="background:var(--you-soft);color:var(--you)"><svg class="ico"><use href="#i-hand"/></svg></span><div><h3>What you need to do</h3><div data-basic="checklist"><ol id="todo" data-basic="steps"><li><label><input type="checkbox"> Read the suggestion.</label></li><li><label><input type="checkbox"> Pick an option under Your choices.</label></li><li><label><input type="checkbox"> Tap <b>Copy my reply</b> and send it: "Design approved: lean-rules loop enforcement", or say what to change.</label></li></ol></div></div></div>
-    <div class="wrapup" id="facts"><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>What exists today</h3><p data-basic="exists">Only the git check is a hook.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Suggested</h3><p data-basic="suggested">A · Approve the sentence; raise the limit to 3,200</p></div></div></div>
+    <div class="wrapup" id="facts"><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>What exists today</h3><p data-basic="exists">No hook enforces the loop; only the git check refuses anything.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Suggested</h3><p data-basic="suggested">A · Approve the sentence; raise the limit to 3,200</p></div></div></div>
     <div class="reply">
       <pre id="out" aria-live="polite"></pre>
       <p class="status" id="miss"></p>
@@ -303,7 +304,7 @@ const PAGE = {
         "Today",
         "The loop is advice only",
         "",
-        "In a real session the Manager (the main Claude) read game code itself and skipped the research agent. Only the git check is enforced by a hook today.",
+        "In a real session the Manager (the main Claude) read game code itself and skipped the research agent. No hook enforces the loop today; the only hook that refuses anything is the git check.",
         "Nothing from you.",
         {
           "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect width=%22320%22 height=%22180%22 fill=%22%23e3eafc%22/%3E%3Ctext x=%2216%22 y=%2240%22 font-family=%22sans-serif%22 font-size=%2214%22%3EManager%3C/text%3E%3Cline x1=%2290%22 y1=%2236%22 x2=%22230%22 y2=%2236%22 stroke=%22%23c00%22 stroke-width=%223%22/%3E%3Ctext x=%22236%22 y=%2240%22 font-family=%22sans-serif%22 font-size=%2214%22%3Egame code%3C/text%3E%3Ctext x=%2216%22 y=%22110%22 font-family=%22sans-serif%22 font-size=%2213%22%3Eresearch agent: never spawned%3C/text%3E%3C/svg%3E",
@@ -314,12 +315,12 @@ const PAGE = {
       [
         "bulb",
         "Proposal",
-        "A gate script checks every tool call",
+        "A gate script checks the Manager's reads, edits, shell commands and agent spawns",
         "",
-        "One new script, scripts/loop-gate.sh, runs before each tool call, on each message you send, and when an agent finishes. Calls from the Manager (no agent id in the hook data, proven in the live test) may not touch source; calls from lean-rules agents pass.",
+        "One new script, lean-rules/plugins/lean-rules/scripts/loop-gate.sh, runs before reads, edits, shell commands and agent spawns, on each message you send, and when an agent finishes. Manager calls (no agent id in the hook data, seen in one live test) may not read or edit source; calls from any agent pass.",
         "Nothing from you.",
         {
-          "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect width=%22320%22 height=%22180%22 fill=%22%23e3eafc%22/%3E%3Ctext x=%228%22 y=%2230%22 font-family=%22sans-serif%22 font-size=%2213%22%3EResearch%3C/text%3E%3Ctext x=%2278%22 y=%2230%22 font-family=%22sans-serif%22 font-size=%2213%22%3E%E2%86%92 Docs%3C/text%3E%3Ctext x=%22138%22 y=%2230%22 font-family=%22sans-serif%22 font-size=%2213%22%3E%E2%86%92 Build%3C/text%3E%3Ctext x=%22200%22 y=%2230%22 font-family=%22sans-serif%22 font-size=%2213%22%3E%E2%86%92 Review%3C/text%3E%3Ctext x=%228%22 y=%2260%22 font-family=%22sans-serif%22 font-size=%2212%22%3Eyou approve between each (1 or approved)%3C/text%3E%3Crect x=%228%22 y=%2290%22 width=%22300%22 height=%2236%22 fill=%22%23fff%22 stroke=%22%23333%22/%3E%3Ctext x=%2216%22 y=%22113%22 font-family=%22sans-serif%22 font-size=%2212%22%3EGate: Manager may not read/edit source%3C/text%3E%3Ctext x=%228%22 y=%22155%22 font-family=%22sans-serif%22 font-size=%2212%22%3EAgents pass. Docs and .md stay open.%3C/text%3E%3C/svg%3E",
+          "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect width=%22320%22 height=%22180%22 fill=%22%23e3eafc%22/%3E%3Ctext x=%228%22 y=%2230%22 font-family=%22sans-serif%22 font-size=%2213%22%3EResearch%3C/text%3E%3Ctext x=%2276%22 y=%2230%22 font-family=%22sans-serif%22 font-size=%2213%22%3E%E2%86%92 Documentation%3C/text%3E%3Ctext x=%228%22 y=%2250%22 font-family=%22sans-serif%22 font-size=%2213%22%3E%E2%86%92 Implementation%3C/text%3E%3Ctext x=%22122%22 y=%2250%22 font-family=%22sans-serif%22 font-size=%2213%22%3E%E2%86%92 Review%3C/text%3E%3Ctext x=%228%22 y=%2274%22 font-family=%22sans-serif%22 font-size=%2212%22%3Eyou approve between each (1 or approved)%3C/text%3E%3Crect x=%228%22 y=%2290%22 width=%22300%22 height=%2236%22 fill=%22%23fff%22 stroke=%22%23333%22/%3E%3Ctext x=%2216%22 y=%22113%22 font-family=%22sans-serif%22 font-size=%2212%22%3EGate: Manager may not read/edit source%3C/text%3E%3Ctext x=%228%22 y=%22155%22 font-family=%22sans-serif%22 font-size=%2212%22%3EAgents pass. Docs and .md stay open.%3C/text%3E%3C/svg%3E",
           "alt": "Four stages in a row with a gate box beneath that blocks the Manager from source",
           "caption": "The four stages, your approval between each, and the gate."
         }
@@ -338,11 +339,11 @@ const PAGE = {
     [
       "new",
       "Gate script",
-      "scripts/loop-gate.sh, one POSIX sh script with three modes, at most 9,000 bytes.",
+      "lean-rules/plugins/lean-rules/scripts/loop-gate.sh, one POSIX sh script with three modes, at most 9,000 bytes.",
       null,
-      "It keeps a one-line state file per session in $HOME/.claude/lean-rules-state/, outside every project and outside git. Source means every project file except docs folders, .md files, .claude/ and .git/. Shell commands that read or write a source path (cat, sed, grep, cp and the like) are refused; running tests and builds is allowed.",
+      "One state line per session in $HOME/.claude/lean-rules-state/, outside every project and git. Source means every file in the project (the folder holding the nearest .git, searching upward) except docs folders, .md files, .claude/ and .git/. Shell reads or writes of a source path are refused; tests and builds run.",
       [
-        "Only the git check is a hook.",
+        "No hook enforces the loop; only the git check refuses anything.",
         "A gate on reads, edits, shell commands and agent spawns.",
         "The Manager must spawn the lean-rules agent for each stage."
       ],
@@ -355,7 +356,7 @@ const PAGE = {
       null,
       "Dated entry added to lean-rules/docs/decisions-log.md, with ten proposals D-LOOP-1 to D-LOOP-10 marked as needing your approval.",
       [
-        "Decision 6: written instructions only.",
+        "Decision 6: approval stops and the decision log are written instructions only.",
         "Hooks enforce the loop order and approvals.",
         "You approve with 1 or approved; a bypass phrase lets one turn through."
       ],
@@ -366,11 +367,37 @@ const PAGE = {
       "Rules text",
       "One 173-byte sentence added; the rules-file limit rises from 3,000 to 3,200 bytes.",
       null,
-      "The sentence tells the Manager that option 1 of every approval question is Approve and that hooks enforce the loop.",
+      "Appended to the Standard-mode line of lean-rules/plugins/lean-rules/rules/rules.md, exactly: ' Option 1 is always \"Approve\". Hooks enforce the loop: you may not read or edit project source yourself or start agents out of order; the user approves with 1 or \"approved\".' The file goes from 2,995 to 3,168 bytes.",
       [
         "3,000-byte limit.",
         "3,200-byte limit.",
-        "Needs your approval of the exact text (decision 11)."
+        "Takes effect only once you approve the exact text (decision 11: you approve the rules text word for word)."
+      ],
+      null
+    ],
+    [
+      "changed",
+      "hooks.json limit",
+      "The hooks.json limit rises from 1,200 to 1,800 bytes; the plugin reaches its 15-file cap.",
+      null,
+      "lean-rules/plugins/lean-rules/hooks/hooks.json is 725 bytes today. The new entries cover UserPromptSubmit, PreToolUse and SubagentStop.",
+      [
+        "Limit 1,200 bytes, 14 files.",
+        "Limit 1,800 bytes, 15 files.",
+        "Nothing to do beyond approving."
+      ],
+      null
+    ],
+    [
+      "new",
+      "Proposals and known gaps",
+      "Ten proposals, D-LOOP-1 to D-LOOP-10, need your approval; the full list is in lean-rules/docs/decisions-log.md.",
+      null,
+      "D-LOOP-6: when the gate itself breaks, the action goes ahead and the break is logged, so a script bug never locks the Manager out. Known gaps: MCP tools are not gated; the Manager editing .claude/settings.json to switch the gate off is not blocked; 11 claims are unverified (U1 to U11 in the spec).",
+      [
+        "No gate.",
+        "A gate that fails open and lists its gaps.",
+        "Read the proposals section of the decisions log before approving."
       ],
       null
     ]
@@ -384,7 +411,7 @@ const PAGE = {
           "A",
           "Approve the sentence; raise the limit to 3,200",
           1,
-          "Keeps the numbered pick from your decision 3."
+          "Keeps the numbered pick (decision 3 of the 2026-12-08 Loop enforcement entry)."
         ],
         [
           "B",
@@ -399,21 +426,21 @@ const PAGE = {
           "Drops the numbered pick."
         ]
       ],
-      "A keeps every decision you made."
+      "A keeps the numbered pick; it raises decision 11's 3,000-character target to 3,200 bytes (the file becomes 3,168)."
     ],
     [
       "second",
-      "Q2. A new session starts at Research",
+      "Q2. A new session (and maybe /clear) restarts the loop at Research: act now or wait?",
       [
         [
           "A",
-          "Do nothing now; watch live check 11 first",
+          "Do nothing now; first see whether /clear, /compact or resume changes the session id (live check 11)",
           1,
           "Whether /clear makes a new session id is unverified."
         ],
         [
           "B",
-          "Add a phrase that sets the stage directly",
+          "Add a phrase 'lean-rules: stage <research|documentation|implementation|review>' that sets the stage",
           0,
           "More surface before the need is shown."
         ]
@@ -441,13 +468,13 @@ const PAGE = {
     ],
     [
       "fourth",
-      "Q4. When unattended mode ends",
+      "Q4. When unattended mode (started by typing 'run unattended'; skips your approvals, not the agents) ends",
       [
         [
           "A",
           "When the reviewer returns without FINAL: FAIL",
           1,
-          "Matches the earlier unattended decision."
+          "Matches decision 4 (unattended lasts until the goal is done) and your Q2 answer A at the Documentation gate."
         ],
         [
           "B",
@@ -510,11 +537,11 @@ const PAGE = {
     ],
     [
       "seventh",
-      "Q7. Shell strictness",
+      "Q7. Should the gate also block python, node and similar commands that name a source file?",
       [
         [
           "A",
-          "As specified: python, node, npm and builds allowed",
+          "As specified: python, node, npm, dotnet and make allowed",
           1,
           "The Manager can still run tests to check work."
         ],
@@ -525,13 +552,13 @@ const PAGE = {
           "Blocks the Manager running tests."
         ]
       ],
-      "A is the smaller change; the gap is written down."
+      "A is the smaller change; the cost is that the Manager can still read source through a test or build it runs, and the spec lists this under Known gaps."
     ]
   ],
   "wrapup": {
-    "summary": "A spec for a hook gate that makes the lean-rules Iteration Loop enforced instead of advised.",
-    "changing": "New scripts/loop-gate.sh, hooks.json entries, one rules sentence, plugin version 0.1.0 to 0.2.0, test cases E1 to E137 and live checks 8 to 14. Nothing is built yet.",
-    "blocking": "Your answers to Q1 to Q7 and approval of proposals D-LOOP-1 to D-LOOP-10.",
+    "summary": "A spec for a hook gate that makes the lean-rules Iteration Loop (Research, Documentation, Implementation, Review, with your approval between each) enforced instead of advised.",
+    "changing": "New lean-rules/plugins/lean-rules/scripts/loop-gate.sh, hooks.json entries (limit 1,200 to 1,800 bytes; the plugin reaches its 15-file cap), one rules sentence, plugin version 0.1.0 to 0.2.0, test cases E1 to E137 and live checks 8 to 14. Nothing is built yet.",
+    "blocking": "Your answers to Q1 to Q7, and approval of proposals D-LOOP-1 to D-LOOP-10; a non-A answer replaces the matching proposal (Q1 replaces D-LOOP-9, Q3 and Q6 replace D-LOOP-5, Q4 replaces D-LOOP-7, Q5 replaces D-LOOP-4, Q7 replaces D-LOOP-10).",
     "next": "After you approve, the Implementation agent builds it, then the reviewer gives a Final Pass or Fail.",
     "todo": [
       "Read the suggestion.",

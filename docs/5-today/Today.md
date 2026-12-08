@@ -1,5 +1,7 @@
 # Today — 2026-12-06
 
+2026-12-08 (lean-rules loop enforcement, documentation step): spec `lean-rules/docs/systems/loop-enforcement.md` written and pushed on `ajsagent/bold-allen-ofz02k`, with proposals D-LOOP-1 to D-LOOP-10 and open questions Q1 to Q7; an earlier 301-line draft from the first account was replaced in a merge (kept in history at `7676649`). Waiting on aj's answers on `docs/plans/lean-rules-loop-enforcement.html`.
+
 2026-12-08: lean-rules loop enforcement: aj chose 1a 2a 4a 5a and, for 3, a numbered pick or a bare "approved"; the documentation agent was started; the handoff is rewritten for aj's other account because this account is near its usage limit.
 
 2026-12-08: lean-rules loop enforcement: live test CONFIRMED for one run (`docs/research/lean-rules-agent-id-live-test-2026-12-08.md`): main-thread PreToolUse payloads carry no `agent_id`, the subagent's carry `agent_id` and `agent_type`; `--allowedTools "Read Agent"` did not stop a read-only Bash call in the nested run; waiting on aj's five design choices.

@@ -6,36 +6,282 @@
  "short": {
   "lead": "The spec for a hook gate that stops the lean-rules Manager reading or editing code itself is written; it needs your answers to seven open questions and your approval of ten proposals before the Implementation step starts.",
   "hint": "Tap a step to see it.",
-  "key": [["We work on it", ""], ["You act on it", "you"]],
+  "key": [
+   [
+    "We work on it",
+    ""
+   ],
+   [
+    "You act on it",
+    "you"
+   ]
+  ],
   "items": [
-   ["bulb", "Today", "The loop is advice only", "", "In a real session the Manager (the main Claude) read game code itself and skipped the research agent. Only the git check is enforced by a hook today.", "Nothing from you.",
-    {"src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect width=%22320%22 height=%22180%22 fill=%22%23e3eafc%22/%3E%3Ctext x=%2216%22 y=%2240%22 font-family=%22sans-serif%22 font-size=%2214%22%3EManager%3C/text%3E%3Cline x1=%2290%22 y1=%2236%22 x2=%22230%22 y2=%2236%22 stroke=%22%23c00%22 stroke-width=%223%22/%3E%3Ctext x=%22236%22 y=%2240%22 font-family=%22sans-serif%22 font-size=%2214%22%3Egame code%3C/text%3E%3Ctext x=%2216%22 y=%22110%22 font-family=%22sans-serif%22 font-size=%2213%22%3Eresearch agent: never spawned%3C/text%3E%3C/svg%3E",
-     "alt": "The Manager going straight to the game code, with the research agent never spawned", "caption": "Today: nothing stops the Manager reading code itself."}],
-   ["bulb", "Proposal", "A gate script checks every tool call", "", "One new script, scripts/loop-gate.sh, runs before each tool call, on each message you send, and when an agent finishes. Calls from the Manager (no agent id in the hook data, proven in the live test) may not touch source; calls from lean-rules agents pass.", "Nothing from you.",
-    {"src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect width=%22320%22 height=%22180%22 fill=%22%23e3eafc%22/%3E%3Ctext x=%228%22 y=%2230%22 font-family=%22sans-serif%22 font-size=%2213%22%3EResearch%3C/text%3E%3Ctext x=%2278%22 y=%2230%22 font-family=%22sans-serif%22 font-size=%2213%22%3E%E2%86%92 Docs%3C/text%3E%3Ctext x=%22138%22 y=%2230%22 font-family=%22sans-serif%22 font-size=%2213%22%3E%E2%86%92 Build%3C/text%3E%3Ctext x=%22200%22 y=%2230%22 font-family=%22sans-serif%22 font-size=%2213%22%3E%E2%86%92 Review%3C/text%3E%3Ctext x=%228%22 y=%2260%22 font-family=%22sans-serif%22 font-size=%2212%22%3Eyou approve between each (1 or approved)%3C/text%3E%3Crect x=%228%22 y=%2290%22 width=%22300%22 height=%2236%22 fill=%22%23fff%22 stroke=%22%23333%22/%3E%3Ctext x=%2216%22 y=%22113%22 font-family=%22sans-serif%22 font-size=%2212%22%3EGate: Manager may not read/edit source%3C/text%3E%3Ctext x=%228%22 y=%22155%22 font-family=%22sans-serif%22 font-size=%2212%22%3EAgents pass. Docs and .md stay open.%3C/text%3E%3C/svg%3E",
-     "alt": "Four stages in a row with a gate box beneath that blocks the Manager from source", "caption": "The four stages, your approval between each, and the gate."}],
-   ["lock", "Approve", "You answer and approve", "you", "Your answers go into lean-rules/docs/decisions-log.md; then the Implementation agent builds from lean-rules/docs/systems/loop-enforcement.md.", "Pick an option for each question, then send the approval line."]
+   [
+    "bulb",
+    "Today",
+    "The loop is advice only",
+    "",
+    "In a real session the Manager (the main Claude) read game code itself and skipped the research agent. No hook enforces the loop today; the only hook that refuses anything is the git check.",
+    "Nothing from you.",
+    {
+     "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect width=%22320%22 height=%22180%22 fill=%22%23e3eafc%22/%3E%3Ctext x=%2216%22 y=%2240%22 font-family=%22sans-serif%22 font-size=%2214%22%3EManager%3C/text%3E%3Cline x1=%2290%22 y1=%2236%22 x2=%22230%22 y2=%2236%22 stroke=%22%23c00%22 stroke-width=%223%22/%3E%3Ctext x=%22236%22 y=%2240%22 font-family=%22sans-serif%22 font-size=%2214%22%3Egame code%3C/text%3E%3Ctext x=%2216%22 y=%22110%22 font-family=%22sans-serif%22 font-size=%2213%22%3Eresearch agent: never spawned%3C/text%3E%3C/svg%3E",
+     "alt": "The Manager going straight to the game code, with the research agent never spawned",
+     "caption": "Today: nothing stops the Manager reading code itself."
+    }
+   ],
+   [
+    "bulb",
+    "Proposal",
+    "A gate script checks the Manager's reads, edits, shell commands and agent spawns",
+    "",
+    "One new script, lean-rules/plugins/lean-rules/scripts/loop-gate.sh, runs before reads, edits, shell commands and agent spawns, on each message you send, and when an agent finishes. Manager calls (no agent id in the hook data, seen in one live test) may not read or edit source; calls from any agent pass.",
+    "Nothing from you.",
+    {
+     "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect width=%22320%22 height=%22180%22 fill=%22%23e3eafc%22/%3E%3Ctext x=%228%22 y=%2230%22 font-family=%22sans-serif%22 font-size=%2213%22%3EResearch%3C/text%3E%3Ctext x=%2276%22 y=%2230%22 font-family=%22sans-serif%22 font-size=%2213%22%3E%E2%86%92 Documentation%3C/text%3E%3Ctext x=%228%22 y=%2250%22 font-family=%22sans-serif%22 font-size=%2213%22%3E%E2%86%92 Implementation%3C/text%3E%3Ctext x=%22122%22 y=%2250%22 font-family=%22sans-serif%22 font-size=%2213%22%3E%E2%86%92 Review%3C/text%3E%3Ctext x=%228%22 y=%2274%22 font-family=%22sans-serif%22 font-size=%2212%22%3Eyou approve between each (1 or approved)%3C/text%3E%3Crect x=%228%22 y=%2290%22 width=%22300%22 height=%2236%22 fill=%22%23fff%22 stroke=%22%23333%22/%3E%3Ctext x=%2216%22 y=%22113%22 font-family=%22sans-serif%22 font-size=%2212%22%3EGate: Manager may not read/edit source%3C/text%3E%3Ctext x=%228%22 y=%22155%22 font-family=%22sans-serif%22 font-size=%2212%22%3EAgents pass. Docs and .md stay open.%3C/text%3E%3C/svg%3E",
+     "alt": "Four stages in a row with a gate box beneath that blocks the Manager from source",
+     "caption": "The four stages, your approval between each, and the gate."
+    }
+   ],
+   [
+    "lock",
+    "Approve",
+    "You answer and approve",
+    "you",
+    "Your answers go into lean-rules/docs/decisions-log.md; then the Implementation agent builds from lean-rules/docs/systems/loop-enforcement.md.",
+    "Pick an option for each question, then send the approval line."
+   ]
   ]
  },
  "changes": [
-  ["new", "Gate script", "scripts/loop-gate.sh, one POSIX sh script with three modes, at most 9,000 bytes.", null, "It keeps a one-line state file per session in $HOME/.claude/lean-rules-state/, outside every project and outside git. Source means every project file except docs folders, .md files, .claude/ and .git/. Shell commands that read or write a source path (cat, sed, grep, cp and the like) are refused; running tests and builds is allowed.", ["Only the git check is a hook.", "A gate on reads, edits, shell commands and agent spawns.", "The Manager must spawn the lean-rules agent for each stage."], null],
-  ["changed", "Decision 6 reversed", "Approval stops become hook-enforced; the decision log stays written instructions.", null, "Dated entry added to lean-rules/docs/decisions-log.md, with ten proposals D-LOOP-1 to D-LOOP-10 marked as needing your approval.", ["Decision 6: written instructions only.", "Hooks enforce the loop order and approvals.", "You approve with 1 or approved; a bypass phrase lets one turn through."], null],
-  ["changed", "Rules text", "One 173-byte sentence added; the rules-file limit rises from 3,000 to 3,200 bytes.", null, "The sentence tells the Manager that option 1 of every approval question is Approve and that hooks enforce the loop.", ["3,000-byte limit.", "3,200-byte limit.", "Needs your approval of the exact text (decision 11)."], null]
+  [
+   "new",
+   "Gate script",
+   "lean-rules/plugins/lean-rules/scripts/loop-gate.sh, one POSIX sh script with three modes, at most 9,000 bytes.",
+   null,
+   "One state line per session in $HOME/.claude/lean-rules-state/, outside every project and git. Source means every file in the project (the folder holding the nearest .git, searching upward) except docs folders, .md files, .claude/ and .git/. Shell reads or writes of a source path are refused; tests and builds run.",
+   [
+    "No hook enforces the loop; only the git check refuses anything.",
+    "A gate on reads, edits, shell commands and agent spawns.",
+    "The Manager must spawn the lean-rules agent for each stage."
+   ],
+   null
+  ],
+  [
+   "changed",
+   "Decision 6 reversed",
+   "Approval stops become hook-enforced; the decision log stays written instructions.",
+   null,
+   "Dated entry added to lean-rules/docs/decisions-log.md, with ten proposals D-LOOP-1 to D-LOOP-10 marked as needing your approval.",
+   [
+    "Decision 6: approval stops and the decision log are written instructions only.",
+    "Hooks enforce the loop order and approvals.",
+    "You approve with 1 or approved; a bypass phrase lets one turn through."
+   ],
+   null
+  ],
+  [
+   "changed",
+   "Rules text",
+   "One 173-byte sentence added; the rules-file limit rises from 3,000 to 3,200 bytes.",
+   null,
+   "Appended to the Standard-mode line of lean-rules/plugins/lean-rules/rules/rules.md, exactly: ' Option 1 is always \"Approve\". Hooks enforce the loop: you may not read or edit project source yourself or start agents out of order; the user approves with 1 or \"approved\".' The file goes from 2,995 to 3,168 bytes.",
+   [
+    "3,000-byte limit.",
+    "3,200-byte limit.",
+    "Takes effect only once you approve the exact text (decision 11: you approve the rules text word for word)."
+   ],
+   null
+  ],
+  [
+   "changed",
+   "hooks.json limit",
+   "The hooks.json limit rises from 1,200 to 1,800 bytes; the plugin reaches its 15-file cap.",
+   null,
+   "lean-rules/plugins/lean-rules/hooks/hooks.json is 725 bytes today. The new entries cover UserPromptSubmit, PreToolUse and SubagentStop.",
+   [
+    "Limit 1,200 bytes, 14 files.",
+    "Limit 1,800 bytes, 15 files.",
+    "Nothing to do beyond approving."
+   ],
+   null
+  ],
+  [
+   "new",
+   "Proposals and known gaps",
+   "Ten proposals, D-LOOP-1 to D-LOOP-10, need your approval; the full list is in lean-rules/docs/decisions-log.md.",
+   null,
+   "D-LOOP-6: when the gate itself breaks, the action goes ahead and the break is logged, so a script bug never locks the Manager out. Known gaps: MCP tools are not gated; the Manager editing .claude/settings.json to switch the gate off is not blocked; 11 claims are unverified (U1 to U11 in the spec).",
+   [
+    "No gate.",
+    "A gate that fails open and lists its gaps.",
+    "Read the proposals section of the decisions log before approving."
+   ],
+   null
+  ]
  ],
  "choices": [
-  ["first", "Q1. Rules-text sentence and the 3,000-byte limit", [["A", "Approve the sentence; raise the limit to 3,200", 1, "Keeps the numbered pick from your decision 3."], ["B", "Approve it; keep 3,000 by cutting other words", 0, "Reopens text you already approved."], ["C", "No change; only the word approved counts", 0, "Drops the numbered pick."]], "A keeps every decision you made."],
-  ["second", "Q2. A new session starts at Research", [["A", "Do nothing now; watch live check 11 first", 1, "Whether /clear makes a new session id is unverified."], ["B", "Add a phrase that sets the stage directly", 0, "More surface before the need is shown."]], "Measure before adding a phrase."],
-  ["third", "Q3. Where the reviewer may run", [["A", "Implementation and Review", 1, "The visual-check skill spawns it during Implementation."], ["B", "Review only", 0, "Visual-check stops working in Implementation."]], "A keeps visual-check working."],
-  ["fourth", "Q4. When unattended mode ends", [["A", "When the reviewer returns without FINAL: FAIL", 1, "Matches the earlier unattended decision."], ["B", "At the next message without the phrase", 0, "A background-agent report would end it mid-run."], ["C", "Only a new session", 0, "Can outlive the goal."]], "A ends it when the goal is done."],
-  ["fifth", "Q5. Bypass phrase", [["A", "lean-rules: bypass this turn", 1, "Unlikely to appear in ordinary talk."], ["B", "gate off this turn", 0, "Could appear when discussing a game."], ["C", "Your own words", 0, "Type them in your reply."]], "A cannot be typed by accident."],
-  ["sixth", "Q6. Where the helper agent may run", [["A", "Implementation only", 1, "It edits code."], ["B", "Any stage", 0, "Lets code edits happen outside Implementation."]], "A keeps code edits in Implementation."],
-  ["seventh", "Q7. Shell strictness", [["A", "As specified: python, node, npm and builds allowed", 1, "The Manager can still run tests to check work."], ["B", "Also refuse interpreters naming a source path", 0, "Blocks the Manager running tests."]], "A is the smaller change; the gap is written down."]
+  [
+   "first",
+   "Q1. Rules-text sentence and the 3,000-byte limit",
+   [
+    [
+     "A",
+     "Approve the sentence; raise the limit to 3,200",
+     1,
+     "Keeps the numbered pick (decision 3 of the 2026-12-08 Loop enforcement entry)."
+    ],
+    [
+     "B",
+     "Approve it; keep 3,000 by cutting other words",
+     0,
+     "Reopens text you already approved."
+    ],
+    [
+     "C",
+     "No change; only the word approved counts",
+     0,
+     "Drops the numbered pick."
+    ]
+   ],
+   "A keeps the numbered pick; it raises decision 11's 3,000-character target to 3,200 bytes (the file becomes 3,168)."
+  ],
+  [
+   "second",
+   "Q2. A new session (and maybe /clear) restarts the loop at Research: act now or wait?",
+   [
+    [
+     "A",
+     "Do nothing now; first see whether /clear, /compact or resume changes the session id (live check 11)",
+     1,
+     "Whether /clear makes a new session id is unverified."
+    ],
+    [
+     "B",
+     "Add a phrase 'lean-rules: stage <research|documentation|implementation|review>' that sets the stage",
+     0,
+     "More surface before the need is shown."
+    ]
+   ],
+   "Measure before adding a phrase."
+  ],
+  [
+   "third",
+   "Q3. Where the reviewer may run",
+   [
+    [
+     "A",
+     "Implementation and Review",
+     1,
+     "The visual-check skill spawns it during Implementation."
+    ],
+    [
+     "B",
+     "Review only",
+     0,
+     "Visual-check stops working in Implementation."
+    ]
+   ],
+   "A keeps visual-check working."
+  ],
+  [
+   "fourth",
+   "Q4. When unattended mode (started by typing 'run unattended'; skips your approvals, not the agents) ends",
+   [
+    [
+     "A",
+     "When the reviewer returns without FINAL: FAIL",
+     1,
+     "Matches decision 4 (unattended lasts until the goal is done) and your Q2 answer A at the Documentation gate."
+    ],
+    [
+     "B",
+     "At the next message without the phrase",
+     0,
+     "A background-agent report would end it mid-run."
+    ],
+    [
+     "C",
+     "Only a new session",
+     0,
+     "Can outlive the goal."
+    ]
+   ],
+   "A ends it when the goal is done."
+  ],
+  [
+   "fifth",
+   "Q5. Bypass phrase",
+   [
+    [
+     "A",
+     "lean-rules: bypass this turn",
+     1,
+     "Unlikely to appear in ordinary talk."
+    ],
+    [
+     "B",
+     "gate off this turn",
+     0,
+     "Could appear when discussing a game."
+    ],
+    [
+     "C",
+     "Your own words",
+     0,
+     "Type them in your reply."
+    ]
+   ],
+   "A cannot be typed by accident."
+  ],
+  [
+   "sixth",
+   "Q6. Where the helper agent may run",
+   [
+    [
+     "A",
+     "Implementation only",
+     1,
+     "It edits code."
+    ],
+    [
+     "B",
+     "Any stage",
+     0,
+     "Lets code edits happen outside Implementation."
+    ]
+   ],
+   "A keeps code edits in Implementation."
+  ],
+  [
+   "seventh",
+   "Q7. Should the gate also block python, node and similar commands that name a source file?",
+   [
+    [
+     "A",
+     "As specified: python, node, npm, dotnet and make allowed",
+     1,
+     "The Manager can still run tests to check work."
+    ],
+    [
+     "B",
+     "Also refuse interpreters naming a source path",
+     0,
+     "Blocks the Manager running tests."
+    ]
+   ],
+   "A is the smaller change; the cost is that the Manager can still read source through a test or build it runs, and the spec lists this under Known gaps."
+  ]
  ],
  "wrapup": {
-  "summary": "A spec for a hook gate that makes the lean-rules Iteration Loop enforced instead of advised.",
-  "changing": "New scripts/loop-gate.sh, hooks.json entries, one rules sentence, plugin version 0.1.0 to 0.2.0, test cases E1 to E137 and live checks 8 to 14. Nothing is built yet.",
-  "blocking": "Your answers to Q1 to Q7 and approval of proposals D-LOOP-1 to D-LOOP-10.",
+  "summary": "A spec for a hook gate that makes the lean-rules Iteration Loop (Research, Documentation, Implementation, Review, with your approval between each) enforced instead of advised.",
+  "changing": "New lean-rules/plugins/lean-rules/scripts/loop-gate.sh, hooks.json entries (limit 1,200 to 1,800 bytes; the plugin reaches its 15-file cap), one rules sentence, plugin version 0.1.0 to 0.2.0, test cases E1 to E137 and live checks 8 to 14. Nothing is built yet.",
+  "blocking": "Your answers to Q1 to Q7, and approval of proposals D-LOOP-1 to D-LOOP-10; a non-A answer replaces the matching proposal (Q1 replaces D-LOOP-9, Q3 and Q6 replace D-LOOP-5, Q4 replaces D-LOOP-7, Q5 replaces D-LOOP-4, Q7 replaces D-LOOP-10).",
   "next": "After you approve, the Implementation agent builds it, then the reviewer gives a Final Pass or Fail.",
-  "todo": ["Read the suggestion.", "Pick an option under Your choices.", "Tap <b>Copy my reply</b> and send it."]
+  "todo": [
+   "Read the suggestion.",
+   "Pick an option under Your choices.",
+   "Tap <b>Copy my reply</b> and send it."
+  ]
  }
 }
