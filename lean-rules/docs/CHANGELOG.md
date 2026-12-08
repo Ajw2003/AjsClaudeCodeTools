@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08 (review)
+- Changed: F9 is 100 (CI green on 2df8bd2). Reviewer verdict Final Fail on git-guard gaps: quoted filename with a space, leading `cd`, `sh -c` with two commands; recorded in `learnings.md`. `lean-rules/docs/`.
+
 ## 2026-12-08 (live check 7 passes)
 - Changed: live check 7 now passes; status lines in `systems/*.md` copy the roadmap; roadmap cites 135 cases. `lean-rules/docs/`.
 

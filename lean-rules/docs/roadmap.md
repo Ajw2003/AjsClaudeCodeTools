@@ -1,6 +1,6 @@
 # Roadmap
 
-% complete = criteria checked and passing ÷ all criteria × 100, rounded down. Test IDs are in the system docs. Measured 2026-12-08 from the real run: `python lean-rules/tests/test_lean_rules.py` printed `RESULT: PASS (135 cases)`; live checks 1-6 pass, live check 7 now passes (headless run, 2026-12-08: the guard fired on `echo x > notes.txt`, the command was refused, `notes.txt` unchanged); live check 3 not re-run since the `if` filters were dropped, so F3 stays at 75 (the destructive-command guard of the session's other plugin refuses any command containing a force-push); CI run and clean-machine install not done (F9, F10).
+% complete = criteria checked and passing ÷ all criteria × 100, rounded down. Test IDs are in the system docs. Measured 2026-12-08 from the real run: `python lean-rules/tests/test_lean_rules.py` printed `RESULT: PASS (135 cases)`; live checks 1-6 pass, live check 7 now passes (headless run, 2026-12-08: the guard fired on `echo x > notes.txt`, the command was refused, `notes.txt` unchanged); live check 3 not re-run since the `if` filters were dropped, so F3 stays at 75 (the destructive-command guard of the session's other plugin refuses any command containing a force-push); CI run green on 2df8bd2 (F9 criterion 3); clean-machine install not done (F10).
 
 | # | Feature | Done-criteria | % | Depends on |
 |---|---|---|---|---|
@@ -12,5 +12,5 @@
 | F6 | living-docs-skill | 1. `SKILL.md` matches the spec byte for byte. 2. L1–L5 pass. | 100 | none |
 | F7 | coding-standards-skill | 1. `SKILL.md` matches the spec byte for byte. 2. C1–C4 pass. | 100 | none |
 | F8 | visual-check-skill | 1. `SKILL.md` matches the spec byte for byte. 2. V1–V4 pass. | 100 | F5 |
-| F9 | tests-and-ci | 1. `lean-rules/tests/test_lean_rules.py` runs every listed case and prints `RESULT:`. 2. S1–S9 pass. 3. The verify.yml step exists and a CI run is green. | 66 | F1–F8, F10 |
+| F9 | tests-and-ci | 1. `lean-rules/tests/test_lean_rules.py` runs every listed case and prints `RESULT:`. 2. S1–S9 pass. 3. The verify.yml step exists and a CI run is green. | 100 | F1–F8, F10 |
 | F10 | marketplace-listing | 1. marketplace.json entry and plugin.json exist as specified. 2. M1–M3 pass. 3. `claude plugin install lean-rules@<marketplace>` succeeds on a clean machine. | 66 | none |

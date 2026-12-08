@@ -41,3 +41,4 @@ General Claude Code plugin facts behind this design. Figures: 4-core Linux sandb
 ## 2026-12-08 - POSIX `sh` code size
 - A guard doing the full spec in `sh` needed one-space indentation, a per-argument `sub:arg` `case` and shared helpers to fit 8,000 bytes (first draft 9,035).
 - Changes: dense style in `git-guard.sh`; any addition must cut elsewhere.
+- Reviewer, 2026-12-08, reproduced with controls that fire: git-guard says nothing for `rm "my notes.txt"` (words split before quotes are stripped, git-guard.sh:123-124), for `cd ../r && git commit` on main from outside the repo (the folder used is always the hook's `cwd`, :67), and for `sh -c "git status; git reset --hard"` (closing quote stays on the last word, :81, :124). Not in Known gaps. A fix needs a spec change and bytes: the script is 7,997 of 8,000.
