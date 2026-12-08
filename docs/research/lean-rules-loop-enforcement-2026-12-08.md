@@ -160,10 +160,10 @@ Each option lists the mechanism, what it catches in the reported failure, what i
 - `lean-rules/tests/test_lean_rules.py` (574 lines, standard library only, not shipped). Run from repo root: `python lean-rules/tests/test_lean_rules.py` (`test_lean_rules.py:4`).
 - Run on 2026-12-08 at repo HEAD `5fa8cf1`: **RESULT: PASS (156 cases)**, exit 0. Speeds (from the run): SessionStart 2.3 ms (limit 50), unattended.sh 4.4 ms (limit 50), git-guard 14.6 ms and 14.0 ms (limit 200), handoff-reminder 11.1 ms (limit 200). Output file: `/tmp/claude-0/s/546642580150/scratchpad/lean_tests.txt`.
 - Structure checks: S2 event set exactly SessionStart, UserPromptSubmit, PreToolUse, Stop (line 99). S3 PreToolUse exactly two groups, Bash and PowerShell (lines 102-106). S5 ≤15 files and ≤40,960 bytes (lines 118-120). S7 exact file list (lines 125-131).
-- Texts: R1 SessionStart prints rules.md byte for byte (line 156); R3 rules.md contains 45 required phrases (lines 160-180).
+- Texts: R1 SessionStart prints rules.md byte for byte (line 156); R3 rules.md contains every phrase in the PHRASES list (lines 160-175).
 - Agents: A1-A8 (lines 114-122), including model and tool lists.
-- Git-guard: about 100 cases (G1-G94 with gaps), including a commit on `main` denied (G27, G29).
-- Handoff reminder: H1-H11 (lines 388-400 and onward).
+- Git-guard: cases G1-G94 (some numbers unused), including a commit on `main` denied (G27, G29).
+- Handoff reminder: H1-H11 (from line 395 on).
 - Marketplace: M1-M3 (lines 164-170).
 - CI: `.github/workflows/verify.yml` runs this file on every push and pull request (lines 55-57 in the workflow, the "Run the lean-rules test suite" step).
 - Gaps in the test file: nothing tests a live Claude Code run. The file's own docs say so: `lean-rules/docs/systems/tests-and-ci.md`, "Not provable by the script ... the ask pop-up, stdout-as-context", plus a manual live check list (lines 46-55 of that doc). Nothing tests whether the Manager follows the rules text.
