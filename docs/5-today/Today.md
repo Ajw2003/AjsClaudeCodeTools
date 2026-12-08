@@ -1,5 +1,7 @@
 # Today — 2026-12-06
 
+2026-12-08 (lean-rules loop enforcement, build plan reviewed): reviewer found 9 problems, 8 applied (the 9th, lean-rules agents unavailable, is out of date since the session restart); page `docs/plans/lean-rules-loop-enforcement-build.html` published; waiting on "Build plan approved: lean-rules loop enforcement".
+
 2026-12-08 (lean-rules loop enforcement, design approved): aj answered 1A 2A 3A 4A 5A 7A and, for 6, refused the `helper` agent at every stage; spec and lean-rules decisions log updated; issues #690 to #694 opened; build plan page waits on aj.
 
 2026-12-08 (lean-rules loop enforcement, documentation step): spec `lean-rules/docs/systems/loop-enforcement.md` written and pushed on `ajsagent/bold-allen-ofz02k`, with proposals D-LOOP-1 to D-LOOP-10 and open questions Q1 to Q7; an earlier 301-line draft from the first account was replaced in a merge (kept in history at `7676649`). Waiting on aj's answers on `docs/plans/lean-rules-loop-enforcement.html`.

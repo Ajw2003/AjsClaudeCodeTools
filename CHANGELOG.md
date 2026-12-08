@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+lean-rules loop enforcement (build plan reviewed): the reviewer's findings are applied (a step 4 card, stricter done-tests, how the live checks run) and the page is published for aj. Detail: `docs/plans/lean-rules-loop-enforcement-build.page.json`.
+
 lean-rules loop enforcement (build plan written): a four-step build plan, one step per issue #691 to #694, waits on aj's approval. Detail: `docs/plans/lean-rules-loop-enforcement-build.html`.
 
 lean-rules loop enforcement (design approved, not built): aj approved the spec with the `helper` agent refused at every stage; work tracked in issue #690. Detail: `lean-rules/docs/decisions-log.md`, `docs/6-decisions/Decisions.md`.
