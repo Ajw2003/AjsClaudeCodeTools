@@ -36,7 +36,7 @@ General Claude Code plugin facts behind this design. Figures: 4-core Linux sandb
 
 ## 2026-12-08 - `if` does not see redirects
 - A PreToolUse `Bash(*>*)` handler did not start for `echo x > notes.txt` in a real session (`claude -p`, versions 2.1.339); it did start for a command whose other part matched `Bash(git *)`. Redirects appear to be left out of the text `if` matches on.
-- Changes: redirect overwrites are not caught by `*>*`; the documented fallback (`echo`, `printf`, `cat` handlers) is the open decision.
+- Measured in live check 7: the `if` field does not match plain redirects. Changes: git-guard runs on every Bash and PowerShell call, no `if` (~14 ms each).
 
 ## 2026-12-08 - POSIX `sh` code size
 - A guard doing the full spec in `sh` needed one-space indentation, a per-argument `sub:arg` `case` and shared helpers to fit 8,000 bytes (first draft 9,035).

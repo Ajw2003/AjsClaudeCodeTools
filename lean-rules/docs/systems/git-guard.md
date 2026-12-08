@@ -2,31 +2,25 @@
 
 Status: specified, 0%.
 
-Runs just before a Bash (or Windows PowerShell) command that looks risky.
+Runs just before every Bash (or Windows PowerShell) command.
 - Asks the user first (permission pop-up with a reason) before: force-push, deleting a branch or tag, rewriting history, throwing away uncommitted changes, deleting files that are not committed, overwriting or moving onto a file that is not committed (`>`, `mv`, `cp`, `tee`, PowerShell equivalents).
 - Blocks any commit while the current branch is `main` (the command does not run; Claude is told why).
 - Nothing turns it off: no setting, phrase, variable or mode, unattended included.
-- Ordinary commands (`ls`, `npm test`) never start it: 0 ms.
+- Ordinary commands (`ls`, `npm test`) get no output; cost ~14 ms per shell command (measured).
 
 A safety net, not a sandbox (Known gaps). Segment = one simple command in a longer line.
 
 ## Files
 
 - `lean-rules/plugins/lean-rules/scripts/git-guard.sh`: POSIX `sh`, no Python, no `jq`; ≤ 8,000 bytes.
-- `hooks/hooks.json`: two `PreToolUse` groups. Every handler runs `sh "${CLAUDE_PLUGIN_ROOT}/scripts/git-guard.sh"` with `"timeout": 10`, `"onFailure": "block"` (a missing or crashing script blocks the command; Claude Code ≥ v2.1.295):
+- `hooks/hooks.json`: two `PreToolUse` groups, one handler each, no `if` (a missing or crashing script blocks the command via `onFailure`; Claude Code ≥ v2.1.295):
 
 ```json
-{"type": "command", "if": "Bash(git *)", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/git-guard.sh\"", "timeout": 10, "onFailure": "block"}
+{"matcher": "Bash", "hooks": [{"type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/git-guard.sh\"", "timeout": 10, "onFailure": "block"}]},
+{"matcher": "PowerShell", "hooks": [{"type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/git-guard.sh\"", "timeout": 10, "onFailure": "block"}]}
 ```
 
-Group `"matcher": "Bash"`, `if` values in order:
-`Bash(git *)` `Bash(*/git *)` `Bash(rm *)` `Bash(*/rm *)` `Bash(unlink *)` `Bash(shred *)` `Bash(find *-delete*)` `Bash(find *-exec*)` `Bash(sudo *)` `Bash(env *)` `Bash(exec *)` `Bash(eval *)` `Bash(xargs *)` `Bash(sh *)` `Bash(bash *)` `Bash(zsh *)` `Bash(*>*)` `Bash(mv *)` `Bash(*/mv *)` `Bash(cp *)` `Bash(*/cp *)` `Bash(tee *)`
-
-Group `"matcher": "PowerShell"`:
-`PowerShell(git *)` `PowerShell(*git.exe *)` `PowerShell(Remove-Item *)` `PowerShell(remove-item *)` `PowerShell(rm *)` `PowerShell(del *)` `PowerShell(erase *)` `PowerShell(ri *)` `PowerShell(rd *)` `PowerShell(rmdir *)` `PowerShell(*>*)` `PowerShell(*Set-Content *)` `PowerShell(*set-content *)` `PowerShell(sc *)` `PowerShell(*Out-File *)` `PowerShell(*out-file *)` `PowerShell(Move-Item *)` `PowerShell(move-item *)` `PowerShell(mi *)` `PowerShell(move *)` `PowerShell(mv *)` `PowerShell(Copy-Item *)` `PowerShell(copy-item *)` `PowerShell(cpi *)` `PowerShell(copy *)` `PowerShell(cp *)`
-
-`if` takes one rule, hence many handlers; wrapper handlers let the script look inside `bash -c`, `sudo`, `/bin/rm`. Two matches run it twice, same answer. `*>*` also starts the guard for harmless redirects (`2>&1`, `> /dev/null`): ~5 ms, then no output.
-Unverified: that `if` sees a redirect as part of the subcommand text (the permissions docs say Bash rules "match the whole command text"). Live check 7 tests it. Fallback if it does not fire: add `Bash(echo *)` `Bash(printf *)` `Bash(cat *)` (they then start the guard every time).
+Why no `if`: live check 7 showed `if` does not start the hook for a plain redirect (`echo x > notes.txt`). The user chose to run the guard on every shell command (decisions-log, 2026-12-08 "Live check 7").
 
 ## Input
 
@@ -46,7 +40,7 @@ Checked: `{"command":"git commit -m \"fix \\\"x\\\"\" && del a"}` → `git commi
 3. Strip a folder path from the first word (`/usr/bin/rm` → `rm`, `C:\...\git.exe` → `git.exe`), then a trailing `.exe`.
 4. Split on spaces; strip one pair of surrounding quotes per word.
 
-## Checks (A–C, E, F: the first word decides; D, G: any word; lower-case PowerShell words)
+## Checks (A–C, E, F: the first word decides; D, G: any word; PowerShell commands are lower-cased whole, paths included)
 
 
 Cluster = one `-` then 2+ letters (`-fu`).
@@ -101,7 +95,7 @@ For one target, with message key K, in order:
 
 ### D. Redirects (every segment, whatever the first word)
 
-A word `>` or `N>` (N = digits) → target = next word. A word `>X` or `N>X` → target = `X`. Words starting `>>` or `N>>` (append) are ignored. Each target → target check, keys OVERWRITE / OVERWRITE-UNKNOWN.
+Any word containing `>` is a redirect: the text after the `>` is the target (`echo x>a.txt`, `2>log`); if nothing follows, the next word is. Words containing `>>` (append) are ignored. Each target → target check, keys OVERWRITE / OVERWRITE-UNKNOWN.
 
 ### E. Moves and copies
 
@@ -149,7 +143,7 @@ First word `tee`. Skip if `-a`, `--append` or a cluster with `a`. Targets = non-
 
 ## Known gaps
 
-Not caught: deletes or writes by other programs (`python -c "os.remove(...)"`, `perl`, `node -e`, `sed -i`, `dd of=`, `rsync`); Write/Edit tool overwrites (D-DOC-14: the main agent's can be undone with `/rewind`; a subagent's usually cannot, so a subagent rewriting an uncommitted file is a gap); `git reset` soft/mixed; `git pull` merge commits on `main`. `echo "a > b"` may ask about a file named `b` (quotes are not parsed); it asks, never blocks. Windows needs Git Bash; without it `onFailure` blocks.
+Not caught: deletes or writes by other programs (`python -c "os.remove(...)"`, `perl`, `node -e`, `sed -i`, `dd of=`, `rsync`); Write/Edit tool overwrites (D-DOC-14: the main agent's can be undone with `/rewind`; a subagent's usually cannot, so a subagent rewriting an uncommitted file is a gap); `git reset` soft/mixed; `git pull` merge commits on `main`; a `cd` inside a quoted `bash -c "cd x && git reset --hard"` (the inner command is not seen as git). `echo "a > b"` may ask about a file named `b` (quotes are not parsed); it asks, never blocks. Windows needs Git Bash; without it `onFailure` blocks.
 
 ## Tests
 
@@ -171,11 +165,12 @@ Not caught: deletes or writes by other programs (`python -c "os.remove(...)"`, `
 - G68 PowerShell `Set-Content untracked.txt x` ask. G69 PowerShell `"x" | Out-File -FilePath untracked.txt` ask. G70 PowerShell `"x" | Out-File -Append untracked.txt` none. G71 PowerShell `Move-Item a.txt -Destination untracked.txt` ask. G72 PowerShell `Copy-Item a.txt new.txt` none. G73 `ls > out.txt` with `bypassPermissions`, `out.txt` untracked: deny + BYPASS.
 - G43 `git -C ../other push --force` ask. G44 `FOO=1 git reset --hard` ask. G45 `git merge --abort` on `main` none. G46 `git checkout feature-x` (not a path) none. G47 `rm -rf build/` holding an ignored file: ask DELETE. G48 `git rm file` (no `-f`) none.
 
-Speed: median of 5 runs > 200 ms fails (CI varies); target ≤ 20 ms. Budget: script ≤ 8,000 bytes; 0 ms for non-matching commands, ~5-20 ms for matched.
+Speed: median of 5 runs > 200 ms fails (CI varies); target ≤ 20 ms. Budget: script ≤ 8,000 bytes; ~14 ms on every Bash and PowerShell call (measured).
 
 ## Sources (fetched 2026-12-08)
 
-- https://code.claude.com/docs/en/hooks ("Common fields", "How `if` patterns match Bash commands", "PreToolUse decision control", "Block the action when a hook fails")
+- https://code.claude.com/docs/en/hooks ("Common fields", 
+ "PreToolUse decision control", "Block the action when a hook fails")
 - https://code.claude.com/docs/en/permissions ("Wildcard patterns", "Wrappers", "Redirections")
 - https://code.claude.com/docs/en/checkpointing (Write/Edit changes are tracked for `/rewind`; Bash changes and most subagent edits are not)
 

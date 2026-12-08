@@ -1,6 +1,6 @@
 # lean-rules
 
-Status: documented, not built; every feature 0% ([roadmap.md](roadmap.md)).
+Status: built (commit 51ccb18); per-feature percent in [roadmap.md](roadmap.md).
 
 A small, fast Claude Code plugin: fixed rules at every session start; standard mode (three approval stops) and unattended mode; an unswitchable git-safety check; living project docs; five helper agents. Manager = the main Claude; Iteration Loop = Research → approval → Documentation → approval → Implementation → approval → Final Pass/Fail.
 
@@ -40,7 +40,7 @@ Hard limits (test S5): ≤ 15 files, ≤ 40,960 bytes. Texts are measured; scrip
 | Shipped file | Bytes |
 |---|---|
 | `plugin.json` | 260 |
-| `hooks/hooks.json` | ≤ 7,200 |
+| `hooks/hooks.json` | ≤ 1,200 |
 | `rules/rules.md` | 2,995 |
 | `scripts/unattended.sh` | ≤ 900 |
 | `scripts/git-guard.sh` | ≤ 8,000 |
@@ -53,9 +53,9 @@ Hard limits (test S5): ≤ 15 files, ≤ 40,960 bytes. Texts are measured; scrip
 | `skills/living-docs/SKILL.md` | 2,743 |
 | `skills/coding-standards/SKILL.md` | 5,980 |
 | `skills/visual-check/SKILL.md` | 1,527 |
-| 14 files | ≤ 36,626 |
+| 14 files | ≤ 30,626 |
 
-Runtime: session start ~4 ms and ~750 tokens of rules plus ~1,750 chars of agent/skill descriptions; each prompt ~4 ms, 0 tokens unless triggered; non-risky Bash 0 ms; risky Bash (including any redirect) ≤ 20 ms; reply end ≤ 30 ms.
+Runtime: session start ~4 ms and ~750 tokens of rules plus ~1,750 chars of agent/skill descriptions; each prompt ~4 ms, 0 tokens unless triggered; every Bash/PowerShell call ~14 ms (git-guard); reply end ≤ 30 ms.
 
 ## Maintenance
 

@@ -22,7 +22,7 @@ One script proves the plugin matches these docs; outside the plugin folder (neve
 
 - S1 `.claude-plugin/plugin.json` parses; `name` = `lean-rules`; `version` matches `^\d+\.\d+\.\d+$`; `description` present.
 - S2 `hooks/hooks.json` parses; top key `hooks`; events exactly `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `Stop`.
-- S3 every PreToolUse handler has `if`, `"onFailure": "block"`, `"timeout": 10`; `if` values equal the lists in [git-guard.md](git-guard.md).
+- S3 PreToolUse has exactly two groups, matchers `Bash` and `PowerShell`, each with one handler: no `if`, `"onFailure": "block"`, `"timeout": 10`, command as in [git-guard.md](git-guard.md).
 - S4 every script named in a `command` exists.
 - S5 plugin folder ≤ 15 files and ≤ 40,960 bytes; print both.
 - S6 no `CLAUDE.md` (not loaded from a plugin) and no `bin/` (blocks claude.ai install).
@@ -41,7 +41,7 @@ One script proves the plugin matches these docs; outside the plugin folder (neve
 
 ## Not provable by the script
 
-Not provable by the script (it does not run Claude Code): the `if` filter, the ask pop-up, stdout-as-context; they rest on the cited docs and the live check. CI is Linux only; Windows is checked by hand.
+Not provable by the script (it does not run Claude Code): the ask pop-up, stdout-as-context; they rest on the cited docs and the live check. CI is Linux only; Windows is checked by hand.
 
 ## Live check (by hand, once per release; results in the reviewer's report)
 

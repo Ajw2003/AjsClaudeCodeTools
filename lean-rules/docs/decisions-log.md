@@ -59,3 +59,9 @@ Mode: standard. Can be undone: yes.
 - Why: the main agent's Write/Edit changes are tracked by Claude Code checkpoints and undone with `/rewind` (https://code.claude.com/docs/en/checkpointing); shell overwrites are not. Nearly every Write/Edit during normal work targets an uncommitted file, so a matcher would ask on most edits and add a process start (~5–20 ms) to every Write/Edit.
 - Gap left: subagent Write/Edit changes are usually not restored by `/rewind`; listed under git-guard "Not caught".
 - Options considered: (a) no matcher (chosen); (b) `Write` only, ask when the target exists and is not committed, ~5–20 ms per Write; (c) `Write|Edit`, same check, asks on almost every edit.
+
+## 2026-12-08 - Live check 7
+- Mode: standard. Decided by: the user. Can be undone: yes.
+- Result: FAILED. The `if` field did not start git-guard for a plain redirect (`echo x > notes.txt`); it did when the command also had a git part.
+- Decision (a): git-guard runs on every Bash and PowerShell call; the `if` filters are dropped. Measured cost ~14 ms per shell command.
+- Implementation departures approved: (1) any word containing `>` is a redirect, the text after it the target (G56); (2) `bash -c "cd x && git reset --hard"` is not caught (listed under Not caught); (3) PowerShell commands are lower-cased whole, paths included.
