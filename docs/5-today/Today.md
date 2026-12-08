@@ -1,5 +1,7 @@
 # Today — 2026-12-06
 
+2026-12-08: lean-rules loop enforcement: live test CONFIRMED for one run (`docs/research/lean-rules-agent-id-live-test-2026-12-08.md`): main-thread PreToolUse payloads carry no `agent_id`, the subagent's carry `agent_id` and `agent_type`; `--allowedTools "Read Agent"` did not stop a read-only Bash call in the nested run; waiting on aj's five design choices.
+
 2026-12-08: lean-rules loop enforcement: the reviewer fact-checked the research (`docs/research/lean-rules-loop-enforcement-2026-12-08-review.md`): 5 of 7 claims verified, 1 partly wrong (meta-file path), main-thread `agent_id` still unproven, 8 design holes listed; the live test was refused by the session's safety check; waiting on aj's choice of how to test.
 
 2026-12-08: lean-rules loop enforcement: Research step done (`docs/research/lean-rules-loop-enforcement-2026-12-08.md`); today nothing enforces the Iteration Loop, only advice text (decision 6 in `lean-rules/docs/decisions-log.md`); waiting on aj's answers to five numbered choices before the Documentation step.
