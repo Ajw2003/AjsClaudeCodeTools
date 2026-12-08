@@ -65,3 +65,9 @@ Mode: standard. Can be undone: yes.
 - Result: FAILED. The `if` field did not start git-guard for a plain redirect (`echo x > notes.txt`); it did when the command also had a git part.
 - Decision (a): git-guard runs on every Bash and PowerShell call; the `if` filters are dropped. Measured cost ~14 ms per shell command.
 - Implementation departures approved: (1) any word containing `>` is a redirect, the text after it the target (G56); (2) `bash -c "cd x && git reset --hard"` is not caught (listed under Not caught); (3) PowerShell commands are lower-cased whole, paths included.
+
+## 2026-12-08 - Reviewer round 1 (git-guard gaps)
+- Mode: standard. Decided by: the user (option A on the decision page `docs/plans/2026-12-08-git-guard-gaps-decision.html`). Can be undone: yes.
+- Result: the Reviewer gave Final Fail. Three ordinary commands were silent: a quoted filename with a space, a leading `cd` (the folder used was always the hook's `cwd`), and the last command in a quoted `sh -c` string with two commands.
+- Decision (A): fix all three. Budget for `git-guard.sh` raised from 8,000 to 8,400 bytes (now 8,110); tests G74 to G78; Known gaps rewritten; the plugin total stays under its 30,626 limit (29,851).
+- Left as known gaps: `>&file`, `--` in `git restore --staged`, `cd` to `~`, a variable or `-`.

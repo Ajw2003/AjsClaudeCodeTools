@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+lean-rules (pull request 689): git-guard now asks about a quoted filename with a space, follows a leading `cd` (so a commit on `main` after `cd` is blocked) and reads the last command in a quoted `sh -c` string; script 8,110 bytes, 140 tests pass.
+
 lean-rules (pull request 689): the Reviewer failed git-guard on three silent gaps (quoted filename with a space, leading `cd`, two commands in `sh -c`), recorded in `lean-rules/docs/learnings.md`; a decision page for aj is `docs/plans/2026-12-08-git-guard-gaps-decision.html`. No plugin code changed.
 
 Plugin version 2.97.1 (pull request 689): the lean-rules pull request changes files under `docs/`, which CI counts as plugin-relevant, so the house-rules plugin gets a patch bump. No house-rules behaviour changed.

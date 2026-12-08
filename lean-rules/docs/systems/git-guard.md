@@ -12,7 +12,7 @@ A safety net, not a sandbox (Known gaps). Segment = one simple command in a long
 
 ## Files
 
-- `lean-rules/plugins/lean-rules/scripts/git-guard.sh`: POSIX `sh`, no Python, no `jq`; ≤ 8,000 bytes.
+- `lean-rules/plugins/lean-rules/scripts/git-guard.sh`: POSIX `sh`, no Python, no `jq`; ≤ 8,400 bytes.
 - `hooks/hooks.json`: two `PreToolUse` groups, one handler each, no `if` (a missing or crashing script blocks the command via `onFailure`; Claude Code ≥ v2.1.295):
 
 ```json
@@ -38,7 +38,8 @@ Checked: `{"command":"git commit -m \"fix \\\"x\\\"\" && del a"}` → `git commi
 1. First: `&>>` → ` >> `; `&>` → ` > `; `>|` → ` > `; delete `[0-9]*>&[0-9-]*` and `<&[0-9-]*` (descriptor copies such as `2>&1`); `|&` → `|`. Then replace with newline: `&&`, `||`, then `;` `|` `&` `$(` `` ` `` `(` `)` `{` `}`.
 2. Per segment: trim; then up to 5 passes until unchanged: drop leading `'`/`"`; a leading `NAME=value`; a leading `sudo|env|exec|eval|command|builtin|nohup|nice|time|stdbuf|xargs` plus following `-options`; `timeout` plus one word; `sh -c|bash -c|zsh -c|sh -lc|bash -lc`.
 3. Strip a folder path from the first word (`/usr/bin/rm` → `rm`, `C:\...\git.exe` → `git.exe`), then a trailing `.exe`.
-4. Split on spaces; strip one pair of surrounding quotes per word.
+4. Split on spaces; strip one pair of surrounding quotes per word; then strip one trailing `'` or `"` left on a word (the last word of a quoted `sh -c` string keeps its closing quote: `--hard"` becomes `--hard`).
+5. A first word of `cd`, `pushd`, `sl` or `set-location` changes the folder every later segment uses (an absolute path replaces it; a relative one is added to it; no argument, `-`, or an option changes nothing). The delete and overwrite checks also treat a target word that still holds a `'` or `"` as unknown: an unbalanced quote means a quoted name with spaces, split in two (decision 2026-12-08, "Reviewer round 1").
 
 ## Checks (A–C, E, F: the first word decides; D, G: any word; PowerShell commands are lower-cased whole, paths included)
 
@@ -143,7 +144,7 @@ First word `tee`. Skip if `-a`, `--append` or a cluster with `a`. Targets = non-
 
 ## Known gaps
 
-Not caught: deletes or writes by other programs (`python -c "os.remove(...)"`, `perl`, `node -e`, `sed -i`, `dd of=`, `rsync`); Write/Edit tool overwrites (D-DOC-14: the main agent's can be undone with `/rewind`; a subagent's usually cannot, so a subagent rewriting an uncommitted file is a gap); `git reset` soft/mixed; `git pull` merge commits on `main`; a `cd` inside a quoted `bash -c "cd x && git reset --hard"` (the inner command is not seen as git). `echo "a > b"` may ask about a file named `b` (quotes are not parsed); it asks, never blocks. Windows needs Git Bash; without it `onFailure` blocks.
+Not caught: deletes or writes by other programs (`python -c "os.remove(...)"`, `perl`, `node -e`, `sed -i`, `dd of=`, `rsync`); Write/Edit tool overwrites (D-DOC-14: the main agent's can be undone with `/rewind`; a subagent's usually cannot, so a subagent rewriting an uncommitted file is a gap); `git reset` soft/mixed; `git pull` merge commits on `main`; `cd` to `~`, a variable or `-` (the folder is not followed, so later relative paths are checked in the old folder); a `cd` or `-C` that names a folder that does not exist; `echo x >&notes.txt` (the `>&` is removed as if it were `2>&1`); `git restore --staged -- file` asks although harmless (`--` counts as an option). Fixed 2026-12-08: a quoted name with a space, a leading `cd`, and the last command in a quoted `sh -c` string. `echo "a > b"` may ask about a file named `b` (quotes are not parsed); it asks, never blocks. Windows needs Git Bash; without it `onFailure` blocks.
 
 ## Tests
 
@@ -163,9 +164,10 @@ Not caught: deletes or writes by other programs (`python -c "os.remove(...)"`, `
 - G59 `mv a.txt untracked.txt` ask. G60 `mv a.txt new.txt` none. G61 `mv a.txt committed.txt` none. G62 `mv -n a.txt untracked.txt` none. G63 `cp a.txt dir/` where `dir/a.txt` is untracked: ask. G64 `cp -t dir a.txt`, same: ask. G65 `cp a.txt changed.txt` ask.
 - G66 `make | tee untracked.txt` ask. G67 `make | tee -a untracked.txt` none.
 - G68 PowerShell `Set-Content untracked.txt x` ask. G69 PowerShell `"x" | Out-File -FilePath untracked.txt` ask. G70 PowerShell `"x" | Out-File -Append untracked.txt` none. G71 PowerShell `Move-Item a.txt -Destination untracked.txt` ask. G72 PowerShell `Copy-Item a.txt new.txt` none. G73 `ls > out.txt` with `bypassPermissions`, `out.txt` untracked: deny + BYPASS.
+- G74 `rm "my notes.txt"` ask DELETE-UNKNOWN. G75 `sh -c "git status; git reset --hard"` ask REWRITE. G76 `cd dir && rm a.txt` (`dir/a.txt` untracked, root `a.txt` committed) ask DELETE. G77 `cd dir && ls` none. G78 `cd <repo> && git commit -m x` with `cwd` the repo's parent folder, repo on `main`: deny MAIN.
 - G43 `git -C ../other push --force` ask. G44 `FOO=1 git reset --hard` ask. G45 `git merge --abort` on `main` none. G46 `git checkout feature-x` (not a path) none. G47 `rm -rf build/` holding an ignored file: ask DELETE. G48 `git rm file` (no `-f`) none.
 
-Speed: median of 5 runs > 200 ms fails (CI varies); target ≤ 20 ms. Budget: script ≤ 8,000 bytes; ~14 ms on every Bash and PowerShell call (measured).
+Speed: median of 5 runs > 200 ms fails (CI varies); target ≤ 20 ms. Budget: script ≤ 8,400 bytes; ~14 ms on every Bash and PowerShell call (measured).
 
 ## Sources (fetched 2026-12-08)
 

@@ -1,5 +1,7 @@
 # Today — 2026-12-06
 
+2026-12-08: lean plugin rewrite: aj chose option A; the three git-guard gaps are fixed (`git-guard.sh` 8,110 bytes, limit 8,400), tests G74 to G78 added, 140 tests pass locally; CI and the Reviewer's round 2 are next.
+
 2026-12-08: lean plugin rewrite: a decision page for the three git-guard gaps is published and sent (`docs/plans/2026-12-08-git-guard-gaps-decision.html`); waiting on aj's choice of A, B or C. CI is green on the pull request.
 
 2026-12-08: lean plugin rewrite: CI is green on pull request 689; the Reviewer gave Final Fail because git-guard misses three ordinary commands (quoted filename with a space, leading `cd`, `sh -c` with two commands); waiting on aj's choice of fix. F9 is now 100.

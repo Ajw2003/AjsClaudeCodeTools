@@ -337,6 +337,14 @@ for cid, c, e, k in [("G68", "Set-Content untracked.txt x", "ask", "OVERWRITE"),
                      ("G72", "Copy-Item a.txt new.txt", "none", None)]:
     gcase(cid, c, e, k, tool="PowerShell")
 gcase("G73", "ls > untracked.txt", "deny", "OVERWRITE", mode="bypassPermissions", bypass=True)
+# Reviewer round 1 (2026-12-08): quoted name with a space, two commands in sh -c, a leading cd.
+gcase("G74", 'rm "my notes.txt"', "ask", "DELETE-UNKNOWN")
+gcase("G75", 'sh -c "git status; git reset --hard"', "ask", "REWRITE")
+gcase("G76", "cd dir && rm a.txt", "ask", "DELETE")
+gcase("G77", "cd dir && ls", "none")
+gcase("G78", "cd then commit on main from outside the repo", "deny", "MAIN", branch="main",
+      raw=lambda d: {"session_id": "s", "cwd": str(d.parent), "permission_mode": "default", "tool_name": "Bash",
+                     "tool_input": {"command": f"cd {d.name} && git commit -m x"}})
 for g in [
     ("G43", "git -C ../other push --force", "ask", "PUSH"), ("G44", "FOO=1 git reset --hard", "ask", "REWRITE"),
 ]:
