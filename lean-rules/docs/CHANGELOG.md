@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08 (loop enforcement approved)
+- Changed: the user approved the loop-enforcement spec (Q1 to Q7); `helper` is refused at every stage (Q6). `systems/loop-enforcement.md` spawn rule 2, message HELPER and test E74 updated; `open-questions.md` has none open.
+
 ## 2026-12-08 (loop enforcement spec)
 - Added: `systems/loop-enforcement.md` (F11): a hook gate that stops the Manager reading or editing source itself, enforces the loop order and the user's approvals, with a bypass phrase; roadmap F11 at 0%. Decision 6 reversed and proposals D-LOOP-1 to D-LOOP-10 in `decisions-log.md`; open questions in `open-questions.md`. Docs only; no code changed. `lean-rules/docs/`.
 

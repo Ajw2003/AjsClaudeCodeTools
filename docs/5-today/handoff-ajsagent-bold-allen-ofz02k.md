@@ -20,11 +20,12 @@ aj's design decisions (2026-12-08), final:
 Documentation step done (2026-12-08, second account): `lean-rules/docs/systems/loop-enforcement.md` (420 lines), decision-6 reversal and proposals D-LOOP-1 to D-LOOP-10 in `lean-rules/docs/decisions-log.md`, Q1-Q7 in `lean-rules/docs/open-questions.md`, roadmap F11, changelog line. An earlier 301-line draft from the first account is in git history at `7676649`; the newer file replaced it in the merge.
 
 ## The next step
-1. aj answers Q1-Q7 and approves the proposals on the page `docs/plans/lean-rules-loop-enforcement.html` (also published as a private artifact titled "lean-rules loop enforcement").
-2. Record the answers in `lean-rules/docs/decisions-log.md`, then run the Implementation step from the spec, then the reviewer's Final Pass/Fail.
+Design approved 2026-12-08: 1A 2A 3A 4A 5A 7A; Q6 own answer, `helper` refused at every stage (recorded in `lean-rules/docs/decisions-log.md`; spec updated). Issues #690 (parent), #691 build, #692 tests, #693 live checks, #694 review.
+1. aj approves the build plan page `docs/plans/lean-rules-loop-enforcement-build.html` by typing "Build plan approved: lean-rules loop enforcement".
+2. Spawn `lean-rules:implementation` for #691 and #692, then live checks (#693), then `lean-rules:reviewer` Final Pass/Fail (#694).
 
 ## What is unverified
 Nested and background subagents, other agent types, and `--agent` sessions were not live-tested. Why `--allowedTools "Read Agent"` let a read-only Bash call run. The marketplace name in the plugin meta file. Two handoff notes exist (this one and `lean-rules/docs/handoff.md`) because each plugin demands its own; an unresolved clash.
 
 ## Issue numbers
-None yet.
+#690 (parent), #691, #692, #693, #694.

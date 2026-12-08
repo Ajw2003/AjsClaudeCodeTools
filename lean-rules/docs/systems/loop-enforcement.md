@@ -147,7 +147,7 @@ So open: `docs/…` anywhere (`lean-rules/docs/x.html` too), `README.md`, `CHANG
 
 Let `S` = `subagent_type` with a leading `lean-rules:` removed; `C` = the current stage; `A(C)` = its agent.
 1. `S` empty, missing, or not one of `research documentation implementation reviewer helper` → deny NONLEAN (covers `general-purpose`, `Explore`, any other plugin's agent: decision 5).
-2. `S` = `helper`: allowed only when `C` = `implementation`, else deny HELPER. No state change.
+2. `S` = `helper`: always deny HELPER, at every stage (the user's Q6 answer, 2026-12-08: only `implementation` implements). No state change.
 3. `S` = `reviewer` and `C` = `implementation`: allowed, no state change (the visual-check skill spawns it, R:82; proposal D-LOOP-5).
 4. Let `n(S)` be the stage whose agent is `S` (`reviewer` → review). `n(S)` later than `C`: deny ORDER-WAIT if `done` = 1, else ORDER-RUN.
 5. `n(S)` equal to `C`: allowed; set `done` = 0 (a new run of this stage).
@@ -207,7 +207,7 @@ Option 1 is always "Approve" (rules text, D-LOOP-3). A pick `2` or a reply such 
 | ORDER-WAIT (deny) | pre | `lean-rules loop: lean-rules:<S> cannot start. Stage <stage> is waiting for the user's approval. Ask the user; they answer 1 or "approved".` |
 | ORDER-RUN (deny) | pre | `lean-rules loop: lean-rules:<S> cannot start. Stage <stage> comes first: spawn lean-rules:<agent>.` |
 | NONLEAN (deny) | pre | `lean-rules loop: only lean-rules agents may do stage work. Spawn lean-rules:<agent>, not "<type>".` |
-| HELPER (deny) | pre | `lean-rules loop: lean-rules:helper runs only in the implementation stage. Stage: <stage>.` |
+| HELPER (deny) | pre | `lean-rules loop: lean-rules:helper is not used in the loop; only lean-rules:implementation implements. Stage: <stage>.` |
 | STATE (deny) | pre | `lean-rules loop: the loop state and its hook script belong to the user. The Manager may not read, write or run them.` |
 | ADV | prompt | `lean-rules loop: the user approved <stage>. Stage is now <next>: spawn lean-rules:<next agent>.` |
 | DONE | prompt | `lean-rules loop: the user approved review. The loop is complete. The next request starts at research.` |
@@ -352,7 +352,7 @@ Group E, spawn
 - E64 `general-purpose`: deny NONLEAN with `<type>` = `general-purpose`. E65 no `subagent_type`: deny NONLEAN with `(none)`. E66 `Explore`: deny NONLEAN. E67 `lean-rules:foo`: deny NONLEAN.
 - E68 `lean-rules:research` at `research 0`: none, state unchanged. E69 bare `research`: none.
 - E70 `documentation` at `research 0 0 0`: deny ORDER-RUN. E71 at `research 1 0 0`: deny ORDER-WAIT. E72 `reviewer` at `research 0 0 0`: deny ORDER-RUN.
-- E73 `helper` at `research`: deny HELPER. E74 `helper` at `implementation`: none.
+- E73 `helper` at `research`: deny HELPER. E74 `helper` at `implementation`: deny HELPER.
 - E75 `reviewer` at `implementation 0 0 0`: none, state unchanged.
 - E76 `documentation` at `implementation 1 0 0`: none, state `documentation 0 0 0`.
 - E77 `implementation` at `review 1 0 0`: none, state `implementation 0 0 0`.

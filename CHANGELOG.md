@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+lean-rules loop enforcement (design approved, not built): aj approved the spec with the `helper` agent refused at every stage; work tracked in issue #690. Detail: `lean-rules/docs/decisions-log.md`, `docs/6-decisions/Decisions.md`.
+
 lean-rules loop enforcement (spec written, not built): the design for a hook gate that stops the main agent reading or editing code itself is written and waits on aj's answers. Detail: `lean-rules/docs/systems/loop-enforcement.md`, proposals D-LOOP-1 to D-LOOP-10 in `lean-rules/docs/decisions-log.md`, questions Q1 to Q7 in `lean-rules/docs/open-questions.md`, approval page `docs/plans/lean-rules-loop-enforcement.html`.
 
 lean-rules loop enforcement (research only, no code yet): research, a reviewer fact-check and a live test show a hook can tell the main agent from a helper agent (`docs/research/lean-rules-*-2026-12-08*.md`); aj's five design decisions and the next steps are in `docs/5-today/handoff-ajsagent-bold-allen-ofz02k.md`.
