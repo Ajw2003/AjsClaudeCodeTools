@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lean plugin: research results</title>
+<meta name="claude:search" content="An approval page for the research step of rewriting a Claude Code plugin to be smaller and faster. It compares measured speed and size of the old plugin against a prototype, lists what is kept and dropped, and asks fifteen numbered questions with a suggested answer for each.">
+<meta name="house-rules-page" content="proposal">
+<style>
+/* VOICE: calm, plain, clinical; one idea per block.
+   IDEA: a lab report card with a sign-off box.
+   PICTURE: a size square (old vs new) and before/after bars of measured hook time.
+   COLOUR and TYPE: white, ink, ultramarine accent; Spectral titles + Inter body.
+   LAYOUT: one reading column, sticky next-step box at top, numbered questions. */
+@import url('https://fonts.googleapis.com/css2?family=Spectral:wght@500&family=Inter:wght@400;600&display=swap');
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5b5f6b,#a3a6b4);--acc:light-dark(#1d2bd8,#8f99ff);--old:light-dark(#c9ccd6,#3a3d4d);--card:light-dark(#f3f4f9,#171928);--line:light-dark(#dfe1ea,#2a2d3e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:0 max(4vw,16px) 64px}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,44px);margin:28px 0 8px}
+h2{font-size:26px;margin:40px 0 10px}
+p{margin:0 0 12px}.mute{color:var(--mute);font-size:14px}
+.next{position:sticky;top:0;z-index:2;background:#1d2bd8;color:#fff;padding:14px 16px;border-radius:0 0 10px 10px;margin:0 -4px}
+.next b{display:block;font-size:13px;opacity:.85}.next code{color:#fff}
+.card{background:var(--card);border-radius:10px;padding:16px;margin:12px 0}
+.size{display:flex;gap:24px;align-items:flex-end;flex-wrap:wrap}.size svg{width:200px;height:200px;max-width:100%}
+.size figcaption{font-size:14px}
+.row{display:grid;grid-template-columns:9em minmax(0,1fr);gap:4px 12px;align-items:center;margin:10px 0}
+.lab{font-size:14px}
+.bar{height:20px;border-radius:4px;display:flex;align-items:center;padding-inline:6px;font-size:13px;white-space:nowrap}
+.bo{background:var(--old);color:var(--ink);width:100%}.bn{background:#1d2bd8;color:#fff;width:max-content;margin-top:4px}
+.key{display:flex;gap:16px;font-size:13px;flex-wrap:wrap}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-inline-end:6px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:600}
+ol.q{padding-inline-start:1.4em}ol.q li{margin:0 0 14px}
+.sug{display:block;color:var(--acc);font-weight:600}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;min-height:44px}.check input{width:20px;height:20px;margin-top:2px;flex:none}
+code{overflow-wrap:anywhere;font-size:14px}
+@media(max-width:600px){.row{grid-template-columns:1fr}table{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<div class="next" data-basic="next"><b>Your next step</b>Read the 15 questions near the bottom. Reply with the numbers you want changed, or type: <code>Research approved, accept all suggestions</code></div>
+
+<h1>Lean plugin: research results</h1>
+<p data-basic="summary"><strong>In one sentence:</strong> the old plugin is slow because each of its 27 hooks starts a large Python program; a text-first rewrite measured far faster in a prototype and needs your answers to 15 questions.</p>
+<p class="mute">Step 1 of 4: Research. Nothing has been built. Full log with every source: <code>docs/research/2026-12-08-lean-plugin-research.md</code></p>
+
+<section data-basic="exists">
+<h2>What exists today</h2>
+<p>The old plugin, house-rules version 2.97.0, has 113 files and 2.3 MB. 1.0 MB of that (1,006,010 bytes) is its own test suite, which every install downloads but never runs.</p>
+<p>A "hook" is a small program Claude Code runs automatically at a fixed moment, such as session start or before a command. The old plugin has 27 hooks. Each one loads 0.9 MB of Python first, costing 65 to 90 milliseconds every time, even when it has nothing to say.</p>
+</section>
+
+<figure class="card size">
+<svg viewBox="0 0 200 200" role="img" aria-label="A large grey square for the old plugin's 2.3 megabytes, and a small blue square in its corner for the new design's 40 kilobytes, drawn to scale by area.">
+<rect x="0" y="0" width="200" height="200" rx="6" fill="var(--old)"/>
+<rect x="0" y="174" width="26" height="26" rx="3" fill="var(--acc)"/>
+</svg>
+<figcaption><strong>Size, drawn to scale by area.</strong><br>Grey: old plugin, 2.3 MB.<br>Blue corner: new design, under 40 KB (estimate).</figcaption>
+</figure>
+
+<h2>Old versus new, measured</h2>
+<div class="card">
+<div class="key"><span><i style="background:var(--old)"></i>Old plugin (measured)</span><span><i style="background:#1d2bd8"></i>New design (measured in a throwaway prototype)</span></div>
+<div class="row"><div class="lab">Session start</div><div><div class="bar bo">688 ms</div><div class="bar bn">4 ms</div></div></div>
+<div class="row"><div class="lab">Each prompt</div><div><div class="bar bo">113 ms</div><div class="bar bn">4 ms</div></div></div>
+<div class="row"><div class="lab">Each command run</div><div><div class="bar bo">147 ms</div><div class="bar bn">0 ms; 20 ms if risky</div></div></div>
+<div class="row"><div class="lab">Each reply end</div><div><div class="bar bo">146 ms</div><div class="bar bn">0 ms</div></div></div>
+<div class="row"><div class="lab">Text added per session</div><div><div class="bar bo">5,825 tokens</div><div class="bar bn">1,050 tokens (target)</div></div></div>
+<p class="mute">1,000 ms is 1 second. Times are medians of 5 runs in this cloud sandbox, not on your computer. "Tokens" are the text added to Claude's memory, counted as characters divided by 4.</p>
+</div>
+<p>I re-checked five numbers myself and got the same answers: 113 files, 27 hooks, a rules file of 8,583 characters, and 76 to 84 ms for the per-prompt hook.</p>
+
+<h2>What the rewrite keeps, merges and drops</h2>
+<table>
+<tr><th>Your goal</th><th>Kept from the old plugin</th><th>Dropped</th></tr>
+<tr><td>1. Living docs</td><td>The docs templates, cut down to 4 parts. They load only when used.</td><td>The comment-moving machinery and its two commands.</td></tr>
+<tr><td>2. Two modes and the loop</td><td>The helper agents become your 4 agents: Research, Documentation, Implementation, Reviewer.</td><td>The 4,266-line "design loop" program, its HTML pages and its GitHub labels.</td></tr>
+<tr><td>3. Plain output</td><td>The plain-writing rules, condensed to a target of 1,000 characters.</td><td>The forced output style and the second "plain copy" of every doc, unless you want them (questions 10 and 11).</td></tr>
+<tr><td>4. Safe, checked work</td><td>A small git-safety check and the visual-check skill.</td><td>The end-of-reply checks, which accepted any proof and once blocked a session 12 times in a row.</td></tr>
+<tr><td>None of the four</td><td>Nothing.</td><td>Machine profile, version check, disk report, autosave, timers, issue lists, 69 switches.</td></tr>
+</table>
+
+<section data-basic="suggested">
+<h2>The recommended design (Option 1)</h2>
+<ol>
+<li>One rules file with a target size of 3,000 characters, shown to Claude once at session start.</li>
+<li>One tiny hook that switches on unattended mode when your prompt starts or ends with the trigger words.</li>
+<li>One tiny git-safety hook that only starts for risky commands, such as deleting files or force-pushing.</li>
+<li>Four agent files, one per helper in your Iteration Loop.</li>
+<li>One docs skill with templates for the landing doc, roadmap, system docs and learnings.</li>
+</ol>
+<p>The target is 10 to 15 files and under 40 KB, compared with 2.3 MB today.</p>
+<p><strong>The one trade-off:</strong> the approval gates are written instructions. No code stops Claude from building before you approve.</p>
+<p>Option 2 adds code that blocks edits before approval. That code is a small copy of the part of the old plugin that grew out of control. My suggestion is to start with Option 1 and add the lock only if Claude is seen skipping gates.</p>
+<p class="mute">Option 3 keeps the old code and deletes parts of it. It is not recommended, because it stays slow for the same start-up reason.</p>
+</section>
+
+<h2>15 questions for you</h2>
+<p>Each question has my suggested answer in blue. You only need to reply about the ones you want to change.</p>
+<ol class="q">
+<li>What is the new plugin called? Names starting with "claude-" are not allowed. <span class="sug">Suggested: lean-rules</span></li>
+<li>Where does it live in this repo? <span class="sug">Suggested: a new folder, lean-rules/plugins/lean-rules/, next to the other plugins</span></li>
+<li>How is it published? Both plugins switched on together would give Claude two clashing rule sets. <span class="sug">Suggested: list it beside house-rules, and its setup doc says "switch off house-rules first"</span></li>
+<li>Which words switch on unattended mode, and for how long? <span class="sug">Suggested: the prompt starts or ends with "unattended" or "run unattended"; it lasts until that prompt's goal is done; it does not auto-approve Claude Code's permission prompts</span></li>
+<li>How is git kept safe? <span class="sug">Suggested: a small check that asks you before risky git or delete commands, unless the files are committed</span></li>
+<li>Are the approval gates instructions only, or blocked in code? <span class="sug">Suggested: instructions only (Option 1)</span></li>
+<li>Seven old rules fit none of your goals, such as "every wait has a deadline" and "a plan over three steps becomes GitHub issues". Keep any? <span class="sug">Suggested: drop all seven</span></li>
+<li>What shape do the living docs take? <span class="sug">Suggested: four parts: a landing doc, a roadmap with done-criteria and percent complete per feature, one system doc per feature, and a learnings file that also holds the unattended decision log</span></li>
+<li>In standard mode, how do approvals reach you? <span class="sug">Suggested: in chat, as a short plain summary with numbered options</span></li>
+<li>Keep a second "plain English" copy of every doc? <span class="sug">Suggested: no; write the main docs plainly</span></li>
+<li>Use an output style (a fixed reply format)? <span class="sug">Suggested: none; the plain-writing rules go in the rules file</span></li>
+<li>Keep the coding standards for C#, Unity and web? <span class="sug">Suggested: drop them</span></li>
+<li>Which AI model does each agent use? <span class="sug">Suggested: Research Sonnet, Documentation Sonnet, Implementation Sonnet, Reviewer Opus</span></li>
+<li>Carry over the visual-check skill as it is, or write a smaller one? <span class="sug">Suggested: a smaller one</span></li>
+<li>Should the plugin have a test script? <span class="sug">Suggested: yes, kept outside the plugin folder so it is not installed, and run on every push</span></li>
+</ol>
+
+<h2>Checklist for you</h2>
+<div class="check" data-basic="checklist">
+<label><input type="checkbox"> Read the 15 questions above.</label>
+<label><input type="checkbox"> Reply with the numbers you want changed, or type <code>Research approved, accept all suggestions</code>.</label>
+</div>
+<p class="mute">After your reply, the Documentation step begins. It writes the specs and the four living docs, then stops for your approval again.</p>
+</main>
+</body>
+</html>
