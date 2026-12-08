@@ -4,13 +4,13 @@
 Replace the slow house-rules plugin with a new, much smaller plugin built around four goals: living documentation, two modes (standard with an approval-gated Iteration Loop and four sub-agents; unattended with logged decisions), plain neurodivergent-friendly output, and safe, checked work.
 
 ## Where it stands
-Research and Documentation are approved, including D-DOC-14 option a (commit `cf691a8`). Step 3 (Implementation) is running: an Implementation agent (Sonnet) is building `lean-rules/plugins/lean-rules/` and `lean-rules/tests/` from the docs. Its files are not committed yet because they are unfinished.
+The plugin is built to the approved docs (commit `51ccb18`): 14 files, 36,148 bytes, `RESULT: PASS (134 cases)` re-run by the Manager, hooks 2-15 ms. Live checks 1-6 pass; live check 7 fails: Claude Code's `if` filter does not start git-guard for a plain `>` redirect. The user is asked to pick a fix (a: run git-guard on every Bash call, suggested; b: add echo/printf/cat filters; c: leave the gap) and to approve three spec departures.
 
 ## The next step
-When the Implementation agent returns, re-run its tests and timings, commit, and bring the build to the user for approval; then the Reviewer gives the final pass or fail.
+Apply the user's choice for live check 7 (Documentation agent updates the spec, Implementation agent builds it), re-test, then the Reviewer gives the final pass or fail.
 
 ## What is unverified
-All timings come from the 4-core Linux cloud sandbox, not aj's machine. Token counts are characters divided by 4; no real token count was run. The new design's figures come from a throwaway prototype in the scratchpad, not a built plugin. The old plugin's autosave hook pushed an early draft of the research log as `7eefa31 wip: autosave`; the corrected version is `d7a77cc`.
+No CI run (runs only on a pull request). No clean-machine install. Not tested on Windows. Timings are from the cloud sandbox.
 
 ## The issue numbers
 None yet. Issues are created once the build plan is approved.
