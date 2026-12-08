@@ -1,5 +1,7 @@
 # Today — 2026-12-06
 
+2026-12-08: lean plugin rewrite: pull request 689 is merged to main (5fa8cf1); an install from GitHub into a fresh Claude Code config passes (lean-rules 0.1.0, 14 files, git-guard 8,503 bytes); F10 is 100; aj installs on their own machine and removes house-rules next.
+
 2026-12-08: lean plugin rewrite: aj asked for a readme listing every slash command; `lean-rules/README.md` is written (3 slash commands confirmed from a real session, 5 agents, 2 trigger phrases, hooks, git-guard, install); CI on the new head still to read, then aj's merge.
 
 2026-12-08: lean plugin rewrite: aj accepted git-guard as a safety net (gaps listed; revisit later) and asked to install lean-rules and remove house-rules; install checked from a local marketplace (0.1.0); waiting on CI for the head, then aj's merge, then the install steps on aj's machine.

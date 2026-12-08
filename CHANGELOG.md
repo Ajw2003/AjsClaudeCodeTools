@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+lean-rules (pull request 689): merged to `main`; an install from GitHub into a fresh config passes (0.1.0, 14 files). Roadmap F10 is 100.
+
 lean-rules (pull request 689): added `lean-rules/README.md` listing every slash command (three, all skills), the five agents, the trigger phrases and how to use each.
 
 lean-rules (pull request 689): aj accepted git-guard as a safety net with its listed gaps and asked for lean-rules to replace house-rules on their machine; decision logged in `lean-rules/docs/decisions-log.md`. No code changed.

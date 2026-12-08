@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08 (merged)
+- Merged: pull request 689 is on `main` (merge commit 5fa8cf1). An install from GitHub into a fresh Claude Code config passed: `lean-rules` 0.1.0, 14 files, git-guard 8,503 bytes, and its force-push probe asks. F10 is 100. Not yet checked: Windows, the live pop-up wording, live check 3 in a real session. `lean-rules/docs/roadmap.md`.
+
 ## 2026-12-08 (readme)
 - Added: `lean-rules/README.md`: the three slash commands (`/lean-rules:coding-standards`, `/lean-rules:living-docs`, `/lean-rules:visual-check`), the five agents, the two trigger phrases, the hooks, modes, git-guard, install and status. Command list read from a real session; token costs from `claude plugin details`.
 
