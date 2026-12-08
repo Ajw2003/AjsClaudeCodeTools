@@ -33,3 +33,11 @@ General Claude Code plugin facts behind this design. Figures: 4-core Linux sandb
 ## 2026-12-08 - Agent cost and models
 - Skill and agent descriptions stay in context; bodies load on use; tool definitions add to each agent's start-up; per-start `model` overrides the file. (skills, sub-agents docs)
 - Changes: descriptions ≤ 250 chars, minimal tool lists, model override by chat.
+
+## 2026-12-08 - `if` does not see redirects
+- A PreToolUse `Bash(*>*)` handler did not start for `echo x > notes.txt` in a real session (`claude -p`, versions 2.1.339); it did start for a command whose other part matched `Bash(git *)`. Redirects appear to be left out of the text `if` matches on.
+- Changes: redirect overwrites are not caught by `*>*`; the documented fallback (`echo`, `printf`, `cat` handlers) is the open decision.
+
+## 2026-12-08 - POSIX `sh` code size
+- A guard doing the full spec in `sh` needed one-space indentation, a per-argument `sub:arg` `case` and shared helpers to fit 8,000 bytes (first draft 9,035).
+- Changes: dense style in `git-guard.sh`; any addition must cut elsewhere.

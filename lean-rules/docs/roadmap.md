@@ -1,16 +1,16 @@
 # Roadmap
 
-% complete = criteria checked and passing ÷ all criteria × 100, rounded down. Test IDs are in the system docs. All 0%.
+% complete = criteria checked and passing ÷ all criteria × 100, rounded down. Test IDs are in the system docs. Measured 2026-12-08 from the real run: `python lean-rules/tests/test_lean_rules.py` printed `RESULT: PASS (134 cases)`; live checks 1-6 pass, live check 7 fails (F3 stays at 75); CI run and clean-machine install not done (F9, F10).
 
 | # | Feature | Done-criteria | % | Depends on |
 |---|---|---|---|---|
-| F1 | rules-injection | 1. `rules/rules.md` equals the approved text in spec-rules-text.md. 2. R1–R5 pass. 3. Live check 1 passes. | 0 | user approval of rules text |
-| F2 | unattended-mode | 1. `scripts/unattended.sh` and its hooks.json entry exist as specified. 2. U1–U11 pass. 3. Live check 2 passes. | 0 | F1 |
-| F3 | git-guard | 1. `scripts/git-guard.sh` and both PreToolUse groups exist as specified. 2. G1–G73 pass. 3. S3 passes. 4. Live checks 3, 4 and 7 pass. | 0 | none |
-| F4 | handoff-reminder | 1. `scripts/handoff-reminder.sh` and its Stop entry exist as specified. 2. H1–H11 pass. 3. Live check 5 passes. | 0 | F6 |
-| F5 | agents | 1. Five agent files match agents.md byte for byte. 2. A1–A8 pass. 3. Live check 6 passes. | 0 | none |
-| F6 | living-docs-skill | 1. `SKILL.md` matches the spec byte for byte. 2. L1–L5 pass. | 0 | none |
-| F7 | coding-standards-skill | 1. `SKILL.md` matches the spec byte for byte. 2. C1–C4 pass. | 0 | none |
-| F8 | visual-check-skill | 1. `SKILL.md` matches the spec byte for byte. 2. V1–V4 pass. | 0 | F5 |
-| F9 | tests-and-ci | 1. `lean-rules/tests/test_lean_rules.py` runs every listed case and prints `RESULT:`. 2. S1–S9 pass. 3. The verify.yml step exists and a CI run is green. | 0 | F1–F8, F10 |
-| F10 | marketplace-listing | 1. marketplace.json entry and plugin.json exist as specified. 2. M1–M3 pass. 3. `claude plugin install lean-rules@<marketplace>` succeeds on a clean machine. | 0 | none |
+| F1 | rules-injection | 1. `rules/rules.md` equals the approved text in spec-rules-text.md. 2. R1–R5 pass. 3. Live check 1 passes. | 100 | user approval of rules text |
+| F2 | unattended-mode | 1. `scripts/unattended.sh` and its hooks.json entry exist as specified. 2. U1–U11 pass. 3. Live check 2 passes. | 100 | F1 |
+| F3 | git-guard | 1. `scripts/git-guard.sh` and both PreToolUse groups exist as specified. 2. G1–G73 pass. 3. S3 passes. 4. Live checks 3, 4 and 7 pass. | 75 | none |
+| F4 | handoff-reminder | 1. `scripts/handoff-reminder.sh` and its Stop entry exist as specified. 2. H1–H11 pass. 3. Live check 5 passes. | 100 | F6 |
+| F5 | agents | 1. Five agent files match agents.md byte for byte. 2. A1–A8 pass. 3. Live check 6 passes. | 100 | none |
+| F6 | living-docs-skill | 1. `SKILL.md` matches the spec byte for byte. 2. L1–L5 pass. | 100 | none |
+| F7 | coding-standards-skill | 1. `SKILL.md` matches the spec byte for byte. 2. C1–C4 pass. | 100 | none |
+| F8 | visual-check-skill | 1. `SKILL.md` matches the spec byte for byte. 2. V1–V4 pass. | 100 | F5 |
+| F9 | tests-and-ci | 1. `lean-rules/tests/test_lean_rules.py` runs every listed case and prints `RESULT:`. 2. S1–S9 pass. 3. The verify.yml step exists and a CI run is green. | 66 | F1–F8, F10 |
+| F10 | marketplace-listing | 1. marketplace.json entry and plugin.json exist as specified. 2. M1–M3 pass. 3. `claude plugin install lean-rules@<marketplace>` succeeds on a clean machine. | 66 | none |

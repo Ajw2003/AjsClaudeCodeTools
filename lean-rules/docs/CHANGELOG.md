@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08 (build)
+- Added: the lean-rules plugin (14 files, 36,148 bytes), `lean-rules/tests/test_lean_rules.py` (134 cases, all pass), the marketplace entry and the verify.yml step. Live check 7 failed (`Bash(*>*)` did not start git-guard for a plain redirect); not fixed, awaiting a decision. `lean-rules/plugins/lean-rules/`, `lean-rules/tests/`, `.claude-plugin/marketplace.json`, `.github/workflows/verify.yml`.
+
 ## 2026-12-08
 - Added: full documentation for lean-rules before any build: landing, roadmap, ten system specs, rules text (2,995 bytes), learnings, decisions log, handoff, open questions. `lean-rules/docs/`.
 - Changed: trimmed all docs for speed and token cost; shipped text of the agents and coding-standards skill tightened (rules kept). `lean-rules/docs/`.
