@@ -25,7 +25,7 @@ esac
 cl(){ case $1 in --*) return 1;; -[A-Za-z][A-Za-z]*) case $1 in *[$2]*) return 0;; esac;; esac; return 1; }
 tchk(){
 case $2 in /dev/null|/dev/stdout|/dev/stderr|/dev/tty|nul|'$null'|'') return;; esac
-case $2 in *[']*?[{}~%$`']*) ask "$1-UNKNOWN"; return;; esac
+case $2 in *[']*?[{}~%$`'\"\']*) ask "$1-UNKNOWN"; return;; esac
 case $2 in /*|[A-Za-z]:*) tp=$2;; *) tp=$3/$2;; esac
 [ -e "$tp" ] || [ -L "$tp" ] || return
 if [ -d "$tp" ]; then td=$tp; tf=.; else td=${tp%/*}; tf=${tp##*/}; fi
@@ -121,8 +121,9 @@ s=${s#"${s%%[![:space:]]*}"}; [ -n "$s" ] || continue
 c=$s; [ ${#c} -gt 80 ] && c="$(printf %.80s "$c")..."
 nz
 set -- $s; [ $# -gt 0 ] || continue
-qn=$#; for a; do case $a in \'?*\'|\"?*\") a=${a#?}; a=${a%?};; esac; set -- "$@" "$a"; done; shift $qn
+qn=$#; for a; do case $a in \'?*\'|\"?*\") a=${a#?}; a=${a%?};; *\"|*\') a=${a%?};; esac; set -- "$@" "$a"; done; shift $qn
 case $1 in
+cd|pushd|sl|set-location) case $2 in /*|[A-Za-z]:*) Q=$2;; ''|-*) ;; *) Q=$Q/$2;; esac;;
 git) gitchk "$@";;
 find) x=; for a; do [ "$a" = -delete ] && ask DISCARD-FIND; [ -n "$x" ] && case $a in rm|unlink|shred) ask DISCARD-FIND;; esac
 case $a in -exec|-execdir|-ok|-okdir) x=1;; *) x=;; esac; done;;
