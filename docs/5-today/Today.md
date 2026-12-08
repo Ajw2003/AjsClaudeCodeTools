@@ -1,5 +1,7 @@
 # Today — 2026-12-06
 
+2026-12-08: lean plugin rewrite: the user chose to run git-guard on every shell call (live check 7 fix a) and approved three departures; spec updated, build of the change under way.
+
 2026-12-08: lean plugin rewrite: the plugin is built (`lean-rules/plugins/lean-rules/`, 14 files, 36,148 bytes, 134 tests pass, hooks 2-15 ms); live check 7 failed (redirects do not start git-guard) and waits on the user's choice of fix.
 
 2026-12-08: lean plugin rewrite: D-DOC-14 approved (option a, Write and Edit not checked); the Implementation step has started.
