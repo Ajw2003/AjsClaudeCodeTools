@@ -53,7 +53,7 @@ Mode: standard. Can be undone: yes.
 - Q7 b: git-guard also asks before overwriting or moving onto a file that is not committed. Supersedes the "excludes overwrites" part of D-DOC-4. Spec: systems/git-guard.md, checks D to G.
 - Rules text in spec-rules-text.md and D-DOC-1 to D-DOC-13: approved.
 
-## 2026-12-08 - D-DOC-14 Write/Edit tools not guarded (Documentation agent proposal, needs the user's approval)
+## 2026-12-08 - D-DOC-14 Write/Edit tools not guarded (approved by the user: option a)
 - Mode: standard. Can be undone: yes.
 - Decision: no PreToolUse matcher on Write/Edit. The overwrite check covers shell commands only.
 - Why: the main agent's Write/Edit changes are tracked by Claude Code checkpoints and undone with `/rewind` (https://code.claude.com/docs/en/checkpointing); shell overwrites are not. Nearly every Write/Edit during normal work targets an uncommitted file, so a matcher would ask on most edits and add a process start (~5–20 ms) to every Write/Edit.
