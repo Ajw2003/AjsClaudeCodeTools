@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+lean-rules loop enforcement (research only, no code yet): research, a reviewer fact-check and a live test show a hook can tell the main agent from a helper agent (`docs/research/lean-rules-*-2026-12-08*.md`); aj's five design decisions and the next steps are in `docs/5-today/handoff-ajsagent-bold-allen-ofz02k.md`.
+
 lean-rules (pull request 689): added `lean-rules/README.md` listing every slash command (three, all skills), the five agents, the trigger phrases and how to use each.
 
 lean-rules (pull request 689): aj accepted git-guard as a safety net with its listed gaps and asked for lean-rules to replace house-rules on their machine; decision logged in `lean-rules/docs/decisions-log.md`. No code changed.
