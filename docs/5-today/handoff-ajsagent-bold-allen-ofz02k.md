@@ -17,12 +17,11 @@ aj's design decisions (2026-12-08), final:
 4. A phrase aj types lets one blocked turn through (exact phrase not yet chosen).
 5. The Manager may not spawn a general-purpose (non lean-rules) subagent to do stage work.
 
-Documentation step: `lean-rules:documentation` was started just before this handoff to write `lean-rules/docs/systems/loop-enforcement.md`, a decisions-log entry, a roadmap line and a changelog line. It may not have finished.
+Documentation step done (2026-12-08, second account): `lean-rules/docs/systems/loop-enforcement.md` (420 lines), decision-6 reversal and proposals D-LOOP-1 to D-LOOP-10 in `lean-rules/docs/decisions-log.md`, Q1-Q7 in `lean-rules/docs/open-questions.md`, roadmap F11, changelog line. An earlier 301-line draft from the first account is in git history at `7676649`; the newer file replaced it in the merge.
 
 ## The next step
-1. Run `git status` and check whether `lean-rules/docs/systems/loop-enforcement.md` exists and is complete.
-2. If missing or partial, spawn `lean-rules:documentation` again with the three research files, decisions 1-5 above, and the reviewer's 8 holes (Bash bypass via `cat`/`sed -i`; Manager editing the stage-state file; state keyed by `session_id`, out of git, surviving `/clear`, resume and compaction; fail-open vs fail-closed; loose approvals; subagents pass freely; unattended mode skips stops but not agents). Unresolved points come back as numbered questions with a suggestion.
-3. Give aj a short plain summary and numbered options; wait for approval. Then `lean-rules:implementation`, approval, then `lean-rules:reviewer` Final Pass/Fail.
+1. aj answers Q1-Q7 and approves the proposals on the page `docs/plans/lean-rules-loop-enforcement.html` (also published as a private artifact titled "lean-rules loop enforcement").
+2. Record the answers in `lean-rules/docs/decisions-log.md`, then run the Implementation step from the spec, then the reviewer's Final Pass/Fail.
 
 ## What is unverified
 Nested and background subagents, other agent types, and `--agent` sessions were not live-tested. Why `--allowedTools "Read Agent"` let a read-only Bash call run. The marketplace name in the plugin meta file. Two handoff notes exist (this one and `lean-rules/docs/handoff.md`) because each plugin demands its own; an unresolved clash.
