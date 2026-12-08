@@ -1,5 +1,7 @@
 # Today — 2026-12-06
 
+2026-12-08: lean plugin rewrite: the Documentation step is written and trimmed (18 files under `lean-rules/docs/`, 87,520 to 69,170 bytes; rules text 2,995 bytes); the user's approval of the rules text, 13 proposals and 6 open questions is next.
+
 2026-12-08: lean plugin rewrite: aj's follow-up answers (7a 8b 11a 13a) are recorded in section F.1 of the research log; the Documentation step has started and writes to `lean-rules/docs/`.
 
 2026-12-08: lean plugin rewrite: aj answered the 15 research questions (recorded verbatim in section F of `docs/research/2026-12-08-lean-plugin-research.md`); four follow-up questions on answers 7, 8, 11 and 13 wait on aj before the Documentation step starts.

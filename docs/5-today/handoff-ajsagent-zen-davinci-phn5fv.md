@@ -1,13 +1,13 @@
-# Handoff: lean plugin rewrite, Documentation step running
+# Handoff: lean plugin rewrite, Documentation step waiting on approval
 
 ## What the work is for
 Replace the slow house-rules plugin with a new, much smaller plugin built around four goals: living documentation, two modes (standard with an approval-gated Iteration Loop and four sub-agents; unattended with logged decisions), plain neurodivergent-friendly output, and safe, checked work.
 
 ## Where it stands
-Step 1 (Research) is approved. aj answered all 15 questions and the four follow-ups (7a 8b 11a 13a); all answers are recorded verbatim in sections F and F.1 of `docs/research/2026-12-08-lean-plugin-research.md`. Step 2 (Documentation) is running: a Documentation agent is writing the spec and the plugin's own living docs under `lean-rules/docs/`. Nothing is built.
+Research is approved. The Documentation step is done and trimmed: 18 files under `lean-rules/docs/` (69,170 bytes), committed as `265e285`. The rules text is 2,995 bytes. The docs name no person and no other plugin (grep checked). The user is asked to approve the rules text, 13 documentation-agent proposals (D-DOC-1 to 13 in `lean-rules/docs/decisions-log.md`) and 6 open questions (`lean-rules/docs/open-questions.md`). Nothing is built.
 
 ## The next step
-When the Documentation agent returns, check its files and numbers, commit them, then bring aj a plain summary and the full proposed rules text for approval. Implementation does not start before aj approves.
+Record the user's answers in `lean-rules/docs/decisions-log.md`, apply them to the docs, then start the Implementation agent.
 
 ## What is unverified
 All timings come from the 4-core Linux cloud sandbox, not aj's machine. Token counts are characters divided by 4; no real token count was run. The new design's figures come from a throwaway prototype in the scratchpad, not a built plugin. The old plugin's autosave hook pushed an early draft of the research log as `7eefa31 wip: autosave`; the corrected version is `d7a77cc`.
