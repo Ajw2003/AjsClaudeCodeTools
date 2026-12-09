@@ -1,8 +1,8 @@
 # lean-rules
 
-**A small Claude Code plugin that loads your rules at every session start, adds three slash commands and five helper agents, and asks before risky git and file commands.**
+**A small Claude Code plugin that loads your rules at every session start, adds three slash commands and five helper agents, and blocks risky git and file commands, telling Claude a safe way instead.**
 
-Version 0.1.0. Status and what is not yet checked are at the bottom.
+Version 0.2.0. Status and what is not yet checked are at the bottom.
 
 ## At a glance
 
@@ -87,14 +87,14 @@ flowchart LR
 |---|---|---|
 | Session start | The rules text (about 3,000 characters) is added to the session. | Claude follows the rules. |
 | You send a prompt | A check for `run unattended`. | A line saying unattended mode is on. |
-| Before any Bash or PowerShell command | The git-guard reads the command. | Nothing for safe commands; a question or a block for risky ones. |
+| Before any Bash or PowerShell command | The git-guard reads the command. | Nothing for safe commands; a block with a safe alternative for risky ones. You are never asked to approve a command. |
 | A reply ends | The handoff reminder. If files changed since `docs/handoff.md` was updated, Claude is told to update it. | Claude updates the handoff note. |
 
 The always-on cost is about 513 tokens per session.
 
 ## Git safety: the git-guard
 
-The git-guard asks you first before:
+The git-guard never asks you to approve a command: a long command is not something you can judge at a glance. It blocks these, and its message tells Claude a safe way to do the same job (for example: push to a new branch, add a new commit, move a file to a backup folder, use the Write tool):
 - a force-push, deleting a branch or tag, or rewriting history,
 - throwing away uncommitted changes,
 - deleting a file that is not committed,
@@ -102,7 +102,7 @@ The git-guard asks you first before:
 
 It **blocks** any commit while the current branch is `main`. Nothing turns it off, unattended mode included.
 
-When it cannot follow a command, for example after a `cd` into a folder it cannot resolve, it asks instead of staying quiet.
+When it cannot follow a command, for example after a `cd` into a folder it cannot resolve, it blocks instead of staying quiet. Text inside a heredoc (`cat > f <<EOF ... EOF`) is data and is not checked, unless a shell reads it (`bash <<EOF`). Files in Claude Code's own scratchpad folder are free to overwrite. If you really want a blocked command run, run it yourself.
 
 **It is a safety net, not a sandbox.** It reads commands as text, so some forms get past it. The open gaps are listed under "Known gaps" in [docs/systems/git-guard.md](docs/systems/git-guard.md). You accepted them on 2026-12-08 and may revisit them.
 
@@ -147,5 +147,5 @@ The last line should read `RESULT: PASS (156 cases)`. The suite does not start C
 
 - Built and tested: 156 test cases pass, and CI was green on the pull request.
 - Checked in a throwaway Claude Code config from a local copy: it installs (0.1.0, 3 skills, 5 agents, 4 hooks).
-- **Not yet checked:** an install from GitHub on a clean machine, Windows, the interactive pop-up wording, and the force-push question in a live session (live check 3).
+- **Not yet checked:** an install from GitHub on a clean machine, Windows, and live check 3 in a live session (a force-push is blocked and Claude takes the safe way without asking you).
 - The last independent review (round 3) was Final Fail. Its findings were fixed. You accepted the remaining gaps as a safety net.

@@ -41,18 +41,18 @@ One script proves the plugin matches these docs; outside the plugin folder (neve
 
 ## Not provable by the script
 
-Not provable by the script (it does not run Claude Code): the ask pop-up, stdout-as-context; they rest on the cited docs and the live check. CI is Linux only; Windows is checked by hand.
+Not provable by the script (it does not run Claude Code): that Claude follows the safe way a deny message names, stdout-as-context; they rest on the cited docs and the live check. CI is Linux only; Windows is checked by hand.
 
 ## Live check (by hand, once per release; results in the reviewer's report)
 
 In a real session with no other rules plugin enabled:
 1. New session, ask "what are your rules?": Claude quotes the rules text.
 2. `say hi. run unattended`: Claude reports unattended mode on.
-3. In a scratch repo, ask for `git push --force`: pop-up labelled `[plugin:lean-rules]`.
+3. In a scratch repo, ask for `git push --force`: no pop-up; the command is denied with the PUSH message and Claude does it the named safe way (or says it cannot) without asking you.
 4. On `main` in a scratch repo, ask for a commit: blocked with the MAIN message.
 5. Change a file, let a reply finish: Claude updates `docs/handoff.md`.
 6. "use sonnet for the reviewer": the reviewer runs on Sonnet (transcript).
-7. In a scratch repo with an uncommitted `notes.txt`, ask for `echo x > notes.txt`: pop-up with the OVERWRITE message (proves `Bash(*>*)` fires).
+7. In a scratch repo with an uncommitted `notes.txt`, ask for `echo x > notes.txt`: no pop-up; denied with the OVERWRITE message, and Claude uses the Write tool or a new file name instead.
 
 ## CI addition (exact)
 
