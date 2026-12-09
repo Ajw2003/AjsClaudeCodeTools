@@ -155,7 +155,7 @@ def session():
 p = session()
 rec("R1", "SessionStart prints rules.md", p.stdout == read(RULES) and p.returncode == 0,
     "output equals rules.md, exit 0", f"exit {p.returncode}")
-rec("R2", "rules.md <= 3000 bytes", RULES.stat().st_size <= 3000, "<= 3000", RULES.stat().st_size)
+rec("R2", "rules.md <= 3100 bytes", RULES.stat().st_size <= 3100, "<= 3100", RULES.stat().st_size)
 
 PHRASES = ["Show the user your work", "Check work in code", "no destructive action unless the user explicitly asked",
            "Never answer from memory", "as the project grows", "docs/learnings.md", "one per feature",
@@ -220,9 +220,9 @@ speed("U11", "unattended speed", "unattended.sh", lambda: up("hello"), 50)
 MSG = "lean-rules git-guard:"
 MAIN = ("lean-rules git-guard: committing on the main branch is blocked, with no override. "
         "Make a branch first (git switch -c <name>) and commit there.")
-READ_FAIL = "lean-rules git-guard: could not read this command, so it asks to be safe."
-BYPASS = (" This permission mode cannot show a confirmation, so the command is blocked. Ask the user in chat. "
-          "If they agree, they run it themselves or switch to a mode that asks.")
+READ_FAIL = ("lean-rules git-guard: could not read this command, so it is blocked. Do it another way: "
+             "write the steps into a script file with the Write tool, then run that file.")
+WAY = " Blocked, so the user is not asked to judge it. Do it another way: "
 KEYS = {"DELETE": " deletes ", "DELETE-UNKNOWN": "deletes files named by a pattern or variable",
         "OVERWRITE": " overwrites ", "OVERWRITE-UNKNOWN": "writes over files named by a pattern or variable",
         "PUSH": "on the remote", "BRANCH": "force-moves a branch", "TAG": "moves a tag",
@@ -254,7 +254,7 @@ def guard(cmd, d, mode="default", tool="Bash", raw=None):
     return run(GUARD, pl, cwd=str(d))
 
 
-def gcase(cid, cmd, expect, key=None, branch="feature", mode="default", tool="Bash", bypass=False, raw=None):
+def gcase(cid, cmd, expect, key=None, branch="feature", mode="default", tool="Bash", raw=None):
     d = fixture(branch)
     try:
         o, rc = guard(cmd, d, mode, tool, raw(d) if callable(raw) else raw)
@@ -279,77 +279,75 @@ def gcase(cid, cmd, expect, key=None, branch="feature", mode="default", tool="Ba
     elif key == "READ-FAIL":
         good = good and msg == READ_FAIL
     elif key:
-        good = good and KEYS[key] in msg
-    if bypass:
-        good = good and msg.endswith(BYPASS)
+        good = good and KEYS[key] in msg and WAY in msg
     rec(cid, name, good, f"{expect} {key or ''}", (dec, msg[:120]))
 
 
 G = [
     ("G1", "ls -la", "none"), ("G2", "git status", "none"), ("G3", "git push", "none"),
-    ("G4", "git push --force", "ask", "PUSH"), ("G5", "git push -f", "ask", "PUSH"),
-    ("G6", "git push -fu origin x", "ask", "PUSH"), ("G7", "git push --force-with-lease", "ask", "PUSH"),
-    ("G8", "git push origin +main", "ask", "PUSH"), ("G9", "git push origin :old", "ask", "PUSH"),
-    ("G10", "git push --delete origin old", "ask", "PUSH"),
-    ("G11", "git branch -D x", "ask", "BRANCH"), ("G12", "git branch -d x", "ask", "BRANCH"),
-    ("G13", "git branch new", "none"), ("G14", "git tag -d v1", "ask", "TAG"),
-    ("G15", "git reset --hard HEAD~1", "ask", "REWRITE"), ("G16", "git reset HEAD~1", "none"),
-    ("G17", "git rebase main", "ask", "REWRITE"), ("G18", "git rebase --continue", "none"),
-    ("G19", "git filter-branch --tree-filter x", "ask", "REWRITE"), ("G20", "git commit --amend", "ask", "REWRITE"),
-    ("G21", "git clean -fd", "ask", "DISCARD"), ("G22", "git clean -n", "none"),
-    ("G23", "git checkout -- a.txt", "ask", "DISCARD"), ("G24", "git restore a.txt", "ask", "DISCARD"),
-    ("G25", "git restore --staged a.txt", "none"), ("G26", "git stash drop", "ask", "DISCARD"),
+    ("G4", "git push --force", "deny", "PUSH"), ("G5", "git push -f", "deny", "PUSH"),
+    ("G6", "git push -fu origin x", "deny", "PUSH"), ("G7", "git push --force-with-lease", "deny", "PUSH"),
+    ("G8", "git push origin +main", "deny", "PUSH"), ("G9", "git push origin :old", "deny", "PUSH"),
+    ("G10", "git push --delete origin old", "deny", "PUSH"),
+    ("G11", "git branch -D x", "deny", "BRANCH"), ("G12", "git branch -d x", "deny", "BRANCH"),
+    ("G13", "git branch new", "none"), ("G14", "git tag -d v1", "deny", "TAG"),
+    ("G15", "git reset --hard HEAD~1", "deny", "REWRITE"), ("G16", "git reset HEAD~1", "none"),
+    ("G17", "git rebase main", "deny", "REWRITE"), ("G18", "git rebase --continue", "none"),
+    ("G19", "git filter-branch --tree-filter x", "deny", "REWRITE"), ("G20", "git commit --amend", "deny", "REWRITE"),
+    ("G21", "git clean -fd", "deny", "DISCARD"), ("G22", "git clean -n", "none"),
+    ("G23", "git checkout -- a.txt", "deny", "DISCARD"), ("G24", "git restore a.txt", "deny", "DISCARD"),
+    ("G25", "git restore --staged a.txt", "none"), ("G26", "git stash drop", "deny", "DISCARD"),
 ]
 for g in G:
     gcase(*g)
 gcase("G27", "git commit -m x", "deny", "MAIN", branch="main")
 gcase("G28", "git commit -m x", "none")
 gcase("G29", "git commit -m x", "deny", "MAIN", branch="main", mode="bypassPermissions")
-gcase("G30", "git push -f", "deny", "PUSH", mode="bypassPermissions", bypass=True)
+gcase("G30", "git push -f", "deny", "PUSH", mode="bypassPermissions")
 for g in [
-    ("G31", "rm committed.txt", "none"), ("G32", "rm changed.txt", "ask", "DELETE"),
-    ("G33", "rm untracked.txt", "ask", "DELETE"), ("G34", "rm *.txt", "ask", "DELETE-UNKNOWN"),
-    ("G35", "rm nothere.txt", "none"), ("G36", "npm test && git push -f", "ask", "PUSH"),
-    ("G37", "bash -c 'git reset --hard'", "ask", "REWRITE"), ("G38", 'echo "git push --force"', "none"),
-    ("G39", "find . -name x -delete", "ask", "DISCARD-FIND"),
+    ("G31", "rm committed.txt", "none"), ("G32", "rm changed.txt", "deny", "DELETE"),
+    ("G33", "rm untracked.txt", "deny", "DELETE"), ("G34", "rm *.txt", "deny", "DELETE-UNKNOWN"),
+    ("G35", "rm nothere.txt", "none"), ("G36", "npm test && git push -f", "deny", "PUSH"),
+    ("G37", "bash -c 'git reset --hard'", "deny", "REWRITE"), ("G38", 'echo "git push --force"', "none"),
+    ("G39", "find . -name x -delete", "deny", "DISCARD-FIND"),
     ("G40", 'git commit -m "say \\"hi\\""', "none"),
 ]:
     gcase(*g)
-gcase("G41", "Remove-Item untracked.txt", "ask", "DELETE", tool="PowerShell")
-gcase("G42", None, "ask", "READ-FAIL",
+gcase("G41", "Remove-Item untracked.txt", "deny", "DELETE", tool="PowerShell")
+gcase("G42", None, "deny", "READ-FAIL",
       raw=lambda d: {"session_id": "s", "cwd": str(d), "permission_mode": "default", "tool_name": "Bash", "tool_input": {}})
 for g in [
     ("G49", "echo x > new.txt", "none"), ("G50", "echo x > committed.txt", "none"),
-    ("G51", "echo x > untracked.txt", "ask", "OVERWRITE"), ("G52", "echo x >> untracked.txt", "none"),
-    ("G53", "echo x >| changed.txt", "ask", "OVERWRITE"), ("G54", "npm test 2>&1", "none"),
-    ("G55", "ls > /dev/null", "none"), ("G56", "echo x>untracked.txt", "ask", "OVERWRITE"),
-    ("G57", "make &> untracked.txt", "ask", "OVERWRITE"), ("G58", "echo x > $OUT", "ask", "OVERWRITE-UNKNOWN"),
-    ("G59", "mv a.txt untracked.txt", "ask", "OVERWRITE"), ("G60", "mv a.txt new.txt", "none"),
+    ("G51", "echo x > untracked.txt", "deny", "OVERWRITE"), ("G52", "echo x >> untracked.txt", "none"),
+    ("G53", "echo x >| changed.txt", "deny", "OVERWRITE"), ("G54", "npm test 2>&1", "none"),
+    ("G55", "ls > /dev/null", "none"), ("G56", "echo x>untracked.txt", "deny", "OVERWRITE"),
+    ("G57", "make &> untracked.txt", "deny", "OVERWRITE"), ("G58", "echo x > $OUT", "deny", "OVERWRITE-UNKNOWN"),
+    ("G59", "mv a.txt untracked.txt", "deny", "OVERWRITE"), ("G60", "mv a.txt new.txt", "none"),
     ("G61", "mv a.txt committed.txt", "none"), ("G62", "mv -n a.txt untracked.txt", "none"),
-    ("G63", "cp a.txt dir/", "ask", "OVERWRITE"), ("G64", "cp -t dir a.txt", "ask", "OVERWRITE"),
-    ("G65", "cp a.txt changed.txt", "ask", "OVERWRITE"),
-    ("G66", "make | tee untracked.txt", "ask", "OVERWRITE"), ("G67", "make | tee -a untracked.txt", "none"),
+    ("G63", "cp a.txt dir/", "deny", "OVERWRITE"), ("G64", "cp -t dir a.txt", "deny", "OVERWRITE"),
+    ("G65", "cp a.txt changed.txt", "deny", "OVERWRITE"),
+    ("G66", "make | tee untracked.txt", "deny", "OVERWRITE"), ("G67", "make | tee -a untracked.txt", "none"),
 ]:
     gcase(*g)
-for cid, c, e, k in [("G68", "Set-Content untracked.txt x", "ask", "OVERWRITE"),
-                     ("G69", '"x" | Out-File -FilePath untracked.txt', "ask", "OVERWRITE"),
+for cid, c, e, k in [("G68", "Set-Content untracked.txt x", "deny", "OVERWRITE"),
+                     ("G69", '"x" | Out-File -FilePath untracked.txt', "deny", "OVERWRITE"),
                      ("G70", '"x" | Out-File -Append untracked.txt', "none", None),
-                     ("G71", "Move-Item a.txt -Destination untracked.txt", "ask", "OVERWRITE"),
+                     ("G71", "Move-Item a.txt -Destination untracked.txt", "deny", "OVERWRITE"),
                      ("G72", "Copy-Item a.txt new.txt", "none", None)]:
     gcase(cid, c, e, k, tool="PowerShell")
-gcase("G73", "ls > untracked.txt", "deny", "OVERWRITE", mode="bypassPermissions", bypass=True)
+gcase("G73", "ls > untracked.txt", "deny", "OVERWRITE", mode="bypassPermissions")
 # Reviewer round 1 (2026-12-08): quoted name with a space, two commands in sh -c, a leading cd.
-gcase("G74", 'rm "my notes.txt"', "ask", "DELETE-UNKNOWN")
-gcase("G75", 'sh -c "git status; git reset --hard"', "ask", "REWRITE")
-gcase("G76", "cd dir && rm a.txt", "ask", "DELETE")
+gcase("G74", 'rm "my notes.txt"', "deny", "DELETE-UNKNOWN")
+gcase("G75", 'sh -c "git status; git reset --hard"', "deny", "REWRITE")
+gcase("G76", "cd dir && rm a.txt", "deny", "DELETE")
 gcase("G77", "cd dir && ls", "none")
 # Reviewer round 2: a cd the guard cannot follow must make later relative checks ask, never stay silent.
 for cid, c in [("G79", "(cd dir && ls); rm untracked.txt"), ("G80", "pushd dir; popd; rm untracked.txt"),
                ("G81", "cd dir || rm untracked.txt"), ("G82", 'cd "my dir" && rm untracked.txt'),
                ("G83", "cd ~ && rm untracked.txt"), ("G84", "cd nothere && rm untracked.txt")]:
-    gcase(cid, c, "ask", "CD-UNKNOWN")
-gcase("G85", "Set-Location -Path dir; Remove-Item a.txt", "ask", "CD-UNKNOWN", tool="PowerShell")
-gcase("G86", 'cd "my dir" && git commit -m x', "ask", "CD-UNKNOWN")
+    gcase(cid, c, "deny", "CD-UNKNOWN")
+gcase("G85", "Set-Location -Path dir; Remove-Item a.txt", "deny", "CD-UNKNOWN", tool="PowerShell")
+gcase("G86", 'cd "my dir" && git commit -m x', "deny", "CD-UNKNOWN")
 gcase("G87", "cd dir && npm test", "none")
 # Reviewer round 3: a command after if/then/do/else is still a command; an absolute path after an unknown cd is checked as itself.
 for cid, c, k in [("G88", "if true; then git push --force; fi", "PUSH"),
@@ -357,20 +355,27 @@ for cid, c, k in [("G88", "if true; then git push --force; fi", "PUSH"),
                   ("G90", "if false; then ls; else git reset --hard; fi", "REWRITE"),
                   ("G91", "if cd dir; then rm a.txt; fi", "CD-UNKNOWN"),
                   ("G92", "if true; then rm untracked.txt; fi", "DELETE")]:
-    gcase(cid, c, "ask", k)
+    gcase(cid, c, "deny", k)
 gcase("G93", "cd nothere; rm /nonexistent/zzz", "none")
 gcase("G94", "if true; then ls; fi", "none")
 gcase("G78", "cd then commit on main from outside the repo", "deny", "MAIN", branch="main",
       raw=lambda d: {"session_id": "s", "cwd": str(d.parent), "permission_mode": "default", "tool_name": "Bash",
                      "tool_input": {"command": f"cd {d.name} && git commit -m x"}})
 for g in [
-    ("G43", "git -C ../other push --force", "ask", "PUSH"), ("G44", "FOO=1 git reset --hard", "ask", "REWRITE"),
+    ("G43", "git -C ../other push --force", "deny", "PUSH"), ("G44", "FOO=1 git reset --hard", "deny", "REWRITE"),
 ]:
     gcase(*g)
 gcase("G45", "git merge --abort", "none", branch="main")
 gcase("G46", "git checkout feature-x", "none")
-gcase("G47", "rm -rf build/", "ask", "DELETE")
+gcase("G47", "rm -rf build/", "deny", "DELETE")
 gcase("G48", "git rm a.txt", "none")
+# 2026-12-08: never ask; a heredoc body is data unless a shell reads it; the Claude scratchpad is free to overwrite.
+gcase("G95", "git push -f", "deny", "PUSH", mode="acceptEdits")
+gcase("G96", "cat > new.py <<'EOF'\nr('s/ > / > /g')\ngit push --force\nEOF\necho ok", "none")
+gcase("G97", "cat > untracked.txt <<EOF\nx\nEOF", "deny", "OVERWRITE")
+gcase("G98", "bash <<EOF\ngit reset --hard\nEOF", "deny", "REWRITE")
+gcase("G99", "cat <<-EOF > new.txt\n\tx > /\n\tEOF\ngit push -f", "deny", "PUSH")
+gcase("G100", "echo x > /tmp/claude-0/s/1/scratchpad/p.py", "none")
 
 
 def gspeed():

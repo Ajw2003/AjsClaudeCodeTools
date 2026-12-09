@@ -1,6 +1,6 @@
 # Roadmap
 
-% complete = criteria checked and passing ÷ all criteria × 100, rounded down. Test IDs are in the system docs. Measured 2026-12-08 from the real run: `python lean-rules/tests/test_lean_rules.py` printed `RESULT: PASS (156 cases)`; live checks 1-6 pass, live check 7 now passes (headless run, 2026-12-08: the guard fired on `echo x > notes.txt`, the command was refused, `notes.txt` unchanged); live check 3 not re-run since the `if` filters were dropped, so F3 stays at 75 (the destructive-command guard of the session's other plugin refuses any command containing a force-push); CI run green on 2df8bd2 (F9 criterion 3); clean-machine install not done (F10).
+% complete = criteria checked and passing ÷ all criteria × 100, rounded down. Test IDs are in the system docs. Measured 2026-12-08 from the real run: `python lean-rules/tests/test_lean_rules.py` printed `RESULT: PASS (162 cases)`; live checks 1-6 pass, live check 7 now passes (headless run, 2026-12-08: the guard fired on `echo x > notes.txt`, the command was refused, `notes.txt` unchanged); live check 3 not re-run since the `if` filters were dropped, so F3 stays at 75 (the destructive-command guard of the session's other plugin refuses any command containing a force-push); CI run green on 2df8bd2 (F9 criterion 3); clean-machine install not done (F10).
 
 | # | Feature | Done-criteria | % | Depends on |
 |---|---|---|---|---|

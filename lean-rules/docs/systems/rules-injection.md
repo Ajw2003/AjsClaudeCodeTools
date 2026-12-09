@@ -6,7 +6,7 @@ At every session start Claude Code prints the rules file into Claude's context. 
 
 ## Files
 
-- `lean-rules/plugins/lean-rules/rules/rules.md`: the approved text from [../spec-rules-text.md](../spec-rules-text.md), byte for byte; ≤ 3,000 bytes.
+- `lean-rules/plugins/lean-rules/rules/rules.md`: the approved text from [../spec-rules-text.md](../spec-rules-text.md), byte for byte; ≤ 3,100 bytes (raised from 3,000 on 2026-12-08 for the git-guard "never ask" rule).
 - `hooks/hooks.json`:
 
 ```json
@@ -29,7 +29,7 @@ At every session start Claude Code prints the rules file into Claude's context. 
 ## Tests
 
 - R1 run the `command` via `sh -c` with `CLAUDE_PLUGIN_ROOT` set and `{}` on stdin: output equals `rules/rules.md`; exit 0.
-- R2 `rules.md` ≤ 3,000 bytes.
+- R2 `rules.md` ≤ 3,100 bytes.
 - R3 contains every Test phrase in [../spec-rules-text.md](../spec-rules-text.md); `issue`, `machine`, `local path` absent.
 - R4 no `CLAUDE_PLUGIN_ROOT` or marketplace owner's name (S8).
 - R5 median of 5 runs ≤ 50 ms (target 4 ms).

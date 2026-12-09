@@ -1,5 +1,5 @@
 {
   "name": "lean-rules",
   "description": "Small and fast: the user's rules at every session start, standard and unattended modes, a git-safety check, living docs and five helper agents.",
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

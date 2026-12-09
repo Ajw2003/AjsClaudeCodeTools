@@ -9,7 +9,7 @@ A small, fast Claude Code plugin: fixed rules at every session start; standard m
 - Standard mode (default): asks when unclear; stops for approval after Research, Documentation and Implementation (short summary, numbered options).
 - Unattended: start or end a prompt with `run unattended` ([unattended-mode](systems/unattended-mode.md)).
 - Agent model: say `use Opus for the reviewer` ([agents](systems/agents.md)).
-- Git safety: risky git, delete or overwrite commands ask first; commits on `main` are blocked ([git-guard](systems/git-guard.md)).
+- Git safety: risky git, delete or overwrite commands are blocked with a safe alternative named (never a pop-up); commits on `main` are blocked ([git-guard](systems/git-guard.md)).
 - Install: `claude plugin marketplace add <owner>/<repo>`, then `claude plugin install lean-rules@<marketplace>` (`name` in `.claude-plugin/marketplace.json`). Run one rules plugin at a time. Windows needs Git Bash (hooks run in `sh`). Check: ask "what are your rules?".
 
 ## Files
