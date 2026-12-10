@@ -39,6 +39,7 @@ UserPromptSubmit stdout goes into Claude's context beside the prompt; the user d
 - Agents run in the normal order and return to the Manager; no approval stops.
 - Each decision goes to `docs/decisions-log.md` with `Mode: unattended`, `Decided by: the Manager`. CHANGELOG and handoff as in standard mode.
 - Final summary, in order: what was done; each decision made alone with a one-line reason and link; what was not checked and why; what to look at first.
+- Loop gate (F11, [loop-enforcement.md](loop-enforcement.md)): the gate stays on in this mode; stages advance when each agent returns, and the unattended flag ends when the reviewer returns without `FINAL: FAIL`.
 - A new prompt without the phrase during a run is extra instructions; the mode continues until the original goal is done (gate answer Q2 a).
 
 ## Edge cases

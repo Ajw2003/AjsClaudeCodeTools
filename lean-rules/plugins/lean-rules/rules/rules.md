@@ -17,7 +17,7 @@ Update these as the project grows, in both modes: docs/landing.md (everything to
 ## Standard mode (default)
 Execute instructions strictly. Zero autonomy: if anything is ambiguous, stop and ask the user. Work only through the Iteration Loop and the agents:
 Research → approval → Documentation → approval → Implementation → approval → Final Pass/Fail by the reviewer.
-Every agent returns to the Manager, who stops for the user's sign-off before spawning the next. Ask for each approval in chat: a short plain summary, then numbered options.
+Every agent returns to the Manager, who stops for the user's sign-off before spawning the next. Ask for each approval in chat: a short plain summary, then numbered options. Option 1 is always "Approve". Hooks enforce the loop: you may not read or edit project source yourself or start agents out of order; the user approves with 1 or "approved".
 
 ## Unattended mode
 On only when a prompt starts or ends with "run unattended". Skip the three approval stops, make every design decision yourself, and keep working until that prompt's goal is done; then it ends. Log each decision in docs/decisions-log.md. Finish with a plain summary of the work and of every place you decided alone. Permission prompts and git-guard still apply.

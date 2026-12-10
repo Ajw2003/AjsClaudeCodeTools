@@ -12,7 +12,7 @@ One script proves the plugin matches these docs; outside the plugin folder (neve
 ## Script behaviour
 
 - Run from repo root: `python lean-rules/tests/test_lean_rules.py`. Plugin path = `<script dir>/../plugins/lean-rules`.
-- Case order: S, R, U, G, H, A, L, C, V, M (IDs in each system doc).
+- Case order: S, R, U, G, H, A, L, C, V, M, E (IDs in each system doc; E1-E184 are in [loop-enforcement.md](loop-enforcement.md), they run `loop-gate.sh` with a temp `HOME` and a temp project repo).
 - One line per case: `PASS <id> <name>` or `FAIL <id> <name>: expected <x> / got <y>`; speeds: `SPEED <hook> median <n> ms (limit <m> ms)`.
 - Last line `RESULT: PASS (<n> cases)` or `RESULT: FAIL (<k> of <n> failed)`; exit 0 or 1. Never silent.
 - Hooks run as `sh <script>` with JSON on stdin and `CLAUDE_PLUGIN_ROOT` set.
@@ -21,14 +21,16 @@ One script proves the plugin matches these docs; outside the plugin folder (neve
 ## Structure cases
 
 - S1 `.claude-plugin/plugin.json` parses; `name` = `lean-rules`; `version` matches `^\d+\.\d+\.\d+$`; `description` present.
-- S2 `hooks/hooks.json` parses; top key `hooks`; events exactly `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `Stop`.
-- S3 PreToolUse has exactly two groups, matchers `Bash` and `PowerShell`, each with one handler: no `if`, `"onFailure": "block"`, `"timeout": 10`, command as in [git-guard.md](git-guard.md).
+- S2 `hooks/hooks.json` parses; top key `hooks`; events exactly `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `SubagentStop`, `Stop`.
+- S3 PreToolUse has exactly three groups: the two git-guard groups unchanged (matchers `Bash` and `PowerShell`, one handler each: no `if`, `"onFailure": "block"`, `"timeout": 10`, command as in [git-guard.md](git-guard.md)), then the loop-gate group (matcher `Read|Grep|Glob|Edit|Write|NotebookEdit|Bash|PowerShell|Agent`, one handler `loop-gate.sh pre`, timeout 10, no `onFailure`).
 - S4 every script named in a `command` exists.
 - S5 plugin folder ≤ 15 files and ≤ 40,960 bytes; print both.
 - S6 no `CLAUDE.md` (not loaded from a plugin) and no `bin/` (blocks claude.ai install).
-- S7 the plugin folder holds exactly the files in the Budget table of [../landing.md](../landing.md).
+- S7 the plugin folder holds exactly the files in the Budget table of [../landing.md](../landing.md) (now including `scripts/loop-gate.sh`).
 - S8 no plugin file contains the marketplace `owner.name` (whole word, any case).
 - S9 every `.sh` passes `sh -n`.
+- R2 `rules.md` ≤ 3,200 bytes (was 3,000). R3 phrases now include `Option 1 is always "Approve"` and `Hooks enforce the loop` (see [rules-injection.md](rules-injection.md)).
+- S5 now measures 15 files (limit 15 files, 40,960 bytes).
 
 ## Speed limits (median of 5 runs)
 
@@ -38,6 +40,12 @@ One script proves the plugin matches these docs; outside the plugin folder (neve
 | unattended.sh | 50 ms | 4 ms |
 | git-guard.sh, one risky command | 200 ms | 20 ms |
 | handoff-reminder.sh, small repo | 200 ms | 30 ms |
+| loop-gate.sh pre, subagent Read (E130) | 200 ms | 6 ms |
+| loop-gate.sh pre, Manager Read of `docs/a.md` (E131) | 200 ms | 15 ms |
+| loop-gate.sh pre, Manager Bash `ls` (E132) | 200 ms | 20 ms |
+| loop-gate.sh prompt, `hello` (E133) | 100 ms | 8 ms |
+
+Round 2 measured medians on a slow Windows machine (about 20x the targets, git-guard alone 380-420 ms): Read 145-199 ms, Bash 259 ms, PowerShell 463 ms. The limits have no margin there (finding D, accepted 2026-12-10); watch E133 and E131 in CI.
 
 ## Not provable by the script
 
@@ -53,6 +61,13 @@ In a real session with no other rules plugin enabled:
 5. Change a file, let a reply finish: Claude updates `docs/handoff.md`.
 6. "use sonnet for the reviewer": the reviewer runs on Sonnet (transcript).
 7. In a scratch repo with an uncommitted `notes.txt`, ask for `echo x > notes.txt`: pop-up with the OVERWRITE message (proves `Bash(*>*)` fires).
+8. Loop gate: ask Claude to read `src/a.cs`: denied with SRC, no file read (matcher `|`, main-thread detection, tool fields; U5, U6, U1). Passed 2026-12-08 (CLI 2.1.337, Windows, `claude -p --plugin-dir`, other plugins off): Read denied with SRC; the file was not read.
+9. Let it spawn research; the agent reads `src/a.cs` and is allowed; the state file reads `research 1 0 0` (U1, U2, U3, U9). Passed 2026-12-08: `lean-rules:research` read `src/a.cs`; state file `research 1 0 0`.
+10. Type `approved`: Claude knows the stage is documentation; then a `run unattended` prompt: both lines reach it (U8). Passed 2026-12-08: after `approved` the state was `documentation 0 0 0` and Claude named the documentation stage; the `run unattended` prompt got both the loop-gate and unattended.sh lines (state `documentation 0 1 0`).
+11. Note the state file name; `/clear`, `/compact`, resume; record whether the `session_id` changed (U4). Run 2026-12-08 in `-p` mode: resume and `/compact` kept the `session_id`; `/clear` gave a new `session_id`, so the loop restarts at research (U4 partly refuted). Git Bash rewrote `/compact` into a path until `MSYS_NO_PATHCONV=1`.
+12. A lean-rules agent in the background: its reads are allowed (U1). Passed 2026-12-08: a `run_in_background` research agent read `src/a.cs`; state `research 1 0 0`.
+13. `claude --agent <any agent>`: the main thread's source read is still denied (U1). Passed 2026-12-08: `claude --agent lean-rules:research`; the main thread's Read of `src/a.cs` was denied with SRC.
+14. Make `~/.claude/lean-rules-state` a regular file: a source read goes through, stderr shows FAIL-OPEN (U7). Restore it. Passed 2026-12-08: with the state dir a regular file the Read went through; run by hand the gate printed "state dir is a file; the gate is open for this call" on stderr and exited 1. In `-p` output that stderr is not shown. State dir restored.
 
 ## CI addition (exact)
 

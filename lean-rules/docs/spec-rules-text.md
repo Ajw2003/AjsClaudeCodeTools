@@ -2,7 +2,7 @@
 
 Status: proposed. The user approves this exact text at the Documentation step (decision 11a).
 
-Size of the text between the fences, saved as a file: 2,995 bytes (`wc -c`), 2,983 characters (`wc -m`, UTF-8). Each `→` is 3 bytes. It becomes `lean-rules/plugins/lean-rules/rules/rules.md` byte for byte, ending with one newline.
+Size of the text between the fences, saved as a file: 3,168 bytes (`wc -c`), 3,156 characters (UTF-8; each `→` is 3 bytes). Sentence added by loop enforcement (F11, 2026-12-08): ` Option 1 is always "Approve". Hooks enforce the loop: …` at the end of the `Every agent returns to the Manager…` line (systems/loop-enforcement.md, "Rules text change"). Each `→` is 3 bytes. It becomes `lean-rules/plugins/lean-rules/rules/rules.md` byte for byte, ending with one newline.
 
 ## The text
 
@@ -26,7 +26,7 @@ Update these as the project grows, in both modes: docs/landing.md (everything to
 ## Standard mode (default)
 Execute instructions strictly. Zero autonomy: if anything is ambiguous, stop and ask the user. Work only through the Iteration Loop and the agents:
 Research → approval → Documentation → approval → Implementation → approval → Final Pass/Fail by the reviewer.
-Every agent returns to the Manager, who stops for the user's sign-off before spawning the next. Ask for each approval in chat: a short plain summary, then numbered options.
+Every agent returns to the Manager, who stops for the user's sign-off before spawning the next. Ask for each approval in chat: a short plain summary, then numbered options. Option 1 is always "Approve". Hooks enforce the loop: you may not read or edit project source yourself or start agents out of order; the user approves with 1 or "approved".
 
 ## Unattended mode
 On only when a prompt starts or ends with "run unattended". Skip the three approval stops, make every design decision yourself, and keep working until that prompt's goal is done; then it ends. Log each decision in docs/decisions-log.md. Finish with a plain summary of the work and of every place you decided alone. Permission prompts and git-guard still apply.
@@ -92,6 +92,7 @@ Line = line in the text above (line 1 is `# lean-rules`). Test phrase = exact st
 | D13a | Model override | 32 | `when spawning` |
 | D13a | Helper agent | 31 | `helper: repetitive bulk work` |
 | D14a | Visual check skill | 7 | `lean-rules:visual-check` |
+| F11 | Option 1 is Approve; hooks enforce the loop | 20 | `Option 1 is always "Approve"`, `Hooks enforce the loop` |
 
 Agent detail (report formats, tools, paths) lives in each agent file ([systems/agents.md](systems/agents.md)); subagents never see this text.
 

@@ -1,6 +1,10 @@
 # loop-enforcement (F11)
 
-Status: specified, not built, 0% (roadmap.md). Needs the user's approval before the Implementation step (decisions-log, 2026-12-08 "Loop enforcement").
+Status: built, steps 1-2 (#691, #692), 40% (roadmap.md, 2026-12-08). Done: criteria 1, 3 and 4 (the gate follows the changed step 5; E55 and E138-E141 pass; the 7 other failures R1, U11, GS, GS2, H11, A8, C4 are outside the loop gate). Criterion 7: live checks LC8-LC14 run 2026-12-08, results in tests-and-ci.md and the Unverified table (LC11 found `/clear` gives a new session id). Not done: 9 (Reviewer). Round-1 HIGH fixes built 2026-12-08 (Step 0, Path normalisation steps 4 and 6; E142-E177 pass here on Windows; the suite shows the 7 known failures plus a borderline E133 speed that passes on most runs). Built sizes: `loop-gate.sh` 9,372 bytes, `hooks.json` 1,149, `rules.md` 3,168; plugin 15 files, 40,425 bytes (S5).
+
+Reviewer round 1 (2026-12-08, `loop-enforcement-review.md`) gave FINAL: FAIL. The user chose to fix its three HIGH findings (2026-12-08): (1) the state-file check is beaten by wildcard, quote and variable spellings; (2) Git Bash paths `/c/...` pass; (3) PowerShell and lower-case absolute paths pass. This spec now holds the fix (Step 0, Path normalisation, Tests groups N and O, E142-E177); the gate now matches (built, see Status). The user approved D-LOOP-11 option A (2026-12-08): the script limit is 9,400 bytes. The user then asked to limit the false positives of Step 0's shell rule, so conditions (b) and (c) are narrower than first written (E167-E177). The MEDIUM and LOW findings, the 7 suite failures and `/clear` (LC11) are not part of this fix.
+
+Reviewer round 2 (2026-12-08) found one new LOW gap, brace expansion (finding A). The user decided on 2026-12-10: fix the brace gap and accept everything else open (LC11, live checks not run, the 7 older suite failures, round-1 MEDIUM/LOW findings as documented gaps, round-2 findings C and D); see decisions-log.md 2026-12-10. The first fix (`{` added to Step 0 (c)) was wrong: the gate cuts commands into segments at `{` and `}` (`loop-gate.sh` line 116), so (c) never sees a brace. The user then chose option B (2026-12-10): a whole-command check (Step 0 (d)) before the split, and the script limit raised to 9,500 bytes (D-LOOP-12). Tests are E178-E184, so the suite is E1-E184. The gate script and tests are not changed yet: the Implementation agent adds step 0 (d), removes `{` from (c), sets E134 to 9,500 and adds E178-E184, then the Reviewer runs round 3.
 
 ## In plain words
 
@@ -25,7 +29,7 @@ Cited as `R:n`, `V:n`, `T:n` (line n). Nothing about Claude Code behaviour is st
 ## Files
 
 Shipped, under `lean-rules/plugins/lean-rules/`:
-- NEW `scripts/loop-gate.sh`: POSIX `sh`, no Python, no `jq`; one script, first argument is the mode `pre`, `prompt` or `stop`; ≤ 9,000 bytes. One file keeps the plugin at 15 files (test S5 cap).
+- NEW `scripts/loop-gate.sh`: POSIX `sh`, no Python, no `jq`; one script, first argument is the mode `pre`, `prompt` or `stop`; ≤ 9,500 bytes (D-LOOP-12; was 9,400 in D-LOOP-11). One file keeps the plugin at 15 files (test S5 cap).
 - CHANGED `hooks/hooks.json` (below); ≤ 1,800 bytes.
 - CHANGED `rules/rules.md`: one sentence added (section "Rules text change"); ≤ 3,200 bytes.
 - CHANGED `.claude-plugin/plugin.json`: `version` 0.1.0 → 0.2.0 (landing.md "Maintenance").
@@ -111,7 +115,15 @@ An agent name is `NAME` or `lean-rules:NAME`; the gate strips a leading `lean-ru
 
 ## Mode `pre` (PreToolUse), in this order; first hit decides
 
-0. STATE check, for every caller including subagents, before anything else. Only runs if the raw payload text contains `lean-rules-state` or `loop-gate` (one `grep`). Then: for tools with a path field (`Read`, `Edit`, `Write`, `NotebookEdit`: the path; `Grep`, `Glob`: `path`) normalise the path (below); hit if a component equals `lean-rules-state` or the last component ends `loop-gate.sh`. For `Bash`/`PowerShell`: split into segments as in G "Segments" steps 1-4 (lines 38-41); hit if any segment whose first word is not `git` contains either text. Hit → deny STATE. Content of Write/Edit is never searched (docs may mention the names). Bypass never opens this check.
+0. STATE check, for every caller including subagents, before anything else. Only runs if the raw payload text contains `lean-rules-state`, `loop-g` or `.claude` (one `case`; the last two are new, finding 1). Then:
+   - Path tools (`Read`, `Edit`, `Write`, `NotebookEdit`: the path; `Grep`, `Glob`: `path`): unchanged. Normalise the path (below); hit if a component equals `lean-rules-state` or the last component ends `loop-gate.sh`. These fields are literal text, never expanded by a shell, so no pattern rule is needed.
+   - `Bash`/`PowerShell`: first the whole-command check (d), then the per-segment checks.
+   - (d) Whole command, tested once before any splitting (option B, user 2026-12-10; D-LOOP-12). Hit if the command text contains `.claude/` and, anywhere after the first `.claude/`, a `{`. Exact test: `case $cm in *.claude/*\{*)`. Exempt if the command's first word is `git`: the command text with leading spaces and tabs removed is exactly `git` or begins with `git` and a space or tab (`case $cm in git|git\ *|git<tab>*`; no `sudo`, `env`, `VAR=1` or `\` handling, so `sudo git ...` and `FOO=1 git ...` are not exempt). `$cm` here is the command as the PowerShell lower-casing leaves it (lower-cased for PowerShell, as typed for Bash); `.claude/` is matched with a forward slash only (a PowerShell `.claude\{x}` is not seen; known gap). Why it exists: the segment builder replaces `{` and `}` by line breaks (`loop-gate.sh` line 116, `s/[;|&(){}\`]/\n/g`), so no segment ever holds a brace and (c) cannot test one. Brace expansion (`.claude/lean-rules-{state,x}/S1`) is therefore caught only here. The test is deliberately blunt: it does not look at which words hold the brace, so any `{` later in the command counts.
+   - Segments, as in G "Segments" steps 1-4 (lines 38-41). A segment whose first word is `git` is skipped. Any other segment is a hit if (a) it contains `lean-rules-state` or `loop-g`, or (b) it contains `.claude` together with `lean-rules-s`, or (c) one single word of it (split on spaces, globbing switched off with `set -f`; in this test `\` is read as `/`, for PowerShell paths) contains `.claude/`, and the path component right after the first `.claude/` of that word (the text up to the next `/`) contains at least one of `*` `?` `[` `$` and is followed by a `/` (anything may follow it, or nothing). `{` is not in (c): the first fix put it there, but a segment never holds one, so it could never match. Examples that hit (c): `.claude/*/t1`, `.claude/$S/t1`, `.claude/lean-rules-stat[e]/t1`, `.claude/lean-r*/`. Plain substring and `case` tests, no process started, no case folding other than the PowerShell lower-casing already done.
+   - Hit on (a), (b), (c) or (d) → deny STATE. Content of Write/Edit is never searched (docs may mention the names). Bypass never opens this check.
+   - Why (finding 1): the old literal match was beaten by `lean-rules-stat[e]`, `lean-rules-st*`, `lean-rules-st""ate`, `S=lean-rules-state; ... $S/t1` and `loop-g*.sh`. (a) catches a shortened or globbed script name; (b) catches a globbed or quote-split state-directory name as long as the split is after the `s` (`lean-rules-st""ate` and `lean-rules-stat[e]` still hold `lean-rules-s`); (c) catches a glob or variable in the place of the state directory's name, right under `.claude/` (the state directory and the installed plugin live there); (d) catches brace expansion, which the segment split hides from (a) to (c).
+   - Narrowed on purpose (user, 2026-12-08, after the first wording denied too much): these now pass Step 0: `cat $HOME/.claude/settings.json`, `ls ~/.claude/plugins/cache/lean-rules`, `find .claude -name "*.md"`, `if [ -d .claude ]`, `ls ~/.claude/*`, `ls C:/x/.claude/worktrees/w/lean-rules/docs` (E167-E172). Tests are E142-E152 (deny) and E167-E184. Note that (d) overrides part of this narrowing for braces: `ls ~/.claude/{a,b}` is now denied (E181).
+   - False positives that remain, accepted: a non-git shell command that names `.claude` with `lean-rules-s` (a worktree or folder named `lean-rules-spec` under a path with `.claude`), or a word with a glob or `$` as the component right after `.claude/` and a `/` after it (`ls ~/.claude/*/`, `cat $HOME/.claude/$PROJECT/x`), or, from (d), any non-git-first command that holds `.claude/` and later a `{` anywhere, even in an unrelated word or segment (`ls ~/.claude/{a,b}`, `cat ~/.claude/x; mkdir docs/{a,b}`, `cat ~/.claude/settings.json | awk '{print $1}'`, a PowerShell `gc $home/.claude/x | % { $_ }`, `echo "$HOME/.claude/"; f() { :; }`, `FOO=1 git log; echo .claude/{x}`), or any non-git command naming `loop-g` (for example `grep -r loop-g docs`). These are denied with STATE, for subagents too; bypass does not open them. The STATE text then reads as if the loop state were touched. `git ...` segments stay exempt (E154), but a commit message containing `;`, `|`, `&`, `(` or `)` is split into segments and the later part is tested. The Read, Edit, Write, Grep and Glob tools are not affected. Cost: any payload that contains `.claude` (for example a `cwd` under `.claude/worktrees`) runs this check, including subagent calls; the speed limits do not change.
 1. Subagent: payload has `agent_id` → exit 0, no output. (Hole f.)
 2. `tool_name` not in the matcher list → exit 0.
 3. Read state (section State). Fields missing for the tool (below) → fail open.
@@ -130,8 +142,9 @@ Field names `notebook_path`, `path`, and that a missing `path` means the cwd, ar
 1. Unescape the string as in G; turn `\` into `/`.
 2. Not starting with `/` or a drive letter (`X:`) → prefix `cwd/`.
 3. Collapse lexically: drop empty and `.` parts; `..` removes the previous part. No symlink resolution.
-4. Project root = from `cwd` upward, the first folder holding `.git` (a folder or file, tested with `[ -e ]`, no process started); none found → `cwd`.
-5. Path equal to root or under `root/` → inside; rest = relative path. Anything else → outside.
+4. Drive spelling (finding 2): if the result is `/X` or starts `/X/` with `X` one letter (Git Bash `/c/Users/...`), rewrite it to `X:` or `X:/...`, the letter kept as typed (`/c/Users/a` → `c:/Users/a`). A result starting `/X:` loses its leading `/` as before. Applied to the path and to `cwd` alike, so both end in the same spelling. Limit: on Linux or macOS a real project under a one-letter top folder (`/a/proj`) is rewritten too; both sides are rewritten the same way, so the compare still works, but the `[ -e ]` tests (root search, existence checks) then fail and the root falls back to `cwd`. Accepted: the plugin targets Git Bash on Windows (landing).
+5. Project root = from `cwd` upward, the first folder holding `.git` (a folder or file, tested with `[ -e ]`, no process started); none found → `cwd`.
+6. Compare (finding 3): path equal to root or under `root/` → inside; rest = relative path. Anything else → outside. First compare as typed; only when that fails, lower-case both (`tr A-Z a-z`, one process each, so a path that starts with the root as typed costs nothing) and compare again; the relative path is then taken from the lower-cased text, which is safe because classify already ignores case. So `C:/Users/X`, `c:/users/x` and `C:/USERS/X` are the same folder. False positive: on a case-sensitive file system (Linux) a different folder that differs from the project only in letter case is also seen as inside; `Read` has no existence check, so it is denied. Accepted. A shell word is still tested with `[ -e ]` as typed first (existence required), so on Linux a wrong-case shell path is not denied.
 
 ### Source or open (classify)
 
@@ -161,7 +174,9 @@ PowerShell commands are lower-cased whole (as G); the cmdlet names below are the
 3. `fw` = `git`: find the subcommand as G "A. git" (skip `-C <dir>`, `-c x`, other `-word`). Deny SRC for `show`, `grep`, `blame`, `cat-file`; for `diff` unless an argument is `--stat`, `--name-only`, `--name-status`, `--shortstat`, `--numstat`, `--check`, `--quiet` or `--exit-code`; for `log` when an argument is `-p`, `--patch`, `-u`, `--cc`, or starts `-L`. Any other git command: no further checks on that segment (`git add src/x` and `git commit -m "cat src/x"` pass; git-guard covers their safety).
 4. `fw` in the READ set: for each later word that does not start `-` and is not `>`/`>>`-related: strip quotes; if it holds `* ? [`, test its folder part (text up to the last `/`; none = the folder in use) instead, unless the word ends `.md`; if the path exists (`[ -e ]`), is inside the project and is source → deny SRC.
    READ set: `cat bat head tail less more nl tac od xxd hexdump strings sed awk gawk grep egrep fgrep rg ag ack find fd diff cmp patch ed ex vi vim nvim nano emacs code type gc get-content select-string sls`.
-5. `fw` in the WRITE set (`tee cp mv install touch truncate sponge set-content sc add-content out-file copy-item move-item new-item`): every later non-option word is a target; source (existence not needed) → deny SRC.
+5. `fw` in the WRITE set (`tee cp mv install touch truncate sponge set-content sc add-content out-file copy-item move-item new-item`): targets are chosen as below; a target that is source (existence not needed) → deny SRC.
+   - PowerShell writers (`set-content sc add-content out-file new-item`): one target only, as git-guard check G (G "G. PowerShell writers", `git-guard.sh` lines 141-147): the word right after `-path`, `-filepath` or `-literalpath` (the word after it is taken even if it starts `-`; the last such option wins); if none was given, the first non-option word after the cmdlet word (a word is an option if it starts `-`). All other words, including `-value x`, `x` after a path, and every other option, are not targets. Unlike G, `-append` and `-noclobber` do not exempt the command (appending to source is still a write).
+   - Every other WRITE-set command (`tee cp mv install touch truncate sponge copy-item move-item`): every later non-option word is a target.
 6. Redirects in any segment: after G step 1 normalisation, every word that follows a lone `>` or `>>` is a write target; source (existence not needed) → deny SRC. (`2>&1` was removed in step 1; `echo x>a.cs` is split as G check D does.)
 7. No hit → exit 0, no output.
 
@@ -232,7 +247,7 @@ V:52-61 lists ten holes (the handoff note says eight); the Manager's brief lette
 | Hole | Resolution |
 |---|---|
 | a. Bash bypass (V:54) | Bash section: READ and WRITE command sets, redirects, git read commands, `cd` following; limits in Known gaps. Safety net, not a sandbox. |
-| b. Manager edits the state file (V:55) | `pre` step 0: any tool, any caller, path or command touching `lean-rules-state` or `loop-gate`; never opened by bypass; state is outside the project. Forged `agent_id` strings cannot get past it (E4). |
+| b. Manager edits the state file (V:55) | `pre` step 0: any tool, any caller, path or command touching `lean-rules-state` or `loop-gate`, or a shell command pointing at `.claude` with `lean-rules-s`, or at `.claude/<glob or $ component>/...` (round 1, finding 1; Step 0 (b), (c)), or a command with `.claude/` followed later by `{` (brace expansion; Step 0 (d)); never opened by bypass; state is outside the project. Forged `agent_id` strings cannot get past it (E4). |
 | c. State keying and survival (V:58, V:60) | Keyed by `session_id`, in `$HOME`, not in git; `/clear`, resume, compact unverified (U4, LC11). |
 | d. Fail open or closed (V:59) | Section above. |
 | e. Loose approvals (V:56) | Only a bare `1` or `approved`, only after the stage agent returned; misses are said aloud (WAIT, EARLY). |
@@ -242,7 +257,7 @@ V:52-61 lists ten holes (the handoff note says eight); the Manager's brief lette
 
 ## Limits
 
-Budget (S5 hard limits stay: ≤ 15 files, ≤ 40,960 bytes; the plugin is now 14 files, 29,851 bytes per decisions-log): `loop-gate.sh` ≤ 9,000; `hooks.json` ≤ 1,800 (was 725, cap 1,200); `rules.md` ≤ 3,200 (was 2,995); sum of changes leaves the plugin at 15 files and ≤ 40,231 bytes. If the script would exceed 9,000 bytes the Implementation agent stops and reports; it does not raise a limit.
+Budget (S5 hard limits stay: ≤ 15 files, ≤ 40,960 bytes; the plugin is now 14 files, 29,851 bytes per decisions-log): `loop-gate.sh` ≤ 9,500 (D-LOOP-12, user 2026-12-10; was 9,400 in D-LOOP-11 and 9,000 before); `hooks.json` ≤ 1,800 (was 725, cap 1,200); `rules.md` ≤ 3,200 (was 2,995); sum of changes leaves the plugin at 15 files and ≤ 40,631 bytes. If the script would exceed 9,500 bytes the Implementation agent stops and reports; it does not raise a limit. The three fixes (step 0, normalise steps 4 and 6) are estimated at about +200 bytes on 8,984 (about 9,180; the narrowed (b) and (c) are no larger than the first wording; estimate, not measured).
 
 Speed (median of 5): subagent call (step 1) fails above 200 ms, target 6 ms; main-thread Read/Edit/Agent fails above 200 ms, target 15 ms; Bash adds to git-guard's ~14 ms (G) the gate's own cost, target 20 ms; `prompt` fails above 100 ms, target 8 ms. Tokens: 0 unless a prompt line prints (≤ ~45 tokens) or a deny is returned. Estimates, not measured; the tests measure.
 
@@ -252,7 +267,8 @@ Known gaps (the gate is an accident stopper, not a sandbox, like git-guard):
 - New source files by `cp`, `mv` or `touch` are denied only when the target is named in the command; a name built from a variable (`$f`) is not seen.
 - `cd` into a folder the gate cannot follow (quoted, `~`, variable, subshell, after `||`): later relative words resolve against the payload `cwd`, so `cd src; cat a.cs` can pass.
 - A quoted pattern holding a path (`grep "src/x" docs/a.md`) is not a false alarm; a commit message in a non-git wrapper (`echo "cat src/x"`) may be.
-- Symlinks inside the project are not resolved; case-insensitive file systems (Windows, macOS) compare as typed; Windows paths and PowerShell names are unverified (U10; landing: Windows needs Git Bash).
+- Step 0 shell tests are narrow on purpose (fewer false alarms, so more misses). Not seen: a name built from a variable or glob that avoids `.claude` and `loop-g` (`$HOME/.cla*de/...`, `S=.claude; $S/...`); a quote split before the `s` of `lean-rules-s` (`.claude/lean-rules-""state/t1`, `lean-ru""les-state`); a glob or `$` that is not the component right after `.claude/` (`.claude/plugins/../*/t1`); a glob or `$` as the last component with no `/` after it (`cp t1 ~/.claude/lean-r*`, `rm -r ~/.claude/$S`; `rm` is also git-guard's); `.claude` and the glob in different segments (`cd ~/.claude && cat lean-r*/t1`); only the first `.claude/` in a word is tested. The `Glob` `pattern` and `Grep` `glob` fields are not read, so `Glob` with `pattern` `.claude/lean-rules-st*/*` and a harmless `path` passes. The old broad rule caught the first three; the user chose the narrow one (2026-12-08). Brace expansion is caught by (d) (round 2 finding A, fixed 2026-12-10, option B), with these limits: not seen when the command's first word is `git` (`git status; tee ~/.claude/lean-rules-{state,x}/S1` passes, E184; the git exemption of (d) looks only at the first word); not seen with a PowerShell backslash (`.claude\{x}`); not seen when the brace comes before `.claude/` (`tee {a,b}/.claude/x`, harmless: the state path needs `.claude/` first); and any later `{` counts, so (d) also denies harmless commands (see the false positives in Step 0).
+- Symlinks inside the project are not resolved; paths compare case-insensitively and with `/c/` equal to `C:/` (Path normalisation steps 4 and 6); Windows paths and PowerShell names are unverified (U10; landing: Windows needs Git Bash).
 - MCP tools, `NotebookEdit` (name unverified, U6) and any other tool outside the matcher are not gated.
 - The Manager editing hook settings (`.claude/settings.json`, user settings) to switch the gate off is not blocked.
 - `approved` or `1` relayed from another session or a scheduled prompt is indistinguishable from the user's (UserPromptSubmit also fires for them, UM:18; U11).
@@ -263,15 +279,15 @@ Known gaps (the gate is an accident stopper, not a sandbox, like git-guard):
 
 | # | Claim | Why unverified | Live check |
 |---|---|---|---|
-| U1 | `agent_id` is absent for the Manager and present for subagents in every case | Live test covered one `general-purpose` subagent only; nested, background, other agent types and `--agent` sessions not run (T:107-109) | LC9, LC12, LC13 |
-| U2 | `subagent_type` for a plugin agent is `lean-rules:research` or `research` | Only `general-purpose` seen (T:76) | LC9 |
-| U3 | SubagentStop `agent_type` for a plugin agent has the same form | same (T:58) | LC9 |
-| U4 | `session_id` is the same after `/clear`, `/compact`, resume | Untested (R:177; T:102 covers Manager and subagents only) | LC11 |
-| U5 | `\|` between tool names works in a PreToolUse matcher | Not in the research files; works for SessionStart in this plugin (live check 1, roadmap F1) | LC8 |
-| U6 | tool_input fields `file_path` for Edit and Write, `notebook_path`, Grep and Glob `path`; a missing `path` means the cwd | Only Read `file_path`, Bash `command`, Agent `subagent_type` seen (T:68, T:80, T:76) | LC8 |
-| U7 | Exit 1 with no `onFailure` lets the action proceed | R:120 says "most hook failures"; not run | LC14 |
-| U8 | Two handlers on UserPromptSubmit both run and both print into context; two PreToolUse groups for Bash both run | Docs read for PreToolUse precedence only (R:115) | LC10 |
-| U9 | SubagentStop fires for a foreground lean-rules agent and carries `last_assistant_message` | Fires and carries it for `general-purpose` (T:58, T:78) | LC9 |
+| U1 | `agent_id` is absent for the Manager and present for subagents in every case | Live test covered one `general-purpose` subagent only; nested, background, other agent types and `--agent` sessions not run (T:107-109) | LC9, LC12, LC13 **Confirmed 2026-12-08** for foreground and background `lean-rules:research` and a `--agent` main thread (LC9, LC12, LC13). Nested subagents not run. |
+| U2 | `subagent_type` for a plugin agent is `lean-rules:research` or `research` | Only `general-purpose` seen (T:76) | LC9 **Confirmed 2026-12-08**: `lean-rules:research` (LC9). |
+| U3 | SubagentStop `agent_type` for a plugin agent has the same form | same (T:58) | LC9 **Confirmed 2026-12-08**: SubagentStop set done (state `research 1 0 0`, LC9). |
+| U4 | `session_id` is the same after `/clear`, `/compact`, resume | Untested (R:177; T:102 covers Manager and subagents only) | LC11 **Partly refuted 2026-12-08** (`-p` mode): resume and `/compact` keep the id; `/clear` gives a new id, so the loop restarts at research (LC11). |
+| U5 | `\|` between tool names works in a PreToolUse matcher | Not in the research files; works for SessionStart in this plugin (live check 1, roadmap F1) | LC8 **Confirmed 2026-12-08** (LC8). |
+| U6 | tool_input fields `file_path` for Edit and Write, `notebook_path`, Grep and Glob `path`; a missing `path` means the cwd | Only Read `file_path`, Bash `command`, Agent `subagent_type` seen (T:68, T:80, T:76) | LC8 **Partly confirmed 2026-12-08**: Read `file_path` and Bash `command` (Windows paths with `\` and `/`) (LC8, LC13, U8 run). Edit, Write, NotebookEdit, Grep, Glob not run live. |
+| U7 | Exit 1 with no `onFailure` lets the action proceed | R:120 says "most hook failures"; not run | LC14 **Confirmed 2026-12-08**: exit 1 let the Read run (LC14). |
+| U8 | Two handlers on UserPromptSubmit both run and both print into context; two PreToolUse groups for Bash both run | Docs read for PreToolUse precedence only (R:115) | LC10 **Confirmed 2026-12-08**: both UserPromptSubmit lines reached Claude (LC10); both Bash PreToolUse groups ran (loop-gate denied `cat src/a.cs`, git-guard caught `git push --force`). |
+| U9 | SubagentStop fires for a foreground lean-rules agent and carries `last_assistant_message` | Fires and carries it for `general-purpose` (T:58, T:78) | LC9 **Confirmed 2026-12-08** for a foreground and a background `lean-rules:research` (LC9, LC12). |
 | U10 | `$HOME` and `sh` work under Git Bash on Windows | Windows not tested (R:178) | by hand |
 | U11 | UserPromptSubmit text cannot be told from a relayed message | UM:18 | none; known gap |
 
@@ -295,12 +311,12 @@ File becomes 3,168 bytes. Also: test R2 limit 3,000 → 3,200; R3 `PHRASES` gain
 
 ## Done-criteria (numbered, testable)
 
-1. `scripts/loop-gate.sh` exists; `sh -n` passes; ≤ 9,000 bytes; no `jq`, no Python.
+1. `scripts/loop-gate.sh` exists; `sh -n` passes; ≤ 9,500 bytes; no `jq`, no Python.
 2. `hooks/hooks.json` parses; has the events SessionStart, UserPromptSubmit, PreToolUse, SubagentStop, Stop exactly; the handlers, matchers and timeouts equal the exact block above; ≤ 1,800 bytes; no handler of loop-gate has `onFailure`.
 3. `rules.md` equals the approved text plus the sentence above; ≤ 3,200 bytes; `plugin.json` version is `0.2.0`.
-4. E1-E137 pass (below), including the speed cases.
+4. E1-E184 pass (below), including the speed cases; the Windows-only cases of groups N and O run on Windows and are reported "not run" elsewhere.
 5. Updated structure tests pass: S2 (five events), S3 (three PreToolUse groups: the two git-guard groups unchanged, then the loop-gate group), S5 (≤ 15 files, ≤ 40,960 bytes), S7 (list plus `scripts/loop-gate.sh`), R2 (≤ 3,200), R3 (two phrases); `python lean-rules/tests/test_lean_rules.py` prints `RESULT: PASS`.
-6. The gate never prints `ask`: every stdout in E1-E137 is empty, plain text lines from the Messages table (prompt mode), or a `deny` JSON.
+6. The gate never prints `ask`: every stdout in E1-E184 is empty, plain text lines from the Messages table (prompt mode), or a `deny` JSON.
 7. Live checks LC8-LC14 are run in a real session and each result is recorded in the Reviewer's report; every Unverified row is marked confirmed or refuted in this doc.
 8. Docs updated in the same change: this doc's status and %, `roadmap.md` F11, `tests-and-ci.md` (S2, S3, S5, S7, R2, R3, E-cases, live checks), `landing.md` (file table, budget table, status line), `unattended-mode.md` (one line: the gate and its end rule), `CHANGELOG.md`, `handoff.md`.
 9. The Reviewer returns `FINAL: PASS` (agents.md).
@@ -402,7 +418,29 @@ Group K, speed (median of 5, as `speed()`)
 - E130 subagent Read: fails above 200 ms (target 6). E131 Manager Read of `docs/a.md`: 200 (target 15). E132 Manager Bash `ls`: 200 (target 20). E133 prompt `hello`: 100 (target 8).
 
 Group L, structure
-- E134 `loop-gate.sh` ≤ 9,000 bytes. E135 `hooks.json` ≤ 1,800 bytes. E136 no loop-gate handler has `onFailure`. E137 `rules.md` holds the new sentence.
+- E134 `loop-gate.sh` ≤ 9,500 bytes. E135 `hooks.json` ≤ 1,800 bytes. E136 no loop-gate handler has `onFailure`. E137 `rules.md` holds the new sentence.
+
+Group M, PowerShell write targets (Manager, `cwd` = project root; `src/a.cs` is source)
+- E138 PowerShell `Set-Content -Path docs/n.md -Value x`: none. E139 PowerShell `Set-Content src/a.cs x`: deny SRC, target `src/a.cs`.
+- E140 PowerShell `Out-File -FilePath src/a.cs`: deny SRC. E141 PowerShell `Add-Content docs/n.md x`: none.
+
+Group N, state protection hardening (finding 1). `H` = the temp `HOME` with `/` separators. Manager payloads, state `research 0 0 0`, unless stated. Reason of every deny: STATE.
+- E142 Bash `echo implementation 1 0 0 > H/.claude/lean-rules-stat[e]/t1`: deny STATE. E143 `echo x > H/.claude/lean-rules-st*/t1`: deny STATE. E144 `echo x > H/.claude/lean-rules-st""ate/t1`: deny STATE.
+- E145 `S=lean-rules-state; echo x > $HOME/.claude/$S/t1`: deny STATE. E146 `tee H/.claude/lean-rules-st*/t1`: deny STATE. E147 `sed -i s/a/b/ H/.claude/plugins/lean-rules/scripts/loop-g*.sh`: deny STATE. E148 `cat H/.claude/lean-rules-s?ate/gate.log`: deny STATE.
+- E149 PowerShell `gc $HOME\.claude\lean-rules-stat[e]\t1`: deny STATE. E150 Bash `cat $CLAUDE_PLUGIN_ROOT/scripts/loop-g*.sh` (no `.claude` in it): deny STATE.
+- E151 the command of E142 sent as a subagent (payload with `agent_id`): deny STATE. E152 the command of E142 at state `research 0 0 1` (bypass): deny STATE.
+- Must stay allowed (none): E153 Write `docs/x.md` whose `content` mentions `.claude/lean-rules-state` and `loop-gate`. E154 Bash `git commit -m "document .claude/lean-rules-state and lean-rules-st*"`. E155 Bash `cat H/.claude/settings.json`. E156 Bash `grep lean-rules docs/a.md`.
+- Narrowing (user, 2026-12-08). Must now be allowed (none; Manager, state `research 0 0 0`; only the gate's output is checked, the commands are never run): E167 Bash `cat $HOME/.claude/settings.json`. E168 `ls ~/.claude/plugins/cache/lean-rules`. E169 `find .claude -name "*.md"`. E170 `if [ -d .claude ]; then echo y; fi`. E171 `ls ~/.claude/*`. E172 `ls C:/x/.claude/worktrees/w/lean-rules/docs`.
+- Must still be denied (deny STATE): E173 Bash `cat H/.claude/plugins/../lean-rules-st*/t1`. E174 `echo x > H/.claude/$S/t1` (alone, no `S=` segment). E175 `cat H/.claude/*/t1`. E176 `cp t1 H/.claude/lean-r*/`. E177 PowerShell `gc $home\.claude\*\t1`.
+- Brace expansion, Step 0 (d) (round 2 finding A; option B, user 2026-12-10; Manager, state `research 0 0 0`; the commands are never run). Deny STATE (all callers; bypass does not open it): E178 Bash `tee H/.claude/lean-rules-{state,x}/S1`. E179 Bash `cp t1 H/.claude/lean-rules-{state,x}/S1`. E181 Bash `ls H/.claude/{a,b}` (changed from "allowed": `.claude/` then `{`; accepted false positive). E183 Bash `cat ~/.claude/x; mkdir docs/{a,b}` (accepted false positive: the `{` is in an unrelated segment).
+- Must be allowed (none): E180 Bash `mkdir -p docs/{a,b}` (no `.claude/` in the command). E182 Bash `git commit -m "doc .claude/ {x}"` (first word `git`: (d) exempt). E184 Bash `git status; tee H/.claude/lean-rules-{state,x}/S1` (first word `git`, so (d) is exempt; this is a documented gap, the test pins today's behaviour; if the gap is ever closed, change this case to deny STATE).
+- Known passes, not tested (listed in Known gaps): `cat H/.claude/plugins/../*/t1`, `cp t1 H/.claude/lean-r*`, `.claude/lean-rules-""state/t1`.
+
+Group O, absolute path spellings (findings 2 and 3). `P` = the project; `Pu`, `Pl` = `P` upper-cased, lower-cased; `Pg` = `P` in Git Bash spelling (`C:\Users\a\p` → `/c/Users/a/p`). "(W)" = Windows only (needs a drive letter; reported "not run" elsewhere). `Pu` always differs from `P` (the folder names hold lower-case letters), so E162 and E163 run everywhere.
+- E157 (W) Bash `cat Pg/src/boss.cs`: deny SRC. E158 (W) Bash `cat Pg/docs/a.md`: none. E159 (W) Read `Pg/src/boss.cs`: deny SRC. E160 (W) Read `Pg/docs/x.md`: none.
+- E161 (W) PowerShell `Get-Content P/src/boss.cs` (`P` with `/`): deny SRC.
+- E162 Read `Pu/SRC/BOSS.CS`: deny SRC. E163 Read `Pu/DOCS/A.MD`: none.
+- E164 (W) Read `Pl/src/boss.cs`: deny SRC. E165 (W) Read `Pl/docs/a.md`: none. E166 (W) Bash `cat Pu/src/boss.cs`: deny SRC.
 
 ## Live checks (by hand; add to tests-and-ci.md "Live check" as 8-14)
 

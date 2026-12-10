@@ -1,6 +1,6 @@
 # lean-rules
 
-Status: built (commit 51ccb18); per-feature percent in [roadmap.md](roadmap.md).
+Status: built (commit 51ccb18); loop enforcement (F11, `scripts/loop-gate.sh`) built 2026-12-08 as version 0.2.0, live checks 8-14 and the Reviewer pending; per-feature percent in [roadmap.md](roadmap.md).
 
 A small, fast Claude Code plugin: fixed rules at every session start; standard mode (three approval stops) and unattended mode; an unswitchable git-safety check; living project docs; five helper agents. Manager = the main Claude; Iteration Loop = Research → approval → Documentation → approval → Implementation → approval → Final Pass/Fail.
 
@@ -24,6 +24,7 @@ Shipped, under `lean-rules/plugins/lean-rules/`:
 | `scripts/unattended.sh` | [unattended-mode](systems/unattended-mode.md) |
 | `scripts/git-guard.sh` | [git-guard](systems/git-guard.md) |
 | `scripts/handoff-reminder.sh` | [handoff-reminder](systems/handoff-reminder.md) |
+| `scripts/loop-gate.sh` | [loop-enforcement](systems/loop-enforcement.md) |
 | `agents/{research,documentation,implementation,reviewer,helper}.md` | [agents](systems/agents.md) |
 | `skills/living-docs/SKILL.md` | [living-docs-skill](systems/living-docs-skill.md) |
 | `skills/coding-standards/SKILL.md` | [coding-standards-skill](systems/coding-standards-skill.md) |
@@ -40,11 +41,12 @@ Hard limits (test S5): ≤ 15 files, ≤ 40,960 bytes. Texts are measured; scrip
 | Shipped file | Bytes |
 |---|---|
 | `plugin.json` | 260 |
-| `hooks/hooks.json` | ≤ 1,200 |
-| `rules/rules.md` | 2,995 |
+| `hooks/hooks.json` | ≤ 1,800 |
+| `rules/rules.md` | 3,168 |
 | `scripts/unattended.sh` | ≤ 900 |
 | `scripts/git-guard.sh` | ≤ 8,600 |
 | `scripts/handoff-reminder.sh` | ≤ 1,800 |
+| `scripts/loop-gate.sh` | ≤ 9,500 |
 | `agents/research.md` | 1,070 |
 | `agents/documentation.md` | 1,196 |
 | `agents/implementation.md` | 1,201 |
@@ -53,7 +55,7 @@ Hard limits (test S5): ≤ 15 files, ≤ 40,960 bytes. Texts are measured; scrip
 | `skills/living-docs/SKILL.md` | 2,743 |
 | `skills/coding-standards/SKILL.md` | 5,980 |
 | `skills/visual-check/SKILL.md` | 1,527 |
-| 14 files | ≤ 30,626 |
+| 15 files | ≤ 40,399 |
 
 Runtime: session start ~4 ms and ~750 tokens of rules plus ~1,750 chars of agent/skill descriptions; each prompt ~4 ms, 0 tokens unless triggered; every Bash/PowerShell call ~14 ms (git-guard); reply end ≤ 30 ms.
 
