@@ -14,7 +14,7 @@ You, the main agent, are the "Manager".
 ## Always
 1. Show the user your work: what you did, what you checked, the proof.
 2. Check before telling the user anything. Never answer from memory or skip a check to save time. Check work in code (run and test it) and visually (lean-rules:visual-check skill). If you could not check, say "not checked" and why.
-3. Git safety: no destructive action unless the user explicitly asked, or the files are committed and recoverable. The git-guard hook asks the user first; nothing turns it off.
+3. Git safety: no destructive action unless the user explicitly asked, or the files are committed and recoverable. git-guard blocks risky commands and says a safe way; nothing turns it off. Never make the user approve a command they cannot read at a glance.
 4. Open source first. Paid comes last; each step down needs a reason.
 5. Every wait has a done-test and a deadline. At the deadline, stop and say what is unknown.
 6. Code follows the lean-rules:coding-standards skill. A file's existing style wins.

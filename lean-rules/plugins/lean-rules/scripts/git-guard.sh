@@ -3,29 +3,29 @@ set -f
 J=$(cat | tr '\n' ' ')
 S=$(printf '\1')
 fld(){ printf %s "$J" | sed -E -e 's/^.*[{,][[:space:]]*"'"$1"'"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)".*$/\1/' -e tx -e 's/.*//' -e :x -e 's/\\\\/'"$S"'/g;s/\\"/"/g;s/\\n/ ; /g;s/\\[rt]/ /g;s/'"$S"'/\\/g'; }
-C=$(fld command); Q=$(fld cwd); M=$(fld permission_mode); N=$(fld tool_name)
+C=$(fld command); Q=$(fld cwd); N=$(fld tool_name)
 ASK= DENY= PS=
 [ "$N" = PowerShell ] && PS=1
 ask(){
 case $1 in
-PUSH) m="can overwrite or delete commits or branches on the remote. They may not be recoverable.";;
-BRANCH) m="deletes or force-moves a branch. Commits only on that branch can be lost.";;
-TAG) m="deletes or moves a tag.";;
-REWRITE) m="rewrites git history. Work can be lost.";;
-DISCARD) m="throws away changes that are not committed. They cannot be got back.";;
-DISCARD-FIND) m="deletes every file find matches, which the guard cannot check.";;
-DELETE) m="deletes $2, which $3. It cannot be got back.";;
-DELETE-UNKNOWN) m="deletes files named by a pattern or variable, which the guard cannot check.";;
-CD-UNKNOWN) m="comes after a folder change the guard cannot follow, so it cannot check it.";;
-DELETE-MANY) m="deletes more than 20 items, too many to check.";;
-OVERWRITE) m="overwrites $2, which $3. The old content cannot be got back.";;
-OVERWRITE-UNKNOWN) m="writes over files named by a pattern or variable, which the guard cannot check.";;
+PUSH) m="can overwrite or delete commits or branches on the remote. They may not be recoverable."; w="Push to a new branch name instead (git push -u origin <new-name>), with no force or delete.";;
+BRANCH) m="deletes or force-moves a branch. Commits only on that branch can be lost."; w="Leave the branch as it is. For new work make a new branch (git switch -c <name>).";;
+TAG) m="deletes or moves a tag."; w="Leave the tag as it is. Make a new tag with a new name.";;
+REWRITE) m="rewrites git history. Work can be lost."; w="Add a new commit instead (a normal git commit, or git revert <commit>), so history stays as it is.";;
+DISCARD) m="throws away changes that are not committed. They cannot be got back."; w="Save the changes first (git stash push -u, or commit them on a branch), so they can be got back. Then run git stash, git switch or git restore --staged instead.";;
+DISCARD-FIND) m="deletes every file find matches, which the guard cannot check."; w="Run find without -delete or -exec to list the files, then move them into a backup folder by name.";;
+DELETE) m="deletes $2, which $3. It cannot be got back."; w="Commit it first, or move it into a backup folder instead of deleting it (mv $2 <scratchpad>/trash/).";;
+DELETE-UNKNOWN) m="deletes files named by a pattern or variable, which the guard cannot check."; w="Name each file in full, with no wildcard, variable, quote or ~; or move the files into a backup folder instead.";;
+CD-UNKNOWN) m="comes after a folder change the guard cannot follow, so it cannot check it."; w="Drop the cd and use full absolute paths, or run the cd alone as a plain command (cd /full/path) and this command after it.";;
+DELETE-MANY) m="deletes more than 20 items, too many to check."; w="Move the folder into a backup folder instead, or delete at most 20 named paths per command.";;
+OVERWRITE) m="overwrites $2, which $3. The old content cannot be got back."; w="Write to a new file name instead, or commit it first, or use the Write or Edit tool, which Claude Code can undo.";;
+OVERWRITE-UNKNOWN) m="writes over files named by a pattern or variable, which the guard cannot check."; w="Name the file in full, or use the Write or Edit tool.";;
 esac
-[ -n "$ASK" ] || ASK="lean-rules git-guard: \"$c\" $m Allow only if you asked for exactly this."
+[ -n "$ASK" ] || ASK="lean-rules git-guard: \"$c\" $m Blocked, so the user is not asked to judge it. Do it another way: $w"
 }
 cl(){ case $1 in --*) return 1;; -[A-Za-z][A-Za-z]*) case $1 in *[$2]*) return 0;; esac;; esac; return 1; }
 tchk(){
-case $2 in /dev/null|/dev/stdout|/dev/stderr|/dev/tty|nul|'$null'|'') return;; esac
+case $2 in /dev/null|/dev/stdout|/dev/stderr|/dev/tty|nul|'$null'|''|*/claude*/scratchpad/*) return;; esac
 case $2 in *[']*?[{}~%$`'\"\']*) ask "$1-UNKNOWN"; return;; esac
 case $2 in /*|[A-Za-z]:*) tp=$2;; *) [ -n "$UNK" ] && { ask CD-UNKNOWN; return; }; tp=$3/$2;; esac
 [ -e "$tp" ] || [ -L "$tp" ] || return
@@ -116,7 +116,13 @@ done
 fw=${s%% *}; rs=${s#"$fw"}; fw=${fw##*[/\\]}; s=${fw%.exe}$rs
 [ -n "$PS" ] && s=$(printf %s "$s" | tr '[:upper:]' '[:lower:]')
 }
-[ -n "$C" ] || ASK='lean-rules git-guard: could not read this command, so it asks to be safe.'
+[ -n "$C" ] || ASK='lean-rules git-guard: could not read this command, so it is blocked. Do it another way: write the steps into a script file with the Write tool, then run that file.'
+# A heredoc body is data, not commands, unless a shell reads it.
+case $C in *'<<'*) C=$(printf %s "$C" | awk '{n=split($0,L," ; "); o=""; h=""
+for(i=1;i<=n;i++){x=L[i]; if(h!=""){t=x; if(tb) sub(/^[ \t]+/,"",t); sub(/[ \t]+$/,"",t); if(t==h) h=""; continue}
+o=o x " ; "; l=x; gsub(/<<</,"",l)
+if(l !~ /(^|[^A-Za-z0-9_.-])(sh|bash|zsh|dash|ksh|source|eval)([ \t]|$)/ && match(l,/<<-?[ \t]*[\047"]?[A-Za-z_][A-Za-z0-9_]*/)){w=substr(l,RSTART,RLENGTH); tb=(w ~ /^<<-/); sub(/^<<-?[ \t]*[\047"]?/,"",w); h=w}}
+printf "%s", o}');; esac
 SEGS=$(printf %s "$C" | sed -E -e 's/&>>/ >> /g' -e 's/&>/ > /g' -e 's/>\|/ > /g' -e 's/[0-9]*>&[0-9-]*//g' -e 's/<&[0-9-]*//g' | tr ';|&(){}`' '\n\n\n\n\n\n\n\n')
 while IFS= read -r s; do
 s=${s#"${s%%[![:space:]]*}"}; [ -n "$s" ] || continue
@@ -154,7 +160,6 @@ done <<EOF2
 $SEGS
 EOF2
 out(){ printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"%s","permissionDecisionReason":"%s"}}\n' "$1" "$(printf %s "$2" | sed 's/\\/\\\\/g;s/"/\\"/g')"; }
-if [ -n "$DENY" ]; then out deny "$DENY"
-elif [ -n "$ASK" ]; then case $M in bypassPermissions|dontAsk) out deny "$ASK"' This permission mode cannot show a confirmation, so the command is blocked. Ask the user in chat. If they agree, they run it themselves or switch to a mode that asks.';; *) out ask "$ASK";; esac
-fi
+# Never ask: the user cannot judge a long command, so block and say how to do it safely.
+if [ -n "$DENY" ]; then out deny "$DENY"; elif [ -n "$ASK" ]; then out deny "$ASK"; fi
 exit 0

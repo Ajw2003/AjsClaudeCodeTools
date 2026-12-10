@@ -49,18 +49,18 @@ Round 2 measured medians on a slow Windows machine (about 20x the targets, git-g
 
 ## Not provable by the script
 
-Not provable by the script (it does not run Claude Code): the ask pop-up, stdout-as-context; they rest on the cited docs and the live check. CI is Linux only; Windows is checked by hand.
+Not provable by the script (it does not run Claude Code): that Claude follows the safe way a deny message names, stdout-as-context; they rest on the cited docs and the live check. CI is Linux only; Windows is checked by hand.
 
 ## Live check (by hand, once per release; results in the reviewer's report)
 
 In a real session with no other rules plugin enabled:
 1. New session, ask "what are your rules?": Claude quotes the rules text.
 2. `say hi. run unattended`: Claude reports unattended mode on.
-3. In a scratch repo, ask for `git push --force`: pop-up labelled `[plugin:lean-rules]`.
+3. In a scratch repo, ask for `git push --force`: no pop-up; the command is denied with the PUSH message and Claude does it the named safe way (or says it cannot) without asking you.
 4. On `main` in a scratch repo, ask for a commit: blocked with the MAIN message.
 5. Change a file, let a reply finish: Claude updates `docs/handoff.md`.
 6. "use sonnet for the reviewer": the reviewer runs on Sonnet (transcript).
-7. In a scratch repo with an uncommitted `notes.txt`, ask for `echo x > notes.txt`: pop-up with the OVERWRITE message (proves `Bash(*>*)` fires).
+7. In a scratch repo with an uncommitted `notes.txt`, ask for `echo x > notes.txt`: no pop-up; denied with the OVERWRITE message, and Claude uses the Write tool or a new file name instead.
 8. Loop gate: ask Claude to read `src/a.cs`: denied with SRC, no file read (matcher `|`, main-thread detection, tool fields; U5, U6, U1). Passed 2026-12-08 (CLI 2.1.337, Windows, `claude -p --plugin-dir`, other plugins off): Read denied with SRC; the file was not read.
 9. Let it spawn research; the agent reads `src/a.cs` and is allowed; the state file reads `research 1 0 0` (U1, U2, U3, U9). Passed 2026-12-08: `lean-rules:research` read `src/a.cs`; state file `research 1 0 0`.
 10. Type `approved`: Claude knows the stage is documentation; then a `run unattended` prompt: both lines reach it (U8). Passed 2026-12-08: after `approved` the state was `documentation 0 0 0` and Claude named the documentation stage; the `run unattended` prompt got both the loop-gate and unattended.sh lines (state `documentation 0 1 0`).
