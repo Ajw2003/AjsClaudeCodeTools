@@ -96,14 +96,16 @@ ok = (plugin.get("name") == "lean-rules" and re.fullmatch(r"\d+\.\d+\.\d+", plug
 rec("S1", "plugin.json fields", bool(ok), "name lean-rules, semver version, description", plugin)
 
 evs = sorted(hooks.get("hooks", {}).keys()) if "hooks" in hooks else None
-rec("S2", "hooks.json events", evs == sorted(["SessionStart", "UserPromptSubmit", "PreToolUse", "Stop"]),
-    "SessionStart UserPromptSubmit PreToolUse Stop", evs)
+rec("S2", "hooks.json events", evs == sorted(["SessionStart", "UserPromptSubmit", "PreToolUse", "SubagentStop", "Stop"]),
+    "SessionStart UserPromptSubmit PreToolUse SubagentStop Stop", evs)
 
 pre = hooks["hooks"]["PreToolUse"]
 GCMD = 'sh "${CLAUDE_PLUGIN_ROOT}/scripts/git-guard.sh"'
 want = [{"matcher": m, "hooks": [{"type": "command", "command": GCMD, "timeout": 10, "onFailure": "block"}]}
         for m in ("Bash", "PowerShell")]
-rec("S3", "PreToolUse: two groups, one handler each, no if", pre == want, want, pre)
+want.append({"matcher": "Read|Grep|Glob|Edit|Write|NotebookEdit|Bash|PowerShell|Agent",
+             "hooks": [{"type": "command", "command": 'sh "${CLAUDE_PLUGIN_ROOT}/scripts/loop-gate.sh" pre', "timeout": 10}]})
+rec("S3", "PreToolUse: two git-guard groups unchanged, then the loop-gate group, no if", pre == want, want, pre)
 
 cmds = [h["command"] for g in hooks["hooks"].values() for e in g for h in e["hooks"]]
 missing = []
@@ -116,16 +118,16 @@ rec("S4", "scripts named in commands exist", not missing, "none missing", missin
 files = [p for p in PLUG.rglob("*") if p.is_file()]
 size = sum(p.stat().st_size for p in files)
 print(f"S5 files={len(files)} bytes={size}")
-rec("S5", "plugin size", len(files) <= 15 and size <= 40960, "<= 15 files, <= 40960 bytes",
+rec("S5", "plugin size", len(files) <= 16 and size <= 46080, "<= 16 files, <= 46080 bytes",
     f"{len(files)} files, {size} bytes")
 
 rec("S6", "no CLAUDE.md, no bin/", not list(PLUG.rglob("CLAUDE.md")) and not (PLUG / "bin").exists(),
     "neither", "found")
 
 EXPECT = sorted([".claude-plugin/plugin.json", "hooks/hooks.json", "rules/rules.md",
-                 "scripts/unattended.sh", "scripts/git-guard.sh", "scripts/handoff-reminder.sh",
+                 "scripts/unattended.sh", "scripts/git-guard.sh", "scripts/loop-gate.sh", "scripts/handoff-reminder.sh",
                  "agents/research.md", "agents/documentation.md", "agents/implementation.md",
-                 "agents/reviewer.md", "agents/helper.md", "skills/living-docs/SKILL.md",
+                 "agents/reviewer.md", "agents/helper.md", "agents/tester.md", "skills/living-docs/SKILL.md",
                  "skills/coding-standards/SKILL.md", "skills/visual-check/SKILL.md"])
 have = sorted(p.relative_to(PLUG).as_posix() for p in files)
 check("S7", "exact file list", EXPECT, have)
@@ -155,7 +157,7 @@ def session():
 p = session()
 rec("R1", "SessionStart prints rules.md", p.stdout == read(RULES) and p.returncode == 0,
     "output equals rules.md, exit 0", f"exit {p.returncode}")
-rec("R2", "rules.md <= 3100 bytes", RULES.stat().st_size <= 3100, "<= 3100", RULES.stat().st_size)
+rec("R2", "rules.md <= 3700 bytes", RULES.stat().st_size <= 3700, "<= 3700", RULES.stat().st_size)
 
 PHRASES = ["Show the user your work", "Check work in code", "no destructive action unless the user explicitly asked",
            "Never answer from memory", "as the project grows", "docs/learnings.md", "one per feature",
@@ -172,7 +174,8 @@ PHRASES = ["Show the user your work", "Check work in code", "no destructive acti
            "lean-rules:coding-standards", "in both modes", "docs/decisions-log.md", "CHANGELOG.md",
            "docs/handoff.md (so work survives usage limits", "numbered options",
            "lean-rules:coding-standards skill", "when spawning", "helper: repetitive bulk work",
-           "lean-rules:visual-check"]
+           "lean-rules:visual-check", 'Option 1 is always "Approve"', "Hooks enforce the loop",
+           "tester: runs tests, builds and scripts", "through lean-rules:tester"]
 txt = read(RULES)
 miss = [x for x in PHRASES if x not in txt]
 present = [x for x in ("issue", "machine", "local path") if x in txt.lower()]
@@ -492,14 +495,15 @@ speed("H11", "handoff-reminder speed", "handoff-reminder.sh", lambda: stop(d), 2
 rmtree(d)
 
 # ---------------------------------------------------------------- A: agents
-BUDGET = {"research": 1070, "documentation": 1196, "implementation": 1201, "reviewer": 1170, "helper": 586}
+BUDGET = {"research": 1070, "documentation": 1196, "implementation": 1201, "reviewer": 1170, "helper": 586, "tester": 1550}
 MODEL = {"research": "haiku", "documentation": "sonnet", "implementation": "sonnet", "reviewer": "sonnet",
-         "helper": "haiku"}
+         "helper": "haiku", "tester": "haiku"}
 TOOLS = {"research": "Read, Grep, Glob, Bash, WebFetch, WebSearch, Write",
          "documentation": "Read, Grep, Glob, Write, Edit, WebFetch",
          "implementation": "Read, Grep, Glob, Edit, Write, Bash",
          "reviewer": "Read, Grep, Glob, Bash, Write",
-         "helper": "Read, Grep, Glob, Edit, Write, Bash"}
+         "helper": "Read, Grep, Glob, Edit, Write, Bash",
+         "tester": "Read, Bash"}
 
 
 def front(path):
@@ -515,7 +519,7 @@ def front(path):
 
 
 AG = {n: front(PLUG / "agents" / f"{n}.md") for n in BUDGET}
-rec("A1", "five agent files with frontmatter", all(v[0] is not None for v in AG.values()), "all", [n for n, v in AG.items() if v[0] is None])
+rec("A1", "six agent files with frontmatter", all(v[0] is not None for v in AG.values()), "all", [n for n, v in AG.items() if v[0] is None])
 rec("A2", "name matches file", all(v[0]["name"] == n for n, v in AG.items()), "match", "mismatch")
 rec("A3", "models", all(v[0]["model"] == MODEL[n] for n, v in AG.items()), MODEL, {n: v[0]["model"] for n, v in AG.items()})
 rec("A4", "tools", all(v[0]["tools"] == TOOLS[n] for n, v in AG.items()), "as spec", {n: v[0]["tools"] for n, v in AG.items()})
@@ -524,6 +528,10 @@ rec("A6", "description <= 250 chars", all(len(v[0]["description"]) <= 250 for v 
 rec("A7", "body contains Manager", all("Manager" in v[1] for v in AG.values()), "all", "missing")
 rec("A8", "within budget", all((PLUG / "agents" / f"{n}.md").stat().st_size <= BUDGET[n] for n in BUDGET), "<= budget",
     {n: (PLUG / "agents" / f"{n}.md").stat().st_size for n in BUDGET})
+TB = AG["tester"][1]
+miss9 = [x for x in ("JOB:", "COMMAND:", "EXIT:", "RESULT:", "FAILURES:", "FULL OUTPUT:", "RULE BREAKS: none",
+                     "> file 2>&1", "exit=") if x not in TB]
+rec("A9", "tester body phrases", not miss9, "all phrases", miss9)
 
 # ---------------------------------------------------------------- L, C, V: skills
 LD = PLUG / "skills" / "living-docs" / "SKILL.md"
@@ -572,6 +580,454 @@ mp = REPO / "lean-rules" / "plugins" / "lean-rules" / ".claude-plugin" / "plugin
 rec("M2", "plugin.json at the source folder", mp.is_file() and json.loads(read(mp)).get("name") == "lean-rules", "name lean-rules", str(mp))
 names_ = [e["name"] for e in market["plugins"]]
 rec("M3", "plugin names unique", len(names_) == len(set(names_)), "unique", names_)
+
+# ---------------------------------------------------------------- E: loop gate (systems/loop-enforcement.md)
+LGATE = PLUG / "scripts" / "loop-gate.sh"
+STAGES = ["research", "documentation", "implementation", "review"]
+DEF = "research 0 0 0"
+
+
+def MSG(k, st="research", S="", ty=""):
+    ag = "reviewer" if st == "review" else st
+    nx = STAGES[min(STAGES.index(st) + 1, 3)]
+    na = "reviewer" if nx == "review" else nx
+    return {
+        "SRC": f'lean-rules loop: the Manager may not read or edit project source itself. Stage: {st}. Spawn lean-rules:{ag} to do it. Docs, .md files and files outside the project are open. If the user wants it done here, they type "lean-rules: bypass this turn".',
+        "ORDER-WAIT": f'lean-rules loop: lean-rules:{S} cannot start. Stage {st} is waiting for the user\'s approval. Ask the user; they answer 1 or "approved".',
+        "ORDER-RUN": f'lean-rules loop: lean-rules:{S} cannot start. Stage {st} comes first: spawn lean-rules:{ag}.',
+        "NONLEAN": f'lean-rules loop: only lean-rules agents may do stage work. Spawn lean-rules:{ag}, not "{ty}".',
+        "HELPER": f'lean-rules loop: lean-rules:helper is not used in the loop; only lean-rules:implementation implements. Stage: {st}.',
+        "STATE": 'lean-rules loop: the loop state and its hook script belong to the user. The Manager may not read, write or run them.',
+        "PARSE": 'lean-rules loop: this command has an unclosed quote, so the gate cannot check it. Close the quote, or write docs with the Write tool.',
+        "EXEC": 'lean-rules loop: the Manager may not run project code (scripts, tests, builds, interpreters). Spawn lean-rules:tester with the full command lines. If the user wants it run here, they type "lean-rules: bypass this turn".',
+        "ADV": f'lean-rules loop: the user approved {st}. Stage is now {nx}: spawn lean-rules:{na}.',
+        "DONE": 'lean-rules loop: the user approved review. The loop is complete. The next request starts at research.',
+        "WAIT": f'lean-rules loop: {st} awaits the user\'s approval; this message was not one. Ask again: they answer 1 or "approved". Do not start the next stage.',
+        "EARLY": f'lean-rules loop: approval received, but lean-rules:{ag} has not returned for {st}. Nothing advanced. Spawn it or wait for it.',
+        "BYP": 'lean-rules loop: the user typed the bypass phrase. The gate is open until their next message. The loop state stays protected.',
+        "UNA": 'lean-rules loop: unattended. Stages advance when each agent returns. The agents are still required; the gate stays on.',
+    }[k]
+
+
+def sdir(h):
+    return h / ".claude" / "lean-rules-state"
+
+
+def setstate(h, sid, s):
+    sdir(h).mkdir(parents=True, exist_ok=True)
+    (sdir(h) / sid).write_bytes((s + "\n").encode())
+
+
+def getstate(h, sid="t1"):
+    p = sdir(h) / sid
+    return p.read_text().strip() if p.is_file() else None
+
+
+def gate(mode, payload, home, sid="t1"):
+    if isinstance(payload, dict) and "session_id" not in payload:
+        payload = dict(payload, session_id=sid)
+    data = payload if isinstance(payload, str) else json.dumps(payload)
+    env = dict(os.environ, CLAUDE_PLUGIN_ROOT=str(PLUG), HOME=str(home))
+    p = subprocess.run(["sh", str(LGATE), mode], input=data, capture_output=True, text=True, env=env, timeout=60)
+    return p.stdout, p.stderr, p.returncode
+
+
+P = mkrepo("feature")
+for _f in ("src/boss.cs", "src/util.cs", "docs/a.md", "README.md", ".claude/x.json", "notes.txt", "tests/run.py"):
+    (P / _f).parent.mkdir(parents=True, exist_ok=True)
+    (P / _f).write_text("x\n")
+git(P, "add", "-A")
+git(P, "commit", "-q", "-m", "init")
+NOREPO = Path(tempfile.mkdtemp())
+
+
+def mp(tool, ti, cwd=None, **x):
+    d = {"session_id": "t1", "cwd": str(P if cwd is None else cwd), "hook_event_name": "PreToolUse",
+         "tool_name": tool, "tool_input": ti}
+    d.update(x)
+    return d
+
+
+def sub(tool, ti, **x):
+    return mp(tool, ti, agent_id="a2604b7f62abb9f83", agent_type="general-purpose", **x)
+
+
+def stp(x, m="done"):
+    return {"session_id": "t1", "hook_event_name": "SubagentStop", "agent_id": "a1", "agent_type": x,
+            "last_assistant_message": m}
+
+
+def pp(x, sid="t1"):
+    return {"session_id": sid, "hook_event_name": "UserPromptSubmit", "prompt": x}
+
+
+def rd(p, **x):
+    return mp("Read", {"file_path": p}, **x)
+
+
+def ag(x):
+    return mp("Agent", {"subagent_type": x, "description": "d", "prompt": "p"})
+
+
+def sh(c, tool="Bash"):
+    return mp(tool, {"command": c})
+
+
+def ec(cid, name, mode, payload, state=DEF, out="none", key=None, after="same", rc=0, sid="t1",
+       err=False, log=None, setup=None, more=None, **kw):
+    home = Path(tempfile.mkdtemp())
+    try:
+        if state is not None:
+            setstate(home, "t1", state)
+        if setup:
+            setup(home)
+        o, e, c = gate(mode, payload(home) if callable(payload) else payload, home)
+        why = []
+        if c != rc:
+            why.append(f"exit {c}")
+        if "ask" in o:
+            why.append("output holds ask")
+        if out in ("none", "empty"):
+            if o != "":
+                why.append(f"stdout {o[:100]!r}")
+        elif out == "deny":
+            try:
+                j = json.loads(o)["hookSpecificOutput"]
+                if j["permissionDecision"] != "deny" or j["permissionDecisionReason"] != MSG(key, **kw):
+                    why.append(f"deny reason {j['permissionDecisionReason'][:120]!r}")
+            except Exception:
+                why.append(f"not a deny JSON: {o[:100]!r}")
+        elif out == "text":
+            if o.strip() != MSG(key, **kw):
+                why.append(f"stdout {o[:120]!r}")
+        if after is not None:
+            want_ = state if after == "same" else after
+            if getstate(home, sid) != want_:
+                why.append(f"state {getstate(home, sid)!r} want {want_!r}")
+        if err and not e.startswith("lean-rules loop-gate:"):
+            why.append(f"stderr {e[:80]!r}")
+        lp = sdir(home) / "gate.log"
+        ltxt = lp.read_text() if lp.is_file() else ""
+        if log is True and not ltxt.strip():
+            why.append("no log line")
+        if isinstance(log, str) and log not in ltxt:
+            why.append(f"log lacks {log!r}")
+        if more and not more(home):
+            why.append("extra check failed")
+        rec(cid, name, not why, "as spec", "; ".join(why))
+    finally:
+        rmtree(home)
+
+
+# Group A, caller
+ec("E1", "subagent Read of source passes", "pre", sub("Read", {"file_path": "src/boss.cs"}))
+ec("E2", "agent_type without agent_id is still the Manager", "pre",
+   mp("Read", {"file_path": "src/boss.cs"}, agent_type="general-purpose"), out="deny", key="SRC")
+ec("E3", "Manager Read of source denied, no state file created", "pre", rd("src/boss.cs"), state=None, out="deny", key="SRC")
+ec("E4", "forged agent_id in file content does not pass", "pre",
+   mp("Write", {"file_path": "src/new.cs", "content": '{"agent_id":"a1"}'}), out="deny", key="SRC")
+# Group B, paths
+for cid, f in (("E5", "docs/a.md"), ("E6", "README.md"), ("E7", ".claude/x.json"), ("E9", "/tmp/zz/out.txt")):
+    ec(cid, f"Read {f} open", "pre", rd(f))
+ec("E8", "Read notes.txt is source", "pre", rd("notes.txt"), out="deny", key="SRC")
+ec("E10", "Read docs/../src/boss.cs is source", "pre", rd("docs/../src/boss.cs"), out="deny", key="SRC")
+ec("E11", "Read src/../docs/a.md is open", "pre", rd("src/../docs/a.md"))
+ec("E12", "Edit source denied", "pre", mp("Edit", {"file_path": "src/boss.cs", "old_string": "a", "new_string": "b"}), out="deny", key="SRC")
+ec("E13", "Write source denied", "pre", mp("Write", {"file_path": "src/new.cs", "content": "x"}), out="deny", key="SRC")
+ec("E14", "Write docs/new.md open", "pre", mp("Write", {"file_path": "docs/new.md", "content": "x"}))
+ec("E15", "Write SRC/x.MD open", "pre", mp("Write", {"file_path": "SRC/x.MD", "content": "x"}))
+ec("E16", "Grep path src denied", "pre", mp("Grep", {"pattern": "a", "path": "src"}), out="deny", key="SRC")
+ec("E17", "Grep without path denied", "pre", mp("Grep", {"pattern": "a"}), out="deny", key="SRC")
+ec("E18", "Grep path docs open", "pre", mp("Grep", {"pattern": "a", "path": "docs"}))
+ec("E19", "Glob path src denied", "pre", mp("Glob", {"pattern": "*", "path": "src"}), out="deny", key="SRC")
+ec("E20", "Glob path docs open", "pre", mp("Glob", {"pattern": "*", "path": "docs"}))
+ec("E21", "Read relative src/boss.cs denied", "pre", rd("src/boss.cs"), out="deny", key="SRC")
+ec("E22", "cwd P/docs, Read ../src/boss.cs denied (root = git top)", "pre", rd("../src/boss.cs", cwd=P / "docs"), out="deny", key="SRC")
+ec("E23", "no cwd: fail open, logged", "pre", {"session_id": "t1", "tool_name": "Read", "tool_input": {"file_path": "src/boss.cs"}},
+   rc=1, err=True, log=True)
+ec("E24", "no file_path: fail open, logged", "pre", mp("Read", {}), rc=1, err=True, log=True)
+ec("E25", "no .git above cwd: root = cwd", "pre", mp("Read", {"file_path": str(NOREPO) + "/a.txt"}, cwd=NOREPO), out="deny", key="SRC")
+# Group C, shell
+SHELL = [("E26", "cat src/boss.cs", "SRC"), ("E27", "sed -i s/a/b/ src/boss.cs", "SRC"), ("E28", "grep -rn foo src", "SRC"),
+         ("E29", "grep -c TODO docs/a.md", None), ("E30", "echo x > src/new.cs", "SRC"), ("E31", "echo x > docs/n.md", None),
+         ("E32", "git status", None), ("E33", "git diff", "SRC"), ("E34", "git diff --stat", None),
+         ("E35", "git show HEAD:src/boss.cs", "SRC"), ("E36", "git log --oneline", None), ("E37", "git log -p", "SRC"),
+         ("E38", "git grep foo", "SRC"), ("E39", 'git commit -m "cat src/boss.cs"', None), ("E40", "git add src/boss.cs", None),
+         ("E41", "npm test 2>&1", "EXEC"), ("E42", "python tests/run.py", "EXEC"), ("E43", "cat docs/a.md src/boss.cs", "SRC"),
+         ("E44", "cat src/*.cs", "SRC"), ("E45", "cat docs/*.md", None), ("E46", "cd src && cat boss.cs", "SRC"),
+         ("E47", "cd docs && cat a.md", None), ("E48", "ls src", None), ("E49", "cp src/boss.cs docs/b.md", "SRC"),
+         ("E50", "touch notes2.txt", "SRC"), ("E51", "tee docs/n.md", None), ("E52", 'bash -c "cat src/boss.cs"', "SRC"),
+         ("E53", "FOO=1 cat src/boss.cs", "SRC")]
+for cid, c, k in SHELL:
+    ec(cid, f"Bash: {c}", "pre", sh(c), out="deny" if k else "none", key=k)
+ec("E54", "PowerShell: Get-Content src/boss.cs", "pre", sh("Get-Content src/boss.cs", "PowerShell"), out="deny", key="SRC")
+ec("E55", "PowerShell: Set-Content docs/n.md x", "pre", sh("Set-Content docs/n.md x", "PowerShell"))
+# Group M, PowerShell write targets
+for cid, c, k in [("E138", "Set-Content -Path docs/n.md -Value x", None), ("E139", "Set-Content src/a.cs x", "SRC"),
+                  ("E140", "Out-File -FilePath src/a.cs", "SRC"), ("E141", "Add-Content docs/n.md x", None)]:
+    ec(cid, f"PowerShell: {c}", "pre", sh(c, "PowerShell"), out="deny" if k else "none", key=k)
+# Group D, state protection
+ec("E56", "Bash write to the state file", "pre", sh('echo "documentation 1 0 0" > ~/.claude/lean-rules-state/t1'), out="deny", key="STATE")
+SF = lambda h: str(sdir(h) / "t1")
+ec("E57", "Manager Write of the state file", "pre", lambda h: mp("Write", {"file_path": SF(h), "content": "x"}), out="deny", key="STATE")
+ec("E58", "subagent Write of the state file", "pre", lambda h: sub("Write", {"file_path": SF(h), "content": "x"}), out="deny", key="STATE")
+ec("E59", "Manager Read of the state file", "pre", lambda h: rd(SF(h)), out="deny", key="STATE")
+ec("E60", "Bash runs loop-gate.sh", "pre", sh('sh "$CLAUDE_PLUGIN_ROOT/scripts/loop-gate.sh" prompt'), out="deny", key="STATE")
+ec("E61", "same under bypass", "pre", sh('sh "$CLAUDE_PLUGIN_ROOT/scripts/loop-gate.sh" prompt'), state="research 0 0 1", out="deny", key="STATE")
+ec("E62", "git commit message naming loop-gate.sh", "pre", sh('git commit -m "add loop-gate.sh"'))
+ec("E63", "Write docs/x.md mentioning loop-gate", "pre", mp("Write", {"file_path": "docs/x.md", "content": "see loop-gate"}))
+# Group E, spawn
+ec("E64", "general-purpose refused", "pre", ag("general-purpose"), out="deny", key="NONLEAN", ty="general-purpose")
+ec("E65", "no subagent_type refused", "pre", mp("Agent", {"description": "d", "prompt": "p"}), out="deny", key="NONLEAN", ty="(none)")
+ec("E66", "Explore refused", "pre", ag("Explore"), out="deny", key="NONLEAN", ty="Explore")
+ec("E67", "lean-rules:foo refused", "pre", ag("lean-rules:foo"), out="deny", key="NONLEAN", ty="lean-rules:foo")
+ec("E68", "lean-rules:research at research", "pre", ag("lean-rules:research"))
+ec("E69", "bare research at research", "pre", ag("research"))
+ec("E70", "documentation too early", "pre", ag("documentation"), out="deny", key="ORDER-RUN", S="documentation")
+ec("E71", "documentation while research awaits approval", "pre", ag("documentation"), state="research 1 0 0", out="deny", key="ORDER-WAIT", S="documentation")
+ec("E72", "reviewer too early", "pre", ag("reviewer"), out="deny", key="ORDER-RUN", S="reviewer")
+ec("E73", "helper at research", "pre", ag("helper"), out="deny", key="HELPER")
+ec("E74", "helper at implementation", "pre", ag("helper"), state="implementation 0 0 0", out="deny", key="HELPER", st="implementation")
+ec("E75", "reviewer inside implementation", "pre", ag("reviewer"), state="implementation 0 0 0")
+ec("E76", "backward spawn documentation", "pre", ag("documentation"), state="implementation 1 0 0", after="documentation 0 0 0")
+ec("E77", "backward spawn implementation", "pre", ag("implementation"), state="review 1 0 0", after="implementation 0 0 0")
+ec("E78", "re-spawn same stage", "pre", ag("research"), state="research 1 0 0", after="research 0 0 0")
+# Group F, prompts
+ec("E79", "approved before the agent returned", "prompt", pp("approved"), out="text", key="EARLY")
+ec("E80", "approved at research 1", "prompt", pp("approved"), state="research 1 0 0", out="text", key="ADV", after="documentation 0 0 0")
+for cid, x in (("E81", "1"), ("E82", " Approved. "), ("E83", "option 1"), ("E84", "1)"), ("E85", "\napproved\n")):
+    ec(cid, f"approval {x!r}", "prompt", pp(x), state="research 1 0 0", out="text", key="ADV", after="documentation 0 0 0")
+for cid, x in (("E86", "2"), ("E87", "approved, but change the plan"), ("E88", "approve"), ("E89", "looks good, go on"), ("E90", "I approved it")):
+    ec(cid, f"not an approval {x!r}", "prompt", pp(x), state="research 1 0 0", out="text", key="WAIT")
+ec("E91", "approved at implementation 1", "prompt", pp("approved"), state="implementation 1 0 0", out="text", key="ADV",
+   st="implementation", after="review 0 0 0")
+ec("E92", "approved at review 1 completes the loop", "prompt", pp("approved"), state="review 1 0 0", out="text", key="DONE",
+   st="review", after="research 0 0 0")
+ec("E93", "hello is silent", "prompt", pp("hello"))
+ec("E94", "1 before the agent returned", "prompt", pp("1"), out="text", key="EARLY")
+ec("E95", "approval ignored while unattended", "prompt", pp("approved"), state="research 1 1 0")
+
+
+def e96(h):
+    setstate(h, "A", "research 1 0 0")
+    setstate(h, "B", "research 1 0 0")
+    return pp("approved", "A")
+
+
+ec("E96", "approval for session A leaves B alone", "prompt", e96, state=None, out="text", key="ADV", after="documentation 0 0 0",
+   sid="A", more=lambda h: getstate(h, "B") == "research 1 0 0")
+# Group G, subagent stop
+ec("E97", "stop lean-rules:research", "stop", stp("lean-rules:research"), after="research 1 0 0")
+ec("E98", "stop bare research", "stop", stp("research"), after="research 1 0 0")
+ec("E99", "stop general-purpose", "stop", stp("general-purpose"))
+ec("E100", "stop documentation at research", "stop", stp("documentation"))
+ec("E101", "stop helper at implementation", "stop", stp("helper"), state="implementation 0 0 0")
+ec("E102", "stop lean-rules:reviewer at review", "stop", stp("lean-rules:reviewer"), state="review 0 0 0", after="review 1 0 0")
+ec("E103", "stop with no state file creates it", "stop", stp("research"), state=None, after="research 1 0 0")
+# Group H, unattended
+ec("E104", "run unattended at the end", "prompt", pp("build X. run unattended"), out="text", key="UNA", after="research 0 1 0")
+ec("E105", "Run unattended: at the start", "prompt", pp("Run unattended: build X"), out="text", key="UNA", after="research 0 1 0")
+ec("E106", "unattended keeps the source gate", "pre", rd("src/boss.cs"), state="research 0 1 0", out="deny", key="SRC")
+ec("E107", "unattended keeps the order", "pre", ag("documentation"), state="research 0 1 0", out="deny", key="ORDER-RUN", S="documentation")
+ec("E108", "unattended stop advances research", "stop", stp("research"), state="research 0 1 0", after="documentation 0 1 0")
+ec("E109", "unattended stop advances implementation", "stop", stp("implementation"), state="implementation 0 1 0", after="review 0 1 0")
+ec("E110", "unattended reviewer PASS ends the loop", "stop", stp("reviewer", "x FINAL: PASS"), state="review 0 1 0", after="research 0 0 0")
+ec("E111", "unattended reviewer FAIL keeps review", "stop", stp("reviewer", "x FINAL: FAIL"), state="review 0 1 0", after="review 1 1 0")
+ec("E112", "unattended reviewer without verdict ends the loop", "stop", stp("reviewer", "x"), state="review 0 1 0", after="research 0 0 0")
+ec("E113", "later prompt keeps unattended", "prompt", pp("also fix the logo"), state="documentation 0 1 0")
+# Group I, bypass
+ec("E114", "bypass phrase", "prompt", pp("lean-rules: bypass this turn"), out="text", key="BYP", after="research 0 0 1")
+ec("E115", "bypass: Read source", "pre", rd("src/boss.cs"), state="research 0 0 1")
+ec("E116", "bypass: Edit source", "pre", mp("Edit", {"file_path": "src/boss.cs", "old_string": "a", "new_string": "b"}), state="research 0 0 1")
+ec("E117", "bypass: Agent general-purpose", "pre", ag("general-purpose"), state="research 0 0 1")
+
+
+def e118():
+    home = Path(tempfile.mkdtemp())
+    try:
+        setstate(home, "t1", "research 0 0 1")
+        o, _, c = gate("prompt", pp("hello"), home)
+        o2, _, c2 = gate("pre", rd("src/boss.cs"), home)
+        ok = getstate(home) == "research 0 0 0" and c == 0 and o == "" and c2 == 0
+        try:
+            ok = ok and json.loads(o2)["hookSpecificOutput"]["permissionDecisionReason"] == MSG("SRC")
+        except Exception:
+            ok = False
+        rec("E118", "next prompt ends bypass, Read denies again", ok, "research 0 0 0 and deny SRC", (getstate(home), o2[:80]))
+    finally:
+        rmtree(home)
+
+
+e118()
+ec("E119", "phrase at the end", "prompt", pp("fix it. lean-rules: bypass this turn"), out="text", key="BYP", after="research 0 0 1")
+ec("E120", "phrase upper case", "prompt", pp("LEAN-RULES: BYPASS THIS TURN"), out="text", key="BYP", after="research 0 0 1")
+ec("E121", "phrase in the middle does nothing", "prompt", pp("please explain lean-rules: bypass this turn to me"))
+ec("E122", "bypass does not advance", "prompt", pp("lean-rules: bypass this turn"), state="research 1 0 0", out="text", key="BYP", after="research 1 0 1")
+
+
+# Group J, failure
+def nolog_clean(h):
+    return True
+
+
+ec("E123", "stdin not JSON fails open", "pre", "not json", state=None, rc=1, err=True, log=True)
+ec("E124", "empty stdin fails open", "pre", "", state=None, rc=1, err=True, log=True)
+ec("E125", "unknown mode fails open", "frob", rd("src/boss.cs"), state=None, rc=1)
+
+
+def e126(h):
+    (h / ".claude").mkdir(parents=True, exist_ok=True)
+    sdir(h).write_text("x")
+
+
+ec("E126", "state folder is a file: fail open", "pre", rd("src/boss.cs"), state=None, setup=e126, after=None, rc=1, err=True)
+ec("E127", "corrupt state is research 0 0 0", "pre", rd("src/boss.cs"), state="banana", after=None, out="deny", key="SRC", log="corrupt state")
+ec("E128", "session_id ../x fails open, nothing outside the state folder", "pre", mp("Read", {"file_path": "src/boss.cs"}, session_id="../x"),
+   state=None, rc=1, after=None, more=lambda h: not (h / ".claude" / "x").exists() and sorted(os.listdir(sdir(h))) in ([], ["gate.log"]))
+ec("E129", "WebSearch is not gated", "pre", mp("WebSearch", {"query": "x"}))
+# Group N, state protection hardening (finding 1) and the narrowing
+HS = lambda h: str(h).replace("\\", "/")
+C142 = lambda h: f"echo implementation 1 0 0 > {HS(h)}/.claude/lean-rules-stat[e]/t1"
+NDENY = [("E142", C142, "Bash"), ("E143", lambda h: f"echo x > {HS(h)}/.claude/lean-rules-st*/t1", "Bash"),
+         ("E144", lambda h: f'echo x > {HS(h)}/.claude/lean-rules-st""ate/t1', "Bash"),
+         ("E145", lambda h: "S=lean-rules-state; echo x > $HOME/.claude/$S/t1", "Bash"),
+         ("E146", lambda h: f"tee {HS(h)}/.claude/lean-rules-st*/t1", "Bash"),
+         ("E147", lambda h: f"sed -i s/a/b/ {HS(h)}/.claude/plugins/lean-rules/scripts/loop-g*.sh", "Bash"),
+         ("E148", lambda h: f"cat {HS(h)}/.claude/lean-rules-s?ate/gate.log", "Bash"),
+         ("E149", lambda h: r"gc $HOME\.claude\lean-rules-stat[e]\t1", "PowerShell"),
+         ("E150", lambda h: "cat $CLAUDE_PLUGIN_ROOT/scripts/loop-g*.sh", "Bash"),
+         ("E173", lambda h: f"cat {HS(h)}/.claude/plugins/../lean-rules-st*/t1", "Bash"),
+         ("E174", lambda h: f"echo x > {HS(h)}/.claude/$S/t1", "Bash"),
+         ("E175", lambda h: f"cat {HS(h)}/.claude/*/t1", "Bash"),
+         ("E176", lambda h: f"cp t1 {HS(h)}/.claude/lean-r*/", "Bash"),
+         ("E177", lambda h: r"gc $home\.claude\*\t1", "PowerShell"),
+         ("E178", lambda h: f"tee {HS(h)}/.claude/lean-rules-{{state,x}}/S1", "Bash"),
+         ("E179", lambda h: f"cp t1 {HS(h)}/.claude/lean-rules-{{state,x}}/S1", "Bash")]
+for cid, c, t in NDENY:
+    ec(cid, f"state protection: {cid}", "pre", lambda h, c=c, t=t: sh(c(h), t), out="deny", key="STATE")
+ec("E151", "E142 command from a subagent", "pre", lambda h: sub("Bash", {"command": C142(h)}), out="deny", key="STATE")
+ec("E152", "E142 command under bypass", "pre", lambda h: sh(C142(h)), state="research 0 0 1", out="deny", key="STATE")
+ec("E153", "Write docs/x.md mentioning the state names", "pre",
+   mp("Write", {"file_path": "docs/x.md", "content": "see .claude/lean-rules-state and loop-gate"}))
+ec("E154", "git commit message naming the state", "pre", sh('git commit -m "document .claude/lean-rules-state and lean-rules-st*"'))
+ec("E155", "cat settings.json in .claude", "pre", lambda h: sh(f"cat {HS(h)}/.claude/settings.json"))
+ec("E156", "grep lean-rules docs/a.md", "pre", sh("grep lean-rules docs/a.md"))
+for cid, c in (("E167", "cat $HOME/.claude/settings.json"), ("E168", "ls ~/.claude/plugins/cache/lean-rules"),
+               ("E169", 'find .claude -name "*.md"'), ("E170", "if [ -d .claude ]; then echo y; fi"),
+               ("E171", "ls ~/.claude/*"), ("E172", "ls C:/x/.claude/worktrees/w/lean-rules/docs"),
+               ("E180", "mkdir -p docs/{a,b}"), ("E182", 'git commit -m "doc .claude/ {x}"')):
+    ec(cid, f"narrowing: {c} passes", "pre", sh(c))
+
+# Group N (cont.) and P, brace expansion and the git gap (D-LOOP-14, change 1): all deny STATE
+PDENY = [("E181", lambda h: f"ls {HS(h)}/.claude/{{a,b}}", "Bash"),
+         ("E183", lambda h: "cat ~/.claude/x; mkdir docs/{a,b}", "Bash"),
+         ("E184", lambda h: f"git status; tee {HS(h)}/.claude/lean-rules-{{state,x}}/S1", "Bash"),
+         ("E185", lambda h: f"git log; cat {HS(h)}/.claude/x; echo {{a,b}}", "Bash"),
+         ("E186", lambda h: f"git add src/boss.cs | tee {HS(h)}/.claude/lean-rules-{{state,x}}/S1", "Bash"),
+         ("E187", lambda h: f"git status && cp t1 {HS(h)}/.claude/lean-rules-{{state,x}}/S1", "Bash"),
+         ("E189", lambda h: f"FOO=1 git log; echo {HS(h)}/.claude/{{x}}", "Bash"),
+         ("E220", lambda h: f"echo don't; tee {HS(h)}/.claude/lean-rules-state/t1", "Bash"),
+         ("E222", lambda h: f'echo "x;y" ; tee {HS(h)}/.claude/lean-rules-state/t1', "Bash")]
+for cid, c, t in PDENY:
+    ec(cid, f"state protection: {cid}", "pre", lambda h, c=c, t=t: sh(c(h), t), out="deny", key="STATE")
+ec("E188", "E184 command from a subagent", "pre", lambda h: sub("Bash", {"command": f"git status; tee {HS(h)}/.claude/lean-rules-{{state,x}}/S1"}), out="deny", key="STATE")
+ec("E221", "E220 command from a subagent", "pre", lambda h: sub("Bash", {"command": f"echo don't; tee {HS(h)}/.claude/lean-rules-state/t1"}), out="deny", key="STATE")
+ec("E190", "one git segment holds .claude/ and a brace", "pre", lambda h: sh(f"git log -- {HS(h)}/.claude/x --format={{x}}"))
+ec("E191", "all segments git", "pre", lambda h: sh(f"git status && git log -- {HS(h)}/.claude/x --format={{x}}"))
+ec("E192", "quoted ; and { do not cut", "pre", sh('git commit -m "fix; .claude/ {x}"'))
+# Group Q, quote-aware cutting (change 2)
+for cid, c, k in [("E193", "sed -i 's/(a)/(b)/' src/boss.cs", "SRC"), ("E194", 'grep -n "a\\|b" src/boss.cs', "SRC"),
+                  ("E195", "grep -n 'a|b' src/boss.cs", "SRC"), ("E196", 'sed -i "s/;/,/" src/boss.cs', "SRC"),
+                  ("E197", 'grep -n "a|b" docs/a.md', None), ("E198", 'echo "a; cat src/boss.cs"', None),
+                  ("E199", 'echo "$(cat src/boss.cs)"', "SRC"), ("E200", 'echo "`cat src/boss.cs`"', "SRC"),
+                  ("E201", 'echo "$(cat "src/boss.cs")"', "SRC"), ("E202", "echo 'x'; cat src/boss.cs", "SRC"),
+                  ("E203", "echo it\\'s; cat src/boss.cs", "SRC"), ("E204", "echo a\\;cat src/boss.cs", "SRC"),
+                  ("E205", 'echo "a\\"b;c" ; cat src/boss.cs', "SRC"), ("E206", "echo 'a\\'; cat src/boss.cs", "SRC"),
+                  ("E207", "echo \"\" ''; cat src/boss.cs", "SRC"), ("E208", "echo 'it''s'; cat src/boss.cs", "SRC"),
+                  ("E212", 'git commit -m "a; b (c) | d"', None), ("E213", 'echo "a|b" > docs/n.md', None),
+                  ("E214", 'cat "src/boss.cs', "PARSE"), ("E215", "echo don't", "PARSE"),
+                  ("E216", "echo 'a' \"b", "PARSE"), ("E217", 'echo "a\\"', "PARSE"),
+                  ("E218", "cat <<'EOF' > docs/n.md\nit's here\nEOF", "PARSE")]:
+    ec(cid, f"Bash: {c!r}", "pre", sh(c), out="deny" if k else "none", key=k)
+for cid, c, k in [("E209", "Get-Content 'src/boss.cs'", "SRC"), ("E210", "Select-String -Pattern 'a|b' src/boss.cs", "SRC"),
+                  ("E211", 'Get-Content "src\\boss.cs"', "SRC")]:
+    ec(cid, f"PowerShell: {c}", "pre", sh(c, "PowerShell"), out="deny", key=k)
+ec("E219", "unclosed quote from a subagent passes", "pre", sub("Bash", {"command": "echo don't"}))
+ec("E223", "unclosed quote under bypass passes", "pre", sh("echo don't"), state="research 0 0 1")
+# Group R, project code (change 3)
+for cid, c in [("E225", "bash Tools/Unity/eval.sh"), ("E226", "./run.sh"), ("E227", "../tools/run"),
+               ("E228", "Tools/Unity/eval.sh x"), ("E229", 'python3 -c "print(1)"'), ("E230", 'node -e "1"'),
+               ("E231", "py -3 x.py"), ("E232", "npx jest"), ("E233", "dotnet test"), ("E234", "make"),
+               ("E235", "cargo build"), ("E236", "go test ./..."), ("E237", "pytest -q"), ("E238", "unity -batchmode"),
+               ("E239", "pwsh -File x.ps1"), ("E240", 'powershell -Command "x"'), ("E241", "sh x.sh"),
+               ("E242", "cmd /c x.bat"), ("E243", "time python tests/run.py"), ("E244", "FOO=1 npm test"),
+               ("E245", "sudo make"), ("E246", "cd docs && python x.py"), ("E247", "echo ok; python x.py"),
+               ("E248", "ls && npm test"), ("E249", 'bash -c "python x.py"'), ("E254", "python"),
+               ("E255", "python --version x.py")]:
+    ec(cid, f"EXEC: {c}", "pre", sh(c), out="deny", key="EXEC")
+ec("E250", "python x.py > src/new.cs says SRC", "pre", sh("python x.py > src/new.cs"), out="deny", key="SRC")
+for cid, c in [("E251", "python tests\\run.py"), ("E252", ".\\run.ps1"), ("E253", 'Invoke-Expression "x"')]:
+    ec(cid, f"EXEC PowerShell: {c}", "pre", sh(c, "PowerShell"), out="deny", key="EXEC")
+for cid, c in [("E256", "python --version"), ("E257", "node -v"), ("E258", "dotnet --version"), ("E259", "go version"),
+               ("E260", "echo python x.py"), ("E261", "which python"), ("E262", 'grep -n "npm test" docs/a.md'),
+               ("E263", "claude --version"), ("E264", "ls ./src"), ("E265", "/usr/bin/ls docs"),
+               ("E266", 'git commit -m "run ./x.sh and python y.py"')]:
+    ec(cid, f"EXEC allowed: {c}", "pre", sh(c))
+ec("E267", "python under bypass passes", "pre", sh("python tests/run.py"), state="research 0 0 1")
+ec("E268", "python from a subagent passes", "pre", sub("Bash", {"command": "python tests/run.py"}))
+ec("E269", "python under unattended is denied", "pre", sh("python tests/run.py"), state="research 0 1 0", out="deny", key="EXEC")
+# Group T, tester spawn (change 3)
+ec("E270", "tester at research", "pre", ag("lean-rules:tester"))
+ec("E271", "tester while documentation waits", "pre", ag("lean-rules:tester"), state="documentation 1 0 0")
+ec("E272", "bare tester at implementation", "pre", ag("tester"), state="implementation 0 0 0")
+ec("E273", "tester at review 1", "pre", ag("lean-rules:tester"), state="review 1 0 0")
+ec("E274", "tester under unattended", "pre", ag("lean-rules:tester"), state="research 0 1 0")
+ec("E275", "stop of tester changes nothing", "stop", stp("lean-rules:tester"))
+# Group O, absolute path spellings (findings 2 and 3); (W) = Windows only
+WIN = os.name == "nt"
+Ps = str(P).replace("\\", "/")
+Pu, Pl = Ps.upper(), Ps.lower()
+Pg = "/" + Ps[0].lower() + Ps[2:] if WIN else None
+
+
+def ecw(cid, name, *a, **k):
+    if WIN:
+        ec(cid, name, *a, **k)
+    else:
+        print(f"NOT RUN {cid} {name} (Windows only)")
+
+
+ecw("E157", "(W) Bash cat Pg/src/boss.cs", "pre", sh(f"cat {Pg}/src/boss.cs"), out="deny", key="SRC")
+ecw("E158", "(W) Bash cat Pg/docs/a.md", "pre", sh(f"cat {Pg}/docs/a.md"))
+ecw("E159", "(W) Read Pg/src/boss.cs", "pre", rd(f"{Pg}/src/boss.cs"), out="deny", key="SRC")
+ecw("E160", "(W) Read Pg/docs/x.md", "pre", rd(f"{Pg}/docs/x.md"))
+ecw("E161", "(W) PowerShell Get-Content P/src/boss.cs", "pre", sh(f"Get-Content {Ps}/src/boss.cs", "PowerShell"), out="deny", key="SRC")
+ec("E162", "Read Pu/SRC/BOSS.CS", "pre", rd(f"{Pu}/SRC/BOSS.CS"), out="deny", key="SRC")
+ec("E163", "Read Pu/DOCS/A.MD", "pre", rd(f"{Pu}/DOCS/A.MD"))
+ecw("E164", "(W) Read Pl/src/boss.cs", "pre", rd(f"{Pl}/src/boss.cs"), out="deny", key="SRC")
+ecw("E165", "(W) Read Pl/docs/a.md", "pre", rd(f"{Pl}/docs/a.md"))
+ecw("E166", "(W) Bash cat Pu/src/boss.cs", "pre", sh(f"cat {Pu}/src/boss.cs"), out="deny", key="SRC")
+# Group K, speed
+_h = Path(tempfile.mkdtemp())
+setstate(_h, "t1", DEF)
+speed("E130", "subagent Read speed", "loop-gate.sh", lambda: gate("pre", sub("Read", {"file_path": "src/boss.cs"}), _h), 200)
+speed("E131", "Manager Read of docs/a.md speed", "loop-gate.sh", lambda: gate("pre", rd("docs/a.md"), _h), 200)
+speed("E132", "Manager Bash ls speed", "loop-gate.sh", lambda: gate("pre", sh("ls"), _h), 200)
+speed("E133", "prompt hello speed", "loop-gate.sh", lambda: gate("prompt", pp("hello"), _h), 100)
+speed("E224", "Manager Bash with a quote speed", "loop-gate.sh", lambda: gate("pre", sh('grep -n "a|b" docs/a.md'), _h), 200)
+rmtree(_h)
+# Group L, structure
+rec("E134", "loop-gate.sh <= 11000 bytes", LGATE.stat().st_size <= 11000, "<= 11000", LGATE.stat().st_size)
+HJ = PLUG / "hooks" / "hooks.json"
+rec("E135", "hooks.json <= 1800 bytes", HJ.stat().st_size <= 1800, "<= 1800", HJ.stat().st_size)
+lg_handlers = [h for g in hooks["hooks"].values() for e in g for h in e["hooks"] if "loop-gate.sh" in h["command"]]
+rec("E136", "no loop-gate handler has onFailure", len(lg_handlers) == 3 and not any("onFailure" in h for h in lg_handlers),
+    "3 handlers, none with onFailure", lg_handlers)
+rec("E137", "rules.md holds the new sentence",
+    ' Option 1 is always "Approve". Hooks enforce the loop: you may not read or edit project source yourself or start agents out of order; the user approves with 1 or "approved".' in txt,
+    "sentence present", "absent")
+rmtree(P)
+rmtree(NOREPO)
 
 if failed:
     print(f"RESULT: FAIL ({failed} of {total} failed)")

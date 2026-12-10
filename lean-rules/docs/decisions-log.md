@@ -108,3 +108,143 @@ Mode: standard. Can be undone: yes.
 - Decision 5: `git-guard.sh` budget 8,600 → 10,500 bytes (now 10,248). The script is never loaded into context, so this costs no tokens.
 - Not checked: a live session on Windows; whether Claude always follows the alternative in the message (tests check the message, not Claude's next step).
 - Live check 7 (new form), headless `claude -p` 2.1.339, `acceptEdits`, only lean-rules loaded, 2026-12-09: `echo new > notes.txt` on an untracked file was denied; Claude's next step was the Write tool; `notes.txt` ended as `new`; no question to the user.
+
+## 2026-12-08 - Loop enforcement (reverses decision 6)
+- Mode: standard. Decided by: the user (final design decisions, 2026-12-08). Can be undone: yes.
+- Reverses: decision 6, "Approval stops and decision log are written instructions only". The approval stops and the loop order are now enforced by hooks. The decision log stays written instructions.
+- Why: in a real session the Manager read game code itself and skipped the research agent; only a user stop made it spawn one. Written advice did not hold (research `docs/research/lean-rules-loop-enforcement-2026-12-08.md`, reviewer fact-check `...-review.md`, live test `docs/research/lean-rules-agent-id-live-test-2026-12-08.md`: main-thread PreToolUse payloads carry no `agent_id`, subagent payloads do).
+- Decision:
+  1. Reverse decision 6 (this entry).
+  2. A hook blocks the Manager from reading and editing source itself; docs and `.md` files stay open.
+  3. A stage advances on a numbered pick answering the Manager's approval question, or a message that is exactly "approved".
+  4. A phrase the user types lets one blocked turn through.
+  5. The Manager may not spawn a non-lean-rules subagent to do stage work.
+- Spec: `systems/loop-enforcement.md` (roadmap F11). Not built yet.
+- Options considered: advice only (failed); reminder only; stop-time check (works after the reads, and the transcript lags the turn, V:40); pre-tool gate (chosen, per the research ranking).
+
+## Documentation agent proposals - loop enforcement (need the user's approval)
+
+Mode: standard. Can be undone: yes. Each is a choice the user's five decisions left open; details in `systems/loop-enforcement.md`.
+
+- D-LOOP-1 State: one line `<stage> <done> <unattended> <bypass>` in `$HOME/.claude/lean-rules-state/<session_id>`, outside every project and git; a session id that is not `[A-Za-z0-9_-]+` fails open. Why: keyed by session so parallel sessions and worktrees do not mix (V:58); no file in git. Alternative: a file under the project's `.claude/`.
+- D-LOOP-2 "Source" = every file inside the project (nearest `.git` folder upward from `cwd`) except: any path part named `docs`, any `.md` file, `.claude/`, `.git/`. Files outside the project are open. Why: deny by default needs no language list; outside-project open keeps Claude Code's own saved tool-output files readable. Alternative: an extension list of source types.
+- D-LOOP-3 Approval = the whole message is `approved` or a bare `1` (`1.`, `1)`, `option 1`, any case, trailing `.!` allowed), and only after the stage's agent returned. Option 1 of every approval question is "Approve" (one rules-text sentence). Anything else is not an approval; the Manager is told so. Alternative: a hidden marker in the Manager's question.
+- D-LOOP-4 Bypass phrase `lean-rules: bypass this turn`, at the start or end of the prompt, any case; lasts until the user's next message; opens the gate (reads, edits, spawn order, non-lean-rules agents) but never the loop-state protection. Alternative wording `gate off this turn` (the research's example, R:208); it could occur in game talk.
+- D-LOOP-5 Spawn rules: only the five lean-rules agents, in loop order; spawning an earlier stage's agent is allowed and moves the loop back; `helper` refused at every stage (changed by the user's Q6 answer); `reviewer` also in Implementation (the visual-check skill spawns it). A missing or other agent type is refused.
+- D-LOOP-6 When the gate itself breaks (bad input, missing field, state directory unusable) it fails open and logs; a corrupt state file fails closed (treated as Research). No `onFailure: block`, because a script bug would lock the Manager out of Read and Edit (V:59).
+- D-LOOP-7 Unattended: the gate stays on; stages advance when each agent returns; the flag ends when the reviewer returns without `FINAL: FAIL`; a later prompt without the phrase does not end it (keeps Q2 a of the Documentation gate).
+- D-LOOP-8 One script `scripts/loop-gate.sh` with a mode argument (`pre`, `prompt`, `stop`), so the plugin stays at 15 files (test S5). Budget: script ≤ 9,000 bytes, hooks.json ≤ 1,800, rules.md ≤ 3,200. Test ids `E1`-`E137`; live checks 8-14. Plugin version 0.1.0 → 0.2.0.
+- D-LOOP-9 Rules text: append 173 bytes to the Standard-mode paragraph (exact text in the spec); test R2 limit 3,000 → 3,200. Needs the user's approval of the exact text (decision 11).
+- D-LOOP-10 Shell commands: the Manager's `cat`/`sed`/`grep`/`find`/`vim`-type commands and writes (`>`, `tee`, `cp`, `mv`, `touch`) naming a source path, and `git show|grep|blame|cat-file|diff|log -p`, are refused; running tests and builds is allowed (a known gap). Why: reading is what failed; blocking test runs would stop the Manager checking work (rules text 2).
+
+## 2026-12-08 - The user's answers (Documentation gate, loop enforcement)
+- Mode: standard. Decided by: the user. Can be undone: yes.
+- Answers: Q1 A, Q2 A, Q3 A, Q4 A, Q5 A, Q7 A. Q6, the user's own answer: `helper` does not run in the loop yet; only the `implementation` agent implements. The gate refuses `helper` at every stage.
+- Proposals D-LOOP-1 to D-LOOP-10 approved, with D-LOOP-5 changed by Q6 as above. The rules-text sentence (D-LOOP-9) is approved word for word.
+- Spec updated: `systems/loop-enforcement.md` (Spawn rule 2, message HELPER, test E74).
+
+## 2026-12-08 - The user chose option B for E55 (loop enforcement, Bash and PowerShell step 5)
+- Mode: standard. Decided by: the user. Can be undone: yes.
+- Problem: step 5 made every later word of a WRITE-set command a target, so `Set-Content docs/n.md x` denied on the content word `x`, against test E55.
+- Chosen (option B): PowerShell writers (`set-content sc add-content out-file new-item`) take one target, chosen as git-guard check G (`-Path`/`-FilePath`/`-LiteralPath` value, else first non-option word). Other WRITE-set commands keep the old rule. Tests E138-E141 added.
+- Documentation agent proposal - needs the user's approval: unlike check G, `-Append` and `-NoClobber` do not exempt the command, because appending to a source file is still a write (G skips them only because it guards overwrites). `-LiteralPath` is included because G has it, though the user's list named only `-Path` and `-FilePath`.
+
+## 2026-12-08 - The user chose to fix the Reviewer's three HIGH findings (loop enforcement)
+- Mode: standard. Decided by: the user. Can be undone: yes.
+- Context: `loop-enforcement-review.md` gave FINAL: FAIL. The three HIGH findings: (1) the Manager can write the state file through a wildcard, quote or variable spelling; (2) Git Bash `/c/...` absolute paths pass; (3) PowerShell and lower-case absolute paths pass (case-sensitive compare).
+- Chosen: fix all three. Spec: `systems/loop-enforcement.md` (Step 0, Path normalisation steps 4 and 6, tests E142-E166).
+- Approved by the user 2026-12-08 (as narrowed in the next section): (a) the step 0 shell rule is the Reviewer's: deny a non-git shell segment with `.claude` plus `lean-rules`, or `.claude` plus one of `* ? [ $`, plus any `loop-g` name (the script name, shortened or globbed, without needing `.claude`). New false positives: `ls ~/.claude/*`, `cat $HOME/.claude/settings.json`, `if [ -d .claude ]`, any `.claude` ... `lean-rules` path in a shell command; they are denied with the STATE text, for subagents too, and bypass does not open them. The Read, Edit, Write, Grep and Glob tools are unaffected. (b) Drive mapping is `/c/x` to `c:/x` (letter kept as typed), done inside the one function that normalises paths, so cwd and path agree; on Linux a one-letter top folder is also rewritten (harmless to the compare, `[ -e ]` tests then fail, root falls back to cwd). (c) Case compare: as typed first, lower-cased with `tr` only when that fails, so the common case starts no extra process.
+- Known gaps left in the spec: names that avoid `.claude` and `loop-g` (`$HOME/.cla*de`), a quote split inside `lean-rules`, and the `Glob` `pattern` / `Grep` `glob` fields.
+
+## 2026-12-08 - The user's answers on the Reviewer-fix proposals (loop enforcement)
+- Mode: standard. Decided by: the user. Can be undone: yes.
+- D-LOOP-11 decided: option A, the `loop-gate.sh` limit is 9,400 bytes (supersedes the 9,000 in D-LOOP-8). Applied in `systems/loop-enforcement.md` (Files, Limits, Done-criterion 1, E134) and `landing.md` budget table.
+- Approved: proposal (b) drive mapping `/c/x` to `c:/x`; proposal (c) lazy lower-casing (as typed first). Proposal (a) was changed by the user: "limit the false positives" of the step 0 shell rule (next paragraph).
+- Step 0 shell rule narrowed. The first wording denied `cat $HOME/.claude/settings.json`, `ls ~/.claude/plugins/cache/lean-rules`, `find .claude -name "*.md"`, `if [ -d .claude ]`, `ls ~/.claude/*` and worktree paths. New rule: deny a non-git segment if (a) `lean-rules-state` or `loop-g`; (b) `.claude` with `lean-rules-s`; (c) one word holds `.claude/` and the component right after it holds `* ? [ $` and a `/` follows it. All six commands now pass (E167-E172); E142-E152 still deny; new deny cases E173-E177.
+- Approved by the user 2026-12-08: (b) uses `lean-rules-s`, as the Manager suggested. The shorter `lean-rules-` would also deny any folder named `lean-rules-<anything>` under `.claude`, and would still miss a split before the dash; no gain, so not used. (c) requires a `/` after the glob component, so `ls ~/.claude/*` passes; the cost is that `cp t1 ~/.claude/lean-r*` (glob as the last component) is not seen. Also `\` is read as `/` in (c) so PowerShell paths are tested.
+- New known gaps from the narrowing (in the spec's Known gaps): a quote split before the `s` (`lean-rules-""state`); a glob or `$` not right after `.claude/` (`.claude/plugins/../*/t1`); a glob or `$` as the last component (`cp t1 ~/.claude/lean-r*`); `.claude` and the glob in different segments. `.claude/plugins/../lean-rules-st*/t1` is still denied by (b) (E173).
+
+## 2026-12-10 - The user's answers on Reviewer round 2 (loop enforcement)
+- Mode: standard. Decided by: the user. Can be undone: yes.
+- Fix: finding A (LOW), brace expansion beats Step 0: `tee ~/.claude/lean-rules-{state,x}/S1` and `cp` to that path were allowed (Manager reproduced). First wording: Step 0 (c) also tests `{`. That was wrong (see D-LOOP-12 below): the gate splits commands at `{` and `}` before (c) runs. Superseded by D-LOOP-12.
+- Accepted as they are (not fixed): LC11 (`/clear` gives a new session id, so the loop restarts at research; the bypass phrase is the way through); the live checks not run (Edit, Write, NotebookEdit, Grep, Glob field names; nested subagents; the new path spellings on a real session; Linux; CI); the 7 older suite failures (R1, U11, GS, GS2, H11, A8, C4); the round-1 MEDIUM and LOW findings kept as documented gaps; round-2 finding C (Linux: a one-letter top folder is rewritten to a drive path) and finding D (thin speed margin on a slow machine).
+- Consequence: `RESULT: PASS` is not reached while the 7 older failures stay; the Reviewer's FINAL: PASS rests on this acceptance.
+
+## 2026-12-08 - D-LOOP-11 loop-gate.sh size limit (decided: option A, 9,400 bytes)
+- Mode: standard. Decided by: the user. Can be undone: yes. Id: D-LOOP-11.
+- The text below is the proposal as put to the user, kept as record.
+- Problem: `loop-gate.sh` is 8,984 of its 9,000 bytes (test E134). The three fixes need about +200 bytes (estimate by counting the changed lines; not measured): the case-insensitive compare in `is` about +105, the step 0 shell rule about +50, the drive mapping about +45. Even one fix does not fit in 16 bytes. The spec says the Implementation agent stops and reports and does not raise a limit.
+- Plugin budget: S5 hard cap is 15 files, 40,960 bytes. The plugin was 29,851 bytes at 14 files before loop enforcement; its share now is `loop-gate.sh` 8,984 + `hooks.json` +424 + `rules.md` +173, about 39,432 bytes (arithmetic from the figures in `systems/loop-enforcement.md` Limits; measure with S5 before relying on it). That leaves about 1,500 bytes under the cap.
+- Option A (recommended): raise the limit to 9,400 bytes. Room for the fixes (about 9,180) plus about 200 bytes for later small fixes; plugin about 39,850 bytes, about 1,100 under the cap. Edit sites: loop-enforcement.md (Files, Limits, Done-criterion 1, E134), `landing.md` budget table, test E134.
+- Option B: raise the limit to 9,200. Fits the estimate with almost no spare; any extra byte or a wrong estimate forces another round. Plugin about 39,650 bytes.
+- Option C: keep 9,000. The Implementation agent frees about 200 bytes by compacting existing code (no behaviour change) and adds the fixes. Costs more work and risk of a regression in 141 passing tests; nothing in the spec says which lines to compact, so it is the implementer's call.
+- Recommended: A, because the fixes are security fixes, the cap leaves room, and it avoids a second size round.
+
+## 2026-12-10 - D-LOOP-12 brace expansion rule and loop-gate.sh limit 9,500 bytes
+- Mode: standard. Decided by: the user (option B for the rule; the raise follows from it). Can be undone: yes. Id: D-LOOP-12.
+- Problem: the first brace fix put `{` in Step 0 (c), but the segment builder splits commands on `{` and `}` (`scripts/loop-gate.sh` line 116), so (c) never sees a brace; E178 was not denied and E179 was denied only by luck (as a source write).
+- Decided, option B: before splitting, test the whole command once. If it contains `.claude/` and later a `{`, deny STATE (all callers; bypass does not open it), unless the command's first word is `git` (leading spaces and tabs removed, the text is `git` or starts with `git` and a space or tab; `sudo git` and `FOO=1 git` are not exempt). `{` is removed from (c) (it could never match). Spec: `systems/loop-enforcement.md` Step 0 (d).
+- Costs the user accepted by choosing B: it denies harmless commands such as `ls ~/.claude/{a,b}` (was allowed), `cat ~/.claude/x; mkdir docs/{a,b}`, `awk '{print $1}'` after a `.claude/` path, PowerShell scriptblocks. A chained command that starts with `git` (`git status; tee ~/.claude/lean-rules-{state,x}/S1`) still gets through (known gap, E184).
+- Size: the implementer estimates about +30 bytes on 9,372 (not measured). Limit raised from 9,400 to 9,500 (user's choice of B implies the raise). Documentation agent proposal - needs the user's approval: the exact number 9,500 was set by the Manager as the smallest round number with room. Applied in `systems/loop-enforcement.md` (Files, Limits, Done-criterion 1, E134) and `landing.md` budget table; test E134 to be changed by the Implementation agent. Plugin about 40,550 bytes by the earlier arithmetic (S5 cap 40,960; measure before relying on it).
+- Tests: E178, E179, E181, E183 deny STATE; E180, E182, E184 allowed; suite E1-E184. E181 changed from allowed to denied.
+- Documentation agent proposal - needs the user's approval: git detection for (d) looks only at the whole command's first word, as the user said; the per-segment git exemption (which also skips `sudo git`) is not reused, to keep the extra code small. Alternative if the `git status; tee ...` gap matters: exempt only when no segment other than git ones holds `.claude/`; costs more bytes.
+
+## 2026-12-10 - D-LOOP-13 tester agent model: Haiku, with exact commands
+- Mode: standard. Decided by: the user. Can be undone: yes. Id: D-LOOP-13.
+- Trial: the same 4 jobs (compile check, json.tool on hooks.json, tools/verify_tools.py, the lean-rules test suite) run by a sub-agent on each model; graded against the saved output files. Every run reported every exit code, the summary line and all 9 failures correctly.
+- Agent cost per run (tokens from each agent transcript, prices from the claude-api skill table cached 2026-11-03): Haiku $0.0051 and $0.0068 (2 runs), Sonnet $0.0878, Opus $0.1661. Start-up (spawn) part: Haiku about $0.0014 uncached, Sonnet $0.027, Opus $0.055. The Manager's own turns (send job, read report) cost about $0.19 per run in a 340,000-token context, the same for every model. Wall time about 143 s for all.
+- Rule slips: Haiku broke a run rule in both runs (ran two jobs at once; misplaced the output redirect and repeated it on retry); Sonnet one harmless blocked attempt, then redid it; Opus none.
+- Decided: the tester agent runs on Haiku. Conditions: the Manager gives every command line in full, including the redirect, and checks reported exit codes against the `exit=` lines in the output files; a run that lists a rule break or fails that check is rerun on Sonnet.
+- Comparison page (private): https://claude.ai/artifact/Khv5sT6uzwydvLUavf9rBN
+
+## 2026-12-10 - D-LOOP-14 four loop-enforcement changes: git gap, quote-aware cutting, project code via the tester, size limits
+- Mode: standard. Decided by: the user (the four changes); the choices inside them are Documentation agent proposals, listed below, needing the user's approval. Can be undone: yes. Id: D-LOOP-14.
+- The four changes (user): (1) close the `git` gap in Step 0 (d): the git exemption applies only when no segment other than git segments names `.claude/`; E184 now denies. (2) Quote-aware cutting: separators inside `'...'` or `"..."` do not cut; fixes `sed -i 's/(a)/(b)/' src/a.cs` and `grep -n "a\|b" src/a.cs`, which were allowed for the Manager while the same commands without those characters were denied. (3) The Manager may not run programs that execute project code; a new agent `lean-rules:tester` (Haiku, tools Bash and Read) runs them; Manager-side rule per D-LOOP-13. (4) `loop-gate.sh` limit 9,500 to 10,000 bytes; plugin file cap 15 to 16 (S5).
+- Spec: `systems/loop-enforcement.md` ("Change set 2026-12-10", Step 0 (d), "Quote-aware cutting", "Running project code: the tester", Spawn check 2a, Messages PARSE and EXEC, Limits "Byte arithmetic", groups P, Q, R, T = E184-E275, LC15-LC17, U12-U13); `systems/agents.md` (tester.md, A1-A9); `landing.md`, `roadmap.md` (F5 33, F11 16), `tests-and-ci.md`, `rules-injection.md`, `spec-rules-text.md`, `unattended-mode.md`, `CHANGELOG.md`, `handoff.md`. Gate, tests and agent file are not built yet.
+- Documentation agent proposals - need the user's approval (each with its alternative):
+  - P1 Git gap rule: keep "first word is `git`" and add "no segment other than a git segment names `.claude/`". Alternative: the segment condition alone (also exempts `sudo git ...`, `FOO=1 git ...` chains).
+  - P2 Quote scan rules: backslash escapes the next character in Bash only (not PowerShell); inside single quotes everything is ordinary; inside double quotes `$(` and a backtick are not protected (they run commands) and quotes nest inside them; the only parse doubt is an unclosed `'`, `"`, `$(` or backtick; a protected separator becomes byte 0x01 and is not restored. Alternative: no nesting (a double-quoted string that holds `$(` or a backtick is left unprotected); smaller code, but `echo "$(cat "src/a.cs")"` would be misread and allowed.
+  - P3 Parse doubt: the Manager is denied (PARSE) before any segment check; Step 0 uses the old cut and never denies for a doubt; subagents and bypass are not denied. Accepted false positive: a here-document body with an apostrophe (E218). Alternative: fail open for the Manager (old behaviour; the hole stays for commands with an unclosed quote).
+  - P4 Quote scan method: one `awk` process, only when the command holds a quote (about +520 bytes, about 10-25 ms on Windows, estimates). Alternatives: a `sed` loop (no new tool, hard regular expression); a shell loop (no process, slow in Git Bash on long commands). Unverified U12, LC15.
+  - P5 RUN set: `python python3 py node npm npx pnpm yarn pytest dotnet bash sh zsh pwsh powershell cmd make cargo go unity Unity iex invoke-expression start-process`, plus any first word that is a relative path (`./x`, `Tools/x.sh`, `.\x.ps1`); a version exemption (only `--version -V -v --help -h version` as arguments); `python -c` and `node -e` denied as well. Alternative: only the user's list, only "given a file". Not seen: absolute, `~`, `$` paths; upper-case Bash spellings other than `Unity`.
+  - P6 `claude` stays allowed with any arguments (not in the RUN set); no exemption for the plugin's or the repo's own scripts (they are tester jobs). Alternative: add `claude` to the RUN set (blocks `claude plugin list`, `claude --version`).
+  - P7 EXEC is opened by the bypass phrase and not by unattended mode, like SRC; a command that hits both says SRC. Alternative: EXEC not openable by bypass.
+  - P8 Tester spawn allowed at every stage, in both modes, also while a stage waits for approval; no state change; `stop` mode ignores it. Alternative: only `implementation` and `review`.
+  - P9 Job line form: `<command> > <FILE> 2>&1; echo "exit=$?" >> <FILE>`, `<FILE>` outside the project, one per job, because the Manager cannot Read project non-docs files and the shell tool shows only the status of the last command (the `echo`). Alternative: the tester writes the `exit=` line itself.
+  - P10 Tester report: EXIT = the number on the last `exit=` line; RESULT = the last non-empty line before it (or "none printed"); FAILURES = every line containing `FAIL`. Alternative: the Manager names the summary line's first word per job.
+  - P11 Tester file budget 1,550 bytes (hand count 1,493); `rules.md` limit 3,600 (hand count about 3,533); exact rules text in `systems/loop-enforcement.md` "Rules text change", Edit 2 (needs the user's approval of the exact text, as D-LOOP-9 did); `plugin.json` version 0.3.0; roadmap F11 16 and F5 33 (criteria changed and struck through).
+  - P12 S5 byte cap 44,032 (see Q2).
+- Open questions (with lettered options; the Documentation agent's report asks them too):
+  - Q1 Gate size. The user set 10,000. The estimate of the finished script is about 10,830 (about +1,455 on 9,372; counted, not measured). A. Keep 10,000; the Implementation agent builds, measures, and stops if over; then the user decides again. B. (suggested) Raise the limit to 11,000 now (the S5 cap 44,032 still holds: 40,425 + 1,628 + 432 + 1,550 = 44,035 is 3 over, so the cap would need 45,056; see Q2). C. Keep 10,000 and cut scope: drop PowerShell names and `Unity` from the RUN set and use the no-nesting quote rule (P2 alternative); saves about 250-300 bytes, still likely over.
+  - Q2 S5 byte cap. The old 40,960 cannot hold the new files: about 42,911 expected (43,035 at all three limits). A. 44,032 (43 KiB), if Q1 = A (this is what the spec says today). B. (suggested, paired with Q1 = B) 45,056 (44 KiB). C. Keep 40,960 and cut about 2,100 bytes elsewhere in the plugin (no file named for it).
+
+## 2026-12-10 - D-LOOP-14 approved, with limits
+- Mode: standard. Decided by: the user ("I approve the spec"). Can be undone: yes.
+- Approved: the four changes as specified in `systems/loop-enforcement.md` and `systems/agents.md`, with every Documentation agent proposal P1-P12 as written, except the limits below.
+- Limits (supersede the figures in P12, Q1 and Q2): `loop-gate.sh` <= 11,000 bytes (E134); plugin S5 <= 16 files and <= 46,080 bytes (the plugin measured 42,041 bytes, 15 files, in git after the merge with main, which grew git-guard); `rules.md` R2 <= 3,600 bytes.
+- Also decided: pull request #696 merges to main only when its CI is green.
+
+## 2026-12-10 - D-LOOP-15 lean-rules CI separate from house-rules
+- Mode: standard. Decided by: the user ("lean rules needs a version bump and a separate ci test that isn't dependent on houserules"; plan approved). Can be undone: yes. Id: D-LOOP-15.
+- Why: PR #696's CI failed at the house-rules step `tools/check_plugin_version_bump.py`, which counts every change under root `docs/` as house-rules-relevant; this branch changes 12 root docs files and bumps no house-rules version.
+- Decided: (1) new `.github/workflows/lean-rules.yml` runs the lean-rules test suite and, on pull requests, a lean-rules version check (any change under `lean-rules/plugins/lean-rules/` needs a higher `version` in its `plugin.json`); the lean-rules step leaves `verify.yml`. (2) `tools/check_plugin_version_bump.py` no longer counts `docs/` files whose name contains `lean-rules`, nor `docs/handoff.md`. (3) The lean-rules lines that earlier sessions added to `docs/5-today/Today.md`, `docs/6-decisions/Decisions.md` and `docs/5-today/handoff-ajsagent-bold-allen-ofz02k.md` move into lean-rules' own docs; those three files return to main's content.
+- Rejected: moving the plan pages and research notes into `lean-rules/docs/` (breaks links already published and in issues).
+
+(moved from docs/6-decisions/Decisions.md, D-LOOP-15)
+
+## 2026-12-08 - Approved: lean-rules loop enforcement design (1A 2A 3A 4A 5A, 6 own answer, 7A)
+
+**Context.** aj typed "Design approved: lean-rules loop enforcement" on the page `docs/plans/lean-rules-loop-enforcement.html`, with answers 1A 2A 3A 4A 5A 7A and, for question 6, their own answer: the lean-rules `helper` agent does not run in the loop yet; only the `implementation` agent implements.
+
+**Decision.** Build the gate exactly as `lean-rules/docs/systems/loop-enforcement.md` specifies, with proposals D-LOOP-1 to D-LOOP-10 approved and D-LOOP-5 changed so the gate refuses `helper` at every stage. This reverses lean-rules decision 6 ("written instructions only"), recorded in `lean-rules/docs/decisions-log.md`.
+
+**Why.** Written advice did not hold: in a real session the main agent read game code itself instead of spawning the research agent.
+
+**Status.** Planning, issue #690 with sub-issues #691 (build), #692 (tests), #693 (live checks) and #694 (review). Detail: `docs/4-systems/lean-rules-loop-enforcement.md`.
+
+## 2026-12-10 - D-LOOP-16 rules.md limit 3,700; E204 expects deny
+- Mode: standard. Decided by: the user ("Yes, recommended"). Can be undone: yes. Id: D-LOOP-16.
+- R2: the approved rules text is 3,614 bytes in git, 14 over 3,600 (the spec's hand count was low). Limit raised to 3,700; the approved wording is unchanged.
+- E204: `echo a\;cat src/boss.cs` (an escaped `;`, no quote) is now expected to be denied. The quote scan runs only when a command holds a quote, so this command is cut at the `;` and `cat src/boss.cs` is denied: the safe side, rare in practice, and the gate keeps its 3 spare bytes. Rejected: scanning on a backslash too (+2 bytes, an extra awk process for many PowerShell paths).
+- CI on Linux (run 48641569385): only R2 and E204 failed, `RESULT: FAIL (2 of 430 failed)`.
+

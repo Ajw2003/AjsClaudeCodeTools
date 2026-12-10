@@ -1,5 +1,45 @@
 # Changelog
 
+## 2026-12-10 (loop enforcement, D-LOOP-14 built)
+- Added: `agents/tester.md` (Haiku; Read, Bash; 1,493 bytes); gate Step 0 (d) git-segment rule, quote-aware cutting (one `awk`, PARSE deny), project-code rule (RUN set, relative paths, version exemption, EXEC deny), tester spawn at every stage. `rules.md` gets the tester lines (3,614 bytes; the limit is 3,600). `plugin.json` 0.3.0.
+- Changed: limits (gate 11,000 bytes, plugin 16 files and 46,080 bytes). Tests: E41 and E42 deny EXEC, E181 and E183 deny, E185-E275 and A9 added, S5, S7, R2, R3, A1, A3, A4, A8, E134 changed. `lean-rules/`.
+
+## 2026-12-10 (loop enforcement, four approved changes specified: D-LOOP-14)
+- Changed: `systems/loop-enforcement.md`: (1) Step 0 (d) git exemption now needs no non-git segment naming `.claude/` (E184 denies; E185-E192); (2) new section "Quote-aware cutting" (separators inside quotes do not cut; backslash, `$(` and backtick, unclosed-quote doubt, PARSE deny for the Manager; E193-E224); (3) new section "Running project code: the tester" (RUN set, relative-path rule, version exemption, EXEC deny, the Manager's job-line and exit-check procedure, Sonnet rerun; E41 and E42 now deny; E225-E275; tester allowed at every stage); (4) limits: gate 10,000 bytes, plugin 16 files, byte arithmetic (estimates; S5 byte cap 44,032 proposed). Tests E1-E275 (were E1-E184); live checks LC15-LC17; Unverified U12, U13.
+- Added: `agents.md` section tester.md (exact text, Haiku, tools Read and Bash, budget 1,550 bytes proposed, A9); rules text lines for the tester in `spec-rules-text.md` (about 3,533 bytes, limit 3,600). Updated `landing.md` budget table, `roadmap.md` (F5 33, F11 16), `tests-and-ci.md`, `rules-injection.md`, `unattended-mode.md`, `handoff.md`, `decisions-log.md` (D-LOOP-14 with proposals P1-P12 and questions Q1-Q2). The gate script, tests and `agents/tester.md` are not built or changed yet. `lean-rules/docs/`.
+
+## 2026-12-10 (loop enforcement, brace rule corrected, option B)
+- Changed: `systems/loop-enforcement.md` Step 0: new check (d), run on the whole Bash/PowerShell command before it is split: `.claude/` followed later by `{` is a STATE hit unless the command's first word is `git`; `{` removed from (c) (the segment split at `{`/`}` made it dead). The sentence claiming (c) catches braces is gone. Tests: E181 now denies, E183 (false positive) and E182, E184 (git, allowed) added, so E1-E184 (also `roadmap.md`, `tests-and-ci.md`). Script limit 9,400 to 9,500 bytes (D-LOOP-12) in the spec (Files, Limits, criterion 1, E134) and `landing.md`. Known gaps and false positives updated. The gate script and tests are not changed yet. `lean-rules/docs/`.
+
+## 2026-12-10 (loop enforcement, reviewer round 2 decisions)
+- Changed: `systems/loop-enforcement.md` Step 0 (c) also tests `{` (brace expansion, round 2 finding A); tests E178-E181 added, so E1-E177 became E1-E181 in the spec, `roadmap.md` F11 and `tests-and-ci.md`. Fixed the duplicated `Glob pattern` sentence in Known gaps and the speed table in `tests-and-ci.md`. The user accepted LC11, the unrun live checks, the 7 older suite failures, round-1 MEDIUM/LOW findings and round-2 findings C and D (`decisions-log.md`). The gate script and tests are not changed yet. `lean-rules/docs/`.
+
+## 2026-12-08 (loop enforcement, reviewer round 1 fixes built)
+- Changed: `scripts/loop-gate.sh` (9,372 bytes, limit 9,400) follows the approved spec: Step 0 also runs on `.claude` and `loop-g`, shell conditions (a)/(b)/(c) as narrowed; path normalising maps `/c/x` to `c:/x` and compares case-insensitively (lower-case only when the typed compare fails). `tests/test_lean_rules.py`: E134 limit 9,400; E142-E177 added (Windows-only cases print `NOT RUN` elsewhere). Plugin 15 files, 40,425 bytes. Suite: only the 7 known failures (R1, U11, GS, GS2, H11, A8, C4) plus E133 speed, which sits at the 100 ms limit and passes on some runs. Proposals marked approved in `decisions-log.md`. Reviewer round 2 not run.
+
+## 2026-12-08 (loop enforcement, step 0 narrowed, size limit decided)
+- Changed: `systems/loop-enforcement.md` Step 0 shell rule is narrower (user: fewer false positives): (b) is now `.claude` with `lean-rules-s`; (c) is one word with `.claude/` whose next path component holds `* ? [ $` and is followed by `/`. Six commands (`cat $HOME/.claude/settings.json`, `ls ~/.claude/*`, `find .claude -name "*.md"`, ...) now pass; added tests E167-E177 (pass E167-E172, deny E173-E177); new known gaps listed. Size limit of `loop-gate.sh` raised 9,000 to 9,400 (D-LOOP-11, option A) in the spec and `landing.md`. Drive mapping and lazy lower-casing approved. Roadmap and tests-and-ci say E1-E177. Logged in `decisions-log.md`. The gate script is not changed yet.
+
+## 2026-12-08 (loop enforcement, reviewer round 1 fixes specified)
+- Changed: `systems/loop-enforcement.md` fixes the Reviewer's three HIGH findings (user chose to fix them): step 0 now also denies shell commands with `.claude` plus `lean-rules`, a glob character or `$`, and any `loop-g` name; path normalising maps `/c/...` to `C:/...` and compares paths and the project root case-insensitively. Added tests E142-E166 (groups N, O). The gate script is not changed yet; the fixes need about +200 bytes, so the size limit waits for the user's answer to D-LOOP-11 (`decisions-log.md`). Roadmap and tests-and-ci now say E1-E166.
+
+## 2026-12-08 (loop enforcement, live checks 8-14)
+- Checked: live checks LC8-LC14 run (Windows, CLI 2.1.337, `claude -p --plugin-dir`, other plugins off). LC8-LC10 and LC12-LC14 pass; LC11 found `/clear` gives a new session id, so the loop restarts at research. U1-U9 marked in `systems/loop-enforcement.md`; results in `systems/tests-and-ci.md`.
+
+## 2026-12-08 (loop enforcement, step 5 built)
+- Changed: `scripts/loop-gate.sh` now follows Bash/PowerShell step 5: `set-content sc add-content out-file new-item` take one target (word after `-path`/`-filepath`/`-literalpath`, else first non-option word; `-append`/`-noclobber` do not exempt). 8,984 bytes (was 8,979; trimmed spaces after `;` outside quotes, `[ "$s" ] || continue`, the five PowerShell writers from the WRITE list, shorter internal function names and `$mode` to `$md`; no behaviour change). Tests: E138-E141 added; E55 passes. `python lean-rules/tests/test_lean_rules.py`: 7 failures (R1, U11, GS, GS2, H11, A8, C4), all known and outside the gate.
+
+## 2026-12-08 (loop enforcement, E55 resolved)
+- Changed: `systems/loop-enforcement.md` Bash and PowerShell step 5: PowerShell writers take one write target as git-guard check G does (user chose option B). Added tests E138-E141; removed the open-contradiction note. Logged in `decisions-log.md`.
+
+## 2026-12-08 (loop enforcement built, steps 1-2)
+- Added: `scripts/loop-gate.sh` (8,979 bytes; modes `pre`, `prompt`, `stop`; POSIX `sh`, no `jq`, no Python), its `hooks.json` entries (UserPromptSubmit second handler, a third PreToolUse group, SubagentStop; 1,149 bytes, no `onFailure`), one sentence in `rules/rules.md` (3,168 bytes), plugin version 0.1.0 to 0.2.0. Tests: S2, S3, S5, S7, R2, R3 updated; E1 to E137 added to `tests/test_lean_rules.py`: 136 of 137 pass, E55 contradicts step 5 of the spec and is reported, not changed. Live checks 8-14 and the Reviewer not done. Docs updated: loop-enforcement, roadmap F11 (40%), tests-and-ci, landing, unattended-mode, spec-rules-text, rules-injection, handoff.
+
+## 2026-12-08 (loop enforcement approved)
+- Changed: the user approved the loop-enforcement spec (Q1 to Q7); `helper` is refused at every stage (Q6). `systems/loop-enforcement.md` spawn rule 2, message HELPER and test E74 updated; `open-questions.md` has none open.
+
+## 2026-12-08 (loop enforcement spec)
+- Added: `systems/loop-enforcement.md` (F11): a hook gate that stops the Manager reading or editing source itself, enforces the loop order and the user's approvals, with a bypass phrase; roadmap F11 at 0%. Decision 6 reversed and proposals D-LOOP-1 to D-LOOP-10 in `decisions-log.md`; open questions in `open-questions.md`. Docs only; no code changed. `lean-rules/docs/`.
 ## 2026-12-08 (never ask)
 - Changed (0.2.0): git-guard never asks the user; every risky command is denied, in every mode, and the message names a safe way to do the job. Heredoc bodies are data (unless a shell reads them); Claude's scratchpad folder is free to overwrite. Rule 3 says never make the user approve a command they cannot read at a glance. `rules.md` budget 3,100 bytes; `git-guard.sh` 10,248 bytes (budget 10,500). Tests G95 to G100; 162 cases pass. `lean-rules/plugins/lean-rules/`, `lean-rules/docs/`.
 
@@ -37,3 +77,12 @@
 - Added: full documentation for lean-rules before any build: landing, roadmap, ten system specs, rules text (2,995 bytes), learnings, decisions log, handoff, open questions. `lean-rules/docs/`.
 - Changed: trimmed all docs for speed and token cost; shipped text of the agents and coding-standards skill tightened (rules kept). `lean-rules/docs/`.
 - Changed: Documentation gate answers recorded (decisions-log.md); open questions cleared. git-guard now also asks before overwriting or moving onto an uncommitted file (redirects, `mv`, `cp`, `tee`, PowerShell writers), tests G49–G73, live check 7; budget 36,626 bytes. D-DOC-14 proposed. `lean-rules/docs/`.
+
+## 2026-12-08 (moved from docs/5-today/Today.md, D-LOOP-15)
+- 2026-12-08 (lean-rules loop enforcement, build plan reviewed): reviewer found 9 problems, 8 applied (the 9th, lean-rules agents unavailable, is out of date since the session restart); page `docs/plans/lean-rules-loop-enforcement-build.html` published; waiting on "Build plan approved: lean-rules loop enforcement".
+- 2026-12-08 (lean-rules loop enforcement, design approved): aj answered 1A 2A 3A 4A 5A 7A and, for 6, refused the `helper` agent at every stage; spec and lean-rules decisions log updated; issues #690 to #694 opened; build plan page waits on aj.
+- 2026-12-08 (lean-rules loop enforcement, documentation step): spec `lean-rules/docs/systems/loop-enforcement.md` written and pushed on `ajsagent/bold-allen-ofz02k`, with proposals D-LOOP-1 to D-LOOP-10 and open questions Q1 to Q7; an earlier 301-line draft from the first account was replaced in a merge (kept in history at `7676649`). Waiting on aj's answers on `docs/plans/lean-rules-loop-enforcement.html`.
+- 2026-12-08: lean-rules loop enforcement: aj chose 1a 2a 4a 5a and, for 3, a numbered pick or a bare "approved"; the documentation agent was started; the handoff is rewritten for aj's other account because this account is near its usage limit.
+- 2026-12-08: lean-rules loop enforcement: live test CONFIRMED for one run (`docs/research/lean-rules-agent-id-live-test-2026-12-08.md`): main-thread PreToolUse payloads carry no `agent_id`, the subagent's carry `agent_id` and `agent_type`; `--allowedTools "Read Agent"` did not stop a read-only Bash call in the nested run; waiting on aj's five design choices.
+- 2026-12-08: lean-rules loop enforcement: the reviewer fact-checked the research (`docs/research/lean-rules-loop-enforcement-2026-12-08-review.md`): 5 of 7 claims verified, 1 partly wrong (meta-file path), main-thread `agent_id` still unproven, 8 design holes listed; the live test was refused by the session's safety check; waiting on aj's choice of how to test.
+- 2026-12-08: lean-rules loop enforcement: Research step done (`docs/research/lean-rules-loop-enforcement-2026-12-08.md`); today nothing enforces the Iteration Loop, only advice text (decision 6 in `lean-rules/docs/decisions-log.md`); waiting on aj's answers to five numbered choices before the Documentation step.
