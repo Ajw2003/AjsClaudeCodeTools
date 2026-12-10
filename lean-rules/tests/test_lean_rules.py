@@ -157,7 +157,7 @@ def session():
 p = session()
 rec("R1", "SessionStart prints rules.md", p.stdout == read(RULES) and p.returncode == 0,
     "output equals rules.md, exit 0", f"exit {p.returncode}")
-rec("R2", "rules.md <= 3600 bytes", RULES.stat().st_size <= 3600, "<= 3600", RULES.stat().st_size)
+rec("R2", "rules.md <= 3700 bytes", RULES.stat().st_size <= 3700, "<= 3700", RULES.stat().st_size)
 
 PHRASES = ["Show the user your work", "Check work in code", "no destructive action unless the user explicitly asked",
            "Never answer from memory", "as the project grows", "docs/learnings.md", "one per feature",
@@ -941,7 +941,7 @@ for cid, c, k in [("E193", "sed -i 's/(a)/(b)/' src/boss.cs", "SRC"), ("E194", '
                   ("E197", 'grep -n "a|b" docs/a.md', None), ("E198", 'echo "a; cat src/boss.cs"', None),
                   ("E199", 'echo "$(cat src/boss.cs)"', "SRC"), ("E200", 'echo "`cat src/boss.cs`"', "SRC"),
                   ("E201", 'echo "$(cat "src/boss.cs")"', "SRC"), ("E202", "echo 'x'; cat src/boss.cs", "SRC"),
-                  ("E203", "echo it\\'s; cat src/boss.cs", "SRC"), ("E204", "echo a\\;cat src/boss.cs", None),
+                  ("E203", "echo it\\'s; cat src/boss.cs", "SRC"), ("E204", "echo a\\;cat src/boss.cs", "SRC"),
                   ("E205", 'echo "a\\"b;c" ; cat src/boss.cs', "SRC"), ("E206", "echo 'a\\'; cat src/boss.cs", "SRC"),
                   ("E207", "echo \"\" ''; cat src/boss.cs", "SRC"), ("E208", "echo 'it''s'; cat src/boss.cs", "SRC"),
                   ("E212", 'git commit -m "a; b (c) | d"', None), ("E213", 'echo "a|b" > docs/n.md', None),

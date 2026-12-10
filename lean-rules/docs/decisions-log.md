@@ -241,3 +241,10 @@ Mode: standard. Can be undone: yes. Each is a choice the user's five decisions l
 **Why.** Written advice did not hold: in a real session the main agent read game code itself instead of spawning the research agent.
 
 **Status.** Planning, issue #690 with sub-issues #691 (build), #692 (tests), #693 (live checks) and #694 (review). Detail: `docs/4-systems/lean-rules-loop-enforcement.md`.
+
+## 2026-12-10 - D-LOOP-16 rules.md limit 3,700; E204 expects deny
+- Mode: standard. Decided by: the user ("Yes, recommended"). Can be undone: yes. Id: D-LOOP-16.
+- R2: the approved rules text is 3,614 bytes in git, 14 over 3,600 (the spec's hand count was low). Limit raised to 3,700; the approved wording is unchanged.
+- E204: `echo a\;cat src/boss.cs` (an escaped `;`, no quote) is now expected to be denied. The quote scan runs only when a command holds a quote, so this command is cut at the `;` and `cat src/boss.cs` is denied: the safe side, rare in practice, and the gate keeps its 3 spare bytes. Rejected: scanning on a backslash too (+2 bytes, an extra awk process for many PowerShell paths).
+- CI on Linux (run 48641569385): only R2 and E204 failed, `RESULT: FAIL (2 of 430 failed)`.
+

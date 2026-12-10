@@ -6,7 +6,7 @@ At every session start Claude Code prints the rules file into Claude's context. 
 
 ## Files
 
-- `lean-rules/plugins/lean-rules/rules/rules.md`: the approved text from [../spec-rules-text.md](../spec-rules-text.md), byte for byte; ≤ 3,600 bytes (raised from 3,000 to 3,100 on 2026-12-08 for the git-guard "never ask" rule, then to 3,200 for the F11 sentence, then 3,600 for the D-LOOP-14 tester lines). After the merge with main the file is 3,249 bytes in git; about 3,600 is expected after the tester lines (hand count, to be measured). The 3,600 limit is a Documentation agent proposal - needs the user's approval.
+- `lean-rules/plugins/lean-rules/rules/rules.md`: the approved text from [../spec-rules-text.md](../spec-rules-text.md), byte for byte; ≤ 3,700 bytes (D-LOOP-16; raised from 3,000 to 3,100 on 2026-12-08 for the git-guard "never ask" rule, then to 3,200 for the F11 sentence, then 3,600 for the D-LOOP-14 tester lines). After the merge with main the file is 3,249 bytes in git; about 3,600 is expected after the tester lines (hand count, to be measured). The 3,600 limit is a Documentation agent proposal - needs the user's approval.
 - `hooks/hooks.json`:
 
 ```json
@@ -29,7 +29,7 @@ At every session start Claude Code prints the rules file into Claude's context. 
 ## Tests
 
 - R1 run the `command` via `sh -c` with `CLAUDE_PLUGIN_ROOT` set and `{}` on stdin: output equals `rules/rules.md`; exit 0.
-- R2 `rules.md` ≤ 3,600 bytes (was 3,200).
+- R2 `rules.md` ≤ 3,700 (D-LOOP-16) bytes (was 3,200).
 - R3 contains every Test phrase in [../spec-rules-text.md](../spec-rules-text.md); `issue`, `machine`, `local path` absent. The list gained `Option 1 is always "Approve"` and `Hooks enforce the loop` (F11), then `tester: runs tests, builds and scripts` and `through lean-rules:tester` (D-LOOP-14).
 - R4 no `CLAUDE_PLUGIN_ROOT` or marketplace owner's name (S8).
 - R5 median of 5 runs ≤ 50 ms (target 4 ms).

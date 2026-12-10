@@ -42,7 +42,7 @@ Hard limits (test S5): ≤ 16 files (user, D-LOOP-14; was 15), ≤ 46,080 bytes 
 |---|---|
 | `plugin.json` | 260 |
 | `hooks/hooks.json` | ≤ 1,800 |
-| `rules/rules.md` | 3,614 measured; limit ≤ 3,600 (OVER by 14; the approved text in spec-rules-text.md is 3,614 bytes; the user decides, see handoff.md) |
+| `rules/rules.md` | 3,614 measured; limit ≤ 3,700 (D-LOOP-16) |
 | `scripts/unattended.sh` | ≤ 900 |
 | `scripts/git-guard.sh` | ≤ 8,600 |
 | `scripts/handoff-reminder.sh` | ≤ 1,800 |
