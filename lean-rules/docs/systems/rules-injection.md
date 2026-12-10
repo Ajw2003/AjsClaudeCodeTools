@@ -6,7 +6,7 @@ At every session start Claude Code prints the rules file into Claude's context. 
 
 ## Files
 
-- `lean-rules/plugins/lean-rules/rules/rules.md`: the approved text from [../spec-rules-text.md](../spec-rules-text.md), byte for byte; ≤ 3,600 bytes (3,168 after the F11 sentence; about 3,533 after the D-LOOP-14 tester lines, a hand count, to be measured).
+- `lean-rules/plugins/lean-rules/rules/rules.md`: the approved text from [../spec-rules-text.md](../spec-rules-text.md), byte for byte; ≤ 3,600 bytes (raised from 3,000 to 3,100 on 2026-12-08 for the git-guard "never ask" rule, then to 3,200 for the F11 sentence, then 3,600 for the D-LOOP-14 tester lines). After the merge with main the file is 3,249 bytes in git; about 3,600 is expected after the tester lines (hand count, to be measured). The 3,600 limit is a Documentation agent proposal - needs the user's approval.
 - `hooks/hooks.json`:
 
 ```json

@@ -36,6 +36,8 @@
 
 ## 2026-12-08 (loop enforcement spec)
 - Added: `systems/loop-enforcement.md` (F11): a hook gate that stops the Manager reading or editing source itself, enforces the loop order and the user's approvals, with a bypass phrase; roadmap F11 at 0%. Decision 6 reversed and proposals D-LOOP-1 to D-LOOP-10 in `decisions-log.md`; open questions in `open-questions.md`. Docs only; no code changed. `lean-rules/docs/`.
+## 2026-12-08 (never ask)
+- Changed (0.2.0): git-guard never asks the user; every risky command is denied, in every mode, and the message names a safe way to do the job. Heredoc bodies are data (unless a shell reads them); Claude's scratchpad folder is free to overwrite. Rule 3 says never make the user approve a command they cannot read at a glance. `rules.md` budget 3,100 bytes; `git-guard.sh` 10,248 bytes (budget 10,500). Tests G95 to G100; 162 cases pass. `lean-rules/plugins/lean-rules/`, `lean-rules/docs/`.
 
 ## 2026-12-08 (readme)
 - Added: `lean-rules/README.md`: the three slash commands (`/lean-rules:coding-standards`, `/lean-rules:living-docs`, `/lean-rules:visual-check`), the five agents, the two trigger phrases, the hooks, modes, git-guard, install and status. Command list read from a real session; token costs from `claude plugin details`.

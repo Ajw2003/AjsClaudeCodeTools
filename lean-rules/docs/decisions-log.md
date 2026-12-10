@@ -98,6 +98,17 @@ Mode: standard. Can be undone: yes.
 - Revisit: the open gaps (`env -C dir cmd`, `sudo -u root cmd`, a `cd` inside a quoted `bash -c` string, a backslash-escaped space, `>&file`) and a Reviewer round 4.
 - Install: lean-rules installs from the repo's marketplace (`aj-house-rules`): checked in a throwaway config folder from a local path, version 0.1.0, 3 skills, 5 agents, 4 hooks, about 513 tokens always on. Not yet checked: an install from GitHub (needs the pull request merged to `main`). house-rules is removed by the user, since a hook refuses an agent turning plugins off.
 
+## 2026-12-08 - Never ask: block with a safe alternative
+- Mode: unattended (the user: "work unattended till you change the behaviour"). Decided by: me, inside the user's goal. Can be undone: yes (revert the commit).
+- Problem: a subagent's heredoc Python script set off an "overwrites /" pop-up: the guard read `s/ > / > /g` inside the heredoc as a redirect. The user cannot judge a command that long, so any pop-up is babysitting.
+- Decision 1: every git-guard finding is a deny, in every permission mode; each message names a safe way to do the same job (new branch, new commit, stash, backup folder, Write/Edit tool, absolute paths). The `bypassPermissions`/`dontAsk` special case is gone. A user who really wants the command runs it themselves.
+- Decision 2: a heredoc body is not checked, unless the opening line holds `sh|bash|zsh|dash|ksh|source|eval` as a word. Done in `awk` (already on every system with `sh`, Git Bash included).
+- Decision 3: targets matching `*/claude*/scratchpad/*` are safe to overwrite or delete (Claude Code's per-session scratch folder).
+- Decision 4: rule 3 now ends "git-guard blocks risky commands and says a safe way; nothing turns it off. Never make the user approve a command they cannot read at a glance." This covers Claude Code's own prompts too, which a hook cannot remove. To fit, the `rules.md` budget goes from 3,000 to 3,100 bytes (+~20 tokens a session) rather than cutting other approved wording.
+- Decision 5: `git-guard.sh` budget 8,600 → 10,500 bytes (now 10,248). The script is never loaded into context, so this costs no tokens.
+- Not checked: a live session on Windows; whether Claude always follows the alternative in the message (tests check the message, not Claude's next step).
+- Live check 7 (new form), headless `claude -p` 2.1.339, `acceptEdits`, only lean-rules loaded, 2026-12-09: `echo new > notes.txt` on an untracked file was denied; Claude's next step was the Write tool; `notes.txt` ended as `new`; no question to the user.
+
 ## 2026-12-08 - Loop enforcement (reverses decision 6)
 - Mode: standard. Decided by: the user (final design decisions, 2026-12-08). Can be undone: yes.
 - Reverses: decision 6, "Approval stops and decision log are written instructions only". The approval stops and the loop order are now enforced by hooks. The decision log stays written instructions.
