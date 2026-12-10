@@ -217,3 +217,15 @@ Mode: standard. Can be undone: yes. Each is a choice the user's five decisions l
 - Open questions (with lettered options; the Documentation agent's report asks them too):
   - Q1 Gate size. The user set 10,000. The estimate of the finished script is about 10,830 (about +1,455 on 9,372; counted, not measured). A. Keep 10,000; the Implementation agent builds, measures, and stops if over; then the user decides again. B. (suggested) Raise the limit to 11,000 now (the S5 cap 44,032 still holds: 40,425 + 1,628 + 432 + 1,550 = 44,035 is 3 over, so the cap would need 45,056; see Q2). C. Keep 10,000 and cut scope: drop PowerShell names and `Unity` from the RUN set and use the no-nesting quote rule (P2 alternative); saves about 250-300 bytes, still likely over.
   - Q2 S5 byte cap. The old 40,960 cannot hold the new files: about 42,911 expected (43,035 at all three limits). A. 44,032 (43 KiB), if Q1 = A (this is what the spec says today). B. (suggested, paired with Q1 = B) 45,056 (44 KiB). C. Keep 40,960 and cut about 2,100 bytes elsewhere in the plugin (no file named for it).
+
+(moved from docs/6-decisions/Decisions.md, D-LOOP-15)
+
+## 2026-12-08 - Approved: lean-rules loop enforcement design (1A 2A 3A 4A 5A, 6 own answer, 7A)
+
+**Context.** aj typed "Design approved: lean-rules loop enforcement" on the page `docs/plans/lean-rules-loop-enforcement.html`, with answers 1A 2A 3A 4A 5A 7A and, for question 6, their own answer: the lean-rules `helper` agent does not run in the loop yet; only the `implementation` agent implements.
+
+**Decision.** Build the gate exactly as `lean-rules/docs/systems/loop-enforcement.md` specifies, with proposals D-LOOP-1 to D-LOOP-10 approved and D-LOOP-5 changed so the gate refuses `helper` at every stage. This reverses lean-rules decision 6 ("written instructions only"), recorded in `lean-rules/docs/decisions-log.md`.
+
+**Why.** Written advice did not hold: in a real session the main agent read game code itself instead of spawning the research agent.
+
+**Status.** Planning, issue #690 with sub-issues #691 (build), #692 (tests), #693 (live checks) and #694 (review). Detail: `docs/4-systems/lean-rules-loop-enforcement.md`.

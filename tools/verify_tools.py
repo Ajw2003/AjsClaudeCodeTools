@@ -474,6 +474,8 @@ decide_cases = [
     (["CLAUDE.md"], "1.0.0", "1.1.0", True, "root CLAUDE.md changed, version increased"),
     (["docs/README.md"], "1.0.0", "1.0.0", False, "docs/ file changed, version unmoved"),
     (["docs/README.md"], "1.0.0", "1.1.0", True, "docs/ file changed, version increased"),
+    (["docs/handoff.md", "docs/plans/lean-rules-x.html"], "1.0.0", "1.0.0", True,
+     "docs/handoff.md and a docs/ lean-rules file are exempt (D-LOOP-15)"),
 ]
 decide_wrong = []
 for changed, old, new, expect_ok, label in decide_cases:

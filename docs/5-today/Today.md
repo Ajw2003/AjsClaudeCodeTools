@@ -1,19 +1,5 @@
 # Today — 2026-12-06
 
-2026-12-08 (lean-rules loop enforcement, build plan reviewed): reviewer found 9 problems, 8 applied (the 9th, lean-rules agents unavailable, is out of date since the session restart); page `docs/plans/lean-rules-loop-enforcement-build.html` published; waiting on "Build plan approved: lean-rules loop enforcement".
-
-2026-12-08 (lean-rules loop enforcement, design approved): aj answered 1A 2A 3A 4A 5A 7A and, for 6, refused the `helper` agent at every stage; spec and lean-rules decisions log updated; issues #690 to #694 opened; build plan page waits on aj.
-
-2026-12-08 (lean-rules loop enforcement, documentation step): spec `lean-rules/docs/systems/loop-enforcement.md` written and pushed on `ajsagent/bold-allen-ofz02k`, with proposals D-LOOP-1 to D-LOOP-10 and open questions Q1 to Q7; an earlier 301-line draft from the first account was replaced in a merge (kept in history at `7676649`). Waiting on aj's answers on `docs/plans/lean-rules-loop-enforcement.html`.
-
-2026-12-08: lean-rules loop enforcement: aj chose 1a 2a 4a 5a and, for 3, a numbered pick or a bare "approved"; the documentation agent was started; the handoff is rewritten for aj's other account because this account is near its usage limit.
-
-2026-12-08: lean-rules loop enforcement: live test CONFIRMED for one run (`docs/research/lean-rules-agent-id-live-test-2026-12-08.md`): main-thread PreToolUse payloads carry no `agent_id`, the subagent's carry `agent_id` and `agent_type`; `--allowedTools "Read Agent"` did not stop a read-only Bash call in the nested run; waiting on aj's five design choices.
-
-2026-12-08: lean-rules loop enforcement: the reviewer fact-checked the research (`docs/research/lean-rules-loop-enforcement-2026-12-08-review.md`): 5 of 7 claims verified, 1 partly wrong (meta-file path), main-thread `agent_id` still unproven, 8 design holes listed; the live test was refused by the session's safety check; waiting on aj's choice of how to test.
-
-2026-12-08: lean-rules loop enforcement: Research step done (`docs/research/lean-rules-loop-enforcement-2026-12-08.md`); today nothing enforces the Iteration Loop, only advice text (decision 6 in `lean-rules/docs/decisions-log.md`); waiting on aj's answers to five numbered choices before the Documentation step.
-
 2026-12-08: lean plugin rewrite: aj asked for a readme listing every slash command; `lean-rules/README.md` is written (3 slash commands confirmed from a real session, 5 agents, 2 trigger phrases, hooks, git-guard, install); CI on the new head still to read, then aj's merge.
 
 2026-12-08: lean plugin rewrite: aj accepted git-guard as a safety net (gaps listed; revisit later) and asked to install lean-rules and remove house-rules; install checked from a local marketplace (0.1.0); waiting on CI for the head, then aj's merge, then the install steps on aj's machine.

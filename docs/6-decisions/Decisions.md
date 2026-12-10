@@ -3985,13 +3985,3 @@ approval (`docs/4-systems/issue-closing.md`, "As built").
 **Why.** Findings and trims edit the same sentences, so doing them in order costs less than twice. Enforcement checks need their own plan and approval.
 
 **Status.** In progress on `AjsAgent/gifted-franklin-3r0xwh`. Detail: `docs/4-systems/plugin-hardening.md`.
-
-## 2026-12-08 - Approved: lean-rules loop enforcement design (1A 2A 3A 4A 5A, 6 own answer, 7A)
-
-**Context.** aj typed "Design approved: lean-rules loop enforcement" on the page `docs/plans/lean-rules-loop-enforcement.html`, with answers 1A 2A 3A 4A 5A 7A and, for question 6, their own answer: the lean-rules `helper` agent does not run in the loop yet; only the `implementation` agent implements.
-
-**Decision.** Build the gate exactly as `lean-rules/docs/systems/loop-enforcement.md` specifies, with proposals D-LOOP-1 to D-LOOP-10 approved and D-LOOP-5 changed so the gate refuses `helper` at every stage. This reverses lean-rules decision 6 ("written instructions only"), recorded in `lean-rules/docs/decisions-log.md`.
-
-**Why.** Written advice did not hold: in a real session the main agent read game code itself instead of spawning the research agent.
-
-**Status.** Planning, issue #690 with sub-issues #691 (build), #692 (tests), #693 (live checks) and #694 (review). Detail: `docs/4-systems/lean-rules-loop-enforcement.md`.
