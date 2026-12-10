@@ -7,7 +7,8 @@ One script proves the plugin matches these docs; outside the plugin folder (neve
 ## Files
 
 - `lean-rules/tests/test_lean_rules.py`: Python 3 standard library only; not shipped.
-- `.github/workflows/verify.yml`: one step added (below).
+- `.github/workflows/lean-rules.yml`: the lean-rules CI, separate from house-rules (D-LOOP-15).
+- `lean-rules/tests/check_version_bump.py`: the version check (below).
 
 ## Script behaviour
 
@@ -74,14 +75,6 @@ In a real session with no other rules plugin enabled:
 16. Tester: the Manager spawns `lean-rules:tester` with two jobs in the `<command> > <FILE> 2>&1; echo "exit=$?" >> <FILE>` form; the spawn is allowed, the state file is unchanged, the report has all fields and `RULE BREAKS: ...`, each EXIT equals its `exit=` line (U13). Not run yet.
 17. The Manager types `python x.py`: denied EXEC with the tester named; after the bypass phrase it runs. Not run yet.
 
-## CI addition (exact)
+## CI (D-LOOP-15)
 
-Append at the end of the `verify` job's `steps:`, after `Run the agent-router test suite`, same 6-space indent:
-
-```yaml
-      # lean-rules keeps its tests outside the shipped plugin folder (lean-rules/docs/systems/tests-and-ci.md).
-      - name: Run the lean-rules test suite
-        run: python lean-rules/tests/test_lean_rules.py
-```
-
-The runner already has Python 3.12, `git` and `sh`. The workflow triggers on pull requests and pushes to `main` only; kept as is (gate answer Q4 a). Budget: not shipped; full run ≤ 30 s. Sources: `.github/workflows/verify.yml` (read 2026-12-08); decision 15a.
+`.github/workflows/lean-rules.yml` runs only when a file under `lean-rules/` or the workflow itself changes (pull requests, pushes to `main`, and by hand). It runs `python lean-rules/tests/test_lean_rules.py`, and on pull requests also `python lean-rules/tests/check_version_bump.py --base <base sha>`, which fails when a file under `lean-rules/plugins/lean-rules/` changed but the `version` in its `plugin.json` did not go up (`--self-test` checks the comparison). `verify.yml` no longer runs the lean-rules tests, and `tools/check_plugin_version_bump.py` ignores `docs/handoff.md` and docs files named for lean-rules. Budget: not shipped; full run ≤ 30 s.

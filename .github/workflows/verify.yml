@@ -51,7 +51,3 @@ jobs:
 
       - name: Run the agent-router test suite
         run: python claude-agent-router/plugins/agent-router/scripts/verify.py
-
-      # lean-rules keeps its tests outside the shipped plugin folder (lean-rules/docs/systems/tests-and-ci.md).
-      - name: Run the lean-rules test suite
-        run: python lean-rules/tests/test_lean_rules.py

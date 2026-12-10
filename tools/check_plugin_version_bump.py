@@ -37,6 +37,9 @@ PLUGIN_RELEVANT_EXACT = ("CLAUDE.md",)
 
 
 def _is_plugin_relevant(path):
+    # lean-rules docs and the shared handoff are not house-rules plugin content (D-LOOP-15).
+    if path == "docs/handoff.md" or (path.startswith("docs/") and "lean-rules" in path.rsplit("/", 1)[-1]):
+        return False
     return path in PLUGIN_RELEVANT_EXACT or any(
         path.startswith(prefix) for prefix in PLUGIN_RELEVANT_PREFIXES
     )

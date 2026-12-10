@@ -230,3 +230,14 @@ Mode: standard. Can be undone: yes. Each is a choice the user's five decisions l
 - Decided: (1) new `.github/workflows/lean-rules.yml` runs the lean-rules test suite and, on pull requests, a lean-rules version check (any change under `lean-rules/plugins/lean-rules/` needs a higher `version` in its `plugin.json`); the lean-rules step leaves `verify.yml`. (2) `tools/check_plugin_version_bump.py` no longer counts `docs/` files whose name contains `lean-rules`, nor `docs/handoff.md`. (3) The lean-rules lines that earlier sessions added to `docs/5-today/Today.md`, `docs/6-decisions/Decisions.md` and `docs/5-today/handoff-ajsagent-bold-allen-ofz02k.md` move into lean-rules' own docs; those three files return to main's content.
 - Rejected: moving the plan pages and research notes into `lean-rules/docs/` (breaks links already published and in issues).
 
+(moved from docs/6-decisions/Decisions.md, D-LOOP-15)
+
+## 2026-12-08 - Approved: lean-rules loop enforcement design (1A 2A 3A 4A 5A, 6 own answer, 7A)
+
+**Context.** aj typed "Design approved: lean-rules loop enforcement" on the page `docs/plans/lean-rules-loop-enforcement.html`, with answers 1A 2A 3A 4A 5A 7A and, for question 6, their own answer: the lean-rules `helper` agent does not run in the loop yet; only the `implementation` agent implements.
+
+**Decision.** Build the gate exactly as `lean-rules/docs/systems/loop-enforcement.md` specifies, with proposals D-LOOP-1 to D-LOOP-10 approved and D-LOOP-5 changed so the gate refuses `helper` at every stage. This reverses lean-rules decision 6 ("written instructions only"), recorded in `lean-rules/docs/decisions-log.md`.
+
+**Why.** Written advice did not hold: in a real session the main agent read game code itself instead of spawning the research agent.
+
+**Status.** Planning, issue #690 with sub-issues #691 (build), #692 (tests), #693 (live checks) and #694 (review). Detail: `docs/4-systems/lean-rules-loop-enforcement.md`.

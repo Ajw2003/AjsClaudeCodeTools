@@ -1,0 +1,34 @@
+name: lean-rules
+
+# lean-rules has its own CI, separate from house-rules (D-LOOP-15).
+
+on:
+  pull_request:
+    paths: ['lean-rules/**', '.github/workflows/lean-rules.yml']
+  push:
+    branches: [main]
+    paths: ['lean-rules/**', '.github/workflows/lean-rules.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # check_version_bump.py diffs against the base commit, which needs history.
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run the lean-rules test suite
+        run: python lean-rules/tests/test_lean_rules.py
+
+      - name: Block a lean-rules plugin change with no version bump
+        if: github.event_name == 'pull_request'
+        run: python lean-rules/tests/check_version_bump.py --base ${{ github.event.pull_request.base.sha }}
