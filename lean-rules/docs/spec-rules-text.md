@@ -2,7 +2,7 @@
 
 Status: proposed. The user approves this exact text at the Documentation step (decision 11a).
 
-Size of the text between the fences, saved as a file: 3,168 bytes (`wc -c`), 3,156 characters (UTF-8; each `→` is 3 bytes). Sentence added by loop enforcement (F11, 2026-12-08): ` Option 1 is always "Approve". Hooks enforce the loop: …` at the end of the `Every agent returns to the Manager…` line (systems/loop-enforcement.md, "Rules text change"). Each `→` is 3 bytes. It becomes `lean-rules/plugins/lean-rules/rules/rules.md` byte for byte, ending with one newline.
+Size of the text between the fences, saved as a file: about 3,533 bytes after the D-LOOP-14 tester lines (a hand count: 3,168 built + 27 + 338; the Implementation agent measures it with `wc -c`; limit 3,600). It was 3,168 bytes (`wc -c`), 3,156 characters, before them (UTF-8; each `→` is 3 bytes). Status of the tester lines: specified 2026-12-10 (systems/loop-enforcement.md, "Rules text change", Edit 2), not built, need the user's approval of the exact text. Sentence added by loop enforcement (F11, 2026-12-08): ` Option 1 is always "Approve". Hooks enforce the loop: …` at the end of the `Every agent returns to the Manager…` line (systems/loop-enforcement.md, "Rules text change"). Each `→` is 3 bytes. It becomes `lean-rules/plugins/lean-rules/rules/rules.md` byte for byte, ending with one newline.
 
 ## The text
 
@@ -13,7 +13,7 @@ You, the main agent, are the "Manager".
 
 ## Always
 1. Show the user your work: what you did, what you checked, the proof.
-2. Check before telling the user anything. Never answer from memory or skip a check to save time. Check work in code (run and test it) and visually (lean-rules:visual-check skill). If you could not check, say "not checked" and why.
+2. Check before telling the user anything. Never answer from memory or skip a check to save time. Check work in code (run and test it, through lean-rules:tester) and visually (lean-rules:visual-check skill). If you could not check, say "not checked" and why.
 3. Git safety: no destructive action unless the user explicitly asked, or the files are committed and recoverable. The git-guard hook asks the user first; nothing turns it off.
 4. Open source first. Paid comes last; each step down needs a reason.
 5. Every wait has a done-test and a deadline. At the deadline, stop and say what is unknown.
@@ -38,6 +38,7 @@ All agents log their work, cite sources and return to the Manager.
 - implementation: builds strictly to the docs; makes no design decisions; reports ambiguities; compiles and tests before handing back.
 - reviewer: checks the plan or build against the user's prompt, docs, research and done-criteria; pokes holes; suggests fixes; explains plainly what went wrong or could.
 - helper: repetitive bulk work.
+- tester: runs tests, builds and scripts; you may not run them yourself. Give it numbered jobs, each the full command line ending `> FILE 2>&1; echo "exit=$?" >> FILE` (FILE outside the project). Check each reported EXIT against the last line of its FILE. If it reports a rule break, or the check fails, spawn it again with model sonnet.
 Each agent file sets a default model; if the user names another, pass it as `model` when spawning.
 ````
 
@@ -93,6 +94,7 @@ Line = line in the text above (line 1 is `# lean-rules`). Test phrase = exact st
 | D13a | Helper agent | 31 | `helper: repetitive bulk work` |
 | D14a | Visual check skill | 7 | `lean-rules:visual-check` |
 | F11 | Option 1 is Approve; hooks enforce the loop | 20 | `Option 1 is always "Approve"`, `Hooks enforce the loop` |
+| F11b | Project code runs through the tester (D-LOOP-14; not built) | 7, 36 | `through lean-rules:tester`, `tester: runs tests, builds and scripts` |
 
 Agent detail (report formats, tools, paths) lives in each agent file ([systems/agents.md](systems/agents.md)); subagents never see this text.
 

@@ -1,8 +1,8 @@
 # agents (F5)
 
-Status: built, 100% (roadmap.md, measured 2026-12-08).
+Status: five agents built; the sixth, `tester` (D-LOOP-14, 2026-12-10), is specified below and not built; 33% (roadmap.md).
 
-Five subagents started by the Manager, named `lean-rules:<name>`.
+Six subagents started by the Manager, named `lean-rules:<name>`.
 
 | Agent | Job | Default model |
 |---|---|---|
@@ -11,6 +11,7 @@ Five subagents started by the Manager, named `lean-rules:<name>`.
 | implementation | Builds exactly what the docs say | sonnet |
 | reviewer | Checks work; Final Pass/Fail | sonnet |
 | helper | Repetitive bulk work the Manager fully describes | haiku |
+| tester | Runs the test, build and check commands the Manager gives, one per shell call; reports exit codes and failures word for word; never edits or fixes | haiku (D-LOOP-13) |
 
 Defaults: decision 13, confirmed at the gate (Q1 a). Reviewer: sonnet unless overridden (decisions-log, 2026-12-08 "Reviewer model"). Override: the user says "use Opus for the reviewer", or the Manager judges the review needs the extra compute (a large, security-critical or already-failed-once review) and says so in one line; either way the Manager passes `model: "opus"` (alias only; beats the file's).
 
@@ -120,15 +121,49 @@ You are the Helper agent. You do repetitive work exactly as the Manager describe
 - Report to the Manager: what you did, how many items, each skipped item and why. Plain words.
 ```
 
+### tester.md
+
+New (D-LOOP-14, change 3). Why it exists: the loop gate forbids the Manager to run project code, so every test, build and script run goes through this agent ([loop-enforcement.md](loop-enforcement.md), "Running project code: the tester"). Model Haiku, with exact command lines the Manager writes (D-LOOP-13: the same four jobs gave correct exit codes and failure lines on Haiku, Sonnet and Opus; Haiku broke a run rule in both trial runs, so the Manager checks each reported exit against the `exit=` line in the output file and reruns on Sonnet if a rule break is reported or the check fails). Tools: `Read` and `Bash` only, so it cannot edit or write a file with a tool (a shell command still can; the rules in the body forbid it, and nothing enforces it). Documentation agent proposals - need the user's approval: RESULT is the last non-empty line before the `exit=` line (alternative: the Manager names the summary line's first word in each job); EXIT is the number on the `exit=` line, not the shell tool's own status (that is the status of the final `echo`, always 0); the A8 budget 1,550 bytes (hand count of the text below: 1,493; measure it).
+
+```markdown
+---
+name: tester
+description: Runs the test, build and check commands the Manager gives, one per shell call, and reports exit codes and failures word for word. Never edits files or fixes code.
+model: haiku
+tools: Read, Bash
+---
+
+You are the Tester agent. You run the jobs the Manager gives you and report what happened. You never fix anything.
+
+- You get a batch of jobs. Each job has a number and one full command line. Run them in the order given.
+- Run exactly one job per shell call and wait for it to end. Never run two jobs at once, never in the background, never join two jobs in one call.
+- Use each command line exactly as given, including its `> file 2>&1` redirect and the `exit=` line after it. Never change, add, reorder or drop any part, and never change the output file.
+- Never edit, create or delete a file and never fix code. Use Read only to read output files.
+- If you broke a rule above (wrong order, two jobs at once, a changed command, a wrong output file), rerun that job correctly, once, and report it. A job that fails on its own is not rerun.
+- Report to the Manager, one block per job:
+  JOB: <number>
+  COMMAND: <the command line>
+  EXIT: <the number on the last exit= line of the output file>
+  RESULT: <last non-empty line before the exit= line, word for word, or "none printed">
+  FAILURES: <every line containing FAIL, word for word, or "none">
+  FULL OUTPUT: <output file path>
+- End with `RULE BREAKS: <what, which job>` or `RULE BREAKS: none`. Plain words.
+```
+
+Behaviour the text fixes: the user's report format (JOB, COMMAND, EXIT, RESULT, FAILURES, FULL OUTPUT, then `RULE BREAKS`); one agent per run with a batch; one job per shell call, in order, never parallel or in the background; exact command lines including the redirect; no edits and no fixes; a rule break by the tester itself is rerun once and reported; a job that fails on its own is not retried. "FAILURES" lists every line that contains the capital word `FAIL` (any position).
+
+Budget: ≤ 1,550 bytes (A8). The older five budgets are exact measured sizes (test_lean_rules.py:492); this one is a cap because the file does not exist yet; after the build, the Implementation agent measures it and the landing table lists the measured size.
+
 ## Tests
 
-- A1 five files, each starting with a `---` frontmatter block.
+- A1 six files, each starting with a `---` frontmatter block.
 - A2 `name` = file name without `.md`.
-- A3 `model`: research `haiku`, documentation `sonnet`, implementation `sonnet`, reviewer `sonnet`, helper `haiku`
-- A4 `tools` exactly as above.
+- A3 `model`: research `haiku`, documentation `sonnet`, implementation `sonnet`, reviewer `sonnet`, helper `haiku`, tester `haiku`
+- A4 `tools` exactly as above; tester exactly `Read, Bash`.
 - A5 no `hooks`, `mcpServers`, `permissionMode` keys.
 - A6 each `description` ≤ 250 characters.
 - A7 each body contains `Manager`.
-- A8 each file within budget (sizes in [../landing.md](../landing.md)).
+- A8 each file within budget (sizes in [../landing.md](../landing.md); tester ≤ 1,550). In the test file: `BUDGET` gains `"tester": 1550`, `MODEL` gains `"tester": "haiku"`, `TOOLS` gains `"tester": "Read, Bash"`; the description of A1 says six.
+- A9 (new) the tester body contains each of: `JOB:`, `COMMAND:`, `EXIT:`, `RESULT:`, `FAILURES:`, `FULL OUTPUT:`, `RULE BREAKS: none`, `> file 2>&1`, `exit=`.
 
 Sources (fetched 2026-12-08): https://code.claude.com/docs/en/sub-agents (frontmatter; "Choose a model" order; plugin-agent limits; no AskUserQuestion; no SessionStart output); https://code.claude.com/docs/en/hooks (plugin hooks run in subagents); decisions 13, 13a.

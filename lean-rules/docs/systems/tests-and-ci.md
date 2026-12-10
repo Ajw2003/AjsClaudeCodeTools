@@ -12,7 +12,7 @@ One script proves the plugin matches these docs; outside the plugin folder (neve
 ## Script behaviour
 
 - Run from repo root: `python lean-rules/tests/test_lean_rules.py`. Plugin path = `<script dir>/../plugins/lean-rules`.
-- Case order: S, R, U, G, H, A, L, C, V, M, E (IDs in each system doc; E1-E184 are in [loop-enforcement.md](loop-enforcement.md), they run `loop-gate.sh` with a temp `HOME` and a temp project repo).
+- Case order: S, R, U, G, H, A, L, C, V, M, E (IDs in each system doc; E1-E275 are in [loop-enforcement.md](loop-enforcement.md), they run `loop-gate.sh` with a temp `HOME` and a temp project repo).
 - One line per case: `PASS <id> <name>` or `FAIL <id> <name>: expected <x> / got <y>`; speeds: `SPEED <hook> median <n> ms (limit <m> ms)`.
 - Last line `RESULT: PASS (<n> cases)` or `RESULT: FAIL (<k> of <n> failed)`; exit 0 or 1. Never silent.
 - Hooks run as `sh <script>` with JSON on stdin and `CLAUDE_PLUGIN_ROOT` set.
@@ -24,13 +24,14 @@ One script proves the plugin matches these docs; outside the plugin folder (neve
 - S2 `hooks/hooks.json` parses; top key `hooks`; events exactly `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `SubagentStop`, `Stop`.
 - S3 PreToolUse has exactly three groups: the two git-guard groups unchanged (matchers `Bash` and `PowerShell`, one handler each: no `if`, `"onFailure": "block"`, `"timeout": 10`, command as in [git-guard.md](git-guard.md)), then the loop-gate group (matcher `Read|Grep|Glob|Edit|Write|NotebookEdit|Bash|PowerShell|Agent`, one handler `loop-gate.sh pre`, timeout 10, no `onFailure`).
 - S4 every script named in a `command` exists.
-- S5 plugin folder ≤ 15 files and ≤ 40,960 bytes; print both.
+- S5 plugin folder ≤ 16 files and ≤ 44,032 bytes (D-LOOP-14; was 15 and 40,960; the bytes are a proposal, see loop-enforcement.md "Byte arithmetic"); print both.
 - S6 no `CLAUDE.md` (not loaded from a plugin) and no `bin/` (blocks claude.ai install).
-- S7 the plugin folder holds exactly the files in the Budget table of [../landing.md](../landing.md) (now including `scripts/loop-gate.sh`).
+- S7 the plugin folder holds exactly the files in the Budget table of [../landing.md](../landing.md) (now including `scripts/loop-gate.sh`, and `agents/tester.md` after D-LOOP-14).
 - S8 no plugin file contains the marketplace `owner.name` (whole word, any case).
 - S9 every `.sh` passes `sh -n`.
-- R2 `rules.md` ≤ 3,200 bytes (was 3,000). R3 phrases now include `Option 1 is always "Approve"` and `Hooks enforce the loop` (see [rules-injection.md](rules-injection.md)).
-- S5 now measures 15 files (limit 15 files, 40,960 bytes).
+- R2 `rules.md` ≤ 3,600 bytes (D-LOOP-14; was 3,200, and 3,000 before F11). R3 phrases include `Option 1 is always "Approve"` and `Hooks enforce the loop` (F11), and since D-LOOP-14 `tester: runs tests, builds and scripts` and `through lean-rules:tester` (see [rules-injection.md](rules-injection.md)).
+- S5 measured 15 files and 40,425 bytes before D-LOOP-14; after it, 16 files (limit 16 files, 44,032 bytes).
+- Agent cases A1-A9 are in [agents.md](agents.md); D-LOOP-14 adds the tester to A1, A3, A4, A8 and adds A9.
 
 ## Speed limits (median of 5 runs)
 
@@ -44,6 +45,7 @@ One script proves the plugin matches these docs; outside the plugin folder (neve
 | loop-gate.sh pre, Manager Read of `docs/a.md` (E131) | 200 ms | 15 ms |
 | loop-gate.sh pre, Manager Bash `ls` (E132) | 200 ms | 20 ms |
 | loop-gate.sh prompt, `hello` (E133) | 100 ms | 8 ms |
+| loop-gate.sh pre, Manager Bash with a quote in the command (E224; one extra `awk` process; estimate) | 200 ms | 40 ms |
 
 Round 2 measured medians on a slow Windows machine (about 20x the targets, git-guard alone 380-420 ms): Read 145-199 ms, Bash 259 ms, PowerShell 463 ms. The limits have no margin there (finding D, accepted 2026-12-10); watch E133 and E131 in CI.
 
@@ -68,6 +70,9 @@ In a real session with no other rules plugin enabled:
 12. A lean-rules agent in the background: its reads are allowed (U1). Passed 2026-12-08: a `run_in_background` research agent read `src/a.cs`; state `research 1 0 0`.
 13. `claude --agent <any agent>`: the main thread's source read is still denied (U1). Passed 2026-12-08: `claude --agent lean-rules:research`; the main thread's Read of `src/a.cs` was denied with SRC.
 14. Make `~/.claude/lean-rules-state` a regular file: a source read goes through, stderr shows FAIL-OPEN (U7). Restore it. Passed 2026-12-08: with the state dir a regular file the Read went through; run by hand the gate printed "state dir is a file; the gate is open for this call" on stderr and exited 1. In `-p` output that stderr is not shown. State dir restored.
+15. `awk` under Git Bash on Windows, and the quote cases in a real session: `command -v awk`; the Manager's `grep -n "a|b" docs/a.md` runs, `sed -i 's/(a)/(b)/' src/a.cs` is denied SRC; record the time per call (U12). Not run yet.
+16. Tester: the Manager spawns `lean-rules:tester` with two jobs in the `<command> > <FILE> 2>&1; echo "exit=$?" >> <FILE>` form; the spawn is allowed, the state file is unchanged, the report has all fields and `RULE BREAKS: ...`, each EXIT equals its `exit=` line (U13). Not run yet.
+17. The Manager types `python x.py`: denied EXEC with the tester named; after the bypass phrase it runs. Not run yet.
 
 ## CI addition (exact)
 
