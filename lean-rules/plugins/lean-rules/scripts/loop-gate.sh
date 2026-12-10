@@ -21,6 +21,8 @@ WAIT) M="$L $st awaits the user's approval; this message was not one. Ask again:
 EARLY) M="$L approval received, but $R$ag has not returned for $st. Nothing advanced. Spawn it or wait for it.";;
 BYP) M="$L the user typed the bypass phrase. The gate is open until their next message. The loop state stays protected.";;
 UNA) M="$L unattended. Stages advance when each agent returns. The agents are still required; the gate stays on.";;
+PARSE) M="$L this command has an unclosed quote, so the gate cannot check it. Close the quote, or write docs with the Write tool.";;
+EXEC) M="$L the Manager may not run project code (scripts, tests, builds, interpreters). Spawn ${R}tester with the full command lines. If the user wants it run here, they type \"lean-rules: bypass this turn\".";;
 esac; }
 den(){ ms $1; printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$(printf %s "$M" | sed 's/\\/\\\\/g;s/"/\\"/g')"; exit 0; }
 say(){ ms $1; printf '%s\n' "$M"; }
@@ -108,24 +110,40 @@ case $1 in show|grep|blame|cat-file) H=1;;
 diff) H=1;for a;do case $a in --stat|--name-only|--name-status|--shortstat|--numstat|--check|--quiet|--exit-code) H=;; esac;done;;
 log) for a;do case $a in -p|--patch|-u|--cc|-L*) H=1;; esac;done;; esac;}
 RD=' cat bat head tail less more nl tac od xxd hexdump strings sed awk gawk grep egrep fgrep rg ag ack find fd diff cmp patch ed ex vi vim nvim nano emacs code type gc get-content select-string sls '
+RS=' python python3 py node npm npx pnpm yarn pytest dotnet bash sh zsh pwsh powershell cmd make cargo go unity Unity iex invoke-expression start-process RUNX '
 WR=' tee cp mv install touch truncate sponge copy-item move-item '
 bs(){ BM=$1;H=;Q=$NC
-[ "$SG" ] || { [ $tn = PowerShell ] && cm=$(printf %s "$cm" | tr A-Z a-z)
+[ "$SG" ] || { [ $tn = PowerShell ] && { cm=$(printf %s "$cm" | tr A-Z a-z);pw=1;}
+c0=$cm
+case $cm in *[\"\']*) o=$(printf %s "$cm"|awk -v p=$pw 'BEGIN{S=";|&(){}`"}{t=$0;n=1
+for(i=1;i<=length(t);i++){c=substr(t,i,1);m=y[n]
+if(m!="S"&&!p&&c=="\\"){o=o c;i++;c=substr(t,i,1);if(index(S,c))c="\001"}
+else if(m=="S"){if(c=="\047")n--}
+else if(m=="D"){if(c=="\"")n--;else if(c=="$"&&substr(t,i+1,1)=="("){y[++n]="$";d[n]=0;o=o c;i++;c="("}else if(c=="`")y[++n]="`"}
+else if(c=="\047")y[++n]="S"
+else if(c=="\"")y[++n]="D"
+else if(c=="`"){if(m=="`")n--;else y[++n]="`"}
+else if(m=="$"){if(c=="(")d[n]++;else if(c==")")d[n]-->0||n--}
+if(m~/[SD]/&&y[n]==m&&index(S,c))c="\001"
+o=o c}
+if(n>1)exit 3;print o}');case $? in 0) cm=$o;; 3) PD=1;; esac;; esac
 W='[[:space:]]';X='[^[:space:]]'
 T="([A-Za-z_]+=$X*|if|then|do|else|elif|while|until|!|(sudo|env|exec|eval|command|builtin|nohup|nice|time|stdbuf|xargs)( +-$X*)*|timeout +$X+|(sh|bash|zsh) +-l?c)"
 SG=$(sed -E -e 's/&>>/ >> /g;s/&>/ > /g;s/>\|/ > /g;s/[0-9]*>&[0-9-]*//g;s/<&[0-9-]*//g;s/[;|&(){}`]/\
-/g' -e "s#(^|\n)$W*([\"']|$T$W+)*#\1#g;s#(^|\n)$W*$X*[/\\]#\1#g;s#(^|\n)($X*)\.exe#\1\2#g" <<E3
+/g' -e "s#(^|\n)$W*([\"']|$T$W+)*#\1#g;s#(^|\n)[^[:space:]/\\~\$:<>=]+[/\\]#\1RUNX RUNX #g;s#(^|\n)$W*$X*[/\\]#\1#g;s#(^|\n)($X*)\.exe#\1\2#g" <<E3
 $cm
 E3
 );}
+[ $BM$PD = R1 ] && den PARSE
 while IFS= read -r s;do
-if [ $BM = S ];then case $s in git|git\ *) ;; *lean-rules-state*|*loop-g*) H=1;; *.claude*) case $s in *lean-rules-s*) H=1;; *) for w in $s;do while :;do case $w in *\\*) w=${w%%\\*}/${w#*\\};; *) break;; esac;done
+if [ $BM = S ];then case $s in git|git\ *) ;; *lean-rules-state*|*loop-g*) H=1;; *.claude*) case $s in *.claude/*) NG=1;; esac;case $s in *lean-rules-s*) H=1;; *) for w in $s;do while :;do case $w in *\\*) w=${w%%\\*}/${w#*\\};; *) break;; esac;done
 y=${w#*.claude/};x=${y%%/*};case $w:$x in *.claude/*:*[*?[$]*) [ "$x" != "$y" ] && H=1;; esac;done;; esac;; esac;continue;fi
 set -- $s;[ $# -gt 0 ] || continue
 qn=$#;for a;do case $a in \'?*\'|\"?*\") a=${a#?};a=${a%?};; *\"|*\') a=${a%?};; esac; set -- "$@" "$a"; done; shift $qn
 case $1 in cd|pushd|push-location|sl|set-location) nr "$2" "$Q";[ -d "$NP" ] && Q=$NP;continue;; git) gc "$@";; esac
 m=;case $RD in *" $1 "*) m=R;; esac;case $WR in *" $1 "*) m=W;; esac;case $1 in set-content|sc|add-content|out-file|new-item) m=P;; esac
-rd=;pn=;pt=;pf=;shift
+rd=;pn=;pt=;pf=;f=$1;shift
+case $RS in *" $f "*) v=$#;for a;do case $a in --version|-V|-v|--help|-h|version) ;; *) v=;; esac;done;[ "${v#0}" ] || XC=1;; esac
 for a;do
 if [ "$rd" ];then rd=;wt "$a";continue;fi
 case $a in *\>*) y=${a#*>};y=${y#>};if [ "$y" ];then wt "$y";else rd=1;fi;continue;; esac
@@ -137,7 +155,7 @@ done
 done <<E2
 $SG
 E2
-}
+[ $BM = S ] && case $c0 in *.claude/*\{*) c2=${c0#"${c0%%[![:space:]]*}"};case $c2 in git|git\ *) [ "$NG" ] && H=1;; *) H=1;; esac;; esac;}
 SUB=;PC=
 case $J in *'"agent_id"'*) printf %s "$J" | grep -Eq '[{,][[:space:]]*"agent_id"[[:space:]]*:[[:space:]]*"[^"]' && SUB=1;; esac
 case $J in *lean-rules-state*|*loop-g*|*.claude*) PC=1;; esac
@@ -156,8 +174,9 @@ sg
 case $tn in
 Agent)
 AS=${sty#$R}
-case $AS in research|documentation|implementation|reviewer|helper) ;; *) ty=$(printf %.40s "${sty:-(none)}");den NL;; esac
+case $AS in research|documentation|implementation|reviewer|helper|tester) ;; *) ty=$(printf %.40s "${sty:-(none)}");den NL;; esac
 [ $AS = helper ] && den HLP
+[ $AS = tester ] && exit 0
 [ $AS = reviewer ] && [ $st = implementation ] && exit 0
 ix $st;c=$I;ix $AS
 if [ $I -gt $c ];then [ $dn = 1 ] && den WA;den RUN
@@ -172,7 +191,7 @@ case $tn in
 Read|Edit|Write) pc=$fp;;
 NotebookEdit) pc=$np;;
 Grep|Glob) pc=${pa:-$CW};DF=1;;
-*) [ "$cm" ] || fo "no command";bs R;[ "$H" ] && den SRC;exit 0;;
+*) [ "$cm" ] || fo "no command";bs R;[ "$H" ] && den SRC;[ "$XC" ] && den EXEC;exit 0;;
 esac
 [ "$pc" ] || fo "no path"
 is "$pc" $DF && den SRC

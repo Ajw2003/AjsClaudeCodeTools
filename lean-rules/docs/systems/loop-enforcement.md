@@ -1,19 +1,19 @@
 # loop-enforcement (F11)
 
-Status: built, steps 1-2 (#691, #692), then reviewer round-1 and round-2 fixes; 16% (roadmap.md, 2026-12-10), because four approved changes (section "Change set 2026-12-10" below) are specified and not built. Done: criteria 1, 3 and 4 (the gate follows the changed step 5; E55 and E138-E141 pass; the 7 other failures R1, U11, GS, GS2, H11, A8, C4 are outside the loop gate). Criterion 7: live checks LC8-LC14 run 2026-12-08, results in tests-and-ci.md and the Unverified table (LC11 found `/clear` gives a new session id). Not done: 9 (Reviewer). Round-1 HIGH fixes built 2026-12-08 (Step 0, Path normalisation steps 4 and 6; E142-E177 pass here on Windows; the suite shows the 7 known failures plus a borderline E133 speed that passes on most runs). Built sizes: `loop-gate.sh` 9,372 bytes, `hooks.json` 1,149, `rules.md` 3,168; plugin 15 files, 40,425 bytes (S5).
+Status: built, steps 1-2 (#691, #692), then reviewer round-1 and round-2 fixes; the four approved changes (section "Change set 2026-12-10" below) are BUILT 2026-12-10 (gate, tests E185-E275, `agents/tester.md`, rules text, version 0.3.0); not yet reviewed (round 3) and live checks LC15-LC17 not run. Measured: `loop-gate.sh` 10,997 bytes (limit 11,000, approved with the spec), `agents/tester.md` 1,493, `rules.md` 3,614 (OVER the 3,600 limit by 14: see handoff.md), plugin 16 files, 45,524 bytes in git (45,729 on this Windows disk) against the cap 46,080. Done: criteria 1, 3 and 4 (the gate follows the changed step 5; E55 and E138-E141 pass; the 7 other failures R1, U11, GS, GS2, H11, A8, C4 are outside the loop gate). Criterion 7: live checks LC8-LC14 run 2026-12-08, results in tests-and-ci.md and the Unverified table (LC11 found `/clear` gives a new session id). Not done: 9 (Reviewer). Round-1 HIGH fixes built 2026-12-08 (Step 0, Path normalisation steps 4 and 6; E142-E177 pass here on Windows; the suite shows the 7 known failures plus a borderline E133 speed that passes on most runs). Built sizes: `loop-gate.sh` 9,372 bytes, `hooks.json` 1,149, `rules.md` 3,168; plugin 15 files, 40,425 bytes (S5).
 
 Reviewer round 1 (2026-12-08, `loop-enforcement-review.md`) gave FINAL: FAIL. The user chose to fix its three HIGH findings (2026-12-08): (1) the state-file check is beaten by wildcard, quote and variable spellings; (2) Git Bash paths `/c/...` pass; (3) PowerShell and lower-case absolute paths pass. This spec now holds the fix (Step 0, Path normalisation, Tests groups N and O, E142-E177); the gate now matches (built, see Status). The user approved D-LOOP-11 option A (2026-12-08): the script limit is 9,400 bytes. The user then asked to limit the false positives of Step 0's shell rule, so conditions (b) and (c) are narrower than first written (E167-E177). The MEDIUM and LOW findings, the 7 suite failures and `/clear` (LC11) are not part of this fix.
 
 Reviewer round 2 (2026-12-08) found one new LOW gap, brace expansion (finding A). The user decided on 2026-12-10: fix the brace gap and accept everything else open (LC11, live checks not run, the 7 older suite failures, round-1 MEDIUM/LOW findings as documented gaps, round-2 findings C and D); see decisions-log.md 2026-12-10. The first fix (`{` added to Step 0 (c)) was wrong: the gate cuts commands into segments at `{` and `}` (`loop-gate.sh` line 116), so (c) never sees a brace. The user then chose option B (2026-12-10): a whole-command check (Step 0 (d)) before the split, and the script limit raised to 9,500 bytes (D-LOOP-12). Tests are E178-E184, so the suite is E1-E184. The gate script and tests are not changed yet: the Implementation agent adds step 0 (d), removes `{` from (c), sets E134 to 9,500 and adds E178-E184, then the Reviewer runs round 3.
 
-## Change set 2026-12-10 (D-LOOP-14; specified, not built)
+## Change set 2026-12-10 (D-LOOP-14; built 2026-12-10)
 
-The user approved four changes. Every choice inside them that the user did not state is marked "Documentation agent proposal - needs the user's approval" and is listed in decisions-log.md (D-LOOP-14). The gate script, the tests and the new agent file are not changed yet: the Implementation agent builds them from this page and from [agents.md](agents.md).
+The user approved four changes. Every choice inside them that the user did not state is marked "Documentation agent proposal - needs the user's approval" and is listed in decisions-log.md (D-LOOP-14). The gate script, the tests and the new agent file are built (2026-12-10) from this page and from [agents.md](agents.md).
 
 1. Git gap closed (Step 0 (d)). Before: a command whose first word is `git` was never denied by the brace test, so `git status; tee ~/.claude/lean-rules-{state,x}/S1` got through (E184). Now that exemption holds only when no segment other than a git segment names `.claude/`. E184 now denies.
 2. Quote-aware cutting (section "Quote-aware cutting"). Before: the gate cut a command at `; | & ( ) { }` and the backtick even inside quotes. So `sed -i 's/(a)/(b)/' src/a.cs` and `grep -n "a\|b" src/a.cs` were ALLOWED for the Manager, while the same commands without those characters were denied. Now a separator inside a quoted string does not cut.
 3. Project code is run by the tester (section "Running project code: the tester"). The Manager may not run programs that execute project code (scripts, tests, builds, interpreters). It spawns the new agent `lean-rules:tester` (Haiku; tools Bash and Read) and reads its report. Real case: in a Unity game project the Manager ran `bash Tools/Unity/eval.sh`, which ran C# code that edited a prefab (a saved game object); the gate saw only `bash` and a file name.
-4. Size limits: `loop-gate.sh` 9,500 to 10,000 bytes (E134 and everywhere it is quoted); plugin file cap 15 to 16 (test S5) for the new agent file. The byte arithmetic is in Limits ("Byte arithmetic"); it is an estimate and must be measured. The arithmetic also shows the S5 byte cap (40,960) is too small; the proposed new cap is 44,032.
+4. Size limits: `loop-gate.sh` 9,500 to 11,000 bytes (E134 and everywhere it is quoted; the user raised 10,000 to 11,000 when approving the spec); plugin file cap 15 to 16 (test S5) for the new agent file. The byte arithmetic is in Limits ("Byte arithmetic"); it is an estimate and must be measured. The arithmetic also shows the S5 byte cap (40,960) is too small; the proposed new cap is 44,032.
 
 ## In plain words
 
@@ -39,7 +39,7 @@ Cited as `R:n`, `V:n`, `T:n` (line n). Nothing about Claude Code behaviour is st
 ## Files
 
 Shipped, under `lean-rules/plugins/lean-rules/`:
-- NEW `scripts/loop-gate.sh`: POSIX `sh`, no Python, no `jq`; one script, first argument is the mode `pre`, `prompt` or `stop`; ≤ 10,000 bytes (user, D-LOOP-14; was 9,500 in D-LOOP-12 and 9,400 in D-LOOP-11). One script file; with the new `agents/tester.md` the plugin has 16 files (test S5 cap 16, D-LOOP-14).
+- NEW `scripts/loop-gate.sh`: POSIX `sh`, no Python, no `jq`; one script, first argument is the mode `pre`, `prompt` or `stop`; ≤ 11,000 bytes (user, D-LOOP-14 approval; was 10,000 proposed, 9,500 in D-LOOP-12 and 9,400 in D-LOOP-11; built 10,997). One script file; with the new `agents/tester.md` the plugin has 16 files (test S5 cap 16, D-LOOP-14).
 - CHANGED `hooks/hooks.json` (below); ≤ 1,800 bytes.
 - CHANGED `rules/rules.md`: one sentence added (F11, built); then (D-LOOP-14) one bullet and three words for the tester (section "Rules text change"); ≤ 3,600 bytes.
 - CHANGED `.claude-plugin/plugin.json`: `version` 0.1.0 → 0.2.0 (loop gate, built), then 0.2.0 → 0.3.0 (D-LOOP-14: tester agent, quote-aware cutting, project-code rule) (landing.md "Maintenance").
@@ -328,7 +328,7 @@ V:52-61 lists ten holes (the handoff note says eight); the Manager's brief lette
 
 ## Limits
 
-Budget (S5 hard limits: ≤ 16 files, ≤ 44,032 bytes since D-LOOP-14; were ≤ 15 files, ≤ 40,960 bytes. The 16 is the user's; the 44,032 is a Documentation agent proposal - needs the user's approval, because the arithmetic below does not fit 40,960. The plugin before this change set: 15 files, 40,425 bytes, measured by S5, see Status): `loop-gate.sh` ≤ 10,000 (user, D-LOOP-14; was 9,500 in D-LOOP-12, 9,400 in D-LOOP-11, 9,000 before); `hooks.json` ≤ 1,800 (was 725, cap 1,200); `rules.md` ≤ 3,600 (was 3,200, and 2,995 before F11); `agents/tester.md` ≤ 1,550 (proposed A8 budget; my hand count of the text in agents.md is about 1,493). Sum: see "Byte arithmetic" below. If the script would exceed 10,000 bytes the Implementation agent stops and reports; it does not raise a limit. The three fixes (step 0, normalise steps 4 and 6) are estimated at about +200 bytes on 8,984 (about 9,180; the narrowed (b) and (c) are no larger than the first wording; estimate, not measured).
+Budget (S5 hard limits: ≤ 16 files, ≤ 46,080 bytes since the D-LOOP-14 approval; were ≤ 15 files, ≤ 40,960 bytes. The 16 is the user's; the 46,080 was set by the user when approving the spec, because the arithmetic below does not fit 40,960. The plugin before this change set: 15 files, 40,425 bytes, measured by S5, see Status): `loop-gate.sh` ≤ 11,000 (user, D-LOOP-14 approval; was 9,500 in D-LOOP-12, 9,400 in D-LOOP-11, 9,000 before; built 10,997); `hooks.json` ≤ 1,800 (was 725, cap 1,200); `rules.md` ≤ 3,600 (was 3,200, and 2,995 before F11); `agents/tester.md` ≤ 1,550 (proposed A8 budget; my hand count of the text in agents.md is about 1,493). Sum: see "Byte arithmetic" below. If the script would exceed 11,000 bytes the Implementation agent stops and reports; it does not raise a limit. The three fixes (step 0, normalise steps 4 and 6) are estimated at about +200 bytes on 8,984 (about 9,180; the narrowed (b) and (c) are no larger than the first wording; estimate, not measured).
 
 Byte arithmetic (D-LOOP-14; estimates made by counting, none measured; the Implementation agent measures every figure with `wc -c` and S5 and writes the real numbers into landing.md):
 
@@ -340,9 +340,9 @@ Byte arithmetic (D-LOOP-14; estimates made by counting, none measured; the Imple
 | `hooks/hooks.json`, `plugin.json` (`0.2.0` to `0.3.0`, same length), the rest | unchanged | unchanged | 0 |
 | Plugin total (S5) | 40,425, 15 files | about 42,911 with the gate at 10,000; 43,035 with all three at their limits; 16 files | about +2,486 (limits: +2,610) |
 
-Result: 42,911 and 43,035 are above the old cap 40,960 by about 1,950 and 2,075, so the cap cannot stay. Proposed S5 cap: 44,032 bytes (43 KiB; margin about 1,000 over 43,035). Alternative: keep 40,960 and cut about 2,100 bytes from other shipped files; no file in this spec is named for that.
+Result: 42,911 and 43,035 are above the old cap 40,960 by about 1,950 and 2,075, so the cap cannot stay. S5 cap (user, approval of D-LOOP-14): 46,080 bytes (45 KiB). Measured after the build: 45,524 bytes in git, 45,729 on this Windows disk. Alternative: keep 40,960 and cut about 2,100 bytes from other shipped files; no file in this spec is named for that.
 
-Gate size estimate (counting the new text; not measured): change 1 (flag, test, no message) about +70; change 2 (the scan about +520, call and doubt flag about +70, PARSE message about +135) about +725; change 3 (RUN set about +190, relative-path rule about +45, segment check with the version exemption about +150, EXEC message about +215, final deny about +25, `tester` in the name list and spawn line about +35) about +660. Total about +1,455, so about 10,830 bytes. That is above 10,000 by about 830. So the 10,000 limit probably does not hold. If the measured size is above 10,000, the Implementation agent stops, reports the measured size and which of the three changes costs how much, and does not raise the limit; the user chooses (decisions-log D-LOOP-14, question Q1: raise the limit to 11,000, or cut scope).
+Gate size estimate (counting the new text; not measured): change 1 (flag, test, no message) about +70; change 2 (the scan about +520, call and doubt flag about +70, PARSE message about +135) about +725; change 3 (RUN set about +190, relative-path rule about +45, segment check with the version exemption about +150, EXEC message about +215, final deny about +25, `tester` in the name list and spawn line about +35) about +660. Total about +1,455, so about 10,830 bytes. That is above 10,000 by about 830. So the 10,000 limit probably does not hold. Measured 10,997 (limit 11,000). If the measured size is above 11,000, the Implementation agent stops, reports the measured size and which of the three changes costs how much, and does not raise the limit; the user chooses (decisions-log D-LOOP-14, question Q1: raise the limit to 11,000, or cut scope).
 
 Speed (median of 5): subagent call (step 1) fails above 200 ms, target 6 ms; main-thread Read/Edit/Agent fails above 200 ms, target 15 ms; Bash adds to git-guard's ~14 ms (G) the gate's own cost, target 20 ms; Bash with a quote in the command (E224) fails above 200 ms, target 40 ms (it starts one extra `awk` process; estimate); `prompt` fails above 100 ms, target 8 ms. Tokens: 0 unless a prompt line prints (≤ ~45 tokens) or a deny is returned. Estimates, not measured; the tests measure.
 
@@ -412,11 +412,11 @@ Edit 2 (D-LOOP-14, change 3; needs the user's approval of the exact text, as D-L
 
 ## Done-criteria (numbered, testable)
 
-1. `scripts/loop-gate.sh` exists; `sh -n` passes; ≤ 10,000 bytes (or the Implementation agent stopped and reported, "Byte arithmetic"); no `jq`, no Python (`awk` is allowed, U12).
+1. `scripts/loop-gate.sh` exists; `sh -n` passes; ≤ 11,000 bytes (or the Implementation agent stopped and reported, "Byte arithmetic"); no `jq`, no Python (`awk` is allowed, U12).
 2. `hooks/hooks.json` parses; has the events SessionStart, UserPromptSubmit, PreToolUse, SubagentStop, Stop exactly; the handlers, matchers and timeouts equal the exact block above; ≤ 1,800 bytes; no handler of loop-gate has `onFailure`.
 3. `rules.md` equals the approved text plus both edits above; ≤ 3,600 bytes; `plugin.json` version is `0.3.0`.
 4. E1-E275 pass (below), including the speed cases; the Windows-only cases of groups N and O run on Windows and are reported "not run" elsewhere.
-5. Updated structure tests pass: S2 (five events), S3 (three PreToolUse groups: the two git-guard groups unchanged, then the loop-gate group), S5 (≤ 16 files, ≤ 44,032 bytes), S7 (list plus `scripts/loop-gate.sh` and `agents/tester.md`), R2 (≤ 3,600), R3 (four phrases), A1-A9 (agents.md); `python lean-rules/tests/test_lean_rules.py` prints `RESULT: PASS`.
+5. Updated structure tests pass: S2 (five events), S3 (three PreToolUse groups: the two git-guard groups unchanged, then the loop-gate group), S5 (≤ 16 files, ≤ 46,080 bytes), S7 (list plus `scripts/loop-gate.sh` and `agents/tester.md`), R2 (≤ 3,600), R3 (four phrases), A1-A9 (agents.md); `python lean-rules/tests/test_lean_rules.py` prints `RESULT: PASS`.
 6. The gate never prints `ask`: every stdout in E1-E275 is empty, plain text lines from the Messages table (prompt mode), or a `deny` JSON.
 7. Live checks LC8-LC17 are run in a real session and each result is recorded in the Reviewer's report; every Unverified row is marked confirmed or refuted in this doc.
 8. Docs updated in the same change: this doc's status and %, `roadmap.md` F11, `tests-and-ci.md` (S2, S3, S5, S7, R2, R3, E-cases, live checks), `landing.md` (file table, budget table, status line), `unattended-mode.md` (one line: the gate and its end rule), `agents.md`, `rules-injection.md`, `spec-rules-text.md`, `CHANGELOG.md`, `handoff.md`.
@@ -426,7 +426,7 @@ Edit 2 (D-LOOP-14, change 3; needs the user's approval of the exact text, as D-L
 12. Project code (change 3): E225-E269 pass; E41 and E42 now deny EXEC; the real case `bash Tools/Unity/eval.sh` denies EXEC (E225); bypass opens it (E267).
 13. Tester spawn (change 3): E270-E275 pass; the helper is still refused at every stage (E73, E74).
 14. `agents/tester.md` equals the text in agents.md byte for byte and is ≤ 1,550 bytes; A1-A9 pass.
-15. Sizes (change 4): `loop-gate.sh` measured and written in landing.md; plugin measured by S5 (16 files, ≤ 44,032 bytes) and written in landing.md; the measured figures replace every estimate in "Byte arithmetic".
+15. Sizes (change 4): `loop-gate.sh` measured and written in landing.md; plugin measured by S5 (16 files, ≤ 46,080 bytes) and written in landing.md; the measured figures replace every estimate in "Byte arithmetic".
 
 ## Tests (`lean-rules/tests/test_lean_rules.py`, group `E`)
 
@@ -525,7 +525,7 @@ Group K, speed (median of 5, as `speed()`)
 - E130 subagent Read: fails above 200 ms (target 6). E131 Manager Read of `docs/a.md`: 200 (target 15). E132 Manager Bash `ls`: 200 (target 20). E133 prompt `hello`: 100 (target 8).
 
 Group L, structure
-- E134 `loop-gate.sh` ≤ 10,000 bytes (D-LOOP-14; was 9,500; the test file still says 9,400 today). E135 `hooks.json` ≤ 1,800 bytes. E136 no loop-gate handler has `onFailure`. E137 `rules.md` holds the new sentence.
+- E134 `loop-gate.sh` ≤ 11,000 bytes (D-LOOP-14 approval; was 9,500; the test file says 11,000). E135 `hooks.json` ≤ 1,800 bytes. E136 no loop-gate handler has `onFailure`. E137 `rules.md` holds the new sentence.
 
 Group M, PowerShell write targets (Manager, `cwd` = project root; `src/a.cs` is source)
 - E138 PowerShell `Set-Content -Path docs/n.md -Value x`: none. E139 PowerShell `Set-Content src/a.cs x`: deny SRC, target `src/a.cs`.
@@ -581,7 +581,7 @@ Group T, tester spawn (D-LOOP-14, change 3; Agent payloads; state before, then s
 - E275 stop payload `lean-rules:tester` at `research 0 0 0`: state unchanged (`done` stays 0), stdout empty.
 - Still refused: `helper` at every stage (E73, E74, unchanged). `lean-rules:testers` and `tester2`: deny NONLEAN (covered by E67 for an unknown name).
 
-Structure and agent tests changed by D-LOOP-14 (in `test_lean_rules.py`; details in [agents.md](agents.md) and [tests-and-ci.md](tests-and-ci.md)): S5 ≤ 16 files and ≤ 44,032 bytes; S7 list plus `agents/tester.md`; R2 ≤ 3,600; R3 two new phrases; A1 six files; A3 tester `haiku`; A4 tester tools exactly `Read, Bash`; A8 tester ≤ 1,550; new A9 (tester body phrases).
+Structure and agent tests changed by D-LOOP-14 (in `test_lean_rules.py`; details in [agents.md](agents.md) and [tests-and-ci.md](tests-and-ci.md)): S5 ≤ 16 files and ≤ 46,080 bytes; S7 list plus `agents/tester.md`; R2 ≤ 3,600; R3 two new phrases; A1 six files; A3 tester `haiku`; A4 tester tools exactly `Read, Bash`; A8 tester ≤ 1,550; new A9 (tester body phrases).
 
 ## Live checks (by hand; add to tests-and-ci.md "Live check" as 8-17)
 

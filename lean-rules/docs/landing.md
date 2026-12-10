@@ -25,7 +25,7 @@ Shipped, under `lean-rules/plugins/lean-rules/`:
 | `scripts/git-guard.sh` | [git-guard](systems/git-guard.md) |
 | `scripts/handoff-reminder.sh` | [handoff-reminder](systems/handoff-reminder.md) |
 | `scripts/loop-gate.sh` | [loop-enforcement](systems/loop-enforcement.md) |
-| `agents/{research,documentation,implementation,reviewer,helper,tester}.md` (`tester.md` specified, not built) | [agents](systems/agents.md) |
+| `agents/{research,documentation,implementation,reviewer,helper,tester}.md` (`tester.md` built 2026-12-10) | [agents](systems/agents.md) |
 | `skills/living-docs/SKILL.md` | [living-docs-skill](systems/living-docs-skill.md) |
 | `skills/coding-standards/SKILL.md` | [coding-standards-skill](systems/coding-standards-skill.md) |
 | `skills/visual-check/SKILL.md` | [visual-check-skill](systems/visual-check-skill.md) |
@@ -36,27 +36,27 @@ Docs (`lean-rules/docs/`): [roadmap](roadmap.md), `systems/`, [spec-rules-text](
 
 ## Budget
 
-Hard limits (test S5): ≤ 16 files (user, D-LOOP-14; was 15), ≤ 44,032 bytes (proposal, D-LOOP-14, needs the user's approval; was 40,960, which the new sizes below do not fit). Texts are measured; scripts, hooks.json and the three files marked "new limit" are caps. The "new limit" sizes are estimates until the Implementation agent measures them.
+Hard limits (test S5): ≤ 16 files (user, D-LOOP-14; was 15), ≤ 46,080 bytes (user, approval of D-LOOP-14; was 40,960, which the new sizes below do not fit). Measured 2026-12-10 after the D-LOOP-14 build (bytes as stored in git, LF; this Windows disk shows more for the CRLF files).
 
 | Shipped file | Bytes |
 |---|---|
 | `plugin.json` | 260 |
 | `hooks/hooks.json` | ≤ 1,800 |
-| `rules/rules.md` | 3,168 now; new limit ≤ 3,600 (about 3,533 expected) |
+| `rules/rules.md` | 3,614 measured; limit ≤ 3,600 (OVER by 14; the approved text in spec-rules-text.md is 3,614 bytes; the user decides, see handoff.md) |
 | `scripts/unattended.sh` | ≤ 900 |
 | `scripts/git-guard.sh` | ≤ 8,600 |
 | `scripts/handoff-reminder.sh` | ≤ 1,800 |
-| `scripts/loop-gate.sh` | 9,372 now; new limit ≤ 10,000 (estimate of the finished script: about 10,830, see loop-enforcement.md "Byte arithmetic") |
+| `scripts/loop-gate.sh` | 10,997 measured; limit ≤ 11,000 (user, approval of D-LOOP-14) |
 | `agents/research.md` | 1,070 |
 | `agents/documentation.md` | 1,196 |
 | `agents/implementation.md` | 1,201 |
 | `agents/reviewer.md` | 1,170 |
 | `agents/helper.md` | 586 |
-| `agents/tester.md` | new limit ≤ 1,550 (about 1,493 expected) |
+| `agents/tester.md` | 1,493 measured; limit ≤ 1,550 |
 | `skills/living-docs/SKILL.md` | 2,743 |
 | `skills/coding-standards/SKILL.md` | 5,980 |
 | `skills/visual-check/SKILL.md` | 1,527 |
-| 16 files | about 42,911 expected with the gate at 10,000 (43,035 with all three new limits reached); measured 40,425 for the 15 files before D-LOOP-14. The old line "≤ 40,399" was stale |
+| 16 files | 45,524 measured in git (45,729 on this Windows disk); was 40,425 for the 15 files before D-LOOP-14 |
 
 Runtime: session start ~4 ms and ~750 tokens of rules plus ~1,750 chars of agent/skill descriptions; each prompt ~4 ms, 0 tokens unless triggered; every Bash/PowerShell call ~14 ms (git-guard); reply end ≤ 30 ms.
 

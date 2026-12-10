@@ -217,3 +217,16 @@ Mode: standard. Can be undone: yes. Each is a choice the user's five decisions l
 - Open questions (with lettered options; the Documentation agent's report asks them too):
   - Q1 Gate size. The user set 10,000. The estimate of the finished script is about 10,830 (about +1,455 on 9,372; counted, not measured). A. Keep 10,000; the Implementation agent builds, measures, and stops if over; then the user decides again. B. (suggested) Raise the limit to 11,000 now (the S5 cap 44,032 still holds: 40,425 + 1,628 + 432 + 1,550 = 44,035 is 3 over, so the cap would need 45,056; see Q2). C. Keep 10,000 and cut scope: drop PowerShell names and `Unity` from the RUN set and use the no-nesting quote rule (P2 alternative); saves about 250-300 bytes, still likely over.
   - Q2 S5 byte cap. The old 40,960 cannot hold the new files: about 42,911 expected (43,035 at all three limits). A. 44,032 (43 KiB), if Q1 = A (this is what the spec says today). B. (suggested, paired with Q1 = B) 45,056 (44 KiB). C. Keep 40,960 and cut about 2,100 bytes elsewhere in the plugin (no file named for it).
+
+## 2026-12-10 - D-LOOP-14 approved, with limits
+- Mode: standard. Decided by: the user ("I approve the spec"). Can be undone: yes.
+- Approved: the four changes as specified in `systems/loop-enforcement.md` and `systems/agents.md`, with every Documentation agent proposal P1-P12 as written, except the limits below.
+- Limits (supersede the figures in P12, Q1 and Q2): `loop-gate.sh` <= 11,000 bytes (E134); plugin S5 <= 16 files and <= 46,080 bytes (the plugin measured 42,041 bytes, 15 files, in git after the merge with main, which grew git-guard); `rules.md` R2 <= 3,600 bytes.
+- Also decided: pull request #696 merges to main only when its CI is green.
+
+## 2026-12-10 - D-LOOP-15 lean-rules CI separate from house-rules
+- Mode: standard. Decided by: the user ("lean rules needs a version bump and a separate ci test that isn't dependent on houserules"; plan approved). Can be undone: yes. Id: D-LOOP-15.
+- Why: PR #696's CI failed at the house-rules step `tools/check_plugin_version_bump.py`, which counts every change under root `docs/` as house-rules-relevant; this branch changes 12 root docs files and bumps no house-rules version.
+- Decided: (1) new `.github/workflows/lean-rules.yml` runs the lean-rules test suite and, on pull requests, a lean-rules version check (any change under `lean-rules/plugins/lean-rules/` needs a higher `version` in its `plugin.json`); the lean-rules step leaves `verify.yml`. (2) `tools/check_plugin_version_bump.py` no longer counts `docs/` files whose name contains `lean-rules`, nor `docs/handoff.md`. (3) The lean-rules lines that earlier sessions added to `docs/5-today/Today.md`, `docs/6-decisions/Decisions.md` and `docs/5-today/handoff-ajsagent-bold-allen-ofz02k.md` move into lean-rules' own docs; those three files return to main's content.
+- Rejected: moving the plan pages and research notes into `lean-rules/docs/` (breaks links already published and in issues).
+

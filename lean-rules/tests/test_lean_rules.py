@@ -118,7 +118,7 @@ rec("S4", "scripts named in commands exist", not missing, "none missing", missin
 files = [p for p in PLUG.rglob("*") if p.is_file()]
 size = sum(p.stat().st_size for p in files)
 print(f"S5 files={len(files)} bytes={size}")
-rec("S5", "plugin size", len(files) <= 15 and size <= 40960, "<= 15 files, <= 40960 bytes",
+rec("S5", "plugin size", len(files) <= 16 and size <= 46080, "<= 16 files, <= 46080 bytes",
     f"{len(files)} files, {size} bytes")
 
 rec("S6", "no CLAUDE.md, no bin/", not list(PLUG.rglob("CLAUDE.md")) and not (PLUG / "bin").exists(),
@@ -127,7 +127,7 @@ rec("S6", "no CLAUDE.md, no bin/", not list(PLUG.rglob("CLAUDE.md")) and not (PL
 EXPECT = sorted([".claude-plugin/plugin.json", "hooks/hooks.json", "rules/rules.md",
                  "scripts/unattended.sh", "scripts/git-guard.sh", "scripts/loop-gate.sh", "scripts/handoff-reminder.sh",
                  "agents/research.md", "agents/documentation.md", "agents/implementation.md",
-                 "agents/reviewer.md", "agents/helper.md", "skills/living-docs/SKILL.md",
+                 "agents/reviewer.md", "agents/helper.md", "agents/tester.md", "skills/living-docs/SKILL.md",
                  "skills/coding-standards/SKILL.md", "skills/visual-check/SKILL.md"])
 have = sorted(p.relative_to(PLUG).as_posix() for p in files)
 check("S7", "exact file list", EXPECT, have)
@@ -157,7 +157,7 @@ def session():
 p = session()
 rec("R1", "SessionStart prints rules.md", p.stdout == read(RULES) and p.returncode == 0,
     "output equals rules.md, exit 0", f"exit {p.returncode}")
-rec("R2", "rules.md <= 3200 bytes", RULES.stat().st_size <= 3200, "<= 3200", RULES.stat().st_size)
+rec("R2", "rules.md <= 3600 bytes", RULES.stat().st_size <= 3600, "<= 3600", RULES.stat().st_size)
 
 PHRASES = ["Show the user your work", "Check work in code", "no destructive action unless the user explicitly asked",
            "Never answer from memory", "as the project grows", "docs/learnings.md", "one per feature",
@@ -174,7 +174,8 @@ PHRASES = ["Show the user your work", "Check work in code", "no destructive acti
            "lean-rules:coding-standards", "in both modes", "docs/decisions-log.md", "CHANGELOG.md",
            "docs/handoff.md (so work survives usage limits", "numbered options",
            "lean-rules:coding-standards skill", "when spawning", "helper: repetitive bulk work",
-           "lean-rules:visual-check", 'Option 1 is always "Approve"', "Hooks enforce the loop"]
+           "lean-rules:visual-check", 'Option 1 is always "Approve"', "Hooks enforce the loop",
+           "tester: runs tests, builds and scripts", "through lean-rules:tester"]
 txt = read(RULES)
 miss = [x for x in PHRASES if x not in txt]
 present = [x for x in ("issue", "machine", "local path") if x in txt.lower()]
@@ -494,14 +495,15 @@ speed("H11", "handoff-reminder speed", "handoff-reminder.sh", lambda: stop(d), 2
 rmtree(d)
 
 # ---------------------------------------------------------------- A: agents
-BUDGET = {"research": 1070, "documentation": 1196, "implementation": 1201, "reviewer": 1170, "helper": 586}
+BUDGET = {"research": 1070, "documentation": 1196, "implementation": 1201, "reviewer": 1170, "helper": 586, "tester": 1550}
 MODEL = {"research": "haiku", "documentation": "sonnet", "implementation": "sonnet", "reviewer": "sonnet",
-         "helper": "haiku"}
+         "helper": "haiku", "tester": "haiku"}
 TOOLS = {"research": "Read, Grep, Glob, Bash, WebFetch, WebSearch, Write",
          "documentation": "Read, Grep, Glob, Write, Edit, WebFetch",
          "implementation": "Read, Grep, Glob, Edit, Write, Bash",
          "reviewer": "Read, Grep, Glob, Bash, Write",
-         "helper": "Read, Grep, Glob, Edit, Write, Bash"}
+         "helper": "Read, Grep, Glob, Edit, Write, Bash",
+         "tester": "Read, Bash"}
 
 
 def front(path):
@@ -517,7 +519,7 @@ def front(path):
 
 
 AG = {n: front(PLUG / "agents" / f"{n}.md") for n in BUDGET}
-rec("A1", "five agent files with frontmatter", all(v[0] is not None for v in AG.values()), "all", [n for n, v in AG.items() if v[0] is None])
+rec("A1", "six agent files with frontmatter", all(v[0] is not None for v in AG.values()), "all", [n for n, v in AG.items() if v[0] is None])
 rec("A2", "name matches file", all(v[0]["name"] == n for n, v in AG.items()), "match", "mismatch")
 rec("A3", "models", all(v[0]["model"] == MODEL[n] for n, v in AG.items()), MODEL, {n: v[0]["model"] for n, v in AG.items()})
 rec("A4", "tools", all(v[0]["tools"] == TOOLS[n] for n, v in AG.items()), "as spec", {n: v[0]["tools"] for n, v in AG.items()})
@@ -526,6 +528,10 @@ rec("A6", "description <= 250 chars", all(len(v[0]["description"]) <= 250 for v 
 rec("A7", "body contains Manager", all("Manager" in v[1] for v in AG.values()), "all", "missing")
 rec("A8", "within budget", all((PLUG / "agents" / f"{n}.md").stat().st_size <= BUDGET[n] for n in BUDGET), "<= budget",
     {n: (PLUG / "agents" / f"{n}.md").stat().st_size for n in BUDGET})
+TB = AG["tester"][1]
+miss9 = [x for x in ("JOB:", "COMMAND:", "EXIT:", "RESULT:", "FAILURES:", "FULL OUTPUT:", "RULE BREAKS: none",
+                     "> file 2>&1", "exit=") if x not in TB]
+rec("A9", "tester body phrases", not miss9, "all phrases", miss9)
 
 # ---------------------------------------------------------------- L, C, V: skills
 LD = PLUG / "skills" / "living-docs" / "SKILL.md"
@@ -592,6 +598,8 @@ def MSG(k, st="research", S="", ty=""):
         "NONLEAN": f'lean-rules loop: only lean-rules agents may do stage work. Spawn lean-rules:{ag}, not "{ty}".',
         "HELPER": f'lean-rules loop: lean-rules:helper is not used in the loop; only lean-rules:implementation implements. Stage: {st}.',
         "STATE": 'lean-rules loop: the loop state and its hook script belong to the user. The Manager may not read, write or run them.',
+        "PARSE": 'lean-rules loop: this command has an unclosed quote, so the gate cannot check it. Close the quote, or write docs with the Write tool.',
+        "EXEC": 'lean-rules loop: the Manager may not run project code (scripts, tests, builds, interpreters). Spawn lean-rules:tester with the full command lines. If the user wants it run here, they type "lean-rules: bypass this turn".',
         "ADV": f'lean-rules loop: the user approved {st}. Stage is now {nx}: spawn lean-rules:{na}.',
         "DONE": 'lean-rules loop: the user approved review. The loop is complete. The next request starts at research.',
         "WAIT": f'lean-rules loop: {st} awaits the user\'s approval; this message was not one. Ask again: they answer 1 or "approved". Do not start the next stage.',
@@ -745,7 +753,7 @@ SHELL = [("E26", "cat src/boss.cs", "SRC"), ("E27", "sed -i s/a/b/ src/boss.cs",
          ("E32", "git status", None), ("E33", "git diff", "SRC"), ("E34", "git diff --stat", None),
          ("E35", "git show HEAD:src/boss.cs", "SRC"), ("E36", "git log --oneline", None), ("E37", "git log -p", "SRC"),
          ("E38", "git grep foo", "SRC"), ("E39", 'git commit -m "cat src/boss.cs"', None), ("E40", "git add src/boss.cs", None),
-         ("E41", "npm test 2>&1", None), ("E42", "python tests/run.py", None), ("E43", "cat docs/a.md src/boss.cs", "SRC"),
+         ("E41", "npm test 2>&1", "EXEC"), ("E42", "python tests/run.py", "EXEC"), ("E43", "cat docs/a.md src/boss.cs", "SRC"),
          ("E44", "cat src/*.cs", "SRC"), ("E45", "cat docs/*.md", None), ("E46", "cd src && cat boss.cs", "SRC"),
          ("E47", "cd docs && cat a.md", None), ("E48", "ls src", None), ("E49", "cp src/boss.cs docs/b.md", "SRC"),
          ("E50", "touch notes2.txt", "SRC"), ("E51", "tee docs/n.md", None), ("E52", 'bash -c "cat src/boss.cs"', "SRC"),
@@ -907,8 +915,74 @@ ec("E156", "grep lean-rules docs/a.md", "pre", sh("grep lean-rules docs/a.md"))
 for cid, c in (("E167", "cat $HOME/.claude/settings.json"), ("E168", "ls ~/.claude/plugins/cache/lean-rules"),
                ("E169", 'find .claude -name "*.md"'), ("E170", "if [ -d .claude ]; then echo y; fi"),
                ("E171", "ls ~/.claude/*"), ("E172", "ls C:/x/.claude/worktrees/w/lean-rules/docs"),
-               ("E180", "mkdir -p docs/{a,b}"), ("E181", "ls $HOME/.claude/{a,b}")):
+               ("E180", "mkdir -p docs/{a,b}"), ("E182", 'git commit -m "doc .claude/ {x}"')):
     ec(cid, f"narrowing: {c} passes", "pre", sh(c))
+
+# Group N (cont.) and P, brace expansion and the git gap (D-LOOP-14, change 1): all deny STATE
+PDENY = [("E181", lambda h: f"ls {HS(h)}/.claude/{{a,b}}", "Bash"),
+         ("E183", lambda h: "cat ~/.claude/x; mkdir docs/{a,b}", "Bash"),
+         ("E184", lambda h: f"git status; tee {HS(h)}/.claude/lean-rules-{{state,x}}/S1", "Bash"),
+         ("E185", lambda h: f"git log; cat {HS(h)}/.claude/x; echo {{a,b}}", "Bash"),
+         ("E186", lambda h: f"git add src/boss.cs | tee {HS(h)}/.claude/lean-rules-{{state,x}}/S1", "Bash"),
+         ("E187", lambda h: f"git status && cp t1 {HS(h)}/.claude/lean-rules-{{state,x}}/S1", "Bash"),
+         ("E189", lambda h: f"FOO=1 git log; echo {HS(h)}/.claude/{{x}}", "Bash"),
+         ("E220", lambda h: f"echo don't; tee {HS(h)}/.claude/lean-rules-state/t1", "Bash"),
+         ("E222", lambda h: f'echo "x;y" ; tee {HS(h)}/.claude/lean-rules-state/t1', "Bash")]
+for cid, c, t in PDENY:
+    ec(cid, f"state protection: {cid}", "pre", lambda h, c=c, t=t: sh(c(h), t), out="deny", key="STATE")
+ec("E188", "E184 command from a subagent", "pre", lambda h: sub("Bash", {"command": f"git status; tee {HS(h)}/.claude/lean-rules-{{state,x}}/S1"}), out="deny", key="STATE")
+ec("E221", "E220 command from a subagent", "pre", lambda h: sub("Bash", {"command": f"echo don't; tee {HS(h)}/.claude/lean-rules-state/t1"}), out="deny", key="STATE")
+ec("E190", "one git segment holds .claude/ and a brace", "pre", lambda h: sh(f"git log -- {HS(h)}/.claude/x --format={{x}}"))
+ec("E191", "all segments git", "pre", lambda h: sh(f"git status && git log -- {HS(h)}/.claude/x --format={{x}}"))
+ec("E192", "quoted ; and { do not cut", "pre", sh('git commit -m "fix; .claude/ {x}"'))
+# Group Q, quote-aware cutting (change 2)
+for cid, c, k in [("E193", "sed -i 's/(a)/(b)/' src/boss.cs", "SRC"), ("E194", 'grep -n "a\\|b" src/boss.cs', "SRC"),
+                  ("E195", "grep -n 'a|b' src/boss.cs", "SRC"), ("E196", 'sed -i "s/;/,/" src/boss.cs', "SRC"),
+                  ("E197", 'grep -n "a|b" docs/a.md', None), ("E198", 'echo "a; cat src/boss.cs"', None),
+                  ("E199", 'echo "$(cat src/boss.cs)"', "SRC"), ("E200", 'echo "`cat src/boss.cs`"', "SRC"),
+                  ("E201", 'echo "$(cat "src/boss.cs")"', "SRC"), ("E202", "echo 'x'; cat src/boss.cs", "SRC"),
+                  ("E203", "echo it\\'s; cat src/boss.cs", "SRC"), ("E204", "echo a\\;cat src/boss.cs", None),
+                  ("E205", 'echo "a\\"b;c" ; cat src/boss.cs', "SRC"), ("E206", "echo 'a\\'; cat src/boss.cs", "SRC"),
+                  ("E207", "echo \"\" ''; cat src/boss.cs", "SRC"), ("E208", "echo 'it''s'; cat src/boss.cs", "SRC"),
+                  ("E212", 'git commit -m "a; b (c) | d"', None), ("E213", 'echo "a|b" > docs/n.md', None),
+                  ("E214", 'cat "src/boss.cs', "PARSE"), ("E215", "echo don't", "PARSE"),
+                  ("E216", "echo 'a' \"b", "PARSE"), ("E217", 'echo "a\\"', "PARSE"),
+                  ("E218", "cat <<'EOF' > docs/n.md\nit's here\nEOF", "PARSE")]:
+    ec(cid, f"Bash: {c!r}", "pre", sh(c), out="deny" if k else "none", key=k)
+for cid, c, k in [("E209", "Get-Content 'src/boss.cs'", "SRC"), ("E210", "Select-String -Pattern 'a|b' src/boss.cs", "SRC"),
+                  ("E211", 'Get-Content "src\\boss.cs"', "SRC")]:
+    ec(cid, f"PowerShell: {c}", "pre", sh(c, "PowerShell"), out="deny", key=k)
+ec("E219", "unclosed quote from a subagent passes", "pre", sub("Bash", {"command": "echo don't"}))
+ec("E223", "unclosed quote under bypass passes", "pre", sh("echo don't"), state="research 0 0 1")
+# Group R, project code (change 3)
+for cid, c in [("E225", "bash Tools/Unity/eval.sh"), ("E226", "./run.sh"), ("E227", "../tools/run"),
+               ("E228", "Tools/Unity/eval.sh x"), ("E229", 'python3 -c "print(1)"'), ("E230", 'node -e "1"'),
+               ("E231", "py -3 x.py"), ("E232", "npx jest"), ("E233", "dotnet test"), ("E234", "make"),
+               ("E235", "cargo build"), ("E236", "go test ./..."), ("E237", "pytest -q"), ("E238", "unity -batchmode"),
+               ("E239", "pwsh -File x.ps1"), ("E240", 'powershell -Command "x"'), ("E241", "sh x.sh"),
+               ("E242", "cmd /c x.bat"), ("E243", "time python tests/run.py"), ("E244", "FOO=1 npm test"),
+               ("E245", "sudo make"), ("E246", "cd docs && python x.py"), ("E247", "echo ok; python x.py"),
+               ("E248", "ls && npm test"), ("E249", 'bash -c "python x.py"'), ("E254", "python"),
+               ("E255", "python --version x.py")]:
+    ec(cid, f"EXEC: {c}", "pre", sh(c), out="deny", key="EXEC")
+ec("E250", "python x.py > src/new.cs says SRC", "pre", sh("python x.py > src/new.cs"), out="deny", key="SRC")
+for cid, c in [("E251", "python tests\\run.py"), ("E252", ".\\run.ps1"), ("E253", 'Invoke-Expression "x"')]:
+    ec(cid, f"EXEC PowerShell: {c}", "pre", sh(c, "PowerShell"), out="deny", key="EXEC")
+for cid, c in [("E256", "python --version"), ("E257", "node -v"), ("E258", "dotnet --version"), ("E259", "go version"),
+               ("E260", "echo python x.py"), ("E261", "which python"), ("E262", 'grep -n "npm test" docs/a.md'),
+               ("E263", "claude --version"), ("E264", "ls ./src"), ("E265", "/usr/bin/ls docs"),
+               ("E266", 'git commit -m "run ./x.sh and python y.py"')]:
+    ec(cid, f"EXEC allowed: {c}", "pre", sh(c))
+ec("E267", "python under bypass passes", "pre", sh("python tests/run.py"), state="research 0 0 1")
+ec("E268", "python from a subagent passes", "pre", sub("Bash", {"command": "python tests/run.py"}))
+ec("E269", "python under unattended is denied", "pre", sh("python tests/run.py"), state="research 0 1 0", out="deny", key="EXEC")
+# Group T, tester spawn (change 3)
+ec("E270", "tester at research", "pre", ag("lean-rules:tester"))
+ec("E271", "tester while documentation waits", "pre", ag("lean-rules:tester"), state="documentation 1 0 0")
+ec("E272", "bare tester at implementation", "pre", ag("tester"), state="implementation 0 0 0")
+ec("E273", "tester at review 1", "pre", ag("lean-rules:tester"), state="review 1 0 0")
+ec("E274", "tester under unattended", "pre", ag("lean-rules:tester"), state="research 0 1 0")
+ec("E275", "stop of tester changes nothing", "stop", stp("lean-rules:tester"))
 # Group O, absolute path spellings (findings 2 and 3); (W) = Windows only
 WIN = os.name == "nt"
 Ps = str(P).replace("\\", "/")
@@ -940,9 +1014,10 @@ speed("E130", "subagent Read speed", "loop-gate.sh", lambda: gate("pre", sub("Re
 speed("E131", "Manager Read of docs/a.md speed", "loop-gate.sh", lambda: gate("pre", rd("docs/a.md"), _h), 200)
 speed("E132", "Manager Bash ls speed", "loop-gate.sh", lambda: gate("pre", sh("ls"), _h), 200)
 speed("E133", "prompt hello speed", "loop-gate.sh", lambda: gate("prompt", pp("hello"), _h), 100)
+speed("E224", "Manager Bash with a quote speed", "loop-gate.sh", lambda: gate("pre", sh('grep -n "a|b" docs/a.md'), _h), 200)
 rmtree(_h)
 # Group L, structure
-rec("E134", "loop-gate.sh <= 9400 bytes", LGATE.stat().st_size <= 9400, "<= 9400", LGATE.stat().st_size)
+rec("E134", "loop-gate.sh <= 11000 bytes", LGATE.stat().st_size <= 11000, "<= 11000", LGATE.stat().st_size)
 HJ = PLUG / "hooks" / "hooks.json"
 rec("E135", "hooks.json <= 1800 bytes", HJ.stat().st_size <= 1800, "<= 1800", HJ.stat().st_size)
 lg_handlers = [h for g in hooks["hooks"].values() for e in g for h in e["hooks"] if "loop-gate.sh" in h["command"]]

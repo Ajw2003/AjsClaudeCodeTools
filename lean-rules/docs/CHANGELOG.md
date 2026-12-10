@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-10 (loop enforcement, D-LOOP-14 built)
+- Added: `agents/tester.md` (Haiku; Read, Bash; 1,493 bytes); gate Step 0 (d) git-segment rule, quote-aware cutting (one `awk`, PARSE deny), project-code rule (RUN set, relative paths, version exemption, EXEC deny), tester spawn at every stage. `rules.md` gets the tester lines (3,614 bytes; the limit is 3,600). `plugin.json` 0.3.0.
+- Changed: limits (gate 11,000 bytes, plugin 16 files and 46,080 bytes). Tests: E41 and E42 deny EXEC, E181 and E183 deny, E185-E275 and A9 added, S5, S7, R2, R3, A1, A3, A4, A8, E134 changed. `lean-rules/`.
+
 ## 2026-12-10 (loop enforcement, four approved changes specified: D-LOOP-14)
 - Changed: `systems/loop-enforcement.md`: (1) Step 0 (d) git exemption now needs no non-git segment naming `.claude/` (E184 denies; E185-E192); (2) new section "Quote-aware cutting" (separators inside quotes do not cut; backslash, `$(` and backtick, unclosed-quote doubt, PARSE deny for the Manager; E193-E224); (3) new section "Running project code: the tester" (RUN set, relative-path rule, version exemption, EXEC deny, the Manager's job-line and exit-check procedure, Sonnet rerun; E41 and E42 now deny; E225-E275; tester allowed at every stage); (4) limits: gate 10,000 bytes, plugin 16 files, byte arithmetic (estimates; S5 byte cap 44,032 proposed). Tests E1-E275 (were E1-E184); live checks LC15-LC17; Unverified U12, U13.
 - Added: `agents.md` section tester.md (exact text, Haiku, tools Read and Bash, budget 1,550 bytes proposed, A9); rules text lines for the tester in `spec-rules-text.md` (about 3,533 bytes, limit 3,600). Updated `landing.md` budget table, `roadmap.md` (F5 33, F11 16), `tests-and-ci.md`, `rules-injection.md`, `unattended-mode.md`, `handoff.md`, `decisions-log.md` (D-LOOP-14 with proposals P1-P12 and questions Q1-Q2). The gate script, tests and `agents/tester.md` are not built or changed yet. `lean-rules/docs/`.
