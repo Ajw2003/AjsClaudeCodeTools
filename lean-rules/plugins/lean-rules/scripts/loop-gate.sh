@@ -16,6 +16,7 @@ NL) M="$L only lean-rules agents may do stage work. Spawn $R$ag, not \"$ty\".";;
 HLP) M="$L ${R}helper is not used in the loop; only ${R}implementation implements. Stage: $st.";;
 ST) M="$L the loop state and its hook script belong to the user. The Manager may not read, write or run them.";;
 ADV) M="$L the user approved $st. Stage is now $nx: spawn $R$na.";;
+FIX) M="$L the user approved the fix after the reviewer's FAIL. Stage is now implementation: spawn ${R}implementation.";;
 DONE) M="$L the user approved review. The loop is complete. The next request starts at research.";;
 WAIT) M="$L $st awaits the user's approval; this message was not one. Ask again: they answer 1 or \"approved\". Do not start the next stage.";;
 EARLY) M="$L approval received, but $R$ag has not returned for $st. Nothing advanced. Spawn it or wait for it.";;
@@ -45,7 +46,7 @@ ix(){ case $1 in research) I=1;; documentation) I=2;; implementation) I=3;; *) I
 sg(){ case $sid in ''|*[!A-Za-z0-9_-]*) fo "bad session_id";; esac;F=$D/$sid;NEW=;ok=
 [ -d "$D" ] || [ ! -e "$D" ] || fo "state dir is a file"
 if [ -f "$F" ];then l=;read -r l <"$F";set -- $l
-case "$#:$2$3$4" in 4:[01][01][01]) case $1 in research|documentation|implementation|review) st=$1 dn=$2 un=$3 bp=$4;ok=1;; esac;; esac
+case "$#:$2$3$4" in 4:[012][01][01]) case $1 in research|documentation|implementation|review) st=$1 dn=$2 un=$3 bp=$4;ok=1;; esac;; esac
 [ "$ok" ] || lg "corrupt state"
 else NEW=1;fi
 ag=$st;[ $st = review ] && ag=reviewer
@@ -69,12 +70,12 @@ else
 pm 'run unattended' && { un=1;ch=1;say UNA;}
 if [ $un = 0 ];then
 q=${t%"${t##*[!.!)]}"}
-case $q in approved|1|'option 1')
-if [ $dn = 1 ];then
-if [ $st = review ];then say DONE;st=research un=0 bp=0;else say ADV;st=$nx;fi
+case $q in 1|'option 1'|approve|approved|approve[!a-z]*|approved[!a-z]*)
+if [ $dn != 0 ];then
+if [ $dn = 2 ];then say FIX;st=implementation;elif [ $st = review ];then say DONE;st=research un=0 bp=0;else say ADV;st=$nx;fi
 dn=0;ch=1
 else say EARLY;fi;;
-*) [ "$t" ] && [ $dn = 1 ] && say WAIT;; esac
+*) [ "$t" ] && [ $dn != 0 ] && say WAIT;; esac
 fi
 fi
 [ -n "$ch$NEW" ] && wr
@@ -87,6 +88,7 @@ dn=1
 if [ $un = 1 ];then
 if [ $st != review ];then st=$nx dn=0
 else case $J in *'FINAL: FAIL'*) ;; *) st=research dn=0 un=0 bp=0;; esac;fi
+elif [ $st = review ];then case $J in *'FINAL: FAIL'*) dn=2;; esac
 fi
 wr;exit 0
 fi
@@ -124,7 +126,7 @@ else if(c=="\047")y[++n]="S"
 else if(c=="\"")y[++n]="D"
 else if(c=="`"){if(m=="`")n--;else y[++n]="`"}
 else if(m=="$"){if(c=="(")d[n]++;else if(c==")")d[n]-->0||n--}
-if(m~/[SD]/&&y[n]==m&&index(S,c))c="\001"
+if(m~/[SD]/&&y[n]==m&&index(S"<>",c))c="\001"
 o=o c}
 if(n>1)exit 3;print o}');case $? in 0) cm=$o;; 3) PD=1;; esac;; esac
 W='[[:space:]]';X='[^[:space:]]'
@@ -179,8 +181,8 @@ case $AS in research|documentation|implementation|reviewer|helper|tester) ;; *) 
 [ $AS = tester ] && exit 0
 [ $AS = reviewer ] && [ $st = implementation ] && exit 0
 ix $st;c=$I;ix $AS
-if [ $I -gt $c ];then [ $dn = 1 ] && den WA;den RUN
-elif [ $I = $c ];then [ $dn = 1 ] && { dn=0;wr;}
+if [ $I -gt $c ];then [ $dn != 0 ] && den WA;den RUN
+elif [ $I = $c ];then [ $dn != 0 ] && { dn=0;wr;}
 else st=$AS dn=0;wr;fi
 exit 0;;
 esac
