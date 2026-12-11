@@ -248,3 +248,14 @@ Mode: standard. Can be undone: yes. Each is a choice the user's five decisions l
 - E204: `echo a\;cat src/boss.cs` (an escaped `;`, no quote) is now expected to be denied. The quote scan runs only when a command holds a quote, so this command is cut at the `;` and `cat src/boss.cs` is denied: the safe side, rare in practice, and the gate keeps its 3 spare bytes. Rejected: scanning on a backslash too (+2 bytes, an extra awk process for many PowerShell paths).
 - CI on Linux (run 48641569385): only R2 and E204 failed, `RESULT: FAIL (2 of 430 failed)`.
 
+## 2026-12-10 - D-SCOPE-1 research briefs stay narrow (three text edits)
+- Mode: standard. Decided by: the user (approved fixing over-scoped briefs). Can be undone: yes. Source: `docs/research/2026-12-10-lean-rules-scope.md`.
+- Edit 1, `rules/rules.md` line 27 becomes: `- research: answers only the question it is given; thorough inside that question, never wider; cites every source; writes the whole log to a file.`
+- Edit 2, `agents/research.md`: line 3 (description) becomes `Research step of the Iteration Loop. Answers only the question in the brief; thorough inside it, never wider; every source cited; writes the full log to a file, reports to the Manager.` Line 10 becomes `- Answer only the question in the brief. Be thorough and accurate inside it, never wider; add no questions of your own. Check each fact against the thing itself (file, command output, primary web page). Never answer from memory; if you must, label it "from memory, not checked".`
+- Edit 3, `rules/rules.md` "Always" list, new item 8 after item 7: `8. Briefs are narrow: the user's one question, nothing added "to be thorough". After a failure, the next brief covers only what failed; never make it bigger.`
+- Size: hand count from the file as read: 3,614 (D-LOOP-16) + 61 (edit 1) + 158 (edit 3) = about 3,833 bytes, 133 over the R2 limit 3,700. The new text cannot be cut by 133 bytes without changing approved wording.
+- Documentation agent proposal - needs the user's approval: raise R2 (`tests/test_lean_rules.py` line 160) from 3,700 to 3,850. Alternative: keep 3,700 and the user names 133 bytes of existing rules text to cut.
+- Option A (raise R2 to 3,850) approved by the user, 2026-12-10. Applied.
+- Version: plugin.json 0.3.0 to 0.3.1 (`tests/check_version_bump.py` fails a PR that changes plugin files without a higher version; no marketplace version is checked).
+
+- Review fix approved by the user, 2026-12-11: research budget (A8, `tests/test_lean_rules.py` line 498) 1,070 to 1,210; item 8 says "the user's question(s)".

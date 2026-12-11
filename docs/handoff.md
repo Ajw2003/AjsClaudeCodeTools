@@ -2,7 +2,7 @@
 
 Format: the nine sections in [lean-rules/docs/systems/living-docs-skill.md](../lean-rules/docs/systems/living-docs-skill.md). The full lean-rules note is [lean-rules/docs/handoff.md](../lean-rules/docs/handoff.md).
 
-1. Last updated: 2026-12-10, branch `AjsAgent/bold-allen-ofz02k`.
+1. Last updated: 2026-12-11, branch `agent/beautiful-euler-y37zmg`. Side task done: research briefs stay narrow (lean-rules D-SCOPE-1, version 0.3.1). rules.md research line + item 8, research.md lines 3 and 10, R2 limit 3,850, research budget 1,210. Tests: RESULT: PASS (430 cases). Committed and pushed. Hook problems seen, not fixed: approval needs the exact word "1"/"approved" ("approve raise the cap" rejected); "approved" on a fix question closed the loop; "1" choosing the bypass option is not the bypass; the cloud commit-reminder Stop hook fights the loop's git block.
 2. Goal: build lean-rules loop enforcement (issues #690 to #694) to `lean-rules/docs/systems/loop-enforcement.md`.
 3. Mode: standard. Implementation approved by the user; live checks (#693) done; the user has not yet approved moving on to the reviewer (#694).
 4. Done: `loop-gate.sh` (8,984 bytes) plus its hooks, rules sentence and version 0.2.0; E1 to E141 pass. The user chose option B for E55 and approved the two additions. The Manager re-ran the suite: `RESULT: FAIL (7 of 297 failed)`, the 7 being older failures (R1, U11, GS, GS2, H11, A8, C4). Live checks LC8 to LC14 were run in nested `claude -p` sessions with only lean-rules loaded; results are in `lean-rules/docs/systems/tests-and-ci.md`, and rows U1 to U9 are marked in the spec.

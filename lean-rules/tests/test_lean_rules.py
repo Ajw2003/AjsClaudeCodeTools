@@ -157,7 +157,7 @@ def session():
 p = session()
 rec("R1", "SessionStart prints rules.md", p.stdout == read(RULES) and p.returncode == 0,
     "output equals rules.md, exit 0", f"exit {p.returncode}")
-rec("R2", "rules.md <= 3700 bytes", RULES.stat().st_size <= 3700, "<= 3700", RULES.stat().st_size)
+rec("R2", "rules.md <= 3850 bytes", RULES.stat().st_size <= 3850, "<= 3850", RULES.stat().st_size)
 
 PHRASES = ["Show the user your work", "Check work in code", "no destructive action unless the user explicitly asked",
            "Never answer from memory", "as the project grows", "docs/learnings.md", "one per feature",
@@ -495,7 +495,7 @@ speed("H11", "handoff-reminder speed", "handoff-reminder.sh", lambda: stop(d), 2
 rmtree(d)
 
 # ---------------------------------------------------------------- A: agents
-BUDGET = {"research": 1070, "documentation": 1196, "implementation": 1201, "reviewer": 1170, "helper": 586, "tester": 1550}
+BUDGET = {"research": 1210, "documentation": 1196, "implementation": 1201, "reviewer": 1170, "helper": 586, "tester": 1550}
 MODEL = {"research": "haiku", "documentation": "sonnet", "implementation": "sonnet", "reviewer": "sonnet",
          "helper": "haiku", "tester": "haiku"}
 TOOLS = {"research": "Read, Grep, Glob, Bash, WebFetch, WebSearch, Write",

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-10 (research briefs stay narrow, D-SCOPE-1, specified)
+- Changed: research briefs stay narrow (D-SCOPE-1). `rules.md` research line and new Always item 8; `agents/research.md` lines 3 and 10; R2 limit 3,850; research budget (A8) 1,210; `plugin.json` 0.3.1. `lean-rules/`.
+
 ## 2026-12-10 (loop enforcement, D-LOOP-14 built)
 - Added: `agents/tester.md` (Haiku; Read, Bash; 1,493 bytes); gate Step 0 (d) git-segment rule, quote-aware cutting (one `awk`, PARSE deny), project-code rule (RUN set, relative paths, version exemption, EXEC deny), tester spawn at every stage. `rules.md` gets the tester lines (3,614 bytes; the limit is 3,600). `plugin.json` 0.3.0.
 - Changed: limits (gate 11,000 bytes, plugin 16 files and 46,080 bytes). Tests: E41 and E42 deny EXEC, E181 and E183 deny, E185-E275 and A9 added, S5, S7, R2, R3, A1, A3, A4, A8, E134 changed. `lean-rules/`.
