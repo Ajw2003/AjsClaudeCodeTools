@@ -275,3 +275,4 @@ Mode: standard. Can be undone: yes. Each is a choice the user's five decisions l
 
 - D-LOOP-17 approved by the user, 2026-12-11: Q1 A (gate limit 11,400, R2 3,950), Q2 A (prefix approve), Q3 A (quoted > and < do not redirect).
 - D-LOOP-17 built 2026-12-11 by the Manager under the user's bypass and the user's explicit permission to get past gate Step 0 for this fix (the implementation agent refused a relayed permission). Fix 4 cause confirmed before the change: the exact blocked commit and `git commit -m "a > src/x.cs"` were denied, `git commit -m "plain"` passed. FIX message shortened (dropped " to build what the reviewer asked for") because the suite bans the word "ask" in gate output. Sizes: gate 11,282 (limit 11,400), rules.md 3,913 (cap 3,950). Suite: 1 of 455 fail, S5 plugin 46,240 bytes over the 46,080 cap; waiting on the user.
+- S5 plugin cap raised 46,080 to 46,592 bytes (user, 2026-12-11, after D-LOOP-17 measured 46,240).
