@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-11 (loop-gate fixes, D-LOOP-17 built)
+- Changed: approval accepts a reply starting with "approve"/"approved"; after a reviewer FAIL, approval goes back to implementation (new FIX message, done=2); quoted `>` and `<` no longer count as redirects (git commit messages with an email address were refused); rules.md says bypass is never a numbered option. Limits: gate 11,400, R2 3,950. Tests E87, E88 changed; E276-E300 added. `plugin.json` 0.3.2. `lean-rules/`.
+
 ## 2026-12-10 (research briefs stay narrow, D-SCOPE-1, specified)
 - Changed: research briefs stay narrow (D-SCOPE-1). `rules.md` research line and new Always item 8; `agents/research.md` lines 3 and 10; R2 limit 3,850; research budget (A8) 1,210; `plugin.json` 0.3.1. `lean-rules/`.
 

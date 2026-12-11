@@ -157,9 +157,9 @@ def session():
 p = session()
 rec("R1", "SessionStart prints rules.md", p.stdout == read(RULES) and p.returncode == 0,
     "output equals rules.md, exit 0", f"exit {p.returncode}")
-rec("R2", "rules.md <= 3850 bytes", RULES.stat().st_size <= 3850, "<= 3850", RULES.stat().st_size)
+rec("R2", "rules.md <= 3950 bytes", RULES.stat().st_size <= 3950, "<= 3950", RULES.stat().st_size)
 
-PHRASES = ["Show the user your work", "Check work in code", "no destructive action unless the user explicitly asked",
+PHRASES = ["Bypass is never an option", "Show the user your work", "Check work in code", "no destructive action unless the user explicitly asked",
            "Never answer from memory", "as the project grows", "docs/learnings.md", "one per feature",
            "everything to know and where it is", "done-criteria, % complete", "## Standard mode",
            "## Unattended mode", "Execute instructions strictly", "Zero autonomy",
@@ -601,6 +601,7 @@ def MSG(k, st="research", S="", ty=""):
         "PARSE": 'lean-rules loop: this command has an unclosed quote, so the gate cannot check it. Close the quote, or write docs with the Write tool.',
         "EXEC": 'lean-rules loop: the Manager may not run project code (scripts, tests, builds, interpreters). Spawn lean-rules:tester with the full command lines. If the user wants it run here, they type "lean-rules: bypass this turn".',
         "ADV": f'lean-rules loop: the user approved {st}. Stage is now {nx}: spawn lean-rules:{na}.',
+        "FIX": 'lean-rules loop: the user approved the fix after the reviewer\'s FAIL. Stage is now implementation: spawn lean-rules:implementation.',
         "DONE": 'lean-rules loop: the user approved review. The loop is complete. The next request starts at research.',
         "WAIT": f'lean-rules loop: {st} awaits the user\'s approval; this message was not one. Ask again: they answer 1 or "approved". Do not start the next stage.',
         "EARLY": f'lean-rules loop: approval received, but lean-rules:{ag} has not returned for {st}. Nothing advanced. Spawn it or wait for it.',
@@ -797,7 +798,9 @@ ec("E79", "approved before the agent returned", "prompt", pp("approved"), out="t
 ec("E80", "approved at research 1", "prompt", pp("approved"), state="research 1 0 0", out="text", key="ADV", after="documentation 0 0 0")
 for cid, x in (("E81", "1"), ("E82", " Approved. "), ("E83", "option 1"), ("E84", "1)"), ("E85", "\napproved\n")):
     ec(cid, f"approval {x!r}", "prompt", pp(x), state="research 1 0 0", out="text", key="ADV", after="documentation 0 0 0")
-for cid, x in (("E86", "2"), ("E87", "approved, but change the plan"), ("E88", "approve"), ("E89", "looks good, go on"), ("E90", "I approved it")):
+for cid, x in (("E87", "approved, but change the plan"), ("E88", "approve")):
+    ec(cid, f"approval {x!r} (D-LOOP-17)", "prompt", pp(x), state="research 1 0 0", out="text", key="ADV", after="documentation 0 0 0")
+for cid, x in (("E86", "2"), ("E89", "looks good, go on"), ("E90", "I approved it")):
     ec(cid, f"not an approval {x!r}", "prompt", pp(x), state="research 1 0 0", out="text", key="WAIT")
 ec("E91", "approved at implementation 1", "prompt", pp("approved"), state="implementation 1 0 0", out="text", key="ADV",
    st="implementation", after="review 0 0 0")
@@ -983,6 +986,29 @@ ec("E272", "bare tester at implementation", "pre", ag("tester"), state="implemen
 ec("E273", "tester at review 1", "pre", ag("lean-rules:tester"), state="review 1 0 0")
 ec("E274", "tester under unattended", "pre", ag("lean-rules:tester"), state="research 0 1 0")
 ec("E275", "stop of tester changes nothing", "stop", stp("lean-rules:tester"))
+# Group U2, D-LOOP-17
+for cid, x in (("E276", "approve raise the cap"), ("E277", "Approve"), ("E278", "approved!")):
+    ec(cid, f"approval {x!r}", "prompt", pp(x), state="research 1 0 0", out="text", key="ADV", after="documentation 0 0 0")
+for cid, x in (("E279", "don't approve"), ("E280", "not approved"), ("E281", "disapprove"), ("E282", "approval"), ("E283", "approver")):
+    ec(cid, f"not an approval {x!r}", "prompt", pp(x), state="research 1 0 0", out="text", key="WAIT")
+ec("E284", "approve before the agent returned", "prompt", pp("approve it"), out="text", key="EARLY")
+ec("E285", "1 raise the cap is not approval", "prompt", pp("1 raise the cap"), state="research 1 0 0", out="text", key="WAIT")
+ec("E286", "reviewer FAIL sets done 2", "stop", stp("lean-rules:reviewer", "x FINAL: FAIL y"), state="review 0 0 0", after="review 2 0 0")
+ec("E287", "reviewer PASS sets done 1", "stop", stp("lean-rules:reviewer", "FINAL: PASS"), state="review 0 0 0", after="review 1 0 0")
+ec("E288", "reviewer FAIL unattended unchanged", "stop", stp("lean-rules:reviewer", "FINAL: FAIL"), state="review 0 1 0", after="review 1 1 0")
+ec("E289", "approved after FAIL goes to implementation", "prompt", pp("approved"), state="review 2 0 0", out="text", key="FIX", after="implementation 0 0 0")
+ec("E290", "1 after FAIL goes to implementation", "prompt", pp("1"), state="review 2 0 0", out="text", key="FIX", after="implementation 0 0 0")
+ec("E291", "hello after FAIL waits", "prompt", pp("hello"), state="review 2 0 0", out="text", key="WAIT", st="review")
+ec("E292", "implementation spawn at review 2", "pre", ag("implementation"), state="review 2 0 0", after="implementation 0 0 0")
+ec("E293", "documentation spawn at review 2", "pre", ag("documentation"), state="review 2 0 0", after="documentation 0 0 0")
+CM = 'cd ' + str(P) + ' && git add docs/a.md && git commit -q -m "Research x; update handoff\n\nCo-Authored-By: C <noreply@anthropic.com>\nClaude-Session: https://x/y" && git push -u origin b 2>&1 | tail -2'
+ec("E294", "exact blocked commit passes", "pre", sh(CM))
+ec("E295", "quoted email passes", "pre", sh('git commit -m "a <b@c.d>"'))
+ec("E296", "quoted > src passes", "pre", sh('echo "a > src/boss.cs"'))
+ec("E297", "single-quoted > src passes", "pre", sh("git commit -m 'a > src/boss.cs'"))
+ec("E298", "unquoted redirect to src denied", "pre", sh("echo hi > src/boss.cs"), out="deny", key="SRC")
+ec("E299", "git log redirect to src denied", "pre", sh("git log > src/boss.cs"), out="deny", key="SRC")
+ec("E300", "append to src after quoted text denied", "pre", sh('echo "a" >> src/boss.cs'), out="deny", key="SRC")
 # Group O, absolute path spellings (findings 2 and 3); (W) = Windows only
 WIN = os.name == "nt"
 Ps = str(P).replace("\\", "/")
@@ -1017,7 +1043,7 @@ speed("E133", "prompt hello speed", "loop-gate.sh", lambda: gate("prompt", pp("h
 speed("E224", "Manager Bash with a quote speed", "loop-gate.sh", lambda: gate("pre", sh('grep -n "a|b" docs/a.md'), _h), 200)
 rmtree(_h)
 # Group L, structure
-rec("E134", "loop-gate.sh <= 11000 bytes", LGATE.stat().st_size <= 11000, "<= 11000", LGATE.stat().st_size)
+rec("E134", "loop-gate.sh <= 11400 bytes", LGATE.stat().st_size <= 11400, "<= 11400", LGATE.stat().st_size)
 HJ = PLUG / "hooks" / "hooks.json"
 rec("E135", "hooks.json <= 1800 bytes", HJ.stat().st_size <= 1800, "<= 1800", HJ.stat().st_size)
 lg_handlers = [h for g in hooks["hooks"].values() for e in g for h in e["hooks"] if "loop-gate.sh" in h["command"]]
