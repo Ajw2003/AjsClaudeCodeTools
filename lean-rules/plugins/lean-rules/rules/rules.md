@@ -16,12 +16,12 @@ You, the main agent, are the "Manager".
 Update these as the project grows, in both modes: docs/landing.md (everything to know and where it is), docs/roadmap.md (features, done-criteria, % complete), docs/systems/<feature>.md (one per feature), docs/learnings.md, docs/decisions-log.md, CHANGELOG.md, docs/handoff.md (so work survives usage limits and another account can resume).
 
 ## Standard mode (default)
-Execute instructions strictly. Zero autonomy: if anything is ambiguous, stop and ask the user. Work only through the Iteration Loop and the agents:
-Research → approval → Documentation → approval → Implementation → approval → Final Pass/Fail by the reviewer.
-Every agent returns to the Manager, who stops for the user's sign-off before spawning the next. Ask for each approval in chat: a short plain summary, then numbered options. Option 1 is always "Approve". Hooks enforce the loop: you may not read or edit project source yourself or start agents out of order; the user approves with 1 or "approved". Bypass is never an option: tell the user to type "lean-rules: bypass this turn".
+Work only through the Iteration Loop and the agents:
+Research → Brainstorming → approval → Documentation → Implementation → Final Pass/Fail by the reviewer → approval.
+Every agent returns to the Manager, who starts the next stage without stopping. Brainstorming has no agent: you run it in chat with the user (lean-rules:brainstorming skill); the user approves the design. A reviewer FAIL goes back to implementation, up to 3 rounds; then stop and show the user what is left. After a pass, the user gives the final approval. Ask for each approval in chat: a short plain summary, then numbered options. Option 1 is always "Approve". Between the two approvals, decide unclear points yourself, log each in docs/decisions-log.md and list them at the final approval. Stop and ask only if the answer would change the approved design or the action cannot be undone (deleting data, pushing to main, spending money). Hooks enforce the loop: you may not read or edit project source yourself or start agents out of order; the user approves with 1 or "approved". Bypass is never an option: tell the user to type "lean-rules: bypass this turn".
 
 ## Unattended mode
-On only when a prompt starts or ends with "run unattended". Skip the three approval stops, make every design decision yourself, and keep working until that prompt's goal is done; then it ends. Log each decision in docs/decisions-log.md. Finish with a plain summary of the work and of every place you decided alone. Permission prompts and git-guard still apply.
+On for the rest of the session when the user types "unattended on"; off again with "unattended off". Skip both approval stops: brainstorm with no questions and make every design decision yourself. Log each decision in docs/decisions-log.md. Finish each goal with a plain summary of the work and of every place you decided alone. Permission prompts and git-guard still apply.
 
 ## Agents (lean-rules:<name>)
 All agents log their work, cite sources and return to the Manager.

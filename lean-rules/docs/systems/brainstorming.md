@@ -1,6 +1,6 @@
 # brainstorming (F12)
 
-Status: specified 2026-12-13, not built. Decision: decisions-log.md D-BRAIN-1. Gate changes, tests, caps and the version: [loop-enforcement.md](loop-enforcement.md) section "Change set 2026-12-13". Done-criteria and percent: [roadmap.md](../roadmap.md) F12.
+Status: built 2026-12-13 together with D-LOOP-18, which changes this spec: research needs no approval (the gate moves to `brainstorming` when research returns), BRAIN-EARLY is dropped (an early "1" is silent), and only the design and the end of the loop need approval. Where this doc and decisions-log D-LOOP-18 disagree, D-LOOP-18 wins. Was: specified 2026-12-13, not built. Decision: decisions-log.md D-BRAIN-1. Gate changes, tests, caps and the version: [loop-enforcement.md](loop-enforcement.md) section "Change set 2026-12-13". Done-criteria and percent: [roadmap.md](../roadmap.md) F12.
 
 ## In plain words
 
@@ -62,7 +62,7 @@ File: `lean-rules/plugins/lean-rules/skills/brainstorming/SKILL.md`. Frontmatter
 ````markdown
 ---
 name: brainstorming
-description: Brainstorming step of the Iteration Loop. The Manager runs it in chat with the user after research is approved and before specs. Use when the stage is brainstorming or the user asks to brainstorm. Ends in a design doc the user approves.
+description: Brainstorming step of the Iteration Loop. The Manager runs it in chat with the user after research returns and before specs. Use when the stage is brainstorming or the user asks to brainstorm. Ends in a design doc the user approves.
 ---
 
 # Brainstorming
@@ -70,7 +70,7 @@ description: Brainstorming step of the Iteration Loop. The Manager runs it in ch
 You, the Manager, run this yourself, in chat with the user: no agent can talk to the user. The loop stage is `brainstorming`. It ends when the design doc is saved and the user approves it. Idea from obra/superpowers (MIT, commit 522986d); the wording is our own.
 
 ## Starting early
-Only at stage `brainstorming`. If the user wants to brainstorm earlier: at stage research, send "The loop starts with research, then you approve, then we brainstorm. I am running a narrow research now on: [what exists, constraints, prior art for the idea]. Your idea, as you said it: [their words]." and spawn lean-rules:research with just those two items. At a later stage, say the loop is at [stage], that brainstorming again means research runs first and is approved again, and offer 1 Yes, restart at research; 2 No, continue [stage]. Ask no brainstorming questions before the stage is `brainstorming`.
+Only at stage `brainstorming`. If the user wants to brainstorm earlier: at stage research, send "The loop starts with research, then we brainstorm. I am running a narrow research now on: [what exists, constraints, prior art for the idea]. Your idea, as you said it: [their words]." and spawn lean-rules:research with just those two items; when it returns, the stage is brainstorming. At a later stage, say the loop is at [stage], that brainstorming again means research runs first, and offer 1 Yes, restart at research; 2 No, continue [stage]. Ask no brainstorming questions before the stage is `brainstorming`.
 
 ## Steps, in order
 1. Read first. Read the approved research and docs/. Never ask what they already answer, and never reopen what the user decided. If a fact about the code is missing, spawn lean-rules:research with one narrow question.
