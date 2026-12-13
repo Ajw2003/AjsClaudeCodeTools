@@ -8,7 +8,7 @@ Today the loop jumps from approved research straight to writing specs, so the us
 
 The loop becomes: research → approval → brainstorming → approval → documentation → approval → implementation → approval → reviewer.
 
-Idea source: the brainstorming skill in obra/superpowers (MIT licence, commit `522986dabe61efd8bee711a6ffe30df679cf6195`, https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/brainstorming). The framework here is our own wording; no text was copied (D-BRAIN-1 H1). Read for it: that skill's `SKILL.md` (355 lines), `builder-check-prompt.md`, `visual-companion.md` (research logs `docs/research/2026-12-13-brainstorm-e2-extras.md`).
+Idea source: the brainstorming skill in obra/superpowers (MIT licence, commit `522986dabe61efd8bee711a6ffe30df679cf6195`, https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/brainstorming). The framework here is our own wording; no text was copied (D-BRAIN-1 H1). Read for it: that skill's `SKILL.md` (355 lines), `builder-check-prompt.md`, `visual-companion.md` (research logs `docs/research/2026-12-13-lean-rules-brainstorm-e2-extras.md`).
 
 Terms. Manager: the main Claude. Stage: where the gate says the loop is. Gate: `scripts/loop-gate.sh`. Design doc: the file `docs/design/YYYY-MM-DD-<topic>-design.md` in the project being worked on. Builder: whoever writes specs from the design (the documentation agent). Builder check: a fresh agent reads only the design and lists what it would still have to guess. Mockup: an HTML file the Manager writes and the user opens.
 
@@ -146,7 +146,7 @@ Gate cases E301-E346 (group V), skill cases B1-B6, reviewer case A10, changed st
 
 ## Sources
 
-- `docs/research/2026-12-13-brainstorm-e2-extras.md` (builder check and visual companion, commit 522986d).
+- `docs/research/2026-12-13-lean-rules-brainstorm-e2-extras.md` (builder check and visual companion, commit 522986d).
 - Research log of the same date, scratchpad copy `research-brainstorm.md` (superpowers `SKILL.md` steps, lines 19-60, 135-142, 190-201, 224-241, 264-321; lean-rules file map). Findings used: one question at a time (lines 135-142), approaches with a recommendation (190-201), playback in chunks of 200-300 words (224-241), design doc contents (264-285), builder check three piles (287-304), hard gate before building (306-321).
 - `lean-rules/docs/systems/loop-enforcement.md` (stage table 140-147, spawn check 203-212, approval 292-300, state regex 128).
 - `lean-rules/plugins/lean-rules/skills/visual-check/SKILL.md:1-4` (skill frontmatter form), `agents/reviewer.md` (report format), `agents/documentation.md:10`.

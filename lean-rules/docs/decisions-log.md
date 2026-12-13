@@ -278,7 +278,7 @@ Mode: standard. Can be undone: yes. Each is a choice the user's five decisions l
 - S5 plugin cap raised 46,080 to 46,592 bytes (user, 2026-12-11, after D-LOOP-17 measured 46,240).
 
 ## 2026-12-13 - D-BRAIN-1 brainstorming stage between research and documentation
-- Mode: standard. Decided by: the user (decisions A1-H1 below, 2026-12-13); the choices inside them are Documentation agent proposals P1-P13, needing the user's approval. Can be undone: yes. Id: D-BRAIN-1. Research: `docs/research/2026-12-13-brainstorm-e2-extras.md` and the 2026-12-13 research log on the loop and the superpowers skill. Spec: `systems/brainstorming.md` and `systems/loop-enforcement.md` section "Change set 2026-12-13". Roadmap: F12.
+- Mode: standard. Decided by: the user (decisions A1-H1 below, 2026-12-13); the choices inside them are Documentation agent proposals P1-P13, needing the user's approval. Can be undone: yes. Id: D-BRAIN-1. Research: `docs/research/2026-12-13-lean-rules-brainstorm-e2-extras.md` and the 2026-12-13 research log on the loop and the superpowers skill. Spec: `systems/brainstorming.md` and `systems/loop-enforcement.md` section "Change set 2026-12-13". Roadmap: F12.
 - The user's decisions (final):
   - A1 Brainstorming runs in the Manager's own chat with the user (agents cannot talk to the user).
   - B1 The gate enforces it as a stage with its own approval: research, approval, brainstorming, approval, documentation, approval, implementation, approval, reviewer.
@@ -305,7 +305,7 @@ Mode: standard. Can be undone: yes. Each is a choice the user's five decisions l
 - Source of the idea: obra/superpowers `skills/brainstorming` at commit 522986dabe61efd8bee711a6ffe30df679cf6195, MIT, Copyright (c) 2025 Jesse Vincent. No file or text is copied, so the licence needs no notice in this repo; the credit line stays in the skill (H1).
 
 ## 2026-12-13 - D-LOOP-18 two approval stops, no zero autonomy, unattended per session (built with D-BRAIN-1)
-- Mode: standard. Decided by: the user, in a brainstorm (design: `docs/design/2026-12-13-two-approval-loop-design.md`). Can be undone: yes. Id: D-LOOP-18. Built together with D-BRAIN-1 (user chose one combined change, so the gate is edited once).
+- Mode: standard. Decided by: the user, in a brainstorm (design: `docs/design/2026-12-13-lean-rules-two-approval-loop-design.md`). Can be undone: yes. Id: D-LOOP-18. Built together with D-BRAIN-1 (user chose one combined change, so the gate is edited once).
 - The user's decisions: (1) one combined change with D-BRAIN-1; (2) between the approvals decide and log, stop only if the answer changes the approved design or cannot be undone; (3) reviewer FAIL goes back to implementation automatically, up to 3 rounds, then stop; the final approval comes after a PASS; (4) `unattended on` / `unattended off`, per session, anywhere in a message; `run unattended` retired. The "Zero autonomy" rule is removed.
 - Loop: Research → Brainstorming → approval → Documentation → Implementation → Final Pass/Fail → approval. Research, documentation and implementation advance on their agent's stop, in both modes.
 - The user approved D-BRAIN-1 P1-P13 on 2026-12-13 ("1"). Changes to them by D-LOOP-18: research is no longer approved, so BRAIN-ADV fires only for old state files at `research 1`; BRAIN-EARLY and EARLY are dropped (Manager's call: an early "1" is usually an answer to a numbered question, so it is silent); "four approval stops" became "two".
