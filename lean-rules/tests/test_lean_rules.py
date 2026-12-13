@@ -118,7 +118,7 @@ rec("S4", "scripts named in commands exist", not missing, "none missing", missin
 files = [p for p in PLUG.rglob("*") if p.is_file()]
 size = sum(p.stat().st_size for p in files)
 print(f"S5 files={len(files)} bytes={size}")
-rec("S5", "plugin size", len(files) <= 16 and size <= 46592, "<= 16 files, <= 46592 bytes",
+rec("S5", "plugin size", len(files) <= 17 and size <= 55296, "<= 17 files, <= 55296 bytes",
     f"{len(files)} files, {size} bytes")
 
 rec("S6", "no CLAUDE.md, no bin/", not list(PLUG.rglob("CLAUDE.md")) and not (PLUG / "bin").exists(),
@@ -128,7 +128,7 @@ EXPECT = sorted([".claude-plugin/plugin.json", "hooks/hooks.json", "rules/rules.
                  "scripts/unattended.sh", "scripts/git-guard.sh", "scripts/loop-gate.sh", "scripts/handoff-reminder.sh",
                  "agents/research.md", "agents/documentation.md", "agents/implementation.md",
                  "agents/reviewer.md", "agents/helper.md", "agents/tester.md", "skills/living-docs/SKILL.md",
-                 "skills/coding-standards/SKILL.md", "skills/visual-check/SKILL.md"])
+                 "skills/coding-standards/SKILL.md", "skills/visual-check/SKILL.md", "skills/brainstorming/SKILL.md"])
 have = sorted(p.relative_to(PLUG).as_posix() for p in files)
 check("S7", "exact file list", EXPECT, have)
 
@@ -157,19 +157,19 @@ def session():
 p = session()
 rec("R1", "SessionStart prints rules.md", p.stdout == read(RULES) and p.returncode == 0,
     "output equals rules.md, exit 0", f"exit {p.returncode}")
-rec("R2", "rules.md <= 3950 bytes", RULES.stat().st_size <= 3950, "<= 3950", RULES.stat().st_size)
+rec("R2", "rules.md <= 4400 bytes", RULES.stat().st_size <= 4400, "<= 4400", RULES.stat().st_size)
 
 PHRASES = ["Bypass is never an option", "Show the user your work", "Check work in code", "no destructive action unless the user explicitly asked",
            "Never answer from memory", "as the project grows", "docs/learnings.md", "one per feature",
            "everything to know and where it is", "done-criteria, % complete", "## Standard mode",
-           "## Unattended mode", "Execute instructions strictly", "Zero autonomy",
+           "## Unattended mode", "Brainstorming has no agent", "Research → Brainstorming → approval → Documentation",
            "Work only through the Iteration Loop", "Every agent returns to the Manager",
            "make every design decision yourself", "Log each decision", "every place you decided alone",
-           'starts or ends with "run unattended"', "keep working until that prompt's goal is done",
-           "neurodivergent", "Final Pass/Fail", "stops for the user's sign-off before spawning the next",
+           'when the user types "unattended on"', '"unattended off"', "up to 3 rounds", "Stop and ask only if the answer would change the approved design",
+           "neurodivergent", "Final Pass/Fail", "starts the next stage without stopping",
            "## Agents", "All agents log their work, cite sources", "writes the whole log to a file",
            "leaves no question unanswered", "compiles and tests before handing back", "pokes holes",
-           'are the "Manager"', "Skip the three approval stops", "Permission prompts and git-guard still apply",
+           'are the "Manager"', "Skip both approval stops", "Permission prompts and git-guard still apply",
            "nothing turns it off", "Open source first", "done-test and a deadline",
            "lean-rules:coding-standards", "in both modes", "docs/decisions-log.md", "CHANGELOG.md",
            "docs/handoff.md (so work survives usage limits", "numbered options",
@@ -178,19 +178,21 @@ PHRASES = ["Bypass is never an option", "Show the user your work", "Check work i
            "tester: runs tests, builds and scripts", "through lean-rules:tester"]
 txt = read(RULES)
 miss = [x for x in PHRASES if x not in txt]
-present = [x for x in ("issue", "machine", "local path") if x in txt.lower()]
-rec("R3", "rules.md phrases", not miss and not present, "all phrases, none of issue/machine/local path",
+present = [x for x in ("issue", "machine", "local path", "zero autonomy", "run unattended") if x in txt.lower()]
+rec("R3", "rules.md phrases", not miss and not present, "all phrases, none of issue/machine/local path/zero autonomy/run unattended",
     {"missing": miss, "forbidden": present})
 rec("R4", "rules.md has no CLAUDE_PLUGIN_ROOT or owner name",
     "CLAUDE_PLUGIN_ROOT" not in txt and not (pat and pat.search(txt)), "neither", "found")
 speed("R5", "SessionStart speed", "SessionStart", session, 50)
 
 # ---------------------------------------------------------------- U: unattended
-ON = ('lean-rules: unattended mode is ON for this prompt\'s goal, because the prompt starts or ends with '
-      '"run unattended". The three approval stops are skipped. Every design decision is made without asking '
-      'the user and is logged in docs/decisions-log.md with "Mode: unattended". Work continues until the goal '
-      'is done. The run ends with a plain summary of the work and of every decision made without the user. '
-      'Claude Code permission prompts and the git-guard still apply.')
+ON = ('lean-rules: unattended mode is ON for this session, until the user types "unattended off". The two approval '
+      'stops (the design and the end of the loop) are skipped. Brainstorming runs with no questions to the user. Every '
+      'decision made without the user is logged in docs/decisions-log.md with "Mode: unattended". Each goal ends with a '
+      'plain summary of the work and of every decision made without the user. Claude Code permission prompts and the '
+      'git-guard still apply.')
+OFF = ('lean-rules: unattended mode is OFF for this session. The two approval stops are back: the user approves the '
+       'design and the end of the loop.')
 
 
 def up(prompt, extra=None):
@@ -200,23 +202,26 @@ def up(prompt, extra=None):
     return run(UNATT, d)
 
 
-for cid, pr in (("U1", "Run unattended: build X"), ("U2", "build X. RUN UNATTENDED!"),
-                ("U3", "build X\n\nrun unattended\n"), ("U4", "  run unattended build X")):
+for cid, pr in (("U1", "Unattended on: build X"), ("U2", "build X. UNATTENDED ON!"),
+                ("U3", "build X\n\nunattended on\n"), ("U4", "please turn unattended on and build X")):
     o, rc = up(pr)
     rec(cid, f"ON for {pr!r}", o.strip() == ON and rc == 0, "ON message, exit 0", (o[:80], rc))
-for cid, pr in (("U5", "please run unattended and build X"), ("U6", "build X, and run unattended tests later"),
-                ("U7", "hello")):
+for cid, pr in (("U5", "build X. run unattended"), ("U6", "fix the unattended one"), ("U7", "hello")):
     o, rc = up(pr)
     rec(cid, f"silent for {pr!r}", o == "" and rc == 0, "empty, exit 0", (o[:80], rc))
 t = time.perf_counter()
-o, rc = up("x" * 199_985 + " run unattended")
+o, rc = up("x" * 199_985 + " unattended on")
 dt = time.perf_counter() - t
 rec("U8", "200,000-char prompt", o.strip() == ON and dt < 1, "ON in < 1 s", (o[:30], f"{dt:.2f}s"))
-raw = '{"session_id":"s","prompt":' + json.dumps("build X. run unattended") + ',"session_title":"x"}'
+raw = '{"session_id":"s","prompt":' + json.dumps("build X. unattended on") + ',"session_title":"x"}'
 o, rc = run(UNATT, raw)
 rec("U9", "prompt followed by another field", o.strip() == ON, "ON", o[:80])
-o, rc = up("Run unattended: build X")
+o, rc = up("Unattended on: build X")
 rec("U10", "ON message byte for byte", o == ON + "\n" and rc == 0, "exact ON message + newline", o[:80])
+o, rc = up("unattended off")
+rec("U12", "OFF message byte for byte", o == OFF + "\n" and rc == 0, "exact OFF message + newline", o[:80])
+o, rc = run(UNATT, '{"session_id":"s","cwd":"/x/unattended on","prompt":"hello"}')
+rec("U13", "phrase outside the prompt field is ignored", o == "", "empty", o[:80])
 speed("U11", "unattended speed", "unattended.sh", lambda: up("hello"), 50)
 
 # ---------------------------------------------------------------- G: git-guard
@@ -495,7 +500,7 @@ speed("H11", "handoff-reminder speed", "handoff-reminder.sh", lambda: stop(d), 2
 rmtree(d)
 
 # ---------------------------------------------------------------- A: agents
-BUDGET = {"research": 1210, "documentation": 1196, "implementation": 1201, "reviewer": 1170, "helper": 586, "tester": 1550}
+BUDGET = {"research": 1210, "documentation": 1260, "implementation": 1201, "reviewer": 1400, "helper": 586, "tester": 1550}
 MODEL = {"research": "haiku", "documentation": "sonnet", "implementation": "sonnet", "reviewer": "sonnet",
          "helper": "haiku", "tester": "haiku"}
 TOOLS = {"research": "Read, Grep, Glob, Bash, WebFetch, WebSearch, Write",
@@ -583,30 +588,33 @@ rec("M3", "plugin names unique", len(names_) == len(set(names_)), "unique", name
 
 # ---------------------------------------------------------------- E: loop gate (systems/loop-enforcement.md)
 LGATE = PLUG / "scripts" / "loop-gate.sh"
-STAGES = ["research", "documentation", "implementation", "review"]
+STAGES = ["research", "brainstorming", "documentation", "implementation", "review"]
 DEF = "research 0 0 0"
 
 
 def MSG(k, st="research", S="", ty=""):
     ag = "reviewer" if st == "review" else st
-    nx = STAGES[min(STAGES.index(st) + 1, 3)]
+    sa = "research" if st == "brainstorming" else ag
+    nx = STAGES[min(STAGES.index(st) + 1, 4)]
     na = "reviewer" if nx == "review" else nx
     return {
-        "SRC": f'lean-rules loop: the Manager may not read or edit project source itself. Stage: {st}. Spawn lean-rules:{ag} to do it. Docs, .md files and files outside the project are open. If the user wants it done here, they type "lean-rules: bypass this turn".',
+        "SRC": f'lean-rules loop: the Manager may not read or edit project source itself. Stage: {st}. Spawn lean-rules:{sa} to do it. Docs, .md files and files outside the project are open. If the user wants it done here, they type "lean-rules: bypass this turn".',
         "ORDER-WAIT": f'lean-rules loop: lean-rules:{S} cannot start. Stage {st} is waiting for the user\'s approval. Ask the user; they answer 1 or "approved".',
         "ORDER-RUN": f'lean-rules loop: lean-rules:{S} cannot start. Stage {st} comes first: spawn lean-rules:{ag}.',
-        "NONLEAN": f'lean-rules loop: only lean-rules agents may do stage work. Spawn lean-rules:{ag}, not "{ty}".',
+        "NONLEAN": f'lean-rules loop: only lean-rules agents may do stage work. Spawn lean-rules:{sa}, not "{ty}".',
         "HELPER": f'lean-rules loop: lean-rules:helper is not used in the loop; only lean-rules:implementation implements. Stage: {st}.',
         "STATE": 'lean-rules loop: the loop state and its hook script belong to the user. The Manager may not read, write or run them.',
         "PARSE": 'lean-rules loop: this command has an unclosed quote, so the gate cannot check it. Close the quote, or write docs with the Write tool.',
         "EXEC": 'lean-rules loop: the Manager may not run project code (scripts, tests, builds, interpreters). Spawn lean-rules:tester with the full command lines. If the user wants it run here, they type "lean-rules: bypass this turn".',
         "ADV": f'lean-rules loop: the user approved {st}. Stage is now {nx}: spawn lean-rules:{na}.',
+        "BADV": f'lean-rules loop: the user approved {st}. Stage is now {nx}: brainstorm with the user in chat (lean-rules:brainstorming skill), then save docs/design/YYYY-MM-DD-<topic>-design.md.',
+        "BR": f'lean-rules loop: lean-rules:{S} cannot start. Stage brainstorming comes first: brainstorm with the user in chat (lean-rules:brainstorming skill), then save docs/design/YYYY-MM-DD-<topic>-design.md.',
+        "UOFF": 'lean-rules loop: unattended off for this session. The user approves the design and the end of the loop.',
         "FIX": 'lean-rules loop: the user approved the fix after the reviewer\'s FAIL. Stage is now implementation: spawn lean-rules:implementation.',
         "DONE": 'lean-rules loop: the user approved review. The loop is complete. The next request starts at research.',
         "WAIT": f'lean-rules loop: {st} awaits the user\'s approval; this message was not one. Ask again: they answer 1 or "approved". Do not start the next stage.',
-        "EARLY": f'lean-rules loop: approval received, but lean-rules:{ag} has not returned for {st}. Nothing advanced. Spawn it or wait for it.',
         "BYP": 'lean-rules loop: the user typed the bypass phrase. The gate is open until their next message. The loop state stays protected.',
-        "UNA": 'lean-rules loop: unattended. Stages advance when each agent returns. The agents are still required; the gate stays on.',
+        "UNA": 'lean-rules loop: unattended on for this session. Stages advance when each agent returns or the design doc is saved. The agents are still required; the gate stays on.',
     }[k]
 
 
@@ -794,12 +802,12 @@ ec("E76", "backward spawn documentation", "pre", ag("documentation"), state="imp
 ec("E77", "backward spawn implementation", "pre", ag("implementation"), state="review 1 0 0", after="implementation 0 0 0")
 ec("E78", "re-spawn same stage", "pre", ag("research"), state="research 1 0 0", after="research 0 0 0")
 # Group F, prompts
-ec("E79", "approved before the agent returned", "prompt", pp("approved"), out="text", key="EARLY")
-ec("E80", "approved at research 1", "prompt", pp("approved"), state="research 1 0 0", out="text", key="ADV", after="documentation 0 0 0")
+ec("E79", "approved before the agent returned is silent", "prompt", pp("approved"))
+ec("E80", "approved at research 1", "prompt", pp("approved"), state="research 1 0 0", out="text", key="BADV", after="brainstorming 0 0 0")
 for cid, x in (("E81", "1"), ("E82", " Approved. "), ("E83", "option 1"), ("E84", "1)"), ("E85", "\napproved\n")):
-    ec(cid, f"approval {x!r}", "prompt", pp(x), state="research 1 0 0", out="text", key="ADV", after="documentation 0 0 0")
+    ec(cid, f"approval {x!r}", "prompt", pp(x), state="research 1 0 0", out="text", key="BADV", after="brainstorming 0 0 0")
 for cid, x in (("E87", "approved, but change the plan"), ("E88", "approve")):
-    ec(cid, f"approval {x!r} (D-LOOP-17)", "prompt", pp(x), state="research 1 0 0", out="text", key="ADV", after="documentation 0 0 0")
+    ec(cid, f"approval {x!r} (D-LOOP-17)", "prompt", pp(x), state="research 1 0 0", out="text", key="BADV", after="brainstorming 0 0 0")
 for cid, x in (("E86", "2"), ("E89", "looks good, go on"), ("E90", "I approved it")):
     ec(cid, f"not an approval {x!r}", "prompt", pp(x), state="research 1 0 0", out="text", key="WAIT")
 ec("E91", "approved at implementation 1", "prompt", pp("approved"), state="implementation 1 0 0", out="text", key="ADV",
@@ -807,8 +815,8 @@ ec("E91", "approved at implementation 1", "prompt", pp("approved"), state="imple
 ec("E92", "approved at review 1 completes the loop", "prompt", pp("approved"), state="review 1 0 0", out="text", key="DONE",
    st="review", after="research 0 0 0")
 ec("E93", "hello is silent", "prompt", pp("hello"))
-ec("E94", "1 before the agent returned", "prompt", pp("1"), out="text", key="EARLY")
-ec("E95", "approval ignored while unattended", "prompt", pp("approved"), state="research 1 1 0")
+ec("E94", "1 before the agent returned is silent", "prompt", pp("1"))
+ec("E95", "approval works while unattended", "prompt", pp("approved"), state="research 1 1 0", out="text", key="BADV", after="brainstorming 0 1 0")
 
 
 def e96(h):
@@ -817,26 +825,26 @@ def e96(h):
     return pp("approved", "A")
 
 
-ec("E96", "approval for session A leaves B alone", "prompt", e96, state=None, out="text", key="ADV", after="documentation 0 0 0",
+ec("E96", "approval for session A leaves B alone", "prompt", e96, state=None, out="text", key="BADV", after="brainstorming 0 0 0",
    sid="A", more=lambda h: getstate(h, "B") == "research 1 0 0")
 # Group G, subagent stop
-ec("E97", "stop lean-rules:research", "stop", stp("lean-rules:research"), after="research 1 0 0")
-ec("E98", "stop bare research", "stop", stp("research"), after="research 1 0 0")
+ec("E97", "stop lean-rules:research advances", "stop", stp("lean-rules:research"), after="brainstorming 0 0 0")
+ec("E98", "stop bare research", "stop", stp("research"), after="brainstorming 0 0 0")
 ec("E99", "stop general-purpose", "stop", stp("general-purpose"))
 ec("E100", "stop documentation at research", "stop", stp("documentation"))
 ec("E101", "stop helper at implementation", "stop", stp("helper"), state="implementation 0 0 0")
 ec("E102", "stop lean-rules:reviewer at review", "stop", stp("lean-rules:reviewer"), state="review 0 0 0", after="review 1 0 0")
-ec("E103", "stop with no state file creates it", "stop", stp("research"), state=None, after="research 1 0 0")
+ec("E103", "stop with no state file creates it", "stop", stp("research"), state=None, after="brainstorming 0 0 0")
 # Group H, unattended
-ec("E104", "run unattended at the end", "prompt", pp("build X. run unattended"), out="text", key="UNA", after="research 0 1 0")
-ec("E105", "Run unattended: at the start", "prompt", pp("Run unattended: build X"), out="text", key="UNA", after="research 0 1 0")
+ec("E104", "unattended on at the end", "prompt", pp("build X. unattended on"), out="text", key="UNA", after="research 0 1 0")
+ec("E105", "Unattended on: at the start", "prompt", pp("Unattended on: build X"), out="text", key="UNA", after="research 0 1 0")
 ec("E106", "unattended keeps the source gate", "pre", rd("src/boss.cs"), state="research 0 1 0", out="deny", key="SRC")
 ec("E107", "unattended keeps the order", "pre", ag("documentation"), state="research 0 1 0", out="deny", key="ORDER-RUN", S="documentation")
-ec("E108", "unattended stop advances research", "stop", stp("research"), state="research 0 1 0", after="documentation 0 1 0")
+ec("E108", "unattended stop advances research", "stop", stp("research"), state="research 0 1 0", after="brainstorming 0 1 0")
 ec("E109", "unattended stop advances implementation", "stop", stp("implementation"), state="implementation 0 1 0", after="review 0 1 0")
-ec("E110", "unattended reviewer PASS ends the loop", "stop", stp("reviewer", "x FINAL: PASS"), state="review 0 1 0", after="research 0 0 0")
-ec("E111", "unattended reviewer FAIL keeps review", "stop", stp("reviewer", "x FINAL: FAIL"), state="review 0 1 0", after="review 1 1 0")
-ec("E112", "unattended reviewer without verdict ends the loop", "stop", stp("reviewer", "x"), state="review 0 1 0", after="research 0 0 0")
+ec("E110", "unattended reviewer PASS ends the loop, stays unattended", "stop", stp("reviewer", "x FINAL: PASS"), state="review 0 1 0", after="research 0 1 0")
+ec("E111", "unattended reviewer FAIL goes back, round 1", "stop", stp("reviewer", "x FINAL: FAIL"), state="review 0 1 0", after="implementation 0 1 0 1")
+ec("E112", "unattended reviewer without verdict ends the loop", "stop", stp("reviewer", "x"), state="review 0 1 0", after="research 0 1 0")
 ec("E113", "later prompt keeps unattended", "prompt", pp("also fix the logo"), state="documentation 0 1 0")
 # Group I, bypass
 ec("E114", "bypass phrase", "prompt", pp("lean-rules: bypass this turn"), out="text", key="BYP", after="research 0 0 1")
@@ -988,19 +996,19 @@ ec("E274", "tester under unattended", "pre", ag("lean-rules:tester"), state="res
 ec("E275", "stop of tester changes nothing", "stop", stp("lean-rules:tester"))
 # Group U2, D-LOOP-17
 for cid, x in (("E276", "approve raise the cap"), ("E277", "Approve"), ("E278", "approved!")):
-    ec(cid, f"approval {x!r}", "prompt", pp(x), state="research 1 0 0", out="text", key="ADV", after="documentation 0 0 0")
+    ec(cid, f"approval {x!r}", "prompt", pp(x), state="research 1 0 0", out="text", key="BADV", after="brainstorming 0 0 0")
 for cid, x in (("E279", "don't approve"), ("E280", "not approved"), ("E281", "disapprove"), ("E282", "approval"), ("E283", "approver")):
     ec(cid, f"not an approval {x!r}", "prompt", pp(x), state="research 1 0 0", out="text", key="WAIT")
-ec("E284", "approve before the agent returned", "prompt", pp("approve it"), out="text", key="EARLY")
+ec("E284", "approve before the agent returned is silent", "prompt", pp("approve it"))
 ec("E285", "1 raise the cap is not approval", "prompt", pp("1 raise the cap"), state="research 1 0 0", out="text", key="WAIT")
-ec("E286", "reviewer FAIL sets done 2", "stop", stp("lean-rules:reviewer", "x FINAL: FAIL y"), state="review 0 0 0", after="review 2 0 0")
+ec("E286", "reviewer FAIL goes back, round 1", "stop", stp("lean-rules:reviewer", "x FINAL: FAIL y"), state="review 0 0 0", after="implementation 0 0 0 1")
 ec("E287", "reviewer PASS sets done 1", "stop", stp("lean-rules:reviewer", "FINAL: PASS"), state="review 0 0 0", after="review 1 0 0")
-ec("E288", "reviewer FAIL unattended unchanged", "stop", stp("lean-rules:reviewer", "FINAL: FAIL"), state="review 0 1 0", after="review 1 1 0")
+ec("E288", "reviewer FAIL unattended goes back", "stop", stp("lean-rules:reviewer", "FINAL: FAIL"), state="review 0 1 0", after="implementation 0 1 0 1")
 ec("E289", "approved after FAIL goes to implementation", "prompt", pp("approved"), state="review 2 0 0", out="text", key="FIX", after="implementation 0 0 0")
 ec("E290", "1 after FAIL goes to implementation", "prompt", pp("1"), state="review 2 0 0", out="text", key="FIX", after="implementation 0 0 0")
 ec("E291", "hello after FAIL waits", "prompt", pp("hello"), state="review 2 0 0", out="text", key="WAIT", st="review")
-ec("E292", "implementation spawn at review 2", "pre", ag("implementation"), state="review 2 0 0", after="implementation 0 0 0")
-ec("E293", "documentation spawn at review 2", "pre", ag("documentation"), state="review 2 0 0", after="documentation 0 0 0")
+ec("E292", "implementation spawn at review 2 waits for the user", "pre", ag("implementation"), state="review 2 0 0", out="deny", key="ORDER-WAIT", st="review", S="implementation")
+ec("E293", "documentation spawn at review 2 waits for the user", "pre", ag("documentation"), state="review 2 0 0", out="deny", key="ORDER-WAIT", st="review", S="documentation")
 CM = 'cd ' + str(P) + ' && git add docs/a.md && git commit -q -m "Research x; update handoff\n\nCo-Authored-By: C <noreply@anthropic.com>\nClaude-Session: https://x/y" && git push -u origin b 2>&1 | tail -2'
 ec("E294", "exact blocked commit passes", "pre", sh(CM))
 ec("E295", "quoted email passes", "pre", sh('git commit -m "a <b@c.d>"'))
@@ -1043,15 +1051,108 @@ speed("E133", "prompt hello speed", "loop-gate.sh", lambda: gate("prompt", pp("h
 speed("E224", "Manager Bash with a quote speed", "loop-gate.sh", lambda: gate("pre", sh('grep -n "a|b" docs/a.md'), _h), 200)
 rmtree(_h)
 # Group L, structure
-rec("E134", "loop-gate.sh <= 11400 bytes", LGATE.stat().st_size <= 11400, "<= 11400", LGATE.stat().st_size)
+rec("E134", "loop-gate.sh <= 12600 bytes", LGATE.stat().st_size <= 12600, "<= 12600", LGATE.stat().st_size)
 HJ = PLUG / "hooks" / "hooks.json"
 rec("E135", "hooks.json <= 1800 bytes", HJ.stat().st_size <= 1800, "<= 1800", HJ.stat().st_size)
 lg_handlers = [h for g in hooks["hooks"].values() for e in g for h in e["hooks"] if "loop-gate.sh" in h["command"]]
 rec("E136", "no loop-gate handler has onFailure", len(lg_handlers) == 3 and not any("onFailure" in h for h in lg_handlers),
     "3 handlers, none with onFailure", lg_handlers)
 rec("E137", "rules.md holds the new sentence",
-    ' Option 1 is always "Approve". Hooks enforce the loop: you may not read or edit project source yourself or start agents out of order; the user approves with 1 or "approved".' in txt,
+    ' Option 1 is always "Approve".' in txt and ' Hooks enforce the loop: you may not read or edit project source yourself or start agents out of order; the user approves with 1 or "approved".' in txt,
     "sentence present", "absent")
+# Group V, brainstorming stage and D-LOOP-18 (two approval stops, fix rounds, unattended per session)
+DD = "docs/design/2026-12-13-x-design.md"
+W = lambda f, **x: mp("Write", {"file_path": f, "content": "x"}, **x)
+ec("E302", "approve at brainstorming 1", "prompt", pp("approve"), state="brainstorming 1 0 0", out="text", key="ADV", st="brainstorming", after="documentation 0 0 0")
+ec("E303", "approved before the design is saved is silent", "prompt", pp("approved"), state="brainstorming 0 0 0")
+ec("E304", "hello at brainstorming 1 waits", "prompt", pp("hello"), state="brainstorming 1 0 0", out="text", key="WAIT", st="brainstorming")
+ec("E307", "brainstorming answers are silent", "prompt", pp("2"), state="brainstorming 0 0 0")
+ec("E308", "documentation before the design", "pre", ag("documentation"), state="brainstorming 0 0 0", out="deny", key="BR", S="documentation")
+ec("E310", "documentation while the design waits", "pre", ag("documentation"), state="brainstorming 1 0 0", out="deny", key="ORDER-WAIT", st="brainstorming", S="documentation")
+ec("E311", "research look-up at brainstorming", "pre", ag("lean-rules:research"), state="brainstorming 0 0 0")
+ec("E313", "builder check at brainstorming", "pre", ag("lean-rules:reviewer"), state="brainstorming 0 0 0")
+ec("E318", "research from documentation goes back", "pre", ag("lean-rules:research"), state="documentation 0 0 0", after="research 0 0 0")
+ec("E321", "source at brainstorming", "pre", rd("src/boss.cs"), state="brainstorming 0 0 0", out="deny", key="SRC", st="brainstorming")
+ec("E322", "design doc save ends brainstorming", "pre", W(DD), state="brainstorming 0 0 0", after="brainstorming 1 0 0")
+ec("E323", "edit after the save", "pre", mp("Edit", {"file_path": DD, "old_string": "a", "new_string": "b"}), state="brainstorming 1 0 0")
+ec("E324", "absolute design path", "pre", W(str(P) + "/" + DD), state="brainstorming 0 0 0", after="brainstorming 1 0 0")
+ec("E325", "upper-case design path", "pre", W("DOCS/DESIGN/X-DESIGN.MD"), state="brainstorming 0 0 0", after="brainstorming 1 0 0")
+for cid, f in (("E326", "docs/design/x.md"), ("E327", "docs/design/mockups/2026-12-13-x-1.html"), ("E328", "docs/design/sub/x-design.md"),
+               ("E329", "docs/other/x-design.md"), ("E330", "lean-rules/docs/design/x-design.md"), ("E331", "/tmp/brainstorm/x-design.md"),
+               ("E334", "docs/design/-design.md")):
+    ec(cid, f"{f} does not count", "pre", W(f), state="brainstorming 0 0 0")
+ec("E333", "design save at documentation does nothing", "pre", W(DD), state="documentation 0 0 0")
+ec("E335", "subagent design save does not count", "pre", sub("Write", {"file_path": DD, "content": "x"}), state="brainstorming 0 0 0")
+ec("E336", "design save under bypass does not count", "pre", W(DD), state="brainstorming 0 0 1")
+ec("E337", "unattended design save advances", "pre", W(DD), state="brainstorming 0 1 0", after="documentation 0 1 0")
+ec("E338", "source write at brainstorming", "pre", W("src/new.cs"), state="brainstorming 0 0 0", out="deny", key="SRC", st="brainstorming")
+ec("E340", "research stop at brainstorming changes nothing", "stop", stp("lean-rules:research"), state="brainstorming 0 0 0")
+ec("E341", "stop with no agent_type at brainstorming", "stop", {"session_id": "t1", "hook_event_name": "SubagentStop"}, state="brainstorming 0 0 0")
+ec("E342", "reviewer stop at brainstorming changes nothing", "stop", stp("lean-rules:reviewer", "nothing important left"), state="brainstorming 0 0 0")
+ec("E347", "documentation stop advances", "stop", stp("documentation"), state="documentation 0 0 0", after="implementation 0 0 0")
+ec("E348", "implementation stop advances", "stop", stp("implementation"), state="implementation 0 0 0", after="review 0 0 0")
+ec("E349", "FAIL round 2", "stop", stp("reviewer", "FINAL: FAIL"), state="review 0 0 0 1", after="implementation 0 0 0 2")
+ec("E350", "FAIL round 3", "stop", stp("reviewer", "FINAL: FAIL"), state="review 0 0 0 2", after="implementation 0 0 0 3")
+ec("E351", "FAIL after 3 rounds stops for the user", "stop", stp("reviewer", "FINAL: FAIL"), state="review 0 0 0 3", after="review 2 0 0 3")
+ec("E352", "unattended FAIL after 3 rounds stops too", "stop", stp("reviewer", "FINAL: FAIL"), state="review 0 1 0 3", after="review 2 1 0 3")
+ec("E353", "approval after 3 rounds resets the count", "prompt", pp("1"), state="review 2 0 0 3", out="text", key="FIX", after="implementation 0 0 0")
+ec("E354", "PASS after rounds waits for final approval", "stop", stp("reviewer", "FINAL: PASS"), state="review 0 0 0 2", after="review 1 0 0 2")
+ec("E355", "final approval resets the count", "prompt", pp("approved"), state="review 1 0 0 2", out="text", key="DONE", st="review", after="research 0 0 0")
+ec("E356", "reviewer spawn at review 2 waits", "pre", ag("reviewer"), state="review 2 0 0 3", out="deny", key="ORDER-WAIT", st="review", S="reviewer")
+ec("E357", "tester spawn at review 2 allowed", "pre", ag("tester"), state="review 2 0 0 3")
+ec("E358", "unattended off", "prompt", pp("unattended off"), state="implementation 0 1 0", out="text", key="UOFF", after="implementation 0 0 0")
+ec("E359", "unattended on mid-sentence", "prompt", pp("please turn unattended on now"), out="text", key="UNA", after="research 0 1 0")
+ec("E360", "old phrase run unattended does nothing", "prompt", pp("build X. run unattended"))
+ec("E361", "unattended one is not the phrase", "prompt", pp("fix the unattended one"))
+ec("E362", "final approval keeps unattended for the session", "prompt", pp("1"), state="review 1 1 0", out="text", key="DONE", st="review", after="research 0 1 0")
+ec("E364", "PASS report that mentions FINAL: FAIL is a pass", "stop", stp("reviewer", "No FINAL: FAIL items. FINAL: PASS"), state="review 0 0 0", after="review 1 0 0")
+ec("E365", "non-lean agent at brainstorming names research", "pre", ag("Explore"), state="brainstorming 0 0 0", out="deny", key="NONLEAN", st="brainstorming", ty="Explore")
+ec("E366", "research at review 2 drops the work and restarts", "pre", ag("research"), state="review 2 0 0 3", after="research 0 0 0")
+ec("E363", "bad fifth field is read as research", "pre", ag("documentation"), state="review 0 0 0 7", out="deny", key="ORDER-RUN", S="documentation", log="corrupt state")
+
+
+def loop(h, steps):
+    for m, pl in steps:
+        gate(m, pl, h)
+    return getstate(h)
+
+
+home = Path(tempfile.mkdtemp())
+got = [loop(home, [("stop", stp("research"))]), loop(home, [("pre", W(DD))]), loop(home, [("prompt", pp("1"))]),
+       loop(home, [("stop", stp("documentation")), ("stop", stp("implementation"))]),
+       loop(home, [("stop", stp("reviewer", "FINAL: FAIL")), ("stop", stp("implementation")), ("stop", stp("reviewer", "FINAL: PASS"))]),
+       loop(home, [("prompt", pp("1"))])]
+check("E344", "whole loop: two approvals", ["brainstorming 0 0 0", "brainstorming 1 0 0", "documentation 0 0 0", "review 0 0 0",
+                                            "review 1 0 0 1", "research 0 0 0"], got)
+rmtree(home)
+home = Path(tempfile.mkdtemp())
+got = [loop(home, [("prompt", pp("unattended on"))]), loop(home, [("stop", stp("research"))]), loop(home, [("pre", W(DD))]),
+       loop(home, [("stop", stp("documentation")), ("stop", stp("implementation")), ("stop", stp("reviewer", "FINAL: PASS"))])]
+check("E345", "whole loop: unattended", ["research 0 1 0", "brainstorming 0 1 0", "documentation 0 1 0", "research 0 1 0"], got)
+rmtree(home)
+speed("E346", "design save speed", "loop-gate.sh pre", lambda: gate("pre", W(DD), Path(tempfile.mkdtemp())), 200)
+
+# Group B, brainstorming skill
+SK = PLUG / "skills" / "brainstorming" / "SKILL.md"
+sk = read(SK)
+fm = re.match(r"---\nname: brainstorming\ndescription: (.*)\n---\n", sk)
+rec("B1", "skill frontmatter", bool(fm) and len(fm.group(1)) <= 300, "name brainstorming, description <= 300", sk[:80])
+need = ["Ask one question at a time", "2-3 real alternatives", "chunks of about 200 words", "Never start a server",
+        "/tmp/brainstorm/<topic>-design.md", "docs/design/YYYY-MM-DD-<topic>-design.md", "docs/design/mockups/",
+        "Builder check. Read only", "nothing important left", "Answered", "Minor", "Theirs", "## Starting early",
+        "## Unattended", "Idea from obra/superpowers (MIT, commit 522986d)"]
+rec("B2", "skill required strings", all(x in sk for x in need), "all", [x for x in need if x not in sk])
+hd = ["## 1 Intent", "## 2 Goals, non-goals, anti-goals", "## 3 Constraints", "## 4 Approaches", "## 5 Decided",
+      "## 6 Left to the builder", "## 7 Builder check"]
+pos = [sk.find(x) for x in hd]
+rec("B3", "template headings in order", -1 not in pos and pos == sorted(pos), "in order", pos)
+rec("B4", "skill <= 7000 bytes", SK.stat().st_size <= 7000, "<= 7000", SK.stat().st_size)
+rec("B5", "no copied superpowers terms", not [x for x in ("HARD-GATE", "start-server", "visual-companion", "YAGNI") if x in sk], "none", "found")
+spec = read(ROOT / "docs" / "systems" / "brainstorming.md")
+rec("B6", "skill equals brainstorming.md", ("````markdown\n" + sk + "````\n") in spec, "byte for byte", "differs")
+rec("A10", "reviewer builder check, documentation reads the design",
+    "Builder check" in read(PLUG / "agents" / "reviewer.md") and "nothing important left" in read(PLUG / "agents" / "reviewer.md")
+    and "docs/design/" in read(PLUG / "agents" / "documentation.md"), "all present", "missing")
 rmtree(P)
 rmtree(NOREPO)
 

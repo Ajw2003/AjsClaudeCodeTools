@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-13 (brainstorming stage and two approval stops, D-BRAIN-1 + D-LOOP-18, built, version 0.4.0)
+- Added: `skills/brainstorming/SKILL.md` (the Manager brainstorms with the user in chat; design doc in `docs/design/`; builder check by the reviewer; HTML mockups, no server). Tests B1-B6, A10, E302-E363, U12, U13.
+- Changed: `scripts/loop-gate.sh` (stage `brainstorming`; saving `docs/design/<name>-design.md` ends it; research, documentation and implementation advance on their agent's stop; reviewer FAIL goes back to implementation up to 3 times, then waits for the user; only the design and the end need approval; `unattended on`/`unattended off` per session; EARLY dropped). `scripts/unattended.sh` (new phrases), `rules/rules.md` (new loop, "Zero autonomy" removed, unattended per session), `agents/reviewer.md`, `agents/documentation.md`, `plugin.json` 0.4.0, marketplace description, README, landing, unattended-mode. Suite: RESULT: PASS (513 cases).
+- Removed: the `run unattended` trigger; approval stops after research and after documentation.
+
+## 2026-12-13 (brainstorming stage, D-BRAIN-1, specified)
+- Added: `systems/brainstorming.md` (new stage `brainstorming` between research and documentation: the Manager brainstorms with the user in chat, one question at a time, 2-3 approaches with a recommendation, design in short chunks, a design doc in `docs/design/` the user approves; a fresh `lean-rules:reviewer` reads the draft as the builder check; HTML mockups the user opens, no server; unattended mode brainstorms with no questions and logs every choice; the exact text of the new skill `skills/brainstorming/SKILL.md`). Idea from obra/superpowers (MIT, commit 522986d), own wording.
+- Changed: `systems/loop-enforcement.md` section "Change set 2026-12-13" (stage table and state regex with `brainstorming`; the gate sets `done` when the Manager saves `docs/design/<name>-design.md`; reviewer and research spawns allowed at the stage; messages BRAIN-RUN, BRAIN-ADV, BRAIN-EARLY; rules.md lines 20, 21, 24; reviewer and documentation agent wording; caps S5 17 files and 55,296 bytes, R2 4,100, E134 12,000; tests E301-E346, B1-B6, A10, LC18-LC21; version 0.4.0). `roadmap.md` F12 (0%), `decisions-log.md` D-BRAIN-1 (proposals P1-P13 await the user's approval). The gate, tests, skill and agent files are not built or changed yet. `lean-rules/docs/`.
+
 ## 2026-12-11 (loop-gate fixes, D-LOOP-17 built)
 - Changed: approval accepts a reply starting with "approve"/"approved"; after a reviewer FAIL, approval goes back to implementation (new FIX message, done=2); quoted `>` and `<` no longer count as redirects (git commit messages with an email address were refused); rules.md says bypass is never a numbered option. Limits: gate 11,400, R2 3,950. Tests E87, E88 changed; E276-E300 added. `plugin.json` 0.3.2. `lean-rules/`.
 

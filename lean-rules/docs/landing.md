@@ -2,12 +2,12 @@
 
 Status: built (commit 51ccb18); loop enforcement (F11, `scripts/loop-gate.sh`) built 2026-12-08 as version 0.2.0, live checks 8-14 and the Reviewer pending; four further changes (git gap, quote-aware cutting, project code run by the new `tester` agent, size limits; decisions-log D-LOOP-14, 2026-12-10) are specified and not built; per-feature percent in [roadmap.md](roadmap.md).
 
-A small, fast Claude Code plugin: fixed rules at every session start; standard mode (three approval stops) and unattended mode; an unswitchable git-safety check; living project docs; six helper agents. Manager = the main Claude; Iteration Loop = Research → approval → Documentation → approval → Implementation → approval → Final Pass/Fail.
+A small, fast Claude Code plugin: fixed rules at every session start; standard mode (two approval stops: the design and the end) and unattended mode; an unswitchable git-safety check; living project docs; a brainstorming step before specs; six helper agents. Manager = the main Claude; Iteration Loop = Research → Brainstorming → approval → Documentation → Implementation → Final Pass/Fail (up to 3 fix rounds) → approval (D-LOOP-18, 2026-12-13).
 
 ## Using it
 
-- Standard mode (default): asks when unclear; stops for approval after Research, Documentation and Implementation (short summary, numbered options).
-- Unattended: start or end a prompt with `run unattended` ([unattended-mode](systems/unattended-mode.md)).
+- Standard mode (default): asks during brainstorming; stops for approval of the design and once at the end (short summary, numbered options); between them decides and logs ([brainstorming](systems/brainstorming.md)).
+- Unattended: type `unattended on` (lasts the session; `unattended off` ends it) ([unattended-mode](systems/unattended-mode.md)).
 - Agent model: say `use Opus for the reviewer` ([agents](systems/agents.md)).
 - Git safety: risky git, delete or overwrite commands are blocked with a safe alternative named (never a pop-up); commits on `main` are blocked ([git-guard](systems/git-guard.md)).
 - Install: `claude plugin marketplace add <owner>/<repo>`, then `claude plugin install lean-rules@<marketplace>` (`name` in `.claude-plugin/marketplace.json`). Run one rules plugin at a time. Windows needs Git Bash (hooks run in `sh`). Check: ask "what are your rules?".

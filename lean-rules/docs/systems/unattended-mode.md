@@ -1,6 +1,6 @@
 # unattended-mode (F2)
 
-Status: built, 100% (roadmap.md, measured 2026-12-08).
+Status: built, 100% (roadmap.md, measured 2026-12-08). **Changed 2026-12-13 (D-LOOP-18):** the trigger is now `unattended on` anywhere in a message, it lasts for the session (state in loop-gate's per-session file), `unattended off` ends it, and `run unattended` does nothing. It skips the two remaining stops (design, end). Current text: `scripts/unattended.sh`, rules.md "Unattended mode", tests U1-U13, E104, E105, E358-E362. The trigger details below describe the old version.
 
 Standard mode stops three times for approval. Unattended mode does not: Claude decides, logs each decision, works until the goal is done, then summarises the work and every decision it made alone. Switch on by starting or ending a prompt with `run unattended` (any case): `Run unattended: add dark mode.` / `Add dark mode. Run unattended.` It lasts until that prompt's goal is done. Permission pop-ups and git-guard still apply. The rules text defines the mode; a tiny hook confirms the switch.
 

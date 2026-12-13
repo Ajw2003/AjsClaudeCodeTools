@@ -1,8 +1,8 @@
 # lean-rules
 
-**A small Claude Code plugin that loads your rules at every session start, adds three slash commands and five helper agents, and blocks risky git and file commands, telling Claude a safe way instead.**
+**A small Claude Code plugin that loads your rules at every session start, adds four slash commands and six helper agents, and blocks risky git and file commands, telling Claude a safe way instead.**
 
-Version 0.2.0. Status and what is not yet checked are at the bottom.
+Version 0.4.0. Status and what is not yet checked are at the bottom.
 
 ## At a glance
 
@@ -11,8 +11,8 @@ flowchart LR
   S[Session starts] --> R[Rules text loaded]
   R --> P[You type a prompt]
   P --> M{Mode}
-  M -->|default| STD[Standard mode: you approve each step]
-  M -->|prompt says run unattended| UN[Unattended mode: no approval stops]
+  M -->|default| STD[Standard mode: you approve the design and the end]
+  M -->|you typed unattended on| UN[Unattended mode: no approval stops]
   STD --> G[git-guard checks every shell command]
   UN --> G
   G --> E[Reply ends: handoff reminder]
@@ -23,7 +23,8 @@ flowchart LR
 | Read the coding standards | `/lean-rules:coding-standards` |
 | Write or update the project docs | `/lean-rules:living-docs` |
 | Check how a page or screen looks | `/lean-rules:visual-check` |
-| Skip the approval stops once | put `run unattended` at the start or end of the prompt |
+| Brainstorm a design with Claude | `/lean-rules:brainstorming` (it also starts by itself after research) |
+| Skip the approval stops for this session | type `unattended on` (and `unattended off` to stop) |
 | Use a bigger model for one agent | say `use Opus for the reviewer` |
 
 ## Slash commands
@@ -48,7 +49,8 @@ These are not slash commands. Type them inside a normal prompt.
 
 | Phrase | Where | What happens |
 |---|---|---|
-| `run unattended` | at the start or end of the prompt | Unattended mode is on for that prompt's goal. |
+| `unattended on` | anywhere in a message | Unattended mode is on for the rest of this session. |
+| `unattended off` | anywhere in a message | Unattended mode is off again. |
 | `use Opus for the reviewer` | anywhere in the prompt | The reviewer agent runs on Opus instead of its default. Any agent and model work the same way. |
 
 ## The five agents
@@ -67,26 +69,29 @@ The reviewer was Opus at first. It is Sonnet now to cut cost. Ask for Opus when 
 
 ## Modes
 
-**Standard mode** is the default. Claude does exactly what you ask and stops to ask if anything is unclear. Work runs through four steps, and you approve each one.
+**Standard mode** is the default. Work runs through five steps, and you approve twice: the design, and the finished build.
 
 ```mermaid
 flowchart LR
-  A[Research] --> B{You approve}
-  B --> C[Documentation]
-  C --> D{You approve}
-  D --> E[Implementation]
-  E --> F{You approve}
-  F --> G[Reviewer: Final Pass or Fail]
+  A[Research] --> H[Brainstorming with you]
+  H --> I{You approve the design}
+  I --> C[Documentation]
+  C --> E[Implementation]
+  E --> G[Reviewer: Pass or Fail]
+  G -->|Fail, up to 3 rounds| E
+  G -->|Pass| F{You approve once}
 ```
 
-**Unattended mode** skips the three approval stops. Claude decides alone, logs every decision in `docs/decisions-log.md`, and ends with a plain summary of what it decided without you. It lasts for one prompt's goal. Permission prompts and the git-guard still apply.
+Brainstorming has no agent. Claude runs it in chat with you (skill `lean-rules:brainstorming`): one question at a time, two or three approaches with a recommendation, then a design doc in `docs/design/`. A fresh reviewer reads the design first and lists what it would have to guess. After you approve the design, Claude decides unclear points itself, logs each one in `docs/decisions-log.md` and lists them at the final approval. It stops early only if a question would change the approved design or an action cannot be undone. If the review still fails after 3 fix rounds, Claude stops and shows you what is left.
+
+**Unattended mode** skips both approval stops. Type `unattended on` once and it lasts for the rest of the session; `unattended off` turns it off. A new session always starts with it off. Claude brainstorms without questions, decides alone, logs every decision in `docs/decisions-log.md`, and ends each goal with a plain summary of what it decided without you. Permission prompts and the git-guard still apply.
 
 ## What runs by itself
 
 | When | What | You see |
 |---|---|---|
 | Session start | The rules text (about 3,000 characters) is added to the session. | Claude follows the rules. |
-| You send a prompt | A check for `run unattended`. | A line saying unattended mode is on. |
+| You send a prompt | A check for `unattended on` and `unattended off`. | A line saying unattended mode is on or off. |
 | Before any Bash or PowerShell command | The git-guard reads the command. | Nothing for safe commands; a block with a safe alternative for risky ones. You are never asked to approve a command. |
 | A reply ends | The handoff reminder. If files changed since `docs/handoff.md` was updated, Claude is told to update it. | Claude updates the handoff note. |
 
