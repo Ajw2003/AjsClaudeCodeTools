@@ -13,7 +13,7 @@ SRC) M="$L the Manager may not read or edit project source itself. Stage: $st. S
 WA) M="$L $R$AS cannot start. Stage $st is waiting for the user's approval. Ask the user; they answer 1 or \"approved\".";;
 RUN) M="$L $R$AS cannot start. Stage $st comes first: spawn $R$ag.";;
 BR) M="$L $R$AS cannot start. Stage brainstorming comes first: brainstorm with the user in chat (lean-rules:brainstorming skill), then save docs/design/YYYY-MM-DD-<topic>-design.md.";;
-NL) M="$L only lean-rules agents may do stage work. Spawn $R$ag, not \"$ty\".";;
+NL) M="$L only lean-rules agents may do stage work. Spawn $R$sa, not \"$ty\".";;
 HLP) M="$L ${R}helper is not used in the loop; only ${R}implementation implements. Stage: $st.";;
 ST) M="$L the loop state and its hook script belong to the user. The Manager may not read, write or run them.";;
 ADV) M="$L the user approved $st. Stage is now $nx: spawn $R$na.";;
@@ -86,7 +86,8 @@ if [ $md = stop ];then
 rd2 agent_type;sg;at=${v2#$R}
 [ "$at" = "$ag" ] || exit 0
 if [ $st != review ];then st=$nx dn=0
-else case $J in *'FINAL: FAIL'*) if [ $fr -lt 3 ];then fr=$((fr+1)) st=implementation dn=0;else dn=2;fi;; *) dn=1;[ $un = 1 ] && st=research dn=0 fr=0;; esac;fi
+# the last FINAL: line decides
+else case ${J##*FINAL: } in FAIL*) if [ $fr -lt 3 ];then fr=$((fr+1)) st=implementation dn=0;else dn=2;fi;; *) dn=1;[ $un = 1 ] && st=research dn=0 fr=0;; esac;fi
 wr;exit 0
 fi
 nr(){ p=$1
@@ -176,7 +177,7 @@ AS=${sty#$R}
 case $AS in research|documentation|implementation|reviewer|helper|tester) ;; *) ty=$(printf %.40s "${sty:-(none)}");den NL;; esac
 [ $AS = helper ] && den HLP
 [ $AS = tester ] && exit 0
-[ $dn = 2 ] && den WA
+[ $dn = 2 ] && [ $AS != research ] && den WA
 case $AS:$st in reviewer:implementation|reviewer:brainstorming|research:brainstorming) exit 0;; esac
 ix $st;c=$I;ix $AS
 if [ $I -gt $c ];then [ $dn != 0 ] && den WA;[ $st = brainstorming ] && den BR;den RUN

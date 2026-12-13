@@ -601,7 +601,7 @@ def MSG(k, st="research", S="", ty=""):
         "SRC": f'lean-rules loop: the Manager may not read or edit project source itself. Stage: {st}. Spawn lean-rules:{sa} to do it. Docs, .md files and files outside the project are open. If the user wants it done here, they type "lean-rules: bypass this turn".',
         "ORDER-WAIT": f'lean-rules loop: lean-rules:{S} cannot start. Stage {st} is waiting for the user\'s approval. Ask the user; they answer 1 or "approved".',
         "ORDER-RUN": f'lean-rules loop: lean-rules:{S} cannot start. Stage {st} comes first: spawn lean-rules:{ag}.',
-        "NONLEAN": f'lean-rules loop: only lean-rules agents may do stage work. Spawn lean-rules:{ag}, not "{ty}".',
+        "NONLEAN": f'lean-rules loop: only lean-rules agents may do stage work. Spawn lean-rules:{sa}, not "{ty}".',
         "HELPER": f'lean-rules loop: lean-rules:helper is not used in the loop; only lean-rules:implementation implements. Stage: {st}.',
         "STATE": 'lean-rules loop: the loop state and its hook script belong to the user. The Manager may not read, write or run them.',
         "PARSE": 'lean-rules loop: this command has an unclosed quote, so the gate cannot check it. Close the quote, or write docs with the Write tool.',
@@ -1105,6 +1105,9 @@ ec("E359", "unattended on mid-sentence", "prompt", pp("please turn unattended on
 ec("E360", "old phrase run unattended does nothing", "prompt", pp("build X. run unattended"))
 ec("E361", "unattended one is not the phrase", "prompt", pp("fix the unattended one"))
 ec("E362", "final approval keeps unattended for the session", "prompt", pp("1"), state="review 1 1 0", out="text", key="DONE", st="review", after="research 0 1 0")
+ec("E364", "PASS report that mentions FINAL: FAIL is a pass", "stop", stp("reviewer", "No FINAL: FAIL items. FINAL: PASS"), state="review 0 0 0", after="review 1 0 0")
+ec("E365", "non-lean agent at brainstorming names research", "pre", ag("Explore"), state="brainstorming 0 0 0", out="deny", key="NONLEAN", st="brainstorming", ty="Explore")
+ec("E366", "research at review 2 drops the work and restarts", "pre", ag("research"), state="review 2 0 0 3", after="research 0 0 0")
 ec("E363", "bad fifth field is read as research", "pre", ag("documentation"), state="review 0 0 0 7", out="deny", key="ORDER-RUN", S="documentation", log="corrupt state")
 
 
