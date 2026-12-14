@@ -86,3 +86,26 @@ LOW
 2. Add the H1 assertion to A2, then M1, M2.
 3. Run F3-5 by hand and F4-5 after Eden approves the push.
 4. Update roadmap percentages; show P1-P19 to Eden; commit the docs.
+
+---
+
+# Round 2 (commit ca527f76 against 8c80e9ab)
+
+Read the diff, p.txt (test_plugin PASS 9 cases) and b2.txt (run_blender_tests PASS 14 cases, A2 error 3.02e-07). Did not run Blender.
+
+1) Round-1 findings
+- F3-4 FIXED: SKILL.md "Worked example" now equals skill.md:53-55 word for word, with `:275 :261 :400 :601 :607 :614-615`. Size 5,497 bytes, under 6,500; P5 passes.
+- H1 FIXED: A2 compares c1 frame 0 UpperArm.L (quat up to sign, loc) and Hips (loc, quat) with the fixture, tolerance 1e-4, measured 3.02e-07. The check is real: it covers the IK-solved bone and the unedited frame.
+- M1 FIXED: A1 reads "elbow off by up to X cm" from the anim-edit output and asserts X <= tolerance_m x 100 (1.0 cm). It fails if the line is missing.
+- M2 FIXED: A8 starts from a fresh scene_a1.blend, moves IK_Hand.L at shared frame 12, and asserts both clips changed. PASS in b2.txt.
+- M5 FIXED in code: both file_has_edits take `command` and call require_current_blender after open_blend; both callers updated (anim_edit.py:390, mesh.py:229). Gap, not blocking: no test opens a newer-version file there, which cannot be made on Blender 5.3 (same limit as roadmap F1-6). The existing remake-guard tests still pass, so the new call does not break the normal path.
+
+2) Breakage: none found. Only the two call sites use file_has_edits (grep). A3 (window_autokey_test.py) uses its own one-bone rig and does not import handedit_lib, so ca527f76 cannot change its result; the earlier PASS stands.
+
+3) Roadmap now: F1 6/6 = 100%, F2 5/5 = 100%, F3 4/5 = 80% (F3-5 not run), F4 4/5 = 80% (F4-5 not run). roadmap.md matches.
+
+Still open, not criteria: M3 (A3 not run on an anim-edit scene; unexplained "Could not insert key" warnings), M4 (proposals P1-P19 still need Eden's yes), L1-L7. None blocks a PASS under the roadmap's own criteria.
+
+Nothing other than F3-5 and F4-5 blocks a PASS. Those two are not run, and under the roadmap rule an unchecked criterion is not passing, so this PASS is conditional on them.
+
+FINAL: PASS (code and tests; F3-5 and F4-5 remain to be run by hand and after the push)
