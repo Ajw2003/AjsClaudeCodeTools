@@ -7,7 +7,7 @@
 A Claude Code plugin so every animation or model Claude generates, in any project, comes with a Blender file Eden can tune by hand, and an import brings her changes back exactly.
 
 ## 3 Mode
-Unattended (turned on by the user 2026-12-13). Push still needs Eden's yes.
+Unattended (turned on by the user 2026-12-13). Pushed 2026-12-13 with Eden's yes (origin/AjsAgent/blender-hand-edit at 2741967c).
 
 ## 4 Done
 - Design approved by Eden: docs/design.md. Specs: docs/systems/anim-edit-import.md, mesh-edit-import.md, skill.md, ci.md, visual-page.md.
@@ -23,12 +23,12 @@ Nothing.
 
 ## 6 Next step
 1. Eden: final approval of the build; review proposals P1-P19 in docs/decisions-log.md (still "need approval").
-2. Eden: push yes/no. On yes: `git push -u origin AjsAgent/blender-hand-edit`, then check the blender-hand-edit CI job is green (F4-5).
+2. Pushed. CI did not run: the workflows run only on pull requests and on main, so F4-5 needs a pull request into main. Eden: open one yes/no.
 3. F3-5: in a new Claude session in a scratch project, ask for a small animation with Blender and check it loads the skill and follows steps 1-3; write the result here.
 4. Open, not blocking: M3 (A3 never run on an anim-edit scene; 4 "Could not insert key" warnings unexplained), L1-L7 in docs/review.md.
 
 ## 7 Waiting on the user
-Final approval, P1-P19, and push yes/no.
+Final approval, P1-P19, and whether to open a pull request (CI runs only on one).
 
 ## 8 Where things are
 - Worktree: C:\Users\aj\Desktop\GameDev\AjsClaudeCodeTools-handedit, branch AjsAgent/blender-hand-edit (no upstream).
