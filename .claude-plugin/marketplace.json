@@ -24,7 +24,12 @@
     {
       "name": "lean-rules",
       "source": "./lean-rules/plugins/lean-rules",
-      "description": "STATUS: v0.1. Small and fast: the rules at every session start, standard and unattended modes, a git-safety check, living docs and five helper agents."
+      "description": "STATUS: v0.4. Small and fast: the rules at every session start, standard and unattended modes, a brainstorming step before specs, a git-safety check, living docs and six helper agents."
+    },
+    {
+      "name": "blender-hand-edit",
+      "source": "./blender-hand-edit/plugins/blender-hand-edit",
+      "description": "STATUS: v0.1. Generated animations and models come with a Blender edit file; hand edits are imported back exactly. Needs Blender 5.3 or newer on the machine."
     }
   ]
 }

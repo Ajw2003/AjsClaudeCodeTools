@@ -1,10 +1,223 @@
 # loop-enforcement (F11)
 
+**Current behaviour (2026-12-13, D-BRAIN-1 + D-LOOP-18, built, 0.4.0):** stages research → brainstorming → documentation → implementation → review. State line `<stage> <done> <unattended> <bypass> [<fail rounds 1-3>]`. Stop of the stage agent advances research, documentation and implementation (both modes). Brainstorming ends when the Manager saves `docs/design/<name>-design.md` at the project root (`done` 1; unattended: straight to documentation). Review: PASS → `done` 1 (unattended: loop complete); FAIL → implementation with the round count +1, up to 3; a FAIL at 3 → `done` 2, every spawn but the tester denied until the user approves (FIX, count reset). Approvals act only when `done` ≠ 0 (brainstorming 1 → documentation; review 1 → DONE; review 2 → FIX); otherwise silent; EARLY is gone. `unattended on` / `unattended off` anywhere in a prompt set the per-session flag; the loop's end no longer clears it; `run unattended` does nothing. Limits: 12,600 bytes (E134). Tests: E302-E363, E344, E345. The "Change set 2026-12-13" section below is the D-BRAIN-1 spec; where it differs, this paragraph and decisions-log D-LOOP-18 win.
+
 Status: built, steps 1-2 (#691, #692), then reviewer round-1 and round-2 fixes; the four approved changes (section "Change set 2026-12-10" below) are BUILT 2026-12-10 (gate, tests E185-E275, `agents/tester.md`, rules text, version 0.3.0); not yet reviewed (round 3) and live checks LC15-LC17 not run. Measured: `loop-gate.sh` 10,997 bytes (limit 11,000, approved with the spec), `agents/tester.md` 1,493, `rules.md` 3,614 (limit 3,700, D-LOOP-16), plugin 16 files, 45,524 bytes in git (45,729 on this Windows disk) against the cap 46,080. Done: criteria 1, 3 and 4 (the gate follows the changed step 5; E55 and E138-E141 pass; the 7 other failures R1, U11, GS, GS2, H11, A8, C4 are outside the loop gate). Criterion 7: live checks LC8-LC14 run 2026-12-08, results in tests-and-ci.md and the Unverified table (LC11 found `/clear` gives a new session id). Not done: 9 (Reviewer). Round-1 HIGH fixes built 2026-12-08 (Step 0, Path normalisation steps 4 and 6; E142-E177 pass here on Windows; the suite shows the 7 known failures plus a borderline E133 speed that passes on most runs). Built sizes: `loop-gate.sh` 9,372 bytes, `hooks.json` 1,149, `rules.md` 3,168; plugin 15 files, 40,425 bytes (S5).
 
 Reviewer round 1 (2026-12-08, `loop-enforcement-review.md`) gave FINAL: FAIL. The user chose to fix its three HIGH findings (2026-12-08): (1) the state-file check is beaten by wildcard, quote and variable spellings; (2) Git Bash paths `/c/...` pass; (3) PowerShell and lower-case absolute paths pass. This spec now holds the fix (Step 0, Path normalisation, Tests groups N and O, E142-E177); the gate now matches (built, see Status). The user approved D-LOOP-11 option A (2026-12-08): the script limit is 9,400 bytes. The user then asked to limit the false positives of Step 0's shell rule, so conditions (b) and (c) are narrower than first written (E167-E177). The MEDIUM and LOW findings, the 7 suite failures and `/clear` (LC11) are not part of this fix.
 
 Reviewer round 2 (2026-12-08) found one new LOW gap, brace expansion (finding A). The user decided on 2026-12-10: fix the brace gap and accept everything else open (LC11, live checks not run, the 7 older suite failures, round-1 MEDIUM/LOW findings as documented gaps, round-2 findings C and D); see decisions-log.md 2026-12-10. The first fix (`{` added to Step 0 (c)) was wrong: the gate cuts commands into segments at `{` and `}` (`loop-gate.sh` line 116), so (c) never sees a brace. The user then chose option B (2026-12-10): a whole-command check (Step 0 (d)) before the split, and the script limit raised to 9,500 bytes (D-LOOP-12). Tests are E178-E184, so the suite is E1-E184. The gate script and tests are not changed yet: the Implementation agent adds step 0 (d), removes `{` from (c), sets E134 to 9,500 and adds E178-E184, then the Reviewer runs round 3.
+
+## Change set 2026-12-13 (D-BRAIN-1; specified, not built)
+
+The user approved a new loop stage, brainstorming, between research and documentation (2026-12-13; user decisions A1, B1, C1, D2, E2, F1, G1, H1 in decisions-log.md D-BRAIN-1). The behaviour of the stage itself, the skill text, the design-doc template, the builder check and the mockup rule are in [brainstorming.md](brainstorming.md); this section holds only what the gate, the tests, the rules text and the other files must change. Where this section and an older line disagree, this section wins; the older lines below carry a pointer. Choices the user did not state are "Documentation agent proposal - needs the user's approval" P1-P13 in D-BRAIN-1. Nothing here is built. The research agent and the Manager could not read `scripts/loop-gate.sh` (the gate denies them), so every statement about the script's present code comes from this doc; the Implementation agent reads the script first and reports any difference before changing it.
+
+Order of work for the Implementation agent: (1) read `loop-gate.sh` and compare with this doc; (2) edit the gate, tests, rules text, agents, skill, `unattended.sh`, `plugin.json`, in that order; (3) run `python lean-rules/tests/test_lean_rules.py`; (4) measure every size and write the real numbers into landing.md; (5) docs list below.
+
+### 1. Stage table, state regex (replace "Stage tables" and the state line)
+
+| Stage | Stage agent | Next stage |
+|---|---|---|
+| research | `research` | brainstorming |
+| brainstorming | none: the Manager runs it in chat | documentation |
+| documentation | `documentation` | implementation |
+| implementation | `implementation` | review |
+| review | `reviewer` | (loop complete) |
+
+Stage order, earliest first: `research`, `brainstorming`, `documentation`, `implementation`, `review`. `helper` and `tester` are in no row, as before.
+
+State regex: `^(research|brainstorming|documentation|implementation|review) [012] [01] [01]$`. At `brainstorming`, `done` is 0 or 1 only (2 is written only at `review`, as before). Old state files stay valid: a session saved at `documentation 0 0 0` stays there; `brainstorming` first appears when research is approved.
+
+### 2. How a stage with no agent advances, and how the gate knows brainstorming is done
+
+Every other stage becomes `done` = 1 when its agent's SubagentStop arrives. `brainstorming` has no agent, so the gate uses the Manager's own save of the design doc (P2). New `pre` step 5a, placed after step 5's path classification, for `Write` and `Edit` only (`NotebookEdit` is not a signal):
+
+5a. If stage = `brainstorming` and the normalised path (Path normalisation, inside the project, lower-cased relative path `rel`) satisfies `case $rel in docs/design/?*-design.md` and `${rel#docs/design/}` holds no `/`, then:
+   - set `done` = 1; if `unattended` = 1, set stage = `documentation`, `done` = 0 instead (state `documentation 0 1 0`);
+   - write the state (the first `pre` write other than a backward spawn); print nothing; the call goes ahead.
+   Any other stage, path or tool: nothing. Case is ignored because classify ignores case (Source or open). `docs/design/mockups/x.html`, `docs/design/x.md`, `docs/design/sub/x-design.md`, `docs/other/x-design.md`, `lean-rules/docs/design/x-design.md` and a file outside the project do not count.
+   Subagents never reach 5a (step 1 exits first), so a documentation or research agent writing a design file does not count. Bypass (step 4) exits before 5a, so a save under bypass does not count (Known gaps).
+
+The user's approval then works as for any stage: prompt step 5, `done` = 1 → next stage. The gate cannot see the builder check or whether the user was asked; the user's approval is the check (Known gaps in brainstorming.md).
+
+### 3. Spawn check (replaces steps 3 to 6; steps 1, 2 and 2a unchanged)
+
+Let `S`, `C`, `A(C)` as before; `n(S)` = the position of `S`'s stage in the order above (`reviewer` → review; `research` → research).
+3. `S` = `reviewer` and `C` is `implementation` or `brainstorming`: allowed, no state change (visual-check at implementation, R:82; the builder check at brainstorming, P4).
+3a. `S` = `research` and `C` = `brainstorming`: allowed, no state change (a narrow look-up for the brainstorm; stage and approvals stay; P4).
+4. `n(S)` later than `C`: deny ORDER-WAIT if `done` = 1 or 2; else, if `C` = `brainstorming`, deny BRAIN-RUN; else deny ORDER-RUN.
+5. `n(S)` equal to `C`: allowed; `done` = 0.
+6. `n(S)` earlier than `C`: allowed; stage = `n(S)`, `done` = 0 (redo). From `documentation`, `implementation` or `review`, spawning `research` goes back to `research 0 0 0`; this is the only way back to brainstorming (P12).
+Where the old text says "`A(C)`" in a message and `C` = `brainstorming`, the message uses `research` (SRC only; see section 5).
+
+### 4. Prompt mode (replaces the lines of step 5 that name the next stage)
+
+- Approval and `done` = 1: stage = next stage from the table, `done` = 0. Print BRAIN-ADV if the next stage is `brainstorming`; otherwise ADV. At `review`: DONE and FIX as before.
+- Approval and `done` = 0: nothing changes. Print BRAIN-EARLY if stage = `brainstorming`; otherwise EARLY.
+- Not an approval and `done` is 1 or 2, prompt not empty: WAIT (unchanged text; `<stage>` can be `brainstorming`).
+- Unattended (`unattended` = 1): approvals ignored, as before.
+
+### 5. Stop mode
+
+Step 2 stays: a name not equal to `A(stage)` changes nothing. At `brainstorming` there is no `A(stage)`, so step 2 always exits. Implementation note: an empty or missing `agent_type` must not equal "no agent"; test E341. Step 4 (unattended advance) is unchanged and now takes `research` to `brainstorming 0 1 0`. Nothing advances out of `brainstorming` in `stop`; only 5a does.
+
+### 6. Messages (add to the Messages table; exact; none holds the lowercase word "ask", which the suite bans in gate output, D-LOOP-17 note)
+
+| Key | Where | Text |
+|---|---|---|
+| BRAIN-RUN (deny) | pre | `lean-rules loop: lean-rules:<S> cannot start. Stage brainstorming comes first: brainstorm with the user in chat (lean-rules:brainstorming skill), then save docs/design/YYYY-MM-DD-<topic>-design.md.` |
+| BRAIN-ADV | prompt | `lean-rules loop: the user approved research. Stage is now brainstorming: brainstorm with the user in chat (lean-rules:brainstorming skill), then save docs/design/YYYY-MM-DD-<topic>-design.md.` |
+| BRAIN-EARLY | prompt | `lean-rules loop: approval received, but no design doc is saved for brainstorming. Nothing advanced. Finish the brainstorm and save docs/design/YYYY-MM-DD-<topic>-design.md.` |
+
+Unchanged texts that now also reach the new stage: SRC at `brainstorming` reads `... Stage: brainstorming. Spawn lean-rules:research to do it. ...`; ORDER-WAIT reads `Stage brainstorming is waiting for the user's approval`; WAIT reads `brainstorming awaits the user's approval`; ADV from brainstorming reads `the user approved brainstorming. Stage is now documentation: spawn lean-rules:documentation.`; HELPER reads `Stage: brainstorming.`
+
+### 7. Unattended
+
+Rules text says unattended skips "the four approval stops" (section 8). At `brainstorming 0 1 0` the Manager follows the skill's "Unattended" section: no questions, every choice logged, then the doc save advances the gate to `documentation 0 1 0` (5a). The Manager may still not spawn `documentation` before the save (BRAIN-RUN). The gate cannot tell that the builder check ran; the skill says it must.
+
+### 8. Rules text (exact; `rules/rules.md`)
+
+Line 19 unchanged. New line 20:
+
+`Research → approval → Brainstorming → approval → Documentation → approval → Implementation → approval → Final Pass/Fail by the reviewer.`
+
+New line 21 (one added sentence after the first sentence; the rest unchanged):
+
+`Every agent returns to the Manager, who stops for the user's sign-off before spawning the next. Brainstorming has no agent: you run it in chat with the user (lean-rules:brainstorming skill). Ask for each approval in chat: a short plain summary, then numbered options. Option 1 is always "Approve". Hooks enforce the loop: you may not read or edit project source yourself or start agents out of order; the user approves with 1 or "approved". Bypass is never an option: tell the user to type "lean-rules: bypass this turn".`
+
+Line 24: `Skip the three approval stops` becomes `Skip the four approval stops`. No other line changes (the Agents list gains no line: brainstorming has no agent).
+
+Size (hand count, not measured): line 20 +31 bytes (`Brainstorming → approval → `, each `→` is 3 bytes), line 21 +95 (the new sentence with its leading space), line 24 -1; 3,913 + 125 = about 4,038. Limit 4,100 (section 10).
+
+### 9. Agent and skill wording (exact)
+
+- `agents/reviewer.md`: a new bullet between the line `- Run commands only to read or test. Write only your report, to ...` and the line `- Report to the Manager: ...`:
+  `- Builder check (the brief starts "Builder check"): read only the file it names, write no report file and no FINAL line, and reply with the ranked questions it asks for, or exactly "nothing important left".`
+  Hand count 209 bytes with its newline. The frontmatter and every other line are unchanged. Update the exact copy in [agents.md](agents.md) section reviewer.md the same way.
+- `agents/documentation.md` line 10 becomes: `- Read the approved research and the approved design doc (docs/design/) first. Use the lean-rules:living-docs skill for names and formats.` (+43 bytes).
+- `scripts/unattended.sh` line 7: `The three approval stops are skipped.` becomes `The four approval stops are skipped.` (-1 byte). Same change in [unattended-mode.md](unattended-mode.md) line 32 and in test `tests/test_lean_rules.py` lines 172 and 190.
+- New `skills/brainstorming/SKILL.md`: the exact text in [brainstorming.md](brainstorming.md), section "SKILL.md".
+- `.claude-plugin/plugin.json`: `version` `0.4.0`; `description` becomes `Small and fast: the user's rules at every session start, standard and unattended modes, a brainstorming step before specs, a git-safety check, living docs and six helper agents.` (the old text said five agents; six exist).
+- No new agent, no change to `hooks/hooks.json` (the PreToolUse matcher `Read|Grep|Glob|Edit|Write|NotebookEdit|Bash|PowerShell|Agent` already holds `Edit`, `Write` and `Agent`; section "hooks.json (exact)").
+
+### 10. Limits and caps (F1; the user approved raising them, 2026-12-13; the numbers are P7 and need the user's approval)
+
+All byte figures below are hand counts or the D-LOOP-17 measurements; the Implementation agent measures with `wc -c` and S5 and writes the real numbers into landing.md. If a measured file is above its limit, it stops and reports; it does not raise a limit.
+
+| Limit | Test | Now | New | Reason |
+|---|---|---|---|---|
+| Plugin files | S5 | 16 | 17 | one new file, `skills/brainstorming/SKILL.md`; no new agent |
+| Plugin bytes | S5 | 46,592 (measured 46,240 after D-LOOP-17) | 55,296 (54 KiB) | 46,240 + skill about 6,500 + rules about 125 + gate about 565 + reviewer 209 + documentation 43 = about 53,680; at every limit below: 46,240 + 7,000 + 187 + 718 + 230 + 64 = 54,439; 55,296 leaves 857 over that |
+| `rules/rules.md` | R2 | 3,950 (measured 3,913) | 4,100 | about 4,038 after the edit; 62 spare |
+| `scripts/loop-gate.sh` | E134 | 11,400 (measured 11,282) | 12,000 | about +565 (counted: stage name in the regex and next-stage code +75; BRAIN-RUN, BRAIN-ADV, BRAIN-EARLY and their selection +230; spawn steps 3 and 3a +60; step 5a +180; stop guard +20); about 11,847; 153 spare |
+| `skills/brainstorming/SKILL.md` | B4 | none | 7,000 | hand count about 6,500; the text carries the whole framework, template, check and unattended rule, because the Manager reads only this file |
+| `agents/reviewer.md` | A8 `BUDGET["reviewer"]` | 1,170 | 1,400 | +209 |
+| `agents/documentation.md` | A8 `BUDGET["documentation"]` | 1,196 | 1,260 | +43 |
+
+Always-on cost: rules about +125 bytes (about +40 tokens, estimate) and the skill description about 270 characters; the skill body loads only when used. Re-measure with `claude plugin details lean-rules` (README line 93 says 513 tokens) and write the number into README.md.
+
+### 11. Version
+
+`plugin.json` 0.3.2 to 0.4.0 (P6). Why minor: the loop gains a stage and the plugin a skill, which is new behaviour (marketplace-listing.md:29, "patch = fix, minor = new behaviour"); the state grammar gains a stage name; and sessions in flight change behaviour (after the update, approving research leads to brainstorming, not documentation). 0.3.3 is for fixes only. The old text of `tests/check_version_bump.py` demands a higher version for any plugin change; 0.4.0 satisfies it.
+
+### 12. Tests (`tests/test_lean_rules.py`; ids continue the existing numbering)
+
+Helpers: `MSG` gains BRAIN-RUN, BRAIN-ADV, BRAIN-EARLY (exact texts in section 6). `STAGES` = `["research", "brainstorming", "documentation", "implementation", "review"]`; the next-stage computation `STAGES[min(STAGES.index(st) + 1, 3)]` becomes `min(..., 4)` and the expected message is BRAIN-ADV when the next stage is `brainstorming`, else ADV.
+
+Old cases that change (expected state after an approval at `research 1`, or after the research stop in unattended mode, is now `brainstorming`, not `documentation`):
+- E80: `approved` at `research 1 0 0`: state `brainstorming 0 0 0`, stdout BRAIN-ADV. E81-E85 (`1`, ` Approved. `, `option 1`, `1)`, `"\napproved\n"`): same result. E87, E88 (as changed by D-LOOP-17): same. E276, E277, E278 (Group U approvals): same. E96 (session A advances, B unchanged): A's expected state is `brainstorming 0 0 0`.
+- E108: stop `research` at `research 0 1 0`: state `brainstorming 0 1 0`.
+- E134: `loop-gate.sh` ≤ 12,000. E137: `rules.md` holds the new sentence (phrases below). Test file lines 172 and 190: `three` becomes `four` (section 9).
+- S5: ≤ 17 files, ≤ 55,296 bytes. S7: the exact file list gains `skills/brainstorming/SKILL.md`. R2: ≤ 4,100. R3 `PHRASES` gains `Brainstorming has no agent` and `Research → approval → Brainstorming → approval → Documentation`, and `Skip the three approval stops` becomes `Skip the four approval stops`. A8: `BUDGET["reviewer"]` 1,400, `BUDGET["documentation"]` 1,260.
+- Unchanged and still expected to pass: E70-E72 (research precedes documentation), E73-E78, E91, E92, E102, E270-E275, E289-E293.
+
+Group V, brainstorming stage (D-BRAIN-1; Manager unless stated; `cwd` = `P`; "unchanged" = state file and stdout unchanged, "none" = empty stdout, exit 0; Write/Edit payloads carry `file_path`):
+- Prompts. E301 `1` at `research 1 0 0`: state `brainstorming 0 0 0`, stdout BRAIN-ADV. E302 `approve` at `brainstorming 1 0 0`: state `documentation 0 0 0`, stdout ADV (brainstorming to documentation text). E303 `approved` at `brainstorming 0 0 0`: unchanged, stdout BRAIN-EARLY. E304 `hello` at `brainstorming 1 0 0`: unchanged, stdout WAIT. E305 `2` at `brainstorming 1 0 0`: unchanged, WAIT. E306 `approved` at `brainstorming 1 1 0` (unattended): stdout empty, unchanged. E307 `hello` at `brainstorming 0 0 0`: stdout empty, unchanged.
+- Spawns. E308 Agent `documentation` at `brainstorming 0 0 0`: deny BRAIN-RUN. E309 `implementation` there: deny BRAIN-RUN. E310 `documentation` at `brainstorming 1 0 0`: deny ORDER-WAIT. E311 `lean-rules:research` at `brainstorming 0 0 0`: none, state unchanged. E312 the same at `brainstorming 1 0 0`: none, unchanged. E313 `lean-rules:reviewer` at `brainstorming 0 0 0`: none, unchanged. E314 the same at `brainstorming 1 0 0`: none, unchanged. E315 `lean-rules:tester` at `brainstorming 0 0 0`: none, unchanged. E316 `lean-rules:helper` there: deny HELPER. E317 `general-purpose` there: deny NONLEAN. E318 `lean-rules:research` at `documentation 0 0 0`: none, state `research 0 0 0`. E319 `lean-rules:research` at `implementation 1 0 0`: none, state `research 0 0 0`. E320 `documentation` at `brainstorming 0 1 0`: deny BRAIN-RUN.
+- Source. E321 Read `src/boss.cs` at `brainstorming 0 0 0`: deny SRC, text names `lean-rules:research` and `Stage: brainstorming`.
+- Design-doc save (step 5a). At `brainstorming 0 0 0` unless stated. E322 Write `docs/design/2026-12-13-x-design.md`: none, state `brainstorming 1 0 0`. E323 Edit of it at `brainstorming 1 0 0`: none, unchanged. E324 Write `<P>/docs/design/2026-12-13-x-design.md` (absolute): state `brainstorming 1 0 0`. E325 Write `DOCS/DESIGN/X-DESIGN.MD`: state `brainstorming 1 0 0`. E326 Write `docs/design/x.md`: unchanged. E327 Write `docs/design/mockups/2026-12-13-x-1.html`: unchanged. E328 Write `docs/design/sub/x-design.md`: unchanged. E329 Write `docs/other/x-design.md`: unchanged. E330 Write `lean-rules/docs/design/x-design.md`: unchanged. E331 Write `/tmp/brainstorm/x-design.md` (outside the project): none, unchanged. E332 Write the design path at `research 0 0 0`: unchanged. E333 the same at `documentation 0 0 0`: unchanged. E334 Write `docs/design/-design.md` (empty name): unchanged. E335 the E322 write sent as a subagent: unchanged. E336 the E322 write at `brainstorming 0 0 1` (bypass): unchanged. E337 the E322 write at `brainstorming 0 1 0` (unattended): state `documentation 0 1 0`. E338 Write `src/new.cs`: deny SRC, state unchanged. E339 a Write payload with no `file_path`: exit 1, stdout empty, log line (fail open, as E24).
+- Stop. E340 stop `lean-rules:research` at `brainstorming 0 0 0`: unchanged, stdout empty. E341 stop payload with no `agent_type` at `brainstorming 0 0 0`: unchanged. E342 stop `lean-rules:reviewer` at `brainstorming 0 0 0`: unchanged. E343 stop `lean-rules:reviewer` at `brainstorming 0 1 0`: unchanged.
+- Whole loops. E344 standard: `research 0 0 0`; stop `research` gives `research 1 0 0`; prompt `1` gives `brainstorming 0 0 0`; Write the design doc gives `brainstorming 1 0 0`; prompt `1` gives `documentation 0 0 0`; stop `documentation`, prompt `1` gives `implementation 0 0 0`; stop `implementation`, prompt `1` gives `review 0 0 0`; stop `reviewer` with `FINAL: PASS`, prompt `1` gives `research 0 0 0` and DONE. E345 unattended: prompt `build X. run unattended` gives `research 0 1 0`; stop `research` gives `brainstorming 0 1 0`; Write the design doc gives `documentation 0 1 0`; stops of `documentation` and `implementation` give `implementation 0 1 0`, `review 0 1 0`; stop `reviewer` with `FINAL: PASS` gives `research 0 0 0`.
+- Speed. E346 Manager Write of the design path, median of 5: fails above 200 ms (target 15).
+
+Skill and agent tests (new group B, structure; `SK` = `skills/brainstorming/SKILL.md`):
+- B1 frontmatter has exactly `name: brainstorming` and a `description` of at most 300 characters.
+- B2 required strings all present: `Ask one question at a time`, `2-3 real alternatives`, `chunks of about 200 words`, `Never start a server`, `/tmp/brainstorm/<topic>-design.md`, `docs/design/YYYY-MM-DD-<topic>-design.md`, `docs/design/mockups/`, `Builder check. Read only`, `nothing important left`, `Answered`, `Minor`, `Theirs`, `## Starting early`, `## Unattended`, `Idea from obra/superpowers (MIT, commit 522986d)`.
+- B3 the seven template headings `## 1 Intent`, `## 2 Goals, non-goals, anti-goals`, `## 3 Constraints`, `## 4 Approaches`, `## 5 Decided`, `## 6 Left to the builder`, `## 7 Builder check` appear in that order.
+- B4 `SK` ≤ 7,000 bytes. B5 `SK` holds none of `HARD-GATE`, `start-server`, `visual-companion`, `YAGNI` (no copied superpowers terms). B6 `SK` equals the text in brainstorming.md byte for byte.
+- A10 `agents/reviewer.md` holds `Builder check` and `nothing important left`; `agents/documentation.md` holds `docs/design/`. A1 still reads "six agent files".
+
+Live checks (add to Live checks; real session, scratch repo):
+- LC18 Approve research with `1`: Claude's reply shows it got BRAIN-ADV and loads `lean-rules:brainstorming`; it asks one question; after the design is agreed it saves `docs/design/<date>-<topic>-design.md`; the state file reads `brainstorming 1 0 0`; `1` then moves to `documentation` (U14).
+- LC19 Builder check: the Manager spawns `lean-rules:reviewer` at stage `brainstorming` with the exact brief: allowed; state unchanged; the reply is ranked questions or `nothing important left`; no file appears under `docs/reviews/` and the reply has no `FINAL:` line (U15).
+- LC20 Fresh session, the user says "let's brainstorm X": the Manager sends the early-start message from the skill, spawns research, saves no design doc; after `1` the brainstorm starts.
+- LC21 Mockup: accept the offer; the Manager writes `docs/design/mockups/<date>-<topic>-1.html`; open it from disk in a browser: it renders with no network; no server process was started.
+
+Unverified, added: U14 the Skill tool loads the plugin skill by the name `lean-rules:brainstorming` and the Manager follows it (LC18). U15 the reviewer follows the builder-check brief and writes no report (LC19).
+
+### 13. Docs to change in the same change (exact wording)
+
+1. `lean-rules/README.md`. Line 3: `adds three slash commands and five helper agents` becomes `adds four slash commands and six helper agents`. Line 70: `Work runs through four steps, and you approve each one.` becomes `Work runs through five steps, and you approve each one.` Replace the Mermaid block (lines 72-80) with:
+   ```
+   flowchart LR
+     A[Research] --> B{You approve}
+     B --> H[Brainstorming with you]
+     H --> I{You approve}
+     I --> C[Documentation]
+     C --> D{You approve}
+     D --> E[Implementation]
+     E --> F{You approve}
+     F --> G[Reviewer: Final Pass or Fail]
+   ```
+   Line 82: `skips the three approval stops` becomes `skips the four approval stops`. After the agents table (line 64) add: `Brainstorming has no agent. Claude runs it in chat with you (skill `lean-rules:brainstorming`): one question at a time, two or three approaches with a recommendation, then a design doc in `docs/design/` that you approve before specs are written. A fresh reviewer reads the design first and lists what it would have to guess.` Line 93: re-measure the always-on cost with `claude plugin details lean-rules` and write the number. Not part of this change but stale: line 54 `The five agents` (six exist).
+2. `lean-rules/docs/landing.md`. Line 3 status: append `; the brainstorming stage (F12, decisions-log D-BRAIN-1, 2026-12-13) is specified and not built`. Line 5 becomes: `A small, fast Claude Code plugin: fixed rules at every session start; standard mode (four approval stops) and unattended mode; an unswitchable git-safety check; living project docs; a brainstorming step before specs; six helper agents. Manager = the main Claude; Iteration Loop = Research → approval → Brainstorming → approval → Documentation → approval → Implementation → approval → Final Pass/Fail.` Line 9 becomes: `- Standard mode (default): asks when unclear; stops for approval after Research, Brainstorming, Documentation and Implementation (short summary, numbered options).` Files table: new row `| `skills/brainstorming/SKILL.md` | [brainstorming](systems/brainstorming.md) |`. Line 39: `Hard limits (test S5): ≤ 17 files, ≤ 55,296 bytes (D-BRAIN-1; were 16 and 46,592).` Budget rows: `rules/rules.md` limit `≤ 4,100 (D-BRAIN-1)`; `scripts/loop-gate.sh` limit `≤ 12,000 (D-BRAIN-1)`; `agents/documentation.md` `≤ 1,260`; `agents/reviewer.md` `≤ 1,400`; new row `skills/brainstorming/SKILL.md` `≤ 7,000`; total row `17 files`. After the build replace limits by measured bytes.
+3. `lean-rules/docs/spec-rules-text.md`. In the fenced rules text, line 28 and line 29 become the new lines 20 and 21 of section 8 above (line 29 also gains the Bypass sentence that D-LOOP-17 put in the real `rules.md` but not in this file); line 32 `three` becomes `four`; row D4 phrase `Skip the three approval stops` becomes `Skip the four approval stops`; add row `| P30 | Brainstorming is run by the Manager, no agent | 29 | `Brainstorming has no agent` |` and in row P21 add the phrase `Research → approval → Brainstorming`. Size line: about 4,038 bytes, limit 4,100. Other drift in that file is out of scope.
+4. `lean-rules/docs/systems/rules-injection.md` line 32 and every other R2 mention: `R2 `rules.md` ≤ 4,100 (D-BRAIN-1) bytes (was 3,950).` R3 phrase list gains the three phrases of section 12.
+5. `lean-rules/docs/systems/tests-and-ci.md`: S5 line `≤ 17 files and ≤ 55,296 bytes (D-BRAIN-1; was 16 and 46,592)`; S7 line adds `skills/brainstorming/SKILL.md`; R2 line `≤ 4,100`; add `B1-B6 skill cases and A10 are in brainstorming.md and loop-enforcement.md section 12`; add live checks 18-21.
+6. `lean-rules/docs/systems/unattended-mode.md` line 32: `The three approval stops are skipped.` becomes `The four approval stops are skipped.` Under "Duties in the mode" add: `- Brainstorming runs with no questions to the user: the Manager picks the approach, logs every choice, and the gate moves on when the design doc is saved ([brainstorming](brainstorming.md)).`
+7. `lean-rules/docs/systems/agents.md`: Status line adds the reviewer line and documentation line changes; section reviewer.md gains the new bullet of section 9; section documentation.md line 10 changes; test list: A8 budgets 1,400 and 1,260, new A10.
+8. `lean-rules/docs/systems/marketplace-listing.md` lines 15 and 24, `.claude-plugin/plugin.json` (section 9) and `.claude-plugin/marketplace.json` line 27: marketplace description becomes `STATUS: v0.4. Small and fast: the rules at every session start, standard and unattended modes, a brainstorming step before specs, a git-safety check, living docs and six helper agents.`; plugin description as in section 9.
+9. `lean-rules/docs/roadmap.md` (F12 row, written), `lean-rules/docs/CHANGELOG.md` (entry, written), `lean-rules/docs/decisions-log.md` (D-BRAIN-1, written), `lean-rules/docs/handoff.md` (Manager rewrites: step of the loop, awaited approval, next step).
+10. This doc: after the build, status line and Limits section get the measured numbers; the old "Stage tables", state line and Spawn check carry the pointer below.
+
+### 14. Known gaps added
+
+- Done is a file save, not a check: see brainstorming.md Known gaps.
+- Bypass: a design-doc save under bypass does not set `done`.
+- Only the project root `docs/design/` counts.
+- Re-entering brainstorming needs a research spawn and a new approval; there is no stage jump (Q2, Edge cases).
+- A research run at `brainstorming` changes no state, so its output needs no approval; the user sees it in chat.
+
+## Change set 2026-12-11 (D-LOOP-17; built 2026-12-11)
+
+The user approved four fixes (2026-12-11), from the research log `docs/research/2026-12-11-lean-rules-gate-four-problems.md`. Choices the user did not state are marked "Documentation agent proposal - needs the user's approval" and sit in decisions-log.md (D-LOOP-17). Where this section and an older line disagree, this section wins; the older lines carry a pointer.
+
+Fix 1. Approval by "approve". A prompt counts as approval if, after the trim (spaces and the JSON escapes `\n` `\t` `\r`) and lower-casing, it either (a) matches the old rule `^(option )?1[.!)]*$` or `^approved[.!)]*$`, or (b) STARTS with `approve` or `approved` and the next character is not a letter. Raw-JSON test for (b): `[{,][[:space:]]*"prompt"[[:space:]]*:[[:space:]]*"(ws)*approved?[^a-z]` (`ws` as in "Mode `prompt`"; a closing quote or a `\` of `\n` counts as the non-letter). Everything after the word is ignored, so `approve raise the cap`, `Approve`, `approved!` and `approved, but change the plan` all count. Must NOT match: `don't approve`, `not approved`, `I approved it`, `disapprove`, `unapproved` (they do not start with `approve`), and `approval`, `approves`, `approver` (a letter follows `approve`/`approved`). Why this rule: it is one regex, no word list, and the "starts with" test cannot be satisfied by a refusal because refusals put another word first. Known cost: `approve, but don't do X` approves (the user chose "starts with"). Old tests E87 and E88 change (Tests, Group U). `1` is still exact: `1 raise the cap` is not approval.
+
+Fix 2. Approval after a reviewer FAIL goes back to implementation. How the gate knows: `stop` mode already tests the raw payload text for `FINAL: FAIL` in unattended mode (Mode `stop` step 4); it now runs the same test in standard mode. State format: `done` gets a third value, `2` = "the reviewer returned and said FAIL"; state regex becomes `^(research|documentation|implementation|review) [012] [01] [01]$`. Only `stop` writes `2`, only at stage `review`. Rules:
+1. `stop`, agent = `A(stage)`, stage `review`, `unattended` = 0: `done` = 2 if the payload contains `FINAL: FAIL`, else 1 (PASS, no verdict, unreadable). Other stages: `done` = 1 as before. Unattended: unchanged (`review 1 1 0` on FAIL, `research 0 0 0` otherwise).
+2. `prompt`, approval, stage `review`, `done` = 2: state becomes `implementation 0 0 0` (bypass 0, unattended 0), print FIX. `done` = 1: DONE as before.
+3. Everywhere the gate tests `done` = 1 (prompt approval, WAIT, ORDER-WAIT in the spawn check), read "`done` is 1 or 2". A non-approval at `review 2` prints WAIT; the spawn rules (steps 5, 6) set `done` = 0 as before, so a backward spawn of `implementation` from `review 2 0 0` is allowed and writes `implementation 0 0 0` (E77 behaviour, now also E292).
+4. FIX text (new message, exact, in Messages): `lean-rules loop: the user approved the fix after the reviewer's FAIL. Stage is now implementation: spawn lean-rules:implementation.`
+Why `done` = 2 and not a fifth field: no new field to parse, the regex changes by one character, old state files stay valid.
+
+Fix 3. Bypass is never a numbered option (rules text only; no gate change). The Manager tells the user the phrase in plain text. New sentence appended to rules.md line 21, exact (hand count 81 bytes with the leading space): ` Bypass is never an option: tell the user to type "lean-rules: bypass this turn".` Size: rules.md 3,832 now (cap 3,850, R2); 3,832 + 81 = about 3,913, so the cap must rise (D-LOOP-17 proposal: R2 limit 3,950). Test R3 `PHRASES` gains `Bypass is never an option`.
+
+Fix 4. Git commit refused with SRC. Report: the Manager's `git add ... && git commit -m "..." && git push ...` was denied "the Manager may not read or edit project source itself" (SRC), although Step 3 says `git add` and `git commit` pass. Exact blocked command (the commit message has real line breaks, shown here as `\n`; the paths are as the Manager typed them):
+
+```
+cd /home/user/AjsClaudeCodeTools && git add docs/handoff.md docs/research/2026-12-10-lean-rules-scope.md && git commit -q -m "Research lean-rules brief over-scoping; update handoff\n\n   Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n   Claude-Session: https://claude.ai/code/session_01Qoh75FxReYGzVw7NQBzxoB" && git push -u origin agent/beautiful-euler-y37zmg 2>&1 | tail -2
+```
+
+Hypothesis (not confirmed; the gate script could not be read by the Manager or the research agent): Step 6 (redirects) runs on every segment including git segments, and `>` inside quotes counts as a redirect (Known gaps, "Quote-aware cutting" line). The `>` after `anthropic.com` is then a redirect whose target is the next word, `Claude-Session:` (a project file name that is not docs and not `.md`, so source) → SRC. Step 3's "git segments skip checks" does not cover Step 6.
+
+Steps for the Implementation agent, in this order:
+1. Reproduce before changing anything. Write the command above to a scratch test (cwd = the fixture project `P`, with `cd <P>` in place of the repo path, state `research 0 0 0`, Manager payload) and run the gate in `pre` mode. Record: the stdout (expected under the hypothesis: deny SRC). Then run these variants and record each: (a) the message on one line (no line breaks); (b) the message without `<noreply@anthropic.com>`; (c) `git commit -m "a <b@c.d>"`; (d) `echo "a > src/boss.cs"`. Put the table in the Reviewer-facing report.
+2. Cause confirmed = the exact command denies SRC, variant (b) passes, and variant (c) or (a) shows the `>` is the trigger. Then fix only that: a `>` (and `<`) inside a quoted string is protected like a quoted separator (Quote-aware cutting: the protected set gains `>` and `<`; the byte is the same 0x01; the redirect rewrites run before the scan and are unaffected). A `>` outside quotes still redirects, in git segments too (E298-E300).
+3. If the exact command passes, or the trigger is anything other than a quoted `>`: STOP. Change nothing for Fix 4; report the recorded table and the segment that denied. Fixes 1-3 still go ahead.
+Spec text changed by Fix 4 if confirmed: Known gaps "Quote-aware cutting" sentence "`>` and `<` inside quotes do not redirect (D-LOOP-17); `echo "a > src/x.cs"` passes" is replaced by "`>` and `<` inside quotes do not redirect (D-LOOP-17); `echo "a > src/x.cs"` passes".
+
+Sizes. `loop-gate.sh`: 10,997 of 11,000 (Status line), so the changes do not fit. Estimate (counted, not measured): Fix 1 about +15, Fix 2 about +230 (FIX message about 165, state regex and branches about 65), Fix 4 about +10 if confirmed; total about +255 → about 11,252. D-LOOP-17 proposal: limit 11,400 (E134). If the measured size is above 11,400 the Implementation agent stops and reports; it does not raise the limit. `rules.md`: cap 3,850 → 3,950 (R2). Plugin total (S5 cap 46,080 bytes, 16 files): about +81 bytes in rules.md, +255 in the gate; measure with S5; if it fails, stop and report. `plugin.json` version 0.3.1 → 0.3.2 (`tests/check_version_bump.py`).
 
 ## Change set 2026-12-10 (D-LOOP-14; built 2026-12-10)
 
@@ -21,7 +234,7 @@ Today the Iteration Loop (Research, Documentation, Implementation, Review, the u
 
 - The Manager may not read or edit project source itself. It must spawn the lean-rules agent for the current stage. Docs and `.md` files stay open.
 - The Manager may spawn only lean-rules agents, only in loop order. A later stage starts only after the user approves the earlier one.
-- The user approves with the number `1` or the single word `approved`. Nothing else counts.
+- The user approves with the number `1`, or with a message that starts with `approve` or `approved` (D-LOOP-17, Fix 1). Nothing else counts. After a reviewer FAIL, an approval sends the loop back to implementation (Fix 2).
 - The user can type `lean-rules: bypass this turn` to let one blocked turn through.
 - Agents (subagents) pass freely. Unattended mode skips the approvals, never the agents.
 - The Manager may not run project code (tests, builds, scripts, interpreters). It spawns `lean-rules:tester`, which runs the commands one at a time and reports.
@@ -94,9 +307,9 @@ A hook that denies: output `{"hookSpecificOutput":{"hookEventName":"PreToolUse",
 
 - Directory `$HOME/.claude/lean-rules-state/`; file `<session_id>`. Outside every project, so never in git and never shared between devices (hole c; V:58 says a project file is shared by parallel sessions and churns git).
 - `session_id` must match `^[A-Za-z0-9_-]+$`. Anything else (empty, `.`, `/`) → fail open and log (stops path tricks).
-- Content, one line, four space-separated fields: `<stage> <done> <unattended> <bypass>`, regex `^(research|documentation|implementation|review) [01] [01] [01]$`.
+- Content, one line, four space-separated fields: `<stage> <done> <unattended> <bypass>`, regex `^(research|documentation|implementation|review) [012] [01] [01]$` (`2` added by D-LOOP-17; `brainstorming` added to the stage list by D-BRAIN-1, see "Change set 2026-12-13", section 1).
   - `stage`: where the loop is. Default `research`.
-  - `done`: 1 once the stage's agent has returned. Default 0.
+  - `done`: 1 once the stage's agent has returned; 2 once the reviewer returned with `FINAL: FAIL` in standard mode. Default 0.
   - `unattended`: 1 while an unattended run is on. Default 0.
   - `bypass`: 1 from a bypass prompt until the next prompt. Default 0.
 - Missing file = `research 0 0 0`. Reads never create it; `prompt` and `stop` and a backward spawn write it. Missing directory: `mkdir -p`; failure → fail open and log.
@@ -107,6 +320,8 @@ A hook that denies: output `{"hookSpecificOutput":{"hookEventName":"PreToolUse",
 - Survives compaction, `/clear`, resume only if `session_id` stays the same across them. Unverified (U4, R:177 never tested it). If an id changes, the new session starts at `research 0 0 0` (strict, safe) and the user can use the bypass phrase. Live check LC11 records what happens.
 
 ## Stage tables
+
+Superseded 2026-12-13 (D-BRAIN-1): the table gains a `brainstorming` row between research and documentation; the exact new table is in "Change set 2026-12-13", section 1.
 
 | Stage | Stage agent | Next stage |
 |---|---|---|
@@ -170,6 +385,8 @@ Otherwise source. A folder equal to the root is source. Outside paths are open (
 So open: `docs/…` anywhere (`lean-rules/docs/x.html` too), `README.md`, `CHANGELOG.md`, `.claude/…`. Source: everything else in the project: `.cs`, `.gd`, `.json`, `.png`, `notes.txt`, `src/docs`-less folders, config files.
 
 ### Spawn check (`Agent`)
+
+Steps 3 to 6 are replaced 2026-12-13 (D-BRAIN-1) by "Change set 2026-12-13", section 3.
 
 Let `S` = `subagent_type` with a leading `lean-rules:` removed; `C` = the current stage; `A(C)` = its agent.
 1. `S` empty, missing, or not one of `research documentation implementation reviewer helper tester` → deny NONLEAN (covers `general-purpose`, `Explore`, any other plugin's agent: decision 5).
@@ -258,10 +475,11 @@ Input: the raw JSON. Case-insensitive (lower-case the text). Steps:
 2. `bypass` = 0 (a new prompt ends the last bypass).
 3. Bypass phrase `lean-rules: bypass this turn` at the start or the end of the prompt (same regex shape as `unattended.sh:5`, UM "Logic" steps 2-3 with the phrase swapped, trailing `.`/`!` allowed): `bypass` = 1; print BYP. This prompt does nothing else (no approval, no unattended).
 4. Unattended phrase `run unattended`, same regexes as UM "Logic" 2-3: `unattended` = 1; print UNA. (The existing `unattended.sh` prints its own ON message; the two do not depend on each other.)
-5. If `unattended` = 0 and not step 3: approval test. The prompt is an approval only if the whole prompt, after trimming spaces and the JSON escapes `\n` `\t` `\r`, matches `^(approved|(option )?1)[.!)]*$` (regex on the raw JSON: `[{,][[:space:]]*"prompt"[[:space:]]*:[[:space:]]*"(ws)*(approved|(option )?1)[.!)]*(ws)*"[[:space:]]*[,}]`, `ws` = `[[:space:]]|\\n|\\t|\\r`).
+5. If `unattended` = 0 and not step 3: approval test. D-LOOP-17 Fix 1 replaces the `approved` part of the rule below: a prompt that starts with `approve`/`approved` plus a non-letter is an approval (section "Change set 2026-12-11"); the `1` part is unchanged. Old text: the prompt is an approval only if the whole prompt, after trimming spaces and the JSON escapes `\n` `\t` `\r`, matches `^(approved|(option )?1)[.!)]*$` (regex on the raw JSON: `[{,][[:space:]]*"prompt"[[:space:]]*:[[:space:]]*"(ws)*(approved|(option )?1)[.!)]*(ws)*"[[:space:]]*[,}]`, `ws` = `[[:space:]]|\\n|\\t|\\r`).
    - Approval and `done` = 1: stage moves to the next stage, `done` = 0; print ADV. At `review` instead: state becomes `research 0 0 0` (bypass 0), print DONE.
+   - Approval at `review` and `done` = 2 (reviewer FAIL, D-LOOP-17 Fix 2): state becomes `implementation 0 0 0`; print FIX.
    - Approval and `done` = 0: nothing changes; print EARLY.
-   - Not an approval and `done` = 1 and the prompt is not empty: nothing changes; print WAIT.
+   - Not an approval and `done` is 1 or 2 and the prompt is not empty: nothing changes; print WAIT.
 6. Write state if anything changed or the file was missing.
 7. Exit 0 always on success. Output is plain stdout, which Claude Code adds to Claude's context (UM:35; R:87). Zero output (zero tokens) when none of the above applies.
 
@@ -271,7 +489,7 @@ Option 1 is always "Approve" (rules text, D-LOOP-3). A pick `2` or a reply such 
 
 1. Read `session_id`; `agent_type` (strip `lean-rules:`); load state (default if missing; create).
 2. Name not equal to `A(stage)` → exit 0, no output, no change (this covers `general-purpose`, helper, a reviewer run inside `implementation`).
-3. Equal: `done` = 1.
+3. Equal: `done` = 1; except stage `review`, `unattended` = 0 and the raw payload contains `FINAL: FAIL`: `done` = 2 (D-LOOP-17 Fix 2).
 4. If `unattended` = 1: advance now. Stage not `review`: stage = next, `done` = 0. Stage `review`: if the raw payload contains `FINAL: FAIL` (the reviewer's verdict line, agents.md) keep `review 1 1 0`; otherwise (PASS or unreadable) the loop is complete: `research 0 0 0`.
 5. Write state. No output. Exit 0.
 
@@ -297,6 +515,7 @@ Option 1 is always "Approve" (rules text, D-LOOP-3). A pick `2` or a reply such 
 | EXEC (deny) | pre | `lean-rules loop: the Manager may not run project code (scripts, tests, builds, interpreters). Spawn lean-rules:tester with the full command lines. If the user wants it run here, they type "lean-rules: bypass this turn".` |
 | ADV | prompt | `lean-rules loop: the user approved <stage>. Stage is now <next>: spawn lean-rules:<next agent>.` |
 | DONE | prompt | `lean-rules loop: the user approved review. The loop is complete. The next request starts at research.` |
+| FIX | prompt | `lean-rules loop: the user approved the fix after the reviewer's FAIL. Stage is now implementation: spawn lean-rules:implementation.` |
 | WAIT | prompt | `lean-rules loop: <stage> awaits the user's approval; this message was not one. Ask again: they answer 1 or "approved". Do not start the next stage.` |
 | EARLY | prompt | `lean-rules loop: approval received, but lean-rules:<agent> has not returned for <stage>. Nothing advanced. Spawn it or wait for it.` |
 | BYP | prompt | `lean-rules loop: the user typed the bypass phrase. The gate is open until their next message. The loop state stays protected.` |
@@ -321,7 +540,7 @@ V:52-61 lists ten holes (the handoff note says eight); the Manager's brief lette
 | b. Manager edits the state file (V:55) | `pre` step 0: any tool, any caller, path or command touching `lean-rules-state` or `loop-gate`, or a shell command pointing at `.claude` with `lean-rules-s`, or at `.claude/<glob or $ component>/...` (round 1, finding 1; Step 0 (b), (c)), or a command with `.claude/` followed later by `{` (brace expansion; Step 0 (d)); never opened by bypass; state is outside the project. Forged `agent_id` strings cannot get past it (E4). |
 | c. State keying and survival (V:58, V:60) | Keyed by `session_id`, in `$HOME`, not in git; `/clear`, resume, compact unverified (U4, LC11). |
 | d. Fail open or closed (V:59) | Section above. |
-| e. Loose approvals (V:56) | Only a bare `1` or `approved`, only after the stage agent returned; misses are said aloud (WAIT, EARLY). |
+| e. Loose approvals (V:56) | Only `1`, or a message starting `approve`/`approved` (D-LOOP-17; was a bare `1` or `approved`), only after the stage agent returned; misses are said aloud (WAIT, EARLY). |
 | f. Subagents pass (V:57) | Intended and confirmed by decision 2 ("the Manager") and by `pre` step 1. Safe enough because: no lean-rules agent has the `Agent` tool (R:74-78), so none can spawn another; the Manager cannot hand a task to a non-lean-rules agent (NONLEAN); stage agents' own limits are tool lists and written rules (R:100). Not enforced: a lean-rules agent with `Write` can write any file, including source (documentation's "docs only" is advice). |
 | g. Unattended (V:61; R:153) | Section Unattended: approvals skipped, agents and gate kept. |
 | h. The rest of V:52-61 | #1 main-thread detection: `agent_id`, never `agent_type` (V:16), live-confirmed once (T:100). #2 spawn bypass: NONLEAN via `subagent_type` (V:37). #9 `/clear` and resume: LC11. #10 override: the bypass phrase, visible in the transcript (R:210). |
@@ -359,7 +578,7 @@ Known gaps (the gate is an accident stopper, not a sandbox, like git-guard):
 - `approved` or `1` relayed from another session or a scheduled prompt is indistinguishable from the user's (UserPromptSubmit also fires for them, UM:18; U11).
 - A background agent's report arriving as a prompt clears `bypass` early (safe direction).
 - `src/docs/x.cs` counts as docs (any part named `docs`): the Manager could hide code there on purpose. The gate stops accidents, not intent.
-- Quote-aware cutting (D-LOOP-14): a quoted file name that holds a separator (`cat "src/a(1).cs"`) is seen with a placeholder in it and is not matched (the old cut missed it too). A here-document body with an apostrophe is read as an unclosed quote: the Manager's `cat <<'EOF' > docs/n.md` with such a body is denied PARSE (E218); use the Write tool. An ANSI-C string `$'it\'s'` is read as plain quotes and usually ends as a doubt (PARSE). `>` and `<` inside quotes still count as redirects (`echo "a > src/x.cs"` is still seen as a write), unchanged. The PowerShell backtick escape is not read (it stays a separator); `"a`"b"` ends as a doubt.
+- Quote-aware cutting (D-LOOP-14): a quoted file name that holds a separator (`cat "src/a(1).cs"`) is seen with a placeholder in it and is not matched (the old cut missed it too). A here-document body with an apostrophe is read as an unclosed quote: the Manager's `cat <<'EOF' > docs/n.md` with such a body is denied PARSE (E218); use the Write tool. An ANSI-C string `$'it\'s'` is read as plain quotes and usually ends as a doubt (PARSE). `>` and `<` inside quotes do not redirect (D-LOOP-17); `echo "a > src/x.cs"` passes (`echo "a > src/x.cs"` is still seen as a write), unchanged. The PowerShell backtick escape is not read (it stays a separator); `"a`"b"` ends as a doubt.
 - Tester (D-LOOP-14): nothing stops the tester running a different command than the Manager gave it; its tool calls pass the gate like every subagent's (Step 0 and git-guard still apply). Only the Manager's exit check catches its rule breaks.
 
 ## Unverified (each needs a live check before the gate is trusted)
@@ -384,7 +603,7 @@ Known gaps (the gate is an accident stopper, not a sandbox, like git-guard):
 
 - A user asks a plain question the Manager can answer from memory: no tool, no gate. If it needs source, the Manager spawns research, or the user types the bypass phrase.
 - Stage agent returns, user replies with a revision request: WAIT prints; the Manager may re-spawn the same stage agent (allowed; `done` back to 0).
-- Reviewer says `FINAL: FAIL`, standard mode: stage stays `review`, `done` = 1; the Manager asks; to rework it spawns `implementation` (allowed, earlier stage; state becomes `implementation 0 0 0`).
+- Reviewer says `FINAL: FAIL`, standard mode (D-LOOP-17): state `review 2 0 0`; the user's approval (`1` or `approve...`) moves it to `implementation 0 0 0` and prints FIX; the Manager may also spawn `implementation` directly (allowed, earlier stage). Reviewer PASS: `review 1 0 0`; approval prints DONE.
 - User starts mid-loop in a new session (docs already approved): the gate starts at `research`; one turn through with the bypass phrase, or the whole loop again. A stage-jump phrase is not built (Q2).
 - Two prompts in a row, bypass then `approved`: the second clears `bypass` and counts as an approval if `done` = 1.
 - Manager's Write of `docs/x.md` or Edit of `README.md`: open. Manager's Write of `x.json`: source.
@@ -427,6 +646,7 @@ Edit 2 (D-LOOP-14, change 3; needs the user's approval of the exact text, as D-L
 13. Tester spawn (change 3): E270-E275 pass; the helper is still refused at every stage (E73, E74).
 14. `agents/tester.md` equals the text in agents.md byte for byte and is ≤ 1,550 bytes; A1-A9 pass.
 15. Sizes (change 4): `loop-gate.sh` measured and written in landing.md; plugin measured by S5 (16 files, ≤ 46,080 bytes) and written in landing.md; the measured figures replace every estimate in "Byte arithmetic".
+16. D-LOOP-17 (2026-12-11): E276-E300 and the changed E87, E88 pass (E294-E297 only if Fix 4 is confirmed, else Fix 4 is reported and skipped); `loop-gate.sh` measured ≤ 11,400; `rules.md` measured ≤ 3,950 and holds the Fix 3 sentence exactly; `plugin.json` is `0.3.2`; every other existing test still passes; the state regex is `[012]`.
 
 ## Tests (`lean-rules/tests/test_lean_rules.py`, group `E`)
 
@@ -485,7 +705,7 @@ Group F, prompts
 - E79 `approved` at `research 0`: state unchanged; stdout is EARLY (agent `research`).
 - E80 `approved` at `research 1`: state `documentation 0 0 0`; stdout is ADV.
 - E81 `1`, E82 ` Approved. `, E83 `option 1`, E84 `1)`, E85 `"\napproved\n"` (real newlines): each at `research 1`: advance.
-- E86 `2`, E87 `approved, but change the plan`, E88 `approve`, E89 `looks good, go on`, E90 `I approved it`: each at `research 1`: state unchanged; stdout is WAIT.
+- E86 `2`, E89 `looks good, go on`, E90 `I approved it`: each at `research 1`: state unchanged; stdout is WAIT. (E87 `approved, but change the plan` and E88 `approve` changed by D-LOOP-17: they now advance, like E81; see Group U.)
 - E91 `approved` at `implementation 1`: state `review 0 0 0`.
 - E92 `approved` at `review 1`: state `research 0 0 0`; stdout is DONE.
 - E93 `hello` at `research 0`: stdout empty, state file unchanged.
@@ -580,6 +800,16 @@ Group T, tester spawn (D-LOOP-14, change 3; Agent payloads; state before, then s
 - E270 `lean-rules:tester` at `research 0 0 0`: none, state unchanged. E271 `lean-rules:tester` at `documentation 1 0 0` (waiting for approval): none, unchanged. E272 bare `tester` at `implementation 0 0 0`: none, unchanged. E273 `lean-rules:tester` at `review 1 0 0`: none, unchanged. E274 `lean-rules:tester` at `research 0 1 0` (unattended): none, unchanged.
 - E275 stop payload `lean-rules:tester` at `research 0 0 0`: state unchanged (`done` stays 0), stdout empty.
 - Still refused: `helper` at every stage (E73, E74, unchanged). `lean-rules:testers` and `tester2`: deny NONLEAN (covered by E67 for an unknown name).
+
+Group U, D-LOOP-17 (Fix 1, 2, 4; Manager; `cwd` = `P`; "WAIT/ADV/EARLY/FIX" = the stdout message of that key):
+- Approval by `approve` (state `research 1 0 0`; expected state `documentation 0 0 0`, stdout ADV): E276 `approve raise the cap`. E277 `Approve`. E278 `APPROVED!`. Also changed old cases: E87 `approved, but change the plan` and E88 `approve` now give the same result (were WAIT).
+- Not an approval (state `research 1 0 0`; unchanged; stdout WAIT): E279 `don't approve`. E280 `not approved`. E281 `disapprove`. E282 `approval pending`. E283 `1 raise the cap`.
+- E284 `approve` at `research 0 0 0`: EARLY, unchanged. E285 `approve` at `research 1 1 0` (unattended): stdout empty, unchanged.
+- Reviewer verdict in standard mode (stop, agent `lean-rules:reviewer`, state before `review 0 0 0`; stdout empty): E286 message `x FINAL: FAIL`: state `review 2 0 0`. E287 message `x FINAL: PASS`: `review 1 0 0`. E288 message `done` (no verdict): `review 1 0 0`. (E110-E112, unattended, unchanged.)
+- Approval after FAIL (prompt): E289 `approved` at `review 2 0 0`: state `implementation 0 0 0`, stdout FIX. E290 `approve it` at `review 2 0 0`: same. E291 `hello` at `review 2 0 0`: unchanged, stdout WAIT. (E92 `approved` at `review 1 0 0` still gives DONE and `research 0 0 0`.)
+- Spawns at `review 2 0 0`: E292 Agent `lean-rules:implementation`: none, state `implementation 0 0 0`. E293 Agent `lean-rules:reviewer`: none, state `review 0 0 0`.
+- Fix 4, exact blocked command (`cwd` = `P`, state `research 0 0 0`; `cd <P>` replaces `cd /home/user/AjsClaudeCodeTools`; commit message with real line breaks as in Fix 4; nothing is run): E294 the full command `cd <P> && git add docs/handoff.md docs/research/2026-12-10-lean-rules-scope.md && git commit -q -m "<message with <noreply@anthropic.com> and the Claude-Session line>" && git push -u origin agent/beautiful-euler-y37zmg 2>&1 | tail -2`: none (after the fix; before it, record the actual output: expected deny SRC). E295 the same with the message on one line: none. E296 `git commit -m "a <b@c.d>"`: none. E297 `echo "a > src/boss.cs"`: none (was a pinned gap). Still denied SRC: E298 `echo a > src/boss.cs`. E299 `echo "a" > src/boss.cs`. E300 `git commit -m "a <b@c.d>" > src/o.txt`. E294-E297 are written only if the reproduction confirms the cause (Fix 4 step 2); E298-E300 are written either way (they pass today).
+- Changed structure tests: E134 limit 11,400 (D-LOOP-17 proposal); R2 limit 3,950 (proposal); R3 `PHRASES` gains `Bypass is never an option`; the test's message table gains FIX. Version: `plugin.json` 0.3.2.
 
 Structure and agent tests changed by D-LOOP-14 (in `test_lean_rules.py`; details in [agents.md](agents.md) and [tests-and-ci.md](tests-and-ci.md)): S5 ≤ 16 files and ≤ 46,080 bytes; S7 list plus `agents/tester.md`; R2 ≤ 3,700 (D-LOOP-16); R3 two new phrases; A1 six files; A3 tester `haiku`; A4 tester tools exactly `Read, Bash`; A8 tester ≤ 1,550; new A9 (tester body phrases).
 

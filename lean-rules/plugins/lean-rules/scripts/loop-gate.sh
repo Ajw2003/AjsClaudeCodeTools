@@ -1,6 +1,6 @@
 #!/bin/sh
 set -f
-L='lean-rules loop:'; R=lean-rules:; md=$1; D=$HOME/.claude/lean-rules-state; st=research; dn=0; un=0; bp=0
+L='lean-rules loop:'; R=lean-rules:; md=$1; D=$HOME/.claude/lean-rules-state; st=research; dn=0; un=0; bp=0; fr=0
 lg(){ mkdir -p "$D" 2>/dev/null; printf '%s %s %s\n' "$(date +%s)" "$md" "$1" 2>/dev/null >>"$D/gate.log"; }
 fo(){ lg "$1"; echo "lean-rules loop-gate: $1; the gate is open for this call. See ~/.claude/lean-rules-state/gate.log." >&2; exit 1; }
 J=$(cat)
@@ -9,18 +9,21 @@ case $J in *'
 case $md in pre|prompt|stop) ;; *) fo "unknown mode";; esac
 case $J in *{*) ;; *) fo "not JSON";; esac
 ms(){ case $1 in
-SRC) M="$L the Manager may not read or edit project source itself. Stage: $st. Spawn $R$ag to do it. Docs, .md files and files outside the project are open. If the user wants it done here, they type \"lean-rules: bypass this turn\".";;
+SRC) M="$L the Manager may not read or edit project source itself. Stage: $st. Spawn $R$sa to do it. Docs, .md files and files outside the project are open. If the user wants it done here, they type \"lean-rules: bypass this turn\".";;
 WA) M="$L $R$AS cannot start. Stage $st is waiting for the user's approval. Ask the user; they answer 1 or \"approved\".";;
 RUN) M="$L $R$AS cannot start. Stage $st comes first: spawn $R$ag.";;
-NL) M="$L only lean-rules agents may do stage work. Spawn $R$ag, not \"$ty\".";;
+BR) M="$L $R$AS cannot start. Stage brainstorming comes first: brainstorm with the user in chat (lean-rules:brainstorming skill), then save docs/design/YYYY-MM-DD-<topic>-design.md.";;
+NL) M="$L only lean-rules agents may do stage work. Spawn $R$sa, not \"$ty\".";;
 HLP) M="$L ${R}helper is not used in the loop; only ${R}implementation implements. Stage: $st.";;
 ST) M="$L the loop state and its hook script belong to the user. The Manager may not read, write or run them.";;
 ADV) M="$L the user approved $st. Stage is now $nx: spawn $R$na.";;
+BADV) M="$L the user approved $st. Stage is now $nx: brainstorm with the user in chat (lean-rules:brainstorming skill), then save docs/design/YYYY-MM-DD-<topic>-design.md.";;
+FIX) M="$L the user approved the fix after the reviewer's FAIL. Stage is now implementation: spawn ${R}implementation.";;
 DONE) M="$L the user approved review. The loop is complete. The next request starts at research.";;
 WAIT) M="$L $st awaits the user's approval; this message was not one. Ask again: they answer 1 or \"approved\". Do not start the next stage.";;
-EARLY) M="$L approval received, but $R$ag has not returned for $st. Nothing advanced. Spawn it or wait for it.";;
 BYP) M="$L the user typed the bypass phrase. The gate is open until their next message. The loop state stays protected.";;
-UNA) M="$L unattended. Stages advance when each agent returns. The agents are still required; the gate stays on.";;
+UNA) M="$L unattended on for this session. Stages advance when each agent returns or the design doc is saved. The agents are still required; the gate stays on.";;
+UOFF) M="$L unattended off for this session. The user approves the design and the end of the loop.";;
 PARSE) M="$L this command has an unclosed quote, so the gate cannot check it. Close the quote, or write docs with the Write tool.";;
 EXEC) M="$L the Manager may not run project code (scripts, tests, builds, interpreters). Spawn ${R}tester with the full command lines. If the user wants it run here, they type \"lean-rules: bypass this turn\".";;
 esac; }
@@ -41,18 +44,20 @@ E4
 UE='s/\\\\/\
 /g;s/\\"/"/g;s/\\n/ ; /g;s/\\[rt]/ /g;s/\n/\\/g'
 LR='y/ABCDEFGHIJKLMNOPQRSTUVWXYZ/abcdefghijklmnopqrstuvwxyz/;s/^([[:space:]]|\\[ntr])*//;s/([[:space:]]|\\[ntr])*$//'
-ix(){ case $1 in research) I=1;; documentation) I=2;; implementation) I=3;; *) I=4;; esac;}
+ix(){ case $1 in research) I=1;; brainstorming) I=2;; documentation) I=3;; implementation) I=4;; *) I=5;; esac;}
 sg(){ case $sid in ''|*[!A-Za-z0-9_-]*) fo "bad session_id";; esac;F=$D/$sid;NEW=;ok=
 [ -d "$D" ] || [ ! -e "$D" ] || fo "state dir is a file"
 if [ -f "$F" ];then l=;read -r l <"$F";set -- $l
-case "$#:$2$3$4" in 4:[01][01][01]) case $1 in research|documentation|implementation|review) st=$1 dn=$2 un=$3 bp=$4;ok=1;; esac;; esac
+# optional 5th field: review FAIL rounds (1-3), written only when not 0
+case "$#:$2$3$4${5-0}" in [45]:[012][01][01][0-3]) case $1 in research|brainstorming|documentation|implementation|review) st=$1 dn=$2 un=$3 bp=$4 fr=${5-0};ok=1;; esac;; esac
 [ "$ok" ] || lg "corrupt state"
 else NEW=1;fi
-ag=$st;[ $st = review ] && ag=reviewer
-case $st in research) nx=documentation;; documentation) nx=implementation;; *) nx=review;; esac
+ag=$st;[ $st = review ] && ag=reviewer;sa=$ag;[ $st = brainstorming ] && sa=research
+case $st in research) nx=brainstorming;; brainstorming) nx=documentation;; documentation) nx=implementation;; *) nx=review;; esac
 na=$nx;[ $nx = review ] && na=reviewer;}
 wr(){ mkdir -p "$D" 2>/dev/null || fo "no state dir"
-printf '%s %s %s %s\n' "$st" "$dn" "$un" "$bp" 2>/dev/null >"$F.$$" && mv -f "$F.$$" "$F" 2>/dev/null || fo "state not written"
+f=;[ $fr = 0 ] || f=" $fr"
+printf '%s %s %s %s%s\n' "$st" "$dn" "$un" "$bp" "$f" 2>/dev/null >"$F.$$" && mv -f "$F.$$" "$F" 2>/dev/null || fo "state not written"
 [ "$NEW" ] || return 0
 find "$D" -type f -mtime +30 -exec rm -f {} + 2>/dev/null
 tail -n 100 "$D/gate.log" 2>/dev/null >"$D/g.$$" && mv -f "$D/g.$$" "$D/gate.log" || rm -f "$D/g.$$";}
@@ -66,16 +71,13 @@ pm(){ case $t in "$1"*) return 0;; esac;q=${t%"${t##*[!.!]}"};case $q in *"$1") 
 ch=;[ $bp = 1 ] && { bp=0;ch=1;}
 if pm 'lean-rules: bypass this turn';then bp=1;ch=1;say BYP
 else
-pm 'run unattended' && { un=1;ch=1;say UNA;}
-if [ $un = 0 ];then
+case $t in *'unattended off'|*'unattended off'[!a-z]*) un=0;ch=1;say UOFF;; *'unattended on'|*'unattended on'[!a-z]*) un=1;ch=1;say UNA;; esac
 q=${t%"${t##*[!.!)]}"}
-case $q in approved|1|'option 1')
-if [ $dn = 1 ];then
-if [ $st = review ];then say DONE;st=research un=0 bp=0;else say ADV;st=$nx;fi
-dn=0;ch=1
-else say EARLY;fi;;
-*) [ "$t" ] && [ $dn = 1 ] && say WAIT;; esac
-fi
+case $q in 1|'option 1'|approve|approved|approve[!a-z]*|approved[!a-z]*)
+if [ $dn != 0 ];then
+if [ $dn = 2 ];then say FIX;st=implementation fr=0;elif [ $st = review ];then say DONE;st=research fr=0;elif [ $nx = brainstorming ];then say BADV;st=$nx;else say ADV;st=$nx;fi
+dn=0;ch=1;fi;;
+*) [ "$t" ] && [ $dn != 0 ] && say WAIT;; esac
 fi
 [ -n "$ch$NEW" ] && wr
 exit 0
@@ -83,11 +85,9 @@ fi
 if [ $md = stop ];then
 rd2 agent_type;sg;at=${v2#$R}
 [ "$at" = "$ag" ] || exit 0
-dn=1
-if [ $un = 1 ];then
 if [ $st != review ];then st=$nx dn=0
-else case $J in *'FINAL: FAIL'*) ;; *) st=research dn=0 un=0 bp=0;; esac;fi
-fi
+# the last FINAL: line decides
+else case ${J##*FINAL: } in FAIL*) if [ $fr -lt 3 ];then fr=$((fr+1)) st=implementation dn=0;else dn=2;fi;; *) dn=1;[ $un = 1 ] && st=research dn=0 fr=0;; esac;fi
 wr;exit 0
 fi
 nr(){ p=$1
@@ -124,7 +124,7 @@ else if(c=="\047")y[++n]="S"
 else if(c=="\"")y[++n]="D"
 else if(c=="`"){if(m=="`")n--;else y[++n]="`"}
 else if(m=="$"){if(c=="(")d[n]++;else if(c==")")d[n]-->0||n--}
-if(m~/[SD]/&&y[n]==m&&index(S,c))c="\001"
+if(m~/[SD]/&&y[n]==m&&index(S"<>",c))c="\001"
 o=o c}
 if(n>1)exit 3;print o}');case $? in 0) cm=$o;; 3) PD=1;; esac;; esac
 W='[[:space:]]';X='[^[:space:]]'
@@ -177,11 +177,12 @@ AS=${sty#$R}
 case $AS in research|documentation|implementation|reviewer|helper|tester) ;; *) ty=$(printf %.40s "${sty:-(none)}");den NL;; esac
 [ $AS = helper ] && den HLP
 [ $AS = tester ] && exit 0
-[ $AS = reviewer ] && [ $st = implementation ] && exit 0
+[ $dn = 2 ] && [ $AS != research ] && den WA
+case $AS:$st in reviewer:implementation|reviewer:brainstorming|research:brainstorming) exit 0;; esac
 ix $st;c=$I;ix $AS
-if [ $I -gt $c ];then [ $dn = 1 ] && den WA;den RUN
-elif [ $I = $c ];then [ $dn = 1 ] && { dn=0;wr;}
-else st=$AS dn=0;wr;fi
+if [ $I -gt $c ];then [ $dn != 0 ] && den WA;[ $st = brainstorming ] && den BR;den RUN
+elif [ $I = $c ];then [ $dn != 0 ] && { dn=0;wr;}
+else st=$AS dn=0;[ $AS = research ] && fr=0;wr;fi
 exit 0;;
 esac
 nr "$CW" "";NC=$NP;RT=$NC;d=$NC
@@ -194,5 +195,7 @@ Grep|Glob) pc=${pa:-$CW};DF=1;;
 *) [ "$cm" ] || fo "no command";bs R;[ "$H" ] && den SRC;[ "$XC" ] && den EXEC;exit 0;;
 esac
 [ "$pc" ] || fo "no path"
+# the Manager's save of docs/design/<name>-design.md (project root) ends brainstorming
+[ $st$dn = brainstorming0 ] && case $tn in Write|Edit) nr "$pc" "$NC";x=$(lc "$NP");k=$(lc "$RT");case $x in "$k"/docs/design/?*-design.md) case ${x#"$k"/docs/design/} in */*) ;; *) dn=1;[ $un = 1 ] && st=documentation dn=0;wr;; esac;; esac;; esac
 is "$pc" $DF && den SRC
 exit 0
