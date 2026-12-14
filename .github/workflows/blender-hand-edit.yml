@@ -1,0 +1,30 @@
+name: blender-hand-edit
+
+# blender-hand-edit has its own CI. CI has no Blender, so it runs only the plain-Python test.
+
+on:
+  pull_request:
+    paths: ['blender-hand-edit/**', '.github/workflows/blender-hand-edit.yml']
+  push:
+    branches: [main]
+    paths: ['blender-hand-edit/**', '.github/workflows/blender-hand-edit.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # the version-bump check diffs against origin/main, which needs history.
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run the blender-hand-edit plain-Python test
+        run: python blender-hand-edit/tests/test_plugin.py

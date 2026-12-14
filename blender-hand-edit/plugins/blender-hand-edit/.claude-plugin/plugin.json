@@ -1,0 +1,5 @@
+{
+  "name": "blender-hand-edit",
+  "description": "Every animation or 3D model Claude makes with Blender also gets a Blender file you can tune by hand, and an import that brings your edits back exactly.",
+  "version": "0.1.0"
+}
