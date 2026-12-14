@@ -97,3 +97,11 @@ Mode: standard. Date: 2026-12-13. Decided by: the Documentation agent proposal, 
 - **P17 - Quaternion signs in edited.json.** Continuous along the clip (first frame `w >= 0`), so an adapter never sees a sign flip.
 - **P18 - Add-ons and animations.** `io_scene_fbx` and `io_scene_gltf2` are enabled in code if they are not (not verified whether `--factory-startup` enables them). Source animations are removed at import and never exported.
 - **P19 - Finding the script.** The skill tells Claude to use `<skill folder>/../../scripts/handedit.py`; no plugin-root variable is assumed.
+
+## 2026-12-13 - Curves do not smooth across keys (keep_edits_local)
+- Mode: standard
+- Decided by: the user
+- Decision: keep anim_edit.keep_edits_local(), which sets auto_smoothing to NONE on every F-curve of the edit and untouched actions.
+- Why: Blender 5.3 gives new curves CONT_ACCEL smoothing, so moving one key changed a neighbouring untouched clip by 1.8 mm (test A2 failed). Untouched clips must keep the generated motion exactly.
+- Options considered: keep it; remove it and accept a few mm of drift in neighbouring clips; loosen the thresholds.
+- Can be undone: yes

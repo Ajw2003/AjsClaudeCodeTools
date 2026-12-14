@@ -20,7 +20,7 @@ Implementation finished. The implementation agent reported (not yet re-run by th
 - run_blender_tests.py in Blender 5.3: exit 0, 13 of 13 cases pass (A1, A2, A4-A7, M1-M7; mesh round trips for .glb, .obj, .blend).
 - window_autokey_test.py: exit 0, A3 passes in a real window (key on frame 10 replaced: [1,10] stays [1,10]; key between added: [1,5,10]).
 - verify.py and verify_tools.py: exit 1, but the agent reports identical failures on a clean HEAD without the plugin (safe_git crash, design_loop #646/#647, verify_tools FileNotFoundError). Not diagnosed.
-Decision for Eden (agent added it beyond the spec): Blender 5.3 gives new curves auto_smoothing CONT_ACCEL, so moving one key bent the curve into the next clip (A2 failed: 1.8 mm change in an untouched clip). anim_edit.keep_edits_local() sets auto_smoothing NONE on every curve. Options: (a) keep it, (b) remove it and accept that a moved key can nudge a neighbouring clip.
+Decided by Eden 2026-12-13: KEEP it. (Was: agent added it beyond the spec): Blender 5.3 gives new curves auto_smoothing CONT_ACCEL, so moving one key bent the curve into the next clip (A2 failed: 1.8 mm change in an untouched clip). anim_edit.keep_edits_local() sets auto_smoothing NONE on every curve. Options: (a) keep it, (b) remove it and accept that a moved key can nudge a neighbouring clip.
 Also: plain Python can import a pip bpy 5.2 here, so "inside Blender" is detected by bpy.app.binary_path being non-empty.
 
 ## 6 Next step
