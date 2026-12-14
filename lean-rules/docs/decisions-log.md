@@ -313,3 +313,34 @@ Mode: standard. Can be undone: yes. Each is a choice the user's five decisions l
 - Caps measured after the build, above the D-BRAIN-1 P7 numbers because the combined change adds more text (F1 approved raising them): `rules.md` 4,374 bytes, R2 limit 4,400 (was 4,100 proposed); `loop-gate.sh` 12,490 bytes, E134 limit 12,600 (was 12,000 proposed). S5 17 files, 53,664 bytes (limit 55,296), skill 5,225 (limit 7,000), reviewer 1,377 (1,400), documentation 1,239 (1,260).
 - Built by the Manager directly: the lean-rules plugin was disabled in this session (its agents unavailable, its hooks not running), which is also why the gate script could be read. No bypass phrase was used. Gap: the builder check for this design was skipped (no reviewer agent); live checks LC18-LC21 not run.
 - Review 2026-12-13 (independent reviewer, FINAL: PASS, 4 findings). Manager's calls: fixed (1) the reviewer verdict is the last `FINAL:` in the stop payload, so a PASS report quoting "FINAL: FAIL" no longer starts a fix round (E364); (2) NONLEAN names `lean-rules:research` at brainstorming (E365); (3) at `review 2` a research spawn is allowed and restarts the loop, so the user can drop the work (E366). Not fixed, known gap (4): any Write or Edit of a root `docs/design/*-design.md` at brainstorming counts as done, even an older topic's doc or a Write the user then refuses. Gate 12,546 bytes. Suite: RESULT: PASS (516 cases).
+
+## 2026-12-14 - D-PHRASE-1 Wider typed phrases and session bypass
+- Mode: unattended
+- Decided by: the Manager, except where the design tags (user)
+- Decision: section 5 of docs/design/2026-12-14-lean-rules-typed-phrases-design.md. Main calls: fixed word lists (the model never judges approval); mode phrases only at the start or end of a message; agent reports and notifications are ignored; a session bypass ends with "bypass off"; new approval words print nothing when nothing is waiting.
+- Why: the user asked for wider wordings; agent reports switched unattended mode off twice on 2026-12-14.
+- Options considered: the model judging approvals (rejected: it would approve its own stages).
+- Can be undone: yes
+
+## 2026-12-14 - D-PHRASE-2 spec choices for D-PHRASE-1
+- Mode: unattended. Decided by: the Documentation agent. Can be undone: yes. Spec: `systems/loop-enforcement.md` "Change set 2026-12-14".
+- Each line is a Documentation agent proposal - needs the user's approval. The alternative follows "Alt:".
+  - Q1 One shared matcher file, named `scripts/phrases-loop-gate.sh` so the existing state protection covers it. Alt: all matching inside `loop-gate.sh`, `unattended.sh` removed.
+  - Q2 The design's lists are followed exactly, so three wordings that work today stop working: a phrase followed by a colon (`unattended on: build X`), `turn unattended on`, and any phrase mid-sentence. `I approved it` starts to count. Alt: add `:` to the characters allowed after a phrase, and add `turn unattended on/off`.
+  - Q3 When one message holds several phrases: unattended off beats on; bypass off beats session beats turn; bypass, unattended and approval each still act.
+  - Q4 No WAIT line when a message switched bypass or unattended. Alt: print both.
+  - Q5 `bypass off` prints a line even when no bypass was on.
+  - Q6 Bypass message wording (BYP changed; BYPS and BOFF new).
+  - Q7 The new approval words are tested only on messages of at most 200 characters (speed). Alt: any length.
+  - Q8 The "x" stand-in for quoted lines: a phrase followed by a quoted or fenced block does not count as "at the end". Alt: drop such lines, so it does.
+  - Q9 Rules text: "or a plain yes" and "bypass this session" added to line 21. Alt: leave rules.md as it is.
+  - Q10 Limits rise only by the measured amount, with ceilings (section 8 of the change set). Plugin files 17 to 18.
+  - Q11 A design-doc save under a session bypass still does not mark brainstorming done (known gap). Alt: record the save even under bypass.
+
+## 2026-12-14 - D-PHRASE-3 Keep wordings that work today
+- Mode: standard
+- Decided by: the Manager (to be listed at the final approval)
+- Decision: D-PHRASE-2 Q2 takes the "Alt" answer. A colon is also allowed after a phrase, and `turn unattended on` and `turn unattended off` also count. The builder updates the spec change set to match. Mid-sentence phrases stay ignored.
+- Why: the user asked for more accepted formats, so nothing that works today should stop, apart from mid-sentence matching, which the design removes on purpose.
+- Options considered: keep the design lists exactly (rejected).
+- Can be undone: yes

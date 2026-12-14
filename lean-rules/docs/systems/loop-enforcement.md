@@ -1,12 +1,262 @@
 # loop-enforcement (F11)
 
-**Current behaviour (2026-12-13, D-BRAIN-1 + D-LOOP-18, built, 0.4.0):** stages research → brainstorming → documentation → implementation → review. State line `<stage> <done> <unattended> <bypass> [<fail rounds 1-3>]`. Stop of the stage agent advances research, documentation and implementation (both modes). Brainstorming ends when the Manager saves `docs/design/<name>-design.md` at the project root (`done` 1; unattended: straight to documentation). Review: PASS → `done` 1 (unattended: loop complete); FAIL → implementation with the round count +1, up to 3; a FAIL at 3 → `done` 2, every spawn but the tester denied until the user approves (FIX, count reset). Approvals act only when `done` ≠ 0 (brainstorming 1 → documentation; review 1 → DONE; review 2 → FIX); otherwise silent; EARLY is gone. `unattended on` / `unattended off` anywhere in a prompt set the per-session flag; the loop's end no longer clears it; `run unattended` does nothing. Limits: 12,600 bytes (E134). Tests: E302-E363, E344, E345. The "Change set 2026-12-13" section below is the D-BRAIN-1 spec; where it differs, this paragraph and decisions-log D-LOOP-18 win.
+**Current behaviour (2026-12-13, D-BRAIN-1 + D-LOOP-18, built, 0.4.0):** stages research → brainstorming → documentation → implementation → review. State line `<stage> <done> <unattended> <bypass> [<fail rounds 1-3>]`. Stop of the stage agent advances research, documentation and implementation (both modes). Brainstorming ends when the Manager saves `docs/design/<name>-design.md` at the project root (`done` 1; unattended: straight to documentation). Review: PASS → `done` 1 (unattended: loop complete); FAIL → implementation with the round count +1, up to 3; a FAIL at 3 → `done` 2, every spawn but the tester denied until the user approves (FIX, count reset). Approvals act only when `done` ≠ 0 (brainstorming 1 → documentation; review 1 → DONE; review 2 → FIX); otherwise silent; EARLY is gone. `unattended on` / `unattended off` anywhere in a prompt set the per-session flag; the loop's end no longer clears it; `run unattended` does nothing. Limits: 12,600 bytes (E134). Tests: E302-E363, E344, E345. The "Change set 2026-12-13" section below is the D-BRAIN-1 spec; where it differs, this paragraph and decisions-log D-LOOP-18 win. Next (D-PHRASE-1, specified, not built): "Change set 2026-12-14" below wins over this paragraph.
 
 Status: built, steps 1-2 (#691, #692), then reviewer round-1 and round-2 fixes; the four approved changes (section "Change set 2026-12-10" below) are BUILT 2026-12-10 (gate, tests E185-E275, `agents/tester.md`, rules text, version 0.3.0); not yet reviewed (round 3) and live checks LC15-LC17 not run. Measured: `loop-gate.sh` 10,997 bytes (limit 11,000, approved with the spec), `agents/tester.md` 1,493, `rules.md` 3,614 (limit 3,700, D-LOOP-16), plugin 16 files, 45,524 bytes in git (45,729 on this Windows disk) against the cap 46,080. Done: criteria 1, 3 and 4 (the gate follows the changed step 5; E55 and E138-E141 pass; the 7 other failures R1, U11, GS, GS2, H11, A8, C4 are outside the loop gate). Criterion 7: live checks LC8-LC14 run 2026-12-08, results in tests-and-ci.md and the Unverified table (LC11 found `/clear` gives a new session id). Not done: 9 (Reviewer). Round-1 HIGH fixes built 2026-12-08 (Step 0, Path normalisation steps 4 and 6; E142-E177 pass here on Windows; the suite shows the 7 known failures plus a borderline E133 speed that passes on most runs). Built sizes: `loop-gate.sh` 9,372 bytes, `hooks.json` 1,149, `rules.md` 3,168; plugin 15 files, 40,425 bytes (S5).
 
 Reviewer round 1 (2026-12-08, `loop-enforcement-review.md`) gave FINAL: FAIL. The user chose to fix its three HIGH findings (2026-12-08): (1) the state-file check is beaten by wildcard, quote and variable spellings; (2) Git Bash paths `/c/...` pass; (3) PowerShell and lower-case absolute paths pass. This spec now holds the fix (Step 0, Path normalisation, Tests groups N and O, E142-E177); the gate now matches (built, see Status). The user approved D-LOOP-11 option A (2026-12-08): the script limit is 9,400 bytes. The user then asked to limit the false positives of Step 0's shell rule, so conditions (b) and (c) are narrower than first written (E167-E177). The MEDIUM and LOW findings, the 7 suite failures and `/clear` (LC11) are not part of this fix.
 
 Reviewer round 2 (2026-12-08) found one new LOW gap, brace expansion (finding A). The user decided on 2026-12-10: fix the brace gap and accept everything else open (LC11, live checks not run, the 7 older suite failures, round-1 MEDIUM/LOW findings as documented gaps, round-2 findings C and D); see decisions-log.md 2026-12-10. The first fix (`{` added to Step 0 (c)) was wrong: the gate cuts commands into segments at `{` and `}` (`loop-gate.sh` line 116), so (c) never sees a brace. The user then chose option B (2026-12-10): a whole-command check (Step 0 (d)) before the split, and the script limit raised to 9,500 bytes (D-LOOP-12). Tests are E178-E184, so the suite is E1-E184. The gate script and tests are not changed yet: the Implementation agent adds step 0 (d), removes `{` from (c), sets E134 to 9,500 and adds E178-E184, then the Reviewer runs round 3.
+
+## Change set 2026-12-14 (D-PHRASE-1, typed phrases and session bypass; specified, not built; 0.5.0)
+
+Plain summary: more wordings work for approval, unattended on/off and bypass. A bypass can last the whole session. Text the user did not type (agent reports, notifications) changes nothing. Design: `docs/design/2026-12-14-lean-rules-typed-phrases-design.md` (repo root). Choices made here: decisions-log D-PHRASE-2. Where this section and an older line disagree, this section wins.
+
+Terms. Phrase: a wording that changes what lean-rules does. Turn bypass: state field 4 = 1. Session bypass: state field 4 = 2. Ignored prompt: a UserPromptSubmit whose text the user did not type.
+
+Before building: the gate denies every caller, the Implementation agent included, access to any path ending `loop-gate.sh`. The builder needs a session where the lean-rules hooks are not running (as in D-LOOP-18). The builder reads `scripts/loop-gate.sh` first and reports any difference from this doc before changing it (the writer of this section could not read it).
+
+### 1. Files
+
+| File (under `lean-rules/plugins/lean-rules/`) | Change |
+|---|---|
+| NEW `scripts/phrases-loop-gate.sh` | the one matcher; defines `lr_phrases`, runs nothing when sourced. The name ends `loop-gate.sh` on purpose, so Step 0 protects it from the Manager with no gate change |
+| `scripts/unattended.sh` | sources it, prints ON or OFF from its answer; both message texts unchanged byte for byte |
+| `scripts/loop-gate.sh` | mode `prompt` uses it; bypass value 2; new messages. Sourced inside mode `prompt` only, so `pre` and `stop` do not depend on the file |
+| `rules/rules.md` | section 6 |
+| `.claude-plugin/plugin.json` | `version` `0.5.0` |
+| `hooks/hooks.json` | unchanged |
+
+Both scripts source with `. "${0%/*}/phrases-loop-gate.sh"`.
+
+### 2. `lr_phrases`
+
+Call: `set -- $(lr_phrases "$raw")`, where `$raw` is the whole stdin JSON. It prints exactly one line:
+- `ignore`, or
+- `<bypass> <unattended> <approve>`: bypass is `-`, `turn`, `session` or `off`; unattended is `-`, `on` or `off`; approve is `-` or `yes`.
+
+Method: `tr '\n' ' '` on the JSON; take the `prompt` field with the `sed` line now at `unattended.sh:4`; do the rest in one `awk` process. No other process. No `prompt` field: `- - -`. If `awk` fails or prints nothing, the caller treats the answer as `ignore`.
+
+Steps, in order:
+
+1. Unescape the field: `\\` first (to a placeholder, restored last), then `\n` to a line break, `\t` to a space, `\r` to nothing, `\"` to `"`, `\/` to `/`. Lower-case (ASCII).
+2. Ignored prompt: drop leading spaces and line breaks. If the text begins with one of these, print `ignore` and stop: `another claude session sent a message`, `<agent-message`, `<task-notification`, `<cross-session-message`, `<side-sessions-event`, `<ci-monitor-event`, `<system-reminder`, `<scheduled-task`, `[system notification`, `[subagent hand-back]`, `[cross-session`, `stop hook feedback`. Plain prefix compare, no regex.
+3. Normalise: turn runs of spaces into one space; drop spaces at the start and end of each line; drop empty lines at the start and end. Call the result `T`.
+4. Mode-phrase text `M`: `T` with every excluded line replaced by the one word `x`. Excluded: a line starting with three backticks, every line after it up to and including the next such line (to the end if there is none), and a line starting with `>`. The `x` keeps a phrase before a quoted block from counting as "at the end".
+5. Find bypass and unattended phrases in `M` (section 3). Test approval on `T` (section 4).
+
+### 3. Bypass and unattended phrases
+
+Let `P` = `(lean-rules(: ?| ))?` and `B` = `bypass( (the gate|the loop|the rules|lean-rules))?( for)?`.
+
+| Result | Regex (ERE) |
+|---|---|
+| unattended | `unattended( mode)? (on\|off)` or `turn (on\|off) unattended mode` or `turn unattended mode (on\|off)` |
+| bypass `turn` | `P` `B` ` this turn` |
+| bypass `session` | `P` `B` ` (this\|the) session`, or `P` `session bypass on` |
+| bypass `off` | `P` `(bypass off\|bypass session off\|session bypass off)` |
+
+(`\|` is the table's escape for `|`.) An unattended match holding `off` is `off`, otherwise `on`.
+
+A match counts only at the start or the end of `M`. All 4 rows are tested at both places.
+
+Filler words: `please`, `ok`, `okay`, `yes`, `and`, `then`, `also`, `can you`.
+
+- Start: remove filler words from the front of `M`, one at a time, each with an optional `,` and a following space or line break. What is left must begin with the phrase. After the phrase (spaces allowed) comes: the end of the message, `.`, `!`, `;`, `,`, a line break, or the word `please`.
+- End: remove from the back of `M`, repeatedly: `.`, `!`, spaces, line breaks, and the word `please` with the `,` before it if there is one. What is left must end with the phrase. Take the longest phrase that ends there (awk `match` with `(rows)$` does this), so `lean-rules:` belongs to the phrase. The text before it, spaces trimmed, must be: empty, or end with a line break or one of `. ! ; : ,`, or end with a filler word that itself follows the start, a space, a line break or one of those characters. In the last case remove that word and test again.
+
+The word must be whole on both sides: `xunattended on`, `unattended onion` and `bypass this turning` do not match.
+
+If a message yields more than one result: unattended `off` beats `on`; bypass `off` beats `session` beats `turn`. Bypass and unattended are independent; one message may do both.
+
+A `:` after a phrase does not count (`Unattended on: build X` does nothing). The list above is the design's.
+
+### 4. Approval
+
+`approve` = `yes` if either holds:
+
+1. Old rule, unchanged: `T` matches `^(option )?1[.!)]*$`, or starts with `approve` or `approved` followed by the end or a non-letter. This holds even when the message also has a mode phrase.
+2. New rule, tried only when `T` is at most 200 characters: replace `.` `,` `!` and line breaks with spaces, collapse spaces, trim, add one space at the end. The result must match `^((A|F) )+$` and, with one space added at the front, contain ` (A) `.
+   - `A` (approval words): `yes`, `yeah`, `yep`, `yup`, `sure`, `ok`, `okay`, `i approve`, `i approved`, `approve`, `approved`, `changes approved`, `design approved`, `plan approved`, `looks good`, `sounds good`, `lgtm`, `confirmed`, `agreed`, `go`, `go ahead`, `go for it`, `do it`, `proceed`, `continue`, `ship it`, `move on`, `move on to the next`, `move on to the next one`, `move on to the next step`, `move on to the next stage`, `next`, `next step`, `next stage`.
+   - `F` (filler allowed beside them): `and`, `please`, `thanks`, `thank you`, `lets`, `let's`, `you can`, `now`, `it`, `that`.
+
+Anything else in the message means `-`: `yes but change x`, `no`, `not approved`, `ok?`, `go on`.
+
+### 5. Gate behaviour
+
+Mode `prompt` (replaces steps 2 to 5):
+
+1. `ignore`: exit 0. No state write (a missing file stays missing), no output.
+2. Bypass field: a `1` becomes `0` (the last turn bypass ends). Then: `off` sets `0`; `session` sets `2`; `turn` sets `1`, unless the field is `2`, which stays.
+3. Unattended: `on` sets field 3 to 1, `off` to 0.
+4. `approve` = `yes` and `done` = 1 or 2: move the stage exactly as before (ADV, BRAIN-ADV, FIX or DONE rules), unattended or not. `done` = 0: nothing and no output.
+5. WAIT prints only if `done` is 1 or 2, `approve` = `-`, bypass = `-`, unattended = `-`, and the prompt is not empty.
+6. Output order when several apply: the bypass line, then the approval line or WAIT, then UNA or UOFF. Bypass line: `off` prints BOFF (also when no bypass was on); `session`, or `turn` while the field is `2`, prints BYPS; `turn` otherwise prints BYP.
+
+State:
+- Regex: field 4 becomes `[012]`: `^(research|brainstorming|documentation|implementation|review) [012] [01] [012]( [1-3])?$`.
+- Field 4 `2` is changed only by `bypass off` or by a new session id. Every state write copies it: stage advance, FIX, DONE and loop completion (`research 0 0 2`), stop-mode writes, unattended on and off.
+- No reset at SessionStart. `/clear`, compaction and resume keep it only if `session_id` stays the same (U4).
+
+Mode `pre`: step 4 becomes "`bypass` is `1` or `2`: exit 0". Step 0 (state protection) and `git-guard.sh` are unchanged.
+
+Messages (exact). BYP replaces the old BYP text; BYPS and BOFF are new:
+
+| Key | Text |
+|---|---|
+| BYP | `lean-rules loop: bypass is on for this turn. The gate is open until the user's next typed message. The loop state stays protected.` |
+| BYPS | `lean-rules loop: bypass is on for this session. The gate stays open until the user types "bypass off" or the session ends. The loop state stays protected.` |
+| BOFF | `lean-rules loop: bypass is off. The gate is on again.` |
+
+SRC and EXEC deny texts are unchanged.
+
+### 6. Rules text (exact; `rules/rules.md` line 21, two edits, nothing else)
+
+- `the user approves with 1 or "approved".` becomes `the user approves with 1, "approved" or a plain yes.`
+- `tell the user to type "lean-rules: bypass this turn".` becomes `tell the user to type "lean-rules: bypass this turn", or "bypass this session" to keep it on.`
+
+Hand count +53 bytes (4,374 + 53 = 4,427, above the R2 limit 4,400; section 8).
+
+### 7. Capture check (before writing the matcher)
+
+The design requires proof that a real agent report starts with a listed text. UserPromptSubmit also runs on background-subagent reports, scheduled tasks and cross-session messages, and the docs do not say what `prompt` holds for them (https://code.claude.com/docs/en/hooks, section UserPromptSubmit, fetched 2026-12-14).
+
+1. In a new empty folder under `/tmp`, write `.claude/settings.json`: `{"hooks":{"UserPromptSubmit":[{"hooks":[{"type":"command","command":"cat >> payload.log; echo >> payload.log"}]}]}}`.
+2. Start an interactive `claude` there, ask it to run one background agent that replies `done`, wait for the report, exit.
+3. Read `payload.log`. The report's `prompt` must start with a text in the list of section 2 step 2.
+4. Record its first 60 characters in this section and use them as the input of test PH-REAL.
+If it starts with none of them, stop and report the text. Do not add to the list without the user.
+
+### 8. Limits
+
+A limit is raised only if the measured value is above it, to the measured value rounded up to the next step, never above the ceiling. Above the ceiling: stop and report. Write each raise into the test, landing.md and decisions-log.
+
+| Item | Test | Limit now | Step | Ceiling |
+|---|---|---|---|---|
+| `scripts/phrases-loop-gate.sh` bytes | E415 (new) | 3,000 | 100 | 3,500 |
+| `scripts/loop-gate.sh` bytes | E134 | 12,600 | 100 | 13,100 |
+| `rules/rules.md` bytes | R2 | 4,400 | 100 | 4,500 |
+| Plugin files | S5, S7 | 17 | set to 18 (the one new file) | 18 |
+| Plugin bytes | S5 | 55,296 | 1,024 | 58,368 |
+| `unattended.sh` on `hello`, ms | U11 | 50 | 10 | 100 |
+| gate `prompt` on `hello`, ms | E133 | 100 | 10 | 150 |
+
+U11 and E133 already failed on the Windows development PC before this change (research log, section 4). Judge speed by the CI run; do not raise a speed limit for a slow PC. A 200,000-character prompt takes under 1 s in each script (U8, E414).
+
+### 9. Tests (`lean-rules/tests/test_lean_rules.py`)
+
+Changed old cases:
+
+| Case | New input or expectation |
+|---|---|
+| U1 | input `Unattended on. build X`: ON |
+| U4 | input `please turn on unattended mode`: ON |
+| U8 | input `x` * 199,985 + `. unattended on`: ON in under 1 s |
+| U10 | input `unattended on`: ON byte for byte |
+| E105 | input `Unattended on. build X` |
+| E359 | input `please turn unattended on now`: silent, state `research 0 0 0` |
+| E90 | `I approved it` at `research 1 0 0` is now an approval: state `brainstorming 0 0 0`, BRAIN-ADV |
+| `MSG("BYP")` | the new BYP text |
+| S5, S7 | 18 files; the list gains `scripts/phrases-loop-gate.sh` |
+| E137, R3 | the two new sentences of section 6; `PHRASES` gains `or a plain yes` and `or "bypass this session"` |
+
+New group PH: matcher table. Each case calls `sh -c '. "$1"; lr_phrases "$(cat)"' sh <path>` with `{"prompt": X}` on stdin and compares the printed line. In the table `\n` is a real line break.
+
+| Ids | Inputs | Expected |
+|---|---|---|
+| PH1 | `unattended on`, `unattended mode on`, `turn on unattended mode`, `turn unattended mode on`, `UNATTENDED   ON.`, `ok, unattended on`, `can you turn on unattended mode please`, `build X. unattended on`, `unattended on, then build X`, `unattended mode on\nbuild X`, `unattended on please build X`, `> quoted\nunattended on`, `build X. unattended on, please.`, `yes, unattended on` | `- on -` |
+| PH2 | `unattended off`, `unattended mode off`, `turn off unattended mode`, `turn unattended mode off`, `build X\nunattended off`, `unattended on. unattended off`, `unattended off\n> log` | `- off -` |
+| PH3 | `turn unattended on`, `unattended on: build X`, `build X unattended on`, `what does "unattended on" do?`, `"unattended on"`, `don't turn on unattended mode`, `fix it. unattended on and then stop`, `unattended on?`, a three-backtick fence around `unattended on`, `> unattended on`, `see log. unattended on\n> quoted`, `unattended onion`, `run unattended` | `- - -` |
+| PH4 | `bypass this turn`, `lean-rules: bypass this turn`, `lean-rules bypass the gate for this turn`, `bypass this turn please`, `no, bypass this turn` | `turn - -` |
+| PH5 | `bypass this session`, `bypass the session`, `bypass the rules for the session`, `session bypass on`, `fix it, then bypass lean-rules for this session.`, `bypass this turn. bypass this session` | `session - -` |
+| PH6 | `bypass off`, `bypass session off`, `lean-rules: session bypass off`, `bypass this session. bypass off` | `off - -` |
+| PH7 | `bypass`, `don't bypass this turn`, `don't lean-rules: bypass this turn`, `bypass this turning`, `please explain bypass this turn to me` | `- - -` |
+| PH8 | `unattended on. bypass this session` | `session on -` |
+| PH9 | every word of `A` alone; `Yes, go ahead please.`, `yes and move on`, `looks good, thanks`, `lets do it`, `ok you can proceed now`, `I approved it`, `approved, but change the plan`, `approve raise the cap`, `1`, `option 1`, `1)` | `- - yes` |
+| PH10 | `yes but change x`, `no`, `not approved`, `ok?`, `please`, `thanks`, `yes)`, `go on`, `looks good, go on`, `approval`, `1 please`, `2`, `don't approve` | `- - -` |
+| PH11 | `yes. unattended on` | `- on -` |
+| PH12 | `approved. unattended on` | `- on yes` |
+| PH13 | each of the 12 ignored texts followed by ` unattended off`; `  <TASK-NOTIFICATION> approved` | `ignore` |
+| PH14 | `hi <task-notification> x` | `- - -` |
+| PH-REAL | the captured text of section 7 followed by nothing else | `ignore` |
+
+New unattended case: U14 `<task-notification>done. unattended off` through `unattended.sh`: empty, exit 0.
+
+New gate cases (helpers as group E; "silent" = empty stdout; state given as before and after):
+
+| Id | Before | Input | Expected |
+|---|---|---|---|
+| E367 | `research 0 0 0` | prompt `bypass this session` | BYPS, `research 0 0 2` |
+| E368 | `research 0 0 2` | prompt `hello` | silent, unchanged |
+| E369 | `research 0 0 2` | Read `src/boss.cs` | allowed (no output) |
+| E370 | `research 0 0 2` | the E142 command | deny STATE |
+| E371 | `research 0 0 2` | prompt `bypass this turn` | BYPS, unchanged |
+| E372 | `research 0 0 1` | prompt `bypass this session` | BYPS, `research 0 0 2` |
+| E373 | `research 0 0 2` | prompt `bypass off` | BOFF, `research 0 0 0` |
+| E374 | `research 0 0 1` | prompt `bypass off` | BOFF, `research 0 0 0` |
+| E375 | `research 0 0 0` | prompt `session bypass off` | BOFF, unchanged |
+| E376 | `research 0 0 0` | prompt `<task-notification>x. bypass this session` | silent, unchanged |
+| E377 | `research 0 0 1` | prompt `<task-notification>done` | silent, `research 0 0 1` |
+| E378 | `research 0 0 2` | prompt `<agent-message>bypass off` | silent, unchanged |
+| E379 | `research 1 0 0` | prompt `[Subagent hand-back] approved` | silent, unchanged |
+| E380 | `implementation 0 1 0` | prompt `Another Claude session sent a message: unattended off` | silent, unchanged |
+| E381 | `research 1 0 2` | prompt `approved` | BRAIN-ADV, `brainstorming 0 0 2` |
+| E382 | `review 1 0 2` | prompt `1` | DONE, `research 0 0 2` |
+| E383 | `review 2 0 2 3` | prompt `yes` | FIX, `implementation 0 0 2` |
+| E384 | `review 0 0 2` | reviewer stop, fail verdict | `implementation 0 0 2 1` |
+| E385 | `review 0 1 2` | reviewer stop, pass verdict | `research 0 1 2` |
+| E386 | `implementation 1 0 2` | spawn `documentation` | allowed, unchanged |
+| E387 | `research 0 0 2` | prompt `unattended on` | UNA, `research 0 1 2` |
+| E388 | `research 0 0 0` | prompt `unattended on. bypass this session` | BYPS then UNA, `research 0 1 2` |
+| E389 | `research 1 0 0` | prompt `approved. unattended on` | BRAIN-ADV then UNA, `brainstorming 0 1 0` |
+| E390 | `research 1 0 0` | prompt `yes` | BRAIN-ADV, `brainstorming 0 0 0` |
+| E391 | `research 0 0 0` | prompt `yes` | silent, unchanged |
+| E392 | `research 1 0 0` | prompt `yes but change it` | WAIT, unchanged |
+| E393 | `brainstorming 1 0 0` | prompt `ok, move on to the next stage` | ADV, `documentation 0 0 0` |
+| E394 | `research 1 0 0` | prompt `bypass` | WAIT, unchanged |
+| E395 | `research 1 0 0` | prompt `bypass this turn` | BYP only, `research 1 0 1` |
+| E396 | `research 0 0 3` | Read `src/boss.cs` | deny SRC, log `corrupt state` |
+| E414 | `research 0 0 0` | prompt `x` * 200,000 | silent, under 1 s |
+| E415 | none | size of `phrases-loop-gate.sh` | within section 8 |
+
+(Ids E397-E413 are unused.)
+
+### 10. Other files
+
+- `lean-rules/README.md`:
+  - line 5: `Version 0.4.0.` becomes `Version 0.5.0.`
+  - In the "Phrases that change behaviour" table, replace the two unattended rows with:
+    `| `unattended on`, `unattended mode on`, `turn on unattended mode`, `turn unattended mode on` | start or end of a message | Unattended mode is on for the rest of this session. |`
+    `| `unattended off`, `unattended mode off`, `turn off unattended mode`, `turn unattended mode off` | start or end of a message | Unattended mode is off again. |`
+    `| `bypass this turn` | start or end of a message | The stage gate is open until your next message. |`
+    `| `bypass this session`, `session bypass on` | start or end of a message | The stage gate is open for the rest of the session. |`
+    `| `bypass off` | start or end of a message | The gate is on again. |`
+    `| `1`, `approved`, `yes`, `go ahead`, `looks good`, `move on` and the like | the whole message | Approves the stage that is waiting. |`
+  - Under the table add: `"Start or end" means a phrase in the middle of a sentence, in quotes or in a code block does nothing. After a phrase at the start use a period, a comma or a new line, not a colon. A message starting with "approve" or "approved" also approves. Any "yes" counts while a stage is waiting, even if you meant it for another question. A bypass never opens the gate's own state files and never turns off the git-guard. Messages you did not type, such as agent reports, change nothing.`
+  - Line 139 and line 153: replace `156` with the number the suite prints.
+- `.claude-plugin/marketplace.json` line 27 and `lean-rules/docs/systems/marketplace-listing.md`: `v0.4` becomes `v0.5`; any `version` shown there becomes `0.5.0`.
+- `lean-rules/docs/landing.md`: line 10 reads `Unattended: type `unattended on` at the start or end of a message (lasts the session; `unattended off` ends it)`; add a Files row for `scripts/phrases-loop-gate.sh` linking this doc; write the measured sizes.
+- After the build: status line of this section, [unattended-mode.md](unattended-mode.md), `roadmap.md` F13, `CHANGELOG.md`.
+
+### 11. Known gaps
+
+- A scheduled or `/loop` prompt written as plain text cannot be told from typing (accepted in the design).
+- Pasted text at the start or end of a message counts; pasted content arrives expanded in the `prompt` field (hooks doc, as above).
+- Under a session bypass a design-doc save does not set `done` (bypass exits before step 5a). After `bypass off` at `brainstorming`, save the doc again.
+- A curly apostrophe (`let’s`) is not matched.
+- Duet `<wake>` prompts are not read ([duet-envelope](duet-envelope.md)); they end a turn bypass as any prompt does.
+
+### 12. Done-criteria
+
+1. Section 7 was run and its result is written there.
+2. `scripts/phrases-loop-gate.sh` exists, `sh -n` passes, and PH1-PH14 and PH-REAL pass.
+3. U1-U14 pass with the changes of section 9; both unattended messages are byte for byte unchanged.
+4. E367-E396, E414 and E415 pass; every other existing case passes unchanged except those listed in section 9.
+5. `rules.md` holds both sentences of section 6; `plugin.json` is `0.5.0`; `python lean-rules/tests/test_lean_rules.py` prints `RESULT: PASS`, apart from speed cases that also fail before the change on the same PC; `python lean-rules/tests/check_version_bump.py` prints PASS.
+6. Sizes are within section 8.
+7. The files of section 10 are updated.
+8. Live check in a real session: typed `bypass this session`, then a background agent report, then a second typed message: the bypass is still on; `bypass off` ends it; a plain `yes` moves a waiting stage.
+9. The Reviewer returns `FINAL: PASS`.
 
 ## Change set 2026-12-13 (D-BRAIN-1; specified, not built)
 
@@ -474,7 +724,7 @@ Input: the raw JSON. Case-insensitive (lower-case the text). Steps:
 1. Read `session_id` (rules above); load state; default if missing. If the file did not exist, run Cleanup.
 2. `bypass` = 0 (a new prompt ends the last bypass).
 3. Bypass phrase `lean-rules: bypass this turn` at the start or the end of the prompt (same regex shape as `unattended.sh:5`, UM "Logic" steps 2-3 with the phrase swapped, trailing `.`/`!` allowed): `bypass` = 1; print BYP. This prompt does nothing else (no approval, no unattended).
-4. Unattended phrase `run unattended`, same regexes as UM "Logic" 2-3: `unattended` = 1; print UNA. (The existing `unattended.sh` prints its own ON message; the two do not depend on each other.)
+4. Unattended (D-LOOP-18, built): `unattended on` anywhere in the prompt sets `unattended` = 1 and prints UNA; `unattended off` sets 0 and prints UOFF; `run unattended` does nothing. (`unattended.sh` prints its own ON or OFF message.) Superseded by "Change set 2026-12-14" for where the phrase counts.
 5. If `unattended` = 0 and not step 3: approval test. D-LOOP-17 Fix 1 replaces the `approved` part of the rule below: a prompt that starts with `approve`/`approved` plus a non-letter is an approval (section "Change set 2026-12-11"); the `1` part is unchanged. Old text: the prompt is an approval only if the whole prompt, after trimming spaces and the JSON escapes `\n` `\t` `\r`, matches `^(approved|(option )?1)[.!)]*$` (regex on the raw JSON: `[{,][[:space:]]*"prompt"[[:space:]]*:[[:space:]]*"(ws)*(approved|(option )?1)[.!)]*(ws)*"[[:space:]]*[,}]`, `ws` = `[[:space:]]|\\n|\\t|\\r`).
    - Approval and `done` = 1: stage moves to the next stage, `done` = 0; print ADV. At `review` instead: state becomes `research 0 0 0` (bypass 0), print DONE.
    - Approval at `review` and `done` = 2 (reviewer FAIL, D-LOOP-17 Fix 2): state becomes `implementation 0 0 0`; print FIX.
@@ -496,8 +746,8 @@ Option 1 is always "Approve" (rules text, D-LOOP-3). A pick `2` or a reply such 
 ## Unattended mode (hole g)
 
 - Same gate: source reads and edits by the Manager, and bad or out-of-order spawns, are still denied. Rules text: unattended skips "the three approval stops", not the agents (R:65; R:153 notes the text never lets the Manager skip agents, so this is a reading of it, D-LOOP-7).
-- Differences: stages advance when each stage agent returns (`stop` step 4); approvals are ignored.
-- The flag ends when the loop completes (reviewer returns without `FINAL: FAIL`). A later prompt without the phrase does not end it (decisions-log Q2 a; a background-agent report or scheduled prompt would otherwise end it mid-run, UM:18). A new prompt with the phrase sets it again. If it is stuck on, the bypass phrase gives one turn; the state file is the only reset.
+- Differences: the design and end approvals are not waited for; an approval typed anyway still counts (test E95).
+- The flag lasts for the session (D-LOOP-18): the loop's end does not clear it; `unattended off` does.
 
 ## Messages (exact)
 

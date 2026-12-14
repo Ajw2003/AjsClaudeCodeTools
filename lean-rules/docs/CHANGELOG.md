@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-14 (typed phrases and session bypass, D-PHRASE-1, specified, version 0.5.0 when built)
+- Added (spec only): more wordings for approval, unattended on/off and bypass; a session bypass and `bypass off`; prompts the user did not type are ignored; one shared matcher `scripts/phrases-loop-gate.sh`. `systems/loop-enforcement.md` "Change set 2026-12-14", `systems/unattended-mode.md` (rewritten to the current behaviour), `roadmap.md` F13, `decisions-log.md` D-PHRASE-2.
+- Changed: two stale lines in `systems/loop-enforcement.md` (old unattended trigger and old end of the unattended flag).
+
 ## 2026-12-13 (brainstorming stage and two approval stops, D-BRAIN-1 + D-LOOP-18, built, version 0.4.0)
 - Added: `skills/brainstorming/SKILL.md` (the Manager brainstorms with the user in chat; design doc in `docs/design/`; builder check by the reviewer; HTML mockups, no server). Tests B1-B6, A10, E302-E363, U12, U13.
 - Changed: `scripts/loop-gate.sh` (stage `brainstorming`; saving `docs/design/<name>-design.md` ends it; research, documentation and implementation advance on their agent's stop; reviewer FAIL goes back to implementation up to 3 times, then waits for the user; only the design and the end need approval; `unattended on`/`unattended off` per session; EARLY dropped). `scripts/unattended.sh` (new phrases), `rules/rules.md` (new loop, "Zero autonomy" removed, unattended per session), `agents/reviewer.md`, `agents/documentation.md`, `plugin.json` 0.4.0, marketplace description, README, landing, unattended-mode. Suite: RESULT: PASS (513 cases).
