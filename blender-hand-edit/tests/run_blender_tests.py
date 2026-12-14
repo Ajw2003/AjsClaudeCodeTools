@@ -4,6 +4,7 @@ Every file goes under a fresh temp folder; each command runs as a child process,
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -135,6 +136,9 @@ def expect(condition, message):
 
 # ---- animation tests ----
 
+A2_TOL = 1e-4  # measured 3e-07 on Blender 5.3; A2 prints it
+
+
 def test_a1_untouched_round_trip():
     import bpy
     from handedit_lib.common import frames_sha256
@@ -142,6 +146,7 @@ def test_a1_untouched_round_trip():
     scene = os.path.join(d, "scene.blend")
     code, out = run_handedit(["anim-edit", "--motion", os.path.join(d, "motion.json")])
     expect(code == 0 and os.path.exists(scene), f"anim-edit exit {code}: {out[-800:]}")
+    edit_out = out
     shutil.copy(scene, os.path.join(d, "scene_a1.blend"))
     bpy.ops.wm.open_mainfile(filepath=scene)
     sc = bpy.context.scene
@@ -154,6 +159,8 @@ def test_a1_untouched_round_trip():
     code, out = run_handedit(["anim-import", "--blend", scene])
     edits_path = os.path.join(d, "scene.edited.json")
     expect(code == 0 and os.path.exists(edits_path), f"anim-import exit {code}: {out[-800:]}")
+    m = re.search(r"elbow off by up to ([0-9.]+) cm", edit_out)
+    expect(m and float(m.group(1)) <= motion["tolerance_m"] * 100, f"elbow line: {m and m.group(0)}")
     edits = load_json(edits_path)
     expect(len(edits["clips"]) == 2, "clip count")
     expect(edits["blender_version"] == bpy.app.version_string, "blender_version")
@@ -181,6 +188,14 @@ def test_a2_one_clip_changed():
     expect(c1["changed"] and len(c1["frames"]) == 13, f"c1 not changed: {c1['largest_change']}")
     expect(0.04 <= c1["largest_change"]["metres"] <= 0.08, f"c1 metres {c1['largest_change']}")
     expect(not c2["changed"], f"c2 changed: {c2['largest_change']}")
+    f0 = c1["frames"][0]
+    q = f0["UpperArm.L"]["quat"]
+    want = rot_x(10)
+    sign = 1 if sum(a * b for a, b in zip(q, want)) >= 0 else -1
+    err = max([abs(sign * a - b) for a, b in zip(q, want)] + [abs(v) for v in f0["UpperArm.L"]["loc"]]
+              + [abs(v) for v in f0["Hips"]["loc"]] + [abs(a - b) for a, b in zip(f0["Hips"]["quat"], [1, 0, 0, 0])])
+    print(f"A2 frame-0 fixture error {err:.2e} (tolerance {A2_TOL})")
+    expect(err <= A2_TOL, f"frame 0 UpperArm.L/Hips differ from fixture by {err}: {f0['UpperArm.L']} {f0['Hips']}")
     bones = {"UpperArm.L", "LowerArm.L", "Hips", "Hand.L"}
     for frame in c1["frames"]:
         expect(set(frame) == bones, f"bones {set(frame)}")
@@ -228,6 +243,23 @@ def test_a7_cut_shared_key():
     bpy.context.scene.frame_set(12)
     y = bpy.data.objects["A"].pose.bones["Hips"].location.y
     expect(abs(y - 0.12) < 0.01, f"Hips y at 12 is {y}")
+
+
+def test_a8_shared_cut_frame_edit():
+    import bpy
+    d = STATE["a_dir"]
+    scene = os.path.join(d, "scene_a8.blend")
+    shutil.copy(os.path.join(d, "scene_a1.blend"), scene)
+    bpy.ops.wm.open_mainfile(filepath=scene)
+    bpy.context.scene.frame_set(12)
+    ik = bpy.data.objects["A"].pose.bones["IK_Hand.L"]
+    ik.location.y += 0.05
+    ik.keyframe_insert("location", frame=12)
+    bpy.ops.wm.save_as_mainfile(filepath=scene)
+    code, out = run_handedit(["anim-import", "--blend", scene])
+    expect(code == 0, f"anim-import exit {code}: {out[-800:]}")
+    c1, c2 = load_json(os.path.join(d, "scene_a8.edited.json"))["clips"]
+    expect(c1["changed"] and c2["changed"], f"c1 {c1['largest_change']} c2 {c2['largest_change']}")
 
 
 # ---- mesh tests ----

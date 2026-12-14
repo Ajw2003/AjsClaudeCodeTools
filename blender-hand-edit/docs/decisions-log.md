@@ -74,6 +74,22 @@ Append only. Source of the first entries: [design.md](design.md) sections 4, 5 a
 - Options considered: see design section 7.
 - Can be undone: yes
 
+## 2026-12-13 - Visual explainer page
+- Mode: unattended
+- Decided by: the Manager
+- Decision: a published artifact page with real Blender 5.3 window screenshots and real command output, built by scratchpad demo scripts (not in the repo). Design: AjsClaudeCodeTools checkout `docs/design/2026-12-13-hand-edit-visual-page-design.md`.
+- Why: the user asked for screenshots and a visual page showing what the plugin does and how.
+- Options considered: a markdown doc with PNGs in the repo (rejected: adds binaries, not visual).
+- Can be undone: yes
+
+## 2026-12-13 - Review round 1 fixes
+- Mode: unattended
+- Decided by: the Manager
+- Decision: fix F3-4, H1, M1, M2 (new test A8), M5 in one round, per AjsClaudeCodeTools checkout `docs/design/2026-12-13-hand-edit-review-fixes-design.md`. SKILL.md takes spec wording from skill.md:53-55. H1 tolerance 1e-4, loosened to the smallest of 1e-3/1e-2 that passes if the IK solve misses, with the measured error reported. file_has_edits gets a command parameter.
+- Why: reviewer FINAL: FAIL, round 1 (docs/review.md).
+- Options considered: fix only F3-4.
+- Can be undone: yes
+
 ## Documentation agent proposals (need the user's approval)
 
 Mode: standard. Date: 2026-12-13. Decided by: the Documentation agent proposal, needs the user's approval. Can be undone: yes (all are in the specs only; nothing is built).

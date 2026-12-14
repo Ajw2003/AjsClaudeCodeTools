@@ -164,10 +164,11 @@ def compare_all():
     return result
 
 
-def file_has_edits(blend):
+def file_has_edits(blend, command):
     if not os.path.isfile(blend):
         return False
     common.open_blend(blend)
+    common.require_current_blender(command, blend)
     return bool(compare_all()["changed"])
 
 
@@ -225,7 +226,7 @@ def cmd_mesh_edit(args):
     ext = model_ext(args.model)
     if not os.path.isfile(args.model):
         raise HandEditError(f"mesh-edit: {args.model}: file not found")
-    if os.path.exists(args.out) and not args.force and file_has_edits(args.out):
+    if os.path.exists(args.out) and not args.force and file_has_edits(args.out, "mesh-edit"):
         raise HandEditError(f"mesh-edit: {args.out} holds hand edits (an object differs from its _untouched copy). "
                             f"Run mesh-import first; use --force to remake it and lose them.")
     bpy.ops.wm.read_factory_settings(use_empty=True)

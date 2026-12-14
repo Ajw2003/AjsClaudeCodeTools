@@ -40,8 +40,8 @@ Keep the adapter in the project's tools folder and reuse it.
 
 ## Worked example: PlunderSpell
 
-- Out: `anim_cutscene.py edit` retargets the solved cutscene clips onto the thief's skeleton, picks pose keys per clip (`_pose_frames`), shots touch (`_shot_starts`), arm handles on `UpperArm.L/R`, `LowerArm.L/R`, `Hand.L/R` with a pole 0.35 m out.
-- Back: per bone `Qx_ref = q_bone_armature @ rest_q^-1 @ correction`; hips `= (Hips head - rest Hips head) / hip_scale`; the edit is refused when `base_sha256` no longer matches.
-- Moving that script onto this plugin is a follow-up in the session that owns it.
+- Out: `anim_cutscene.py edit` retargets the solved cutscene clips onto the thief's skeleton, picks pose keys per clip (`_pose_frames`, `anim_cutscene.py:275`), shots touch (`_shot_starts`, `:261`), arm handles on `UpperArm.L/R`, `LowerArm.L/R`, `Hand.L/R` with a pole 0.35 m out (`:400`).
+- Back: per bone `Qx_ref = q_bone_armature @ rest_q^-1 @ correction` (`:601`); hips `= (Hips head - rest Hips head) / hip_scale` (`:607`); the edit is refused when `base_sha256` no longer matches (`:614-615`).
+- Switching that script to this plugin is a follow-up in the session that owns that branch.
 
 If the user is away, stop at the wait step and note in the project's handoff that an edit file waits for her.

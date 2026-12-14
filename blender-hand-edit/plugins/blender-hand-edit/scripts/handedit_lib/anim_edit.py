@@ -324,11 +324,12 @@ def _keys_of(action):
                   for c in common.fcurves_of(action) for k in c.keyframe_points)
 
 
-def file_has_edits(blend):
+def file_has_edits(blend, command):
     import bpy
     if not os.path.isfile(blend):
         return False
     common.open_blend(blend)
+    common.require_current_blender(command, blend)
     for action in bpy.data.actions:
         if action.name.endswith("_edit"):
             base = bpy.data.actions.get(action.name[:-5] + "_untouched")
@@ -386,7 +387,7 @@ def cmd_anim_edit(args):
     motion = load_motion(args.motion)
     motion_dir = os.path.dirname(os.path.abspath(args.motion))
     out = common.resolve_path(args.motion, args.out or motion["blend_out"])
-    if os.path.exists(out) and not args.force and file_has_edits(out):
+    if os.path.exists(out) and not args.force and file_has_edits(out, "anim-edit"):
         raise HandEditError(f"anim-edit: {out} holds hand edits (the _edit action differs from _untouched). "
                             f"Run anim-import first; use --force to remake it and lose them.")
     print(f"anim-edit: {len(motion['figures'])} figure(s), {len(motion['clips'])} clip(s) from {args.motion}")

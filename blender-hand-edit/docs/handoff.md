@@ -23,6 +23,8 @@ Implementation finished. The implementation agent reported (not yet re-run by th
 Decided by Eden 2026-12-13: KEEP it. (Was: agent added it beyond the spec): Blender 5.3 gives new curves auto_smoothing CONT_ACCEL, so moving one key bent the curve into the next clip (A2 failed: 1.8 mm change in an untouched clip). anim_edit.keep_edits_local() sets auto_smoothing NONE on every curve. Options: (a) keep it, (b) remove it and accept that a moved key can nudge a neighbouring clip.
 Also: plain Python can import a pip bpy 5.2 here, so "inside Blender" is detected by bpy.app.binary_path being non-empty.
 
+2026-12-13 late: a new session started the tester agent on the 5 checks below (outputs in that session's scratchpad `tests/j1-j5.txt`, temporary). Results (Manager checked the files): test_plugin 9/9 pass; run_blender_tests 13/13 pass; window A3 pass. verify.py and verify_tools.py exit 1 on this branch AND on the pre-plugin commit b6928df3 (same cp1252 print crash; same overnight.sh case 56 fail), so the plugin did not cause them. With PYTHONIOENCODING=utf-8, verify.py on this branch shows 3 of 1537 fail: safe_git (os.symlink needs a Windows privilege) and design_loop #646/#647 (not baselined). The reviewer could not start: this session's lean-rules loop is at stage research; it needs the user's bypass. Temporary worktree of b6928df3 at the scratchpad `base` folder (remove with `git worktree remove`). Demo scripts for a visual page (`demo/make_demo.py`, `demo/shot.py`) are in the same scratchpad, not in the repo.
+
 ## 6 Next step
 From the repo root, run (through lean-rules:tester) and fix until all pass:
 1. `python blender-hand-edit/tests/test_plugin.py`

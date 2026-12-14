@@ -47,7 +47,7 @@ Constants: `SUPPORTED = (".fbx", ".glb", ".gltf", ".obj", ".blend")`, `UNTOUCHED
 | `make_untouched_copies() -> int` | | Creates the collection and copies above; returns how many. |
 | `compare_object(obj, copy) -> list[str]` | edited object, its copy | Reasons it differs; empty list = same. Checks, in order: vertex count (`vertex count <a> -> <b>`); if equal, vertex positions in object space (`foreach_get("co")`), count with distance above `VERT_EPS_M` (`<n> vertices moved, largest <x> mm`); face vertex lists `[tuple(p.vertices) for p in mesh.polygons]` (`faces changed`); UV layer names and every loop value of every layer, difference above `UV_EPS` (`uv layers changed` or `uv <layer> changed`); material slot names, `""` for an empty slot (`material slots changed`); `obj.matrix_world` against the copy's `handedit_matrix_world`, any value off by more than `MATRIX_EPS` (`transform changed`). |
 | `compare_all() -> dict` | | `{"changed": {name: [reasons]}, "same": [names]}`. An object with no copy is `added` (reason `new object`); a copy with no object is `deleted` (reason `object deleted`). A renamed object shows as one added and one deleted. Matching is by name (P10). |
-| `file_has_edits(blend) -> bool` | path | `common.open_blend`, then true if `compare_all()["changed"]` is not empty. Missing file: false. |
+| `file_has_edits(blend, command) -> bool` | path, command name (`"mesh-edit"`) | `common.open_blend`, then `common.require_current_blender(command, blend)` (exit 2 on a newer file), then true if `compare_all()["changed"]` is not empty. Missing file: false. |
 | `marker_path(model) -> str` | | `model + ".handedit.json"` (for `hero.glb`: `hero.glb.handedit.json`). |
 | `write_marker(model, changed_names) -> str` | | Writes `{"format":"handedit-mesh/1","sha256":<file_sha256(model)>,"objects_changed":[names sorted],"blender_version":bpy.app.version_string,"date":"<UTC YYYY-MM-DDTHH:MM:SSZ>"}` with `write_json(..., indent=2)`; returns the marker path. |
 | `check_model(model) -> tuple[int, str]` | path | Plain Python; no `bpy`. Rules in "check" below. |
@@ -55,7 +55,7 @@ Constants: `SUPPORTED = (".fbx", ".glb", ".gltf", ".obj", ".blend")`, `UNTOUCHED
 ### `mesh-edit` steps
 
 1. `model_ext(--model)`; the model file must exist (`mesh-edit: <model>: file not found`, exit 1).
-2. If `--out` exists, not `--force`, and `file_has_edits(--out)`: exit 1, `mesh-edit: <out> holds hand edits (an object differs from its _untouched copy). Run mesh-import first; use --force to remake it and lose them.` Nothing is written.
+2. If `--out` exists, not `--force`, and `file_has_edits(--out, "mesh-edit")`: exit 1, `mesh-edit: <out> holds hand edits (an object differs from its _untouched copy). Run mesh-import first; use --force to remake it and lose them.` Nothing is written.
 3. `bpy.ops.wm.read_factory_settings(use_empty=True)`; `ensure_addon` for fbx or gltf; `import_model`.
 4. No mesh object: exit 1, `mesh-edit: <model> holds no mesh object`.
 5. `make_untouched_copies`; set the scene properties above; `bpy.ops.wm.save_as_mainfile(filepath=--out)`.
