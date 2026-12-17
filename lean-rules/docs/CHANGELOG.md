@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17 (never credit Claude, version 0.4.1)
+
+- Added: `rules/rules.md` rule 9 (credit only the git user who commits; never Claude). `scripts/git-guard.sh` blocks a `git commit` or `gh` command whose text credits Claude (Co-Authored-By Claude, noreply@anthropic.com, "Generated with Claude Code", a claude.ai session link). Not checked: a message read from a file (`git commit -F file`). Tests G101-G106; R2 cap 4,400 to 4,700. `plugin.json` 0.4.1. Suite: RESULT: PASS (522 cases).
+
 ## 2026-12-13 (brainstorming stage and two approval stops, D-BRAIN-1 + D-LOOP-18, built, version 0.4.0)
 - Added: `skills/brainstorming/SKILL.md` (the Manager brainstorms with the user in chat; design doc in `docs/design/`; builder check by the reviewer; HTML mockups, no server). Tests B1-B6, A10, E302-E363, U12, U13.
 - Changed: `scripts/loop-gate.sh` (stage `brainstorming`; saving `docs/design/<name>-design.md` ends it; research, documentation and implementation advance on their agent's stop; reviewer FAIL goes back to implementation up to 3 times, then waits for the user; only the design and the end need approval; `unattended on`/`unattended off` per session; EARLY dropped). `scripts/unattended.sh` (new phrases), `rules/rules.md` (new loop, "Zero autonomy" removed, unattended per session), `agents/reviewer.md`, `agents/documentation.md`, `plugin.json` 0.4.0, marketplace description, README, landing, unattended-mode. Suite: RESULT: PASS (513 cases).
