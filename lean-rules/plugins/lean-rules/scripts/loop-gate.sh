@@ -57,12 +57,27 @@ printf '%s %s %s %s\n' "$st" "$dn" "$un" "$bp" 2>/dev/null >"$F.$$" && mv -f "$F
 [ "$NEW" ] || return 0
 find "$D" -type f -mtime +30 -exec rm -f {} + 2>/dev/null
 tail -n 100 "$D/gate.log" 2>/dev/null >"$D/g.$$" && mv -f "$D/g.$$" "$D/gate.log" || rm -f "$D/g.$$";}
-rd2(){ { IFS= read -r sid;IFS= read -r v2;} <<E
-$(ext session_id $1)
-E
-}
+nr(){ p=$1
+while :;do case $p in *\\*) p=${p%%\\*}/${p#*\\};; *) break;; esac;done
+case $p in /*|[A-Za-z]:*) ;; *) [ "$2" ] || fo "no cwd";p=$2/$p;; esac
+IFS=/;set -- $p;unset IFS;o=
+for a;do case $a in ''|.) ;; ..) o=${o%/*};; *) o=$o/$a;; esac;done
+case $o in /?:*) o=${o#/};; /?|/?/*) z=${o#/};o=${z%%/*}:${z#?};; esac;NP=$o;}
+gr(){ nr "$CW" "";NC=$NP;RT=;d=$NC
+while :;do [ -e "$d/.git" ] && { RT=$d;break;};case $d in */*) d=${d%/*};; *) break;; esac;[ "$d" ] || break;done;}
+nx0(){ [ "$CW" ] && { gr;[ "$RT" ] || exit 0;};}
+unwrap(){
+case $i in *'<wake'*) ;; *) return 0;; esac
+printf %s "$i"|grep -Eq '[{,][[:space:]]*"prompt"[[:space:]]*:[[:space:]]*"([[:space:]]|\\n|\\t|\\r)*<wake([[:space:]>]|\\[ntr])'||return 0
+q=$(printf %s "$i"|tr '<' '\n'|grep '^message[[:space:]]'|grep '^[^>]*[[:space:]]trigger=\\"true\\"'|grep '^[^>]*[[:space:]]from=\\"human\\"'|grep '^[^>]*[[:space:]]trust=\\"principal\\"')
+b='<wake>'
+case $i in *'reason=\"external-event\"'*) ;; *) [ "$(printf '%s\n' "$q"|grep -c '>')" = 1 ]&&case $i in *"<$q</message>"*) b=${q#*>};; esac;; esac
+i="{\"prompt\":\"$b\"}";}
 if [ $md = prompt ];then
-rd2 prompt;sg;t=$v2
+{ IFS= read -r sid;IFS= read -r CW;} <<E
+$(ext session_id cwd)
+E
+nx0;i=$(printf %s "$J"|tr A-Z a-z);unwrap;J=$i;t=$(ext prompt);sg
 pm(){ case $t in "$1"*) return 0;; esac;q=${t%"${t##*[!.!]}"};case $q in *"$1") return 0;; esac;return 1;}
 ch=;[ $bp = 1 ] && { bp=0;ch=1;}
 if pm 'lean-rules: bypass this turn';then bp=1;ch=1;say BYP
@@ -82,7 +97,10 @@ fi
 exit 0
 fi
 if [ $md = stop ];then
-rd2 agent_type;sg;at=${v2#$R}
+{ IFS= read -r sid;IFS= read -r CW;IFS= read -r v2;} <<E
+$(ext session_id cwd agent_type)
+E
+nx0;sg;at=${v2#$R}
 [ "$at" = "$ag" ] || exit 0
 dn=1
 if [ $un = 1 ];then
@@ -92,12 +110,6 @@ elif [ $st = review ];then case $J in *'FINAL: FAIL'*) dn=2;; esac
 fi
 wr;exit 0
 fi
-nr(){ p=$1
-while :;do case $p in *\\*) p=${p%%\\*}/${p#*\\};; *) break;; esac;done
-case $p in /*|[A-Za-z]:*) ;; *) [ "$2" ] || fo "no cwd";p=$2/$p;; esac
-IFS=/;set -- $p;unset IFS;o=
-for a;do case $a in ''|.) ;; ..) o=${o%/*};; *) o=$o/$a;; esac;done
-case $o in /?:*) o=${o#/};; /?|/?/*) z=${o#/};o=${z%%/*}:${z#?};; esac;NP=$o;}
 lc(){ printf %s "$1"|tr A-Z a-z;}
 is(){ nr "$1" "$Q";[ "$EX" ] && [ ! -e "$NP" ] && return 1
 k=$RT;case $NP in "$k"|"$k"/*) ;; *) NP=$(lc "$NP");k=$(lc "$RT");case $NP in "$k"|"$k"/*) ;; *) return 1;; esac;; esac
@@ -171,6 +183,7 @@ case $tn in Bash|PowerShell) [ "$cm" ] && { bs S;[ "$H" ] && den ST;};; esac
 fi
 [ "$SUB" ] && exit 0
 case $tn in Read|Grep|Glob|Edit|Write|NotebookEdit|Bash|PowerShell|Agent) ;; '') fo "no tool_name";; *) exit 0;; esac
+nx0
 sg
 [ $bp = 1 ] && exit 0
 case $tn in
@@ -186,8 +199,7 @@ elif [ $I = $c ];then [ $dn != 0 ] && { dn=0;wr;}
 else st=$AS dn=0;wr;fi
 exit 0;;
 esac
-nr "$CW" "";NC=$NP;RT=$NC;d=$NC
-while :;do [ -e "$d/.git" ] && { RT=$d;break;};case $d in */*) d=${d%/*};; *) break;; esac;[ "$d" ] || break;done
+[ "$CW" ] || fo "no cwd"
 DF=;EX=;Q=$NC
 case $tn in
 Read|Edit|Write) pc=$fp;;

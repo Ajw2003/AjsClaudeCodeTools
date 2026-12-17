@@ -25,11 +25,12 @@ One script proves the plugin matches these docs; outside the plugin folder (neve
 - S2 `hooks/hooks.json` parses; top key `hooks`; events exactly `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `SubagentStop`, `Stop`.
 - S3 PreToolUse has exactly three groups: the two git-guard groups unchanged (matchers `Bash` and `PowerShell`, one handler each: no `if`, `"onFailure": "block"`, `"timeout": 10`, command as in [git-guard.md](git-guard.md)), then the loop-gate group (matcher `Read|Grep|Glob|Edit|Write|NotebookEdit|Bash|PowerShell|Agent`, one handler `loop-gate.sh pre`, timeout 10, no `onFailure`).
 - S4 every script named in a `command` exists.
-- S5 plugin folder ≤ 16 files and ≤ 46,080 bytes (user, approval of D-LOOP-14; was 15 and 40,960); print both.
+- S5 plugin folder ≤ 16 files and ≤ 48,640 bytes (user, duet-envelope 2026-12-17; was 46,592 at 0.3.2, 46,080 at D-LOOP-14); print both. Measured 0.3.3: 16 files, 47,583 bytes.
 - S6 no `CLAUDE.md` (not loaded from a plugin) and no `bin/` (blocks claude.ai install).
 - S7 the plugin folder holds exactly the files in the Budget table of [../landing.md](../landing.md) (now including `scripts/loop-gate.sh`, and `agents/tester.md` after D-LOOP-14).
 - S8 no plugin file contains the marketplace `owner.name` (whole word, any case).
 - S9 every `.sh` passes `sh -n`.
+- E301-E342 and U12-U15: Duet wrapped prompts and the git-repository rule ([duet-envelope.md](duet-envelope.md); spec IDs E276-E317 shifted +25). E134 limit 12,400.
 - R2 `rules.md` ≤ 3,700 (D-LOOP-16) bytes (D-LOOP-14; was 3,200, and 3,000 before F11). R3 phrases include `Option 1 is always "Approve"` and `Hooks enforce the loop` (F11), and since D-LOOP-14 `tester: runs tests, builds and scripts` and `through lean-rules:tester` (see [rules-injection.md](rules-injection.md)).
 - S5 measured 15 files and 40,425 bytes before D-LOOP-14; after it, 16 files (limit 16 files, 46,080 bytes; measured 16 files, 45,729 bytes on this Windows disk).
 - Agent cases A1-A9 are in [agents.md](agents.md); D-LOOP-14 adds the tester to A1, A3, A4, A8 and adds A9.

@@ -36,17 +36,17 @@ Docs (`lean-rules/docs/`): [roadmap](roadmap.md), `systems/`, [spec-rules-text](
 
 ## Budget
 
-Hard limits (test S5): ≤ 16 files (user, D-LOOP-14; was 15), ≤ 46,080 bytes (user, approval of D-LOOP-14; was 40,960, which the new sizes below do not fit). Measured 2026-12-10 after the D-LOOP-14 build (bytes as stored in git, LF; this Windows disk shows more for the CRLF files).
+Hard limits (test S5): ≤ 16 files (user, D-LOOP-14; was 15), ≤ 48,640 bytes (user, duet-envelope 2026-12-17; was 46,592, and 46,080 at D-LOOP-14). Measured 0.3.3: 47,583. Measured 2026-12-10 after the D-LOOP-14 build (bytes as stored in git, LF; this Windows disk shows more for the CRLF files).
 
 | Shipped file | Bytes |
 |---|---|
 | `plugin.json` | 260 |
 | `hooks/hooks.json` | ≤ 1,800 |
 | `rules/rules.md` | 3,614 measured; limit ≤ 3,700 (D-LOOP-16) |
-| `scripts/unattended.sh` | ≤ 900 |
+| `scripts/unattended.sh` | 1,356 measured; limit ≤ 1,700 (duet-envelope) |
 | `scripts/git-guard.sh` | ≤ 8,600 |
 | `scripts/handoff-reminder.sh` | ≤ 1,800 |
-| `scripts/loop-gate.sh` | 10,997 measured; limit ≤ 11,000 (user, approval of D-LOOP-14) |
+| `scripts/loop-gate.sh` | 12,051 measured; limit ≤ 12,400 (user, duet-envelope 2026-12-17) |
 | `agents/research.md` | 1,070 |
 | `agents/documentation.md` | 1,196 |
 | `agents/implementation.md` | 1,201 |

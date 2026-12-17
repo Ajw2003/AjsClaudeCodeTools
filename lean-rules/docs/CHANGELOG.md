@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-17 (duet-envelope built)
+- Added: Claude Duet wrapped prompts (`<wake`...) are judged on the body of their one trusted message (`trigger="true" from="human" trust="principal"`), in both `loop-gate.sh` and `unattended.sh` (same `unwrap` function, U15). The gate stands aside outside every git repository (Step 0 still on). Limits: gate 12,400, `unattended.sh` 1,700, plugin 48,640. Tests: E25 changed; E301-E342, U12-U15 added. `plugin.json` 0.3.3. `lean-rules/`.
+
 ## 2026-12-11 (loop-gate fixes, D-LOOP-17 built)
 - Changed: approval accepts a reply starting with "approve"/"approved"; after a reviewer FAIL, approval goes back to implementation (new FIX message, done=2); quoted `>` and `<` no longer count as redirects (git commit messages with an email address were refused); rules.md says bypass is never a numbered option. Limits: gate 11,400, R2 3,950. Tests E87, E88 changed; E276-E300 added. `plugin.json` 0.3.2. `lean-rules/`.
 

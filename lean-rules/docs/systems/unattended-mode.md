@@ -6,7 +6,7 @@ Standard mode stops three times for approval. Unattended mode does not: Claude d
 
 ## Files
 
-- `lean-rules/plugins/lean-rules/scripts/unattended.sh`: POSIX `sh`; ≤ 900 bytes.
+- `lean-rules/plugins/lean-rules/scripts/unattended.sh`: POSIX `sh`; ≤ 1,700 bytes (0.3.3, duet-envelope; was 900).
 - `hooks/hooks.json`:
 
 ```json
@@ -19,7 +19,7 @@ It runs on every prompt (no text matcher exists), also for background-subagent r
 
 ## Logic
 
-1. Read stdin; `tr '\n' ' '`; `tr '[:upper:]' '[:lower:]'`.
+1. Read stdin; `tr '\n' ' '`; `tr '[:upper:]' '[:lower:]'`. Then `unwrap` (0.3.3): a Claude Duet prompt (`<wake`...) is replaced by its one trusted message's body, same function as the gate ([duet-envelope.md](duet-envelope.md)). No repository check here.
 2. Starts with trigger if `grep -E` matches: `"prompt"[[:space:]]*:[[:space:]]*"([[:space:]]|\\n|\\t|\\r)*run unattended`
 3. Ends with trigger if it matches: `run unattended[.!]*([[:space:]]|\\n|\\t|\\r)*"[[:space:]]*[,}]` (`\\n` = backslash + `n`, JSON's line break).
 4. Match → print the ON message; else nothing. Exit 0 always. Never JSON.
@@ -57,4 +57,4 @@ Input built with `json.dumps` so escapes are real.
 - U10 U1 output equals the ON message byte for byte. All exits 0.
 - U11 median of 5 runs ≤ 50 ms (target 4 ms).
 
-Budget: ≤ 900 bytes; ~4 ms per prompt; ~120 tokens on a trigger prompt, else 0. Sources: https://code.claude.com/docs/en/hooks ("UserPromptSubmit" input and decision control; fetched 2026-12-08); decision 4.
+Budget: ≤ 1,700 bytes (1,356 measured); ~4 ms per prompt; ~120 tokens on a trigger prompt, else 0. Sources: https://code.claude.com/docs/en/hooks ("UserPromptSubmit" input and decision control; fetched 2026-12-08); decision 4.

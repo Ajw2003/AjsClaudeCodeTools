@@ -159,6 +159,8 @@ An agent name is `NAME` or `lean-rules:NAME`; the gate strips a leading `lean-ru
 
 ## Mode `pre` (PreToolUse), in this order; first hit decides
 
+Since 0.3.3 (duet-envelope Rule 2): after Step 0, the subagent exit and the tool-name check, a `cwd` with no `.git` at or above it makes the gate stand aside (no SRC, EXEC, PARSE, NONLEAN or HELPER; spawns free). Mode `stop` does the same before reading state. No `cwd`: as before.
+
 0. STATE check, for every caller including subagents, before anything else. Only runs if the raw payload text contains `lean-rules-state`, `loop-g` or `.claude` (one `case`; the last two are new, finding 1). Then:
    - Path tools (`Read`, `Edit`, `Write`, `NotebookEdit`: the path; `Grep`, `Glob`: `path`): unchanged. Normalise the path (below); hit if a component equals `lean-rules-state` or the last component ends `loop-gate.sh`. These fields are literal text, never expanded by a shell, so no pattern rule is needed.
    - `Bash`/`PowerShell`: first the whole-command check (d), then the per-segment checks.
@@ -285,6 +287,7 @@ The tester agent. Haiku (D-LOOP-13); tools `Read, Bash` only; exact file in [age
 ## Mode `prompt` (UserPromptSubmit)
 
 Input: the raw JSON. Case-insensitive (lower-case the text). Steps:
+0. (duet-envelope, 0.3.3) Read `session_id` and `cwd`. If `cwd` is given and no folder at or above it holds `.git`, stand aside. A prompt that starts with `<wake` (Claude Duet) is replaced by the body of its one trusted `<message>`, or by `<wake>` when it has none; the steps below then run on that. See [duet-envelope.md](duet-envelope.md).
 1. Read `session_id` (rules above); load state; default if missing. If the file did not exist, run Cleanup.
 2. `bypass` = 0 (a new prompt ends the last bypass).
 3. Bypass phrase `lean-rules: bypass this turn` at the start or the end of the prompt (same regex shape as `unattended.sh:5`, UM "Logic" steps 2-3 with the phrase swapped, trailing `.`/`!` allowed): `bypass` = 1; print BYP. This prompt does nothing else (no approval, no unattended).
@@ -380,6 +383,7 @@ Gate size estimate (counting the new text; not measured): change 1 (flag, test, 
 Speed (median of 5): subagent call (step 1) fails above 200 ms, target 6 ms; main-thread Read/Edit/Agent fails above 200 ms, target 15 ms; Bash adds to git-guard's ~14 ms (G) the gate's own cost, target 20 ms; Bash with a quote in the command (E224) fails above 200 ms, target 40 ms (it starts one extra `awk` process; estimate); `prompt` fails above 100 ms, target 8 ms. Tokens: 0 unless a prompt line prints (≤ ~45 tokens) or a deny is returned. Estimates, not measured; the tests measure.
 
 Known gaps (the gate is an accident stopper, not a sandbox, like git-guard):
+- Since 0.3.3 the gate stands aside outside every git repository: a non-git project, a non-git folder above repositories, and a session whose `cwd` leaves every repository are unprotected (Step 0 still applies). See [duet-envelope.md](duet-envelope.md) Rule 2.
 - Reads or edits through a program the gate does not know: `awk` in a pipe from a non-READ command, `curl file://`, `dd`, `rsync`, `xargs cat` via a variable, `find -exec`, an interpreter that is not in the RUN set (`perl`, `ruby`, `php`, `java`), an upper-case spelling in Bash (`Python`; only `Unity` is listed in both cases), a program named by a variable (`$PY x.py`) or by an absolute, `~` or `$HOME` path to project code (`/c/proj/run.sh`, `~/proj/run.sh`), and `claude -p` (allowed on purpose; it starts a new session). `python -c`, `node -e` and a `python` given a file are no longer gaps: they are in the RUN set (D-LOOP-14).
 - Build tools and tests used to run freely (D-LOOP-10); since D-LOOP-14 the RUN set is denied for the Manager and they run through `lean-rules:tester`. A relative-path program is denied wherever it lives, so `docs/gen.sh` is denied too. A script under `docs/` or a `.md` file can still hold code that the Manager runs through a program the gate does not know.
 - New source files by `cp`, `mv` or `touch` are denied only when the target is named in the command; a name built from a variable (`$f`) is not seen.
@@ -484,7 +488,7 @@ Group B, paths
 - E22 `cwd` = `P/docs`, Read `../src/boss.cs`: deny SRC (root = git top).
 - E23 no `cwd` in a Read payload: exit 1, stdout empty, log line.
 - E24 Read payload with no `file_path`: exit 1, stdout empty, log line.
-- E25 `cwd` a folder with no `.git` above it (temp folder), Read `<cwd>/a.txt`: deny SRC (root = cwd).
+- E25 `cwd` a folder with no `.git` above it (temp folder), Read `<cwd>/a.txt`: no output (changed in 0.3.3, duet-envelope; was deny SRC, root = cwd).
 
 Group C, shell
 - E26 `cat src/boss.cs`, E27 `sed -i s/a/b/ src/boss.cs`, E28 `grep -rn foo src`: deny SRC.
