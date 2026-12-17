@@ -2,7 +2,7 @@
 
 **A small Claude Code plugin that loads your rules at every session start, adds four slash commands and six helper agents, and blocks risky git and file commands, telling Claude a safe way instead.**
 
-Version 0.4.0. Status and what is not yet checked are at the bottom.
+Version 0.4.1. Status and what is not yet checked are at the bottom.
 
 ## At a glance
 

@@ -19,6 +19,8 @@ DELETE-UNKNOWN) m="deletes files named by a pattern or variable, which the guard
 CD-UNKNOWN) m="comes after a folder change the guard cannot follow, so it cannot check it."; w="Drop the cd and use full absolute paths, or run the cd alone as a plain command (cd /full/path) and this command after it.";;
 DELETE-MANY) m="deletes more than 20 items, too many to check."; w="Move the folder into a backup folder instead, or delete at most 20 named paths per command.";;
 OVERWRITE) m="overwrites $2, which $3. The old content cannot be got back."; w="Write to a new file name instead, or commit it first, or use the Write or Edit tool, which Claude Code can undo.";;
+CBRANCH) m="names a branch claude/..., which credits Claude."; w="Use another prefix, such as agent/<name>.";;
+CREDIT) m="credits Claude. Only the git user who commits is credited."; w="Remove the Co-Authored-By Claude trailer, the Generated with Claude Code line and any Claude session link, then run it again.";;
 OVERWRITE-UNKNOWN) m="writes over files named by a pattern or variable, which the guard cannot check."; w="Name the file in full, or use the Write or Edit tool.";;
 esac
 [ -n "$ASK" ] || ASK="lean-rules git-guard: \"$c\" $m Blocked, so the user is not asked to judge it. Do it another way: $w"
@@ -72,7 +74,7 @@ while :; do case $1 in
 -*) shift;;
 *) break;; esac; done
 sub=$1; [ $# -gt 0 ] && shift
-k=; st=; ot=; rm_=; ff=
+k=; st=; ot=; rm_=; ff=; cr=; cb=
 case $sub in rebase|filter-branch|filter-repo|replace|prune) k=REWRITE;; clean) k=DISCARD;; esac
 for a; do
 case $sub:$a in
@@ -87,10 +89,14 @@ restore:--staged|restore:-S) st=1;;
 restore:-*) ot=1;;
 worktree:remove) rm_=1;;
 worktree:-f|worktree:--force|rm:-f|rm:--force) ff=1;;
+switch:-c|switch:-C|switch:--create|switch:--force-create|checkout:-[bB]|worktree:-[bB]|push:*|branch:[!-]*|branch:-[mMcC]|branch:--move|branch:--copy) cr=1;;
+branch:-l|branch:--list|branch:-a|branch:--all|branch:-r|branch:--remotes) cb=1;;
 esac
 case $sub in push) cl "$a" fd && k=PUSH;; branch) cl "$a" dDfM && k=BRANCH;; tag) cl "$a" df && k=TAG;; clean) cl "$a" n && k=;; rm) cl "$a" f && ff=1;; esac
 done
 case $sub in restore) { [ -n "$st" ] && [ -z "$ot" ]; } || k=DISCARD;; worktree) [ -n "$rm_" ] && [ -n "$ff" ] && k=DISCARD;; rm) [ -n "$ff" ] && del "$G" x "$@";; esac
+# A new or pushed branch named claude/... credits Claude.
+[ -n "$cr" ] && [ -z "$cb" ] && for a; do case $a in claude/*|*:claude/*|*/heads/claude/*) ask CBRANCH;; esac; done
 [ -n "$k" ] && ask $k
 case $sub in commit|merge|cherry-pick|revert|am)
 [ -n "$UNK" ] && ask CD-UNKNOWN
@@ -117,6 +123,8 @@ fw=${s%% *}; rs=${s#"$fw"}; fw=${fw##*[/\\]}; s=${fw%.exe}$rs
 [ -n "$PS" ] && s=$(printf %s "$s" | tr '[:upper:]' '[:lower:]')
 }
 [ -n "$C" ] || ASK='lean-rules git-guard: could not read this command, so it is blocked. Do it another way: write the steps into a script file with the Write tool, then run that file.'
+# Checked on the whole command, before heredoc bodies are dropped. shortcut: a message read from a file (git commit -F) is not checked; read the file if that matters.
+case $C in *git*commit*|*gh\ *) printf %s "$C" | grep -Eiq 'co-authored-by:[^;]*(claude|anthropic)|noreply@anthropic\.com|generated (with|by) \[?claude|claude\.ai/code/session_' && { c=$(printf %.80s "$C"); ask CREDIT; };; esac
 # A heredoc body is data, not commands, unless a shell reads it.
 case $C in *'<<'*) C=$(printf %s "$C" | awk '{n=split($0,L," ; "); o=""; h=""
 for(i=1;i<=n;i++){x=L[i]; if(h!=""){t=x; if(tb) sub(/^[ \t]+/,"",t); sub(/[ \t]+$/,"",t); if(t==h) h=""; continue}

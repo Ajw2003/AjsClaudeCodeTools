@@ -157,7 +157,7 @@ def session():
 p = session()
 rec("R1", "SessionStart prints rules.md", p.stdout == read(RULES) and p.returncode == 0,
     "output equals rules.md, exit 0", f"exit {p.returncode}")
-rec("R2", "rules.md <= 4400 bytes", RULES.stat().st_size <= 4400, "<= 4400", RULES.stat().st_size)
+rec("R2", "rules.md <= 4700 bytes", RULES.stat().st_size <= 4700, "<= 4700", RULES.stat().st_size)
 
 PHRASES = ["Bypass is never an option", "Show the user your work", "Check work in code", "no destructive action unless the user explicitly asked",
            "Never answer from memory", "as the project grows", "docs/learnings.md", "one per feature",
@@ -175,7 +175,8 @@ PHRASES = ["Bypass is never an option", "Show the user your work", "Check work i
            "docs/handoff.md (so work survives usage limits", "numbered options",
            "lean-rules:coding-standards skill", "when spawning", "helper: repetitive bulk work",
            "lean-rules:visual-check", 'Option 1 is always "Approve"', "Hooks enforce the loop",
-           "tester: runs tests, builds and scripts", "through lean-rules:tester"]
+           "tester: runs tests, builds and scripts", "through lean-rules:tester",
+           "Credit only the git user who commits", "Never credit Claude"]
 txt = read(RULES)
 miss = [x for x in PHRASES if x not in txt]
 present = [x for x in ("issue", "machine", "local path", "zero autonomy", "run unattended") if x in txt.lower()]
@@ -236,7 +237,9 @@ KEYS = {"DELETE": " deletes ", "DELETE-UNKNOWN": "deletes files named by a patte
         "PUSH": "on the remote", "BRANCH": "force-moves a branch", "TAG": "moves a tag",
         "REWRITE": "rewrites git history", "DISCARD": "throws away changes that are not committed",
         "DISCARD-FIND": "deletes every file find matches",
-        "CD-UNKNOWN": "comes after a folder change the guard cannot follow"}
+        "CD-UNKNOWN": "comes after a folder change the guard cannot follow",
+        "CBRANCH": "names a branch claude/...",
+        "CREDIT": "credits Claude. Only the git user who commits is credited."}
 
 
 def fixture(branch="feature"):
@@ -384,6 +387,19 @@ gcase("G97", "cat > untracked.txt <<EOF\nx\nEOF", "deny", "OVERWRITE")
 gcase("G98", "bash <<EOF\ngit reset --hard\nEOF", "deny", "REWRITE")
 gcase("G99", "cat <<-EOF > new.txt\n\tx > /\n\tEOF\ngit push -f", "deny", "PUSH")
 gcase("G100", "echo x > /tmp/claude-0/s/1/scratchpad/p.py", "none")
+# 2026-12-17: never credit Claude; only the git user who commits.
+gcase("G101", 'git commit -m "fix\n\nCo-Authored-By: Claude Opus <noreply@anthropic.com>"', "deny", "CREDIT")
+gcase("G102", "git commit -F - <<'EOF'\nfix\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF", "deny", "CREDIT")
+gcase("G103", 'gh api repos/o/r/pulls -f body="x 🤖 Generated with [Claude Code](https://claude.com/claude-code)"', "deny", "CREDIT")
+gcase("G104", 'git commit -m "link https://claude.ai/code/session_01abc"', "deny", "CREDIT")
+gcase("G105", 'git commit -m "Co-Authored-By: Dana <dana@example.com>"', "none")
+gcase("G106", 'git commit -m "teach Claude the rules"', "none")
+for g in [("G107", "git switch -c claude/fix-x", "deny", "CBRANCH"), ("G108", "git checkout -b claude/fix-x", "deny", "CBRANCH"),
+          ("G109", "git branch claude/fix-x", "deny", "CBRANCH"), ("G110", "git push -u origin claude/fix-x", "deny", "CBRANCH"),
+          ("G111", "git push origin HEAD:claude/fix-x", "deny", "CBRANCH"), ("G112", "git branch -m old claude/x", "deny", "CBRANCH"),
+          ("G113", "git switch -c agent/fix-x", "none"), ("G114", "git push -u origin agent/fix-x", "none"),
+          ("G115", "git branch --list claude/x", "none"), ("G116", "git log claude/x", "none")]:
+    gcase(*g)
 
 
 def gspeed():
