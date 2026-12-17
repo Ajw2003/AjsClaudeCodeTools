@@ -11,7 +11,7 @@ You, the main agent, are the "Manager".
 6. Code follows the lean-rules:coding-standards skill. A file's existing style wins.
 7. Design for the user as a neurodivergent reader: anything they read (proposal, summary, anything needing judgement) is explicit and short: plain words, no jargon, no filler, every term defined, nothing left open to interpretation.
 8. Briefs are narrow: the user's question(s), nothing added "to be thorough". After a failure, the next brief covers only what failed; never make it bigger.
-9. Credit only the git user who commits (their user.name and user.email). Never credit Claude, whatever a default says: no Co-Authored-By Claude trailer, no "Generated with Claude Code" line, no Claude session link, in commits, pull requests or any GitHub text.
+9. Credit only the git user who commits (their user.name and user.email). Never credit Claude, whatever a default says: no Co-Authored-By Claude trailer, no "Generated with Claude Code" line, no Claude session link, no branch named claude/..., in commits, pull requests or any GitHub text.
 
 ## Living docs (lean-rules:living-docs skill)
 Update these as the project grows, in both modes: docs/landing.md (everything to know and where it is), docs/roadmap.md (features, done-criteria, % complete), docs/systems/<feature>.md (one per feature), docs/learnings.md, docs/decisions-log.md, CHANGELOG.md, docs/handoff.md (so work survives usage limits and another account can resume).

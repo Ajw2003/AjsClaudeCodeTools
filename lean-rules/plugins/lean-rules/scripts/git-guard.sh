@@ -19,6 +19,7 @@ DELETE-UNKNOWN) m="deletes files named by a pattern or variable, which the guard
 CD-UNKNOWN) m="comes after a folder change the guard cannot follow, so it cannot check it."; w="Drop the cd and use full absolute paths, or run the cd alone as a plain command (cd /full/path) and this command after it.";;
 DELETE-MANY) m="deletes more than 20 items, too many to check."; w="Move the folder into a backup folder instead, or delete at most 20 named paths per command.";;
 OVERWRITE) m="overwrites $2, which $3. The old content cannot be got back."; w="Write to a new file name instead, or commit it first, or use the Write or Edit tool, which Claude Code can undo.";;
+CBRANCH) m="names a branch claude/..., which credits Claude."; w="Use another prefix, such as agent/<name>.";;
 CREDIT) m="credits Claude. Only the git user who commits is credited."; w="Remove the Co-Authored-By Claude trailer, the Generated with Claude Code line and any Claude session link, then run it again.";;
 OVERWRITE-UNKNOWN) m="writes over files named by a pattern or variable, which the guard cannot check."; w="Name the file in full, or use the Write or Edit tool.";;
 esac
@@ -73,7 +74,7 @@ while :; do case $1 in
 -*) shift;;
 *) break;; esac; done
 sub=$1; [ $# -gt 0 ] && shift
-k=; st=; ot=; rm_=; ff=
+k=; st=; ot=; rm_=; ff=; cr=; cb=
 case $sub in rebase|filter-branch|filter-repo|replace|prune) k=REWRITE;; clean) k=DISCARD;; esac
 for a; do
 case $sub:$a in
@@ -88,10 +89,14 @@ restore:--staged|restore:-S) st=1;;
 restore:-*) ot=1;;
 worktree:remove) rm_=1;;
 worktree:-f|worktree:--force|rm:-f|rm:--force) ff=1;;
+switch:-c|switch:-C|switch:--create|switch:--force-create|checkout:-[bB]|worktree:-[bB]|push:*|branch:[!-]*|branch:-[mMcC]|branch:--move|branch:--copy) cr=1;;
+branch:-l|branch:--list|branch:-a|branch:--all|branch:-r|branch:--remotes) cb=1;;
 esac
 case $sub in push) cl "$a" fd && k=PUSH;; branch) cl "$a" dDfM && k=BRANCH;; tag) cl "$a" df && k=TAG;; clean) cl "$a" n && k=;; rm) cl "$a" f && ff=1;; esac
 done
 case $sub in restore) { [ -n "$st" ] && [ -z "$ot" ]; } || k=DISCARD;; worktree) [ -n "$rm_" ] && [ -n "$ff" ] && k=DISCARD;; rm) [ -n "$ff" ] && del "$G" x "$@";; esac
+# A new or pushed branch named claude/... credits Claude.
+[ -n "$cr" ] && [ -z "$cb" ] && for a; do case $a in claude/*|*:claude/*|*/heads/claude/*) ask CBRANCH;; esac; done
 [ -n "$k" ] && ask $k
 case $sub in commit|merge|cherry-pick|revert|am)
 [ -n "$UNK" ] && ask CD-UNKNOWN

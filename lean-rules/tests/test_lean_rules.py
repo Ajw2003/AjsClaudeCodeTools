@@ -238,6 +238,7 @@ KEYS = {"DELETE": " deletes ", "DELETE-UNKNOWN": "deletes files named by a patte
         "REWRITE": "rewrites git history", "DISCARD": "throws away changes that are not committed",
         "DISCARD-FIND": "deletes every file find matches",
         "CD-UNKNOWN": "comes after a folder change the guard cannot follow",
+        "CBRANCH": "names a branch claude/...",
         "CREDIT": "credits Claude. Only the git user who commits is credited."}
 
 
@@ -393,6 +394,12 @@ gcase("G103", 'gh api repos/o/r/pulls -f body="x 🤖 Generated with [Claude Cod
 gcase("G104", 'git commit -m "link https://claude.ai/code/session_01abc"', "deny", "CREDIT")
 gcase("G105", 'git commit -m "Co-Authored-By: Dana <dana@example.com>"', "none")
 gcase("G106", 'git commit -m "teach Claude the rules"', "none")
+for g in [("G107", "git switch -c claude/fix-x", "deny", "CBRANCH"), ("G108", "git checkout -b claude/fix-x", "deny", "CBRANCH"),
+          ("G109", "git branch claude/fix-x", "deny", "CBRANCH"), ("G110", "git push -u origin claude/fix-x", "deny", "CBRANCH"),
+          ("G111", "git push origin HEAD:claude/fix-x", "deny", "CBRANCH"), ("G112", "git branch -m old claude/x", "deny", "CBRANCH"),
+          ("G113", "git switch -c agent/fix-x", "none"), ("G114", "git push -u origin agent/fix-x", "none"),
+          ("G115", "git branch --list claude/x", "none"), ("G116", "git log claude/x", "none")]:
+    gcase(*g)
 
 
 def gspeed():
