@@ -313,3 +313,14 @@ Mode: standard. Can be undone: yes. Each is a choice the user's five decisions l
 - Caps measured after the build, above the D-BRAIN-1 P7 numbers because the combined change adds more text (F1 approved raising them): `rules.md` 4,374 bytes, R2 limit 4,400 (was 4,100 proposed); `loop-gate.sh` 12,490 bytes, E134 limit 12,600 (was 12,000 proposed). S5 17 files, 53,664 bytes (limit 55,296), skill 5,225 (limit 7,000), reviewer 1,377 (1,400), documentation 1,239 (1,260).
 - Built by the Manager directly: the lean-rules plugin was disabled in this session (its agents unavailable, its hooks not running), which is also why the gate script could be read. No bypass phrase was used. Gap: the builder check for this design was skipped (no reviewer agent); live checks LC18-LC21 not run.
 - Review 2026-12-13 (independent reviewer, FINAL: PASS, 4 findings). Manager's calls: fixed (1) the reviewer verdict is the last `FINAL:` in the stop payload, so a PASS report quoting "FINAL: FAIL" no longer starts a fix round (E364); (2) NONLEAN names `lean-rules:research` at brainstorming (E365); (3) at `review 2` a research spawn is allowed and restarts the loop, so the user can drop the work (E366). Not fixed, known gap (4): any Write or Edit of a root `docs/design/*-design.md` at brainstorming counts as done, even an older topic's doc or a Write the user then refuses. Gate 12,546 bytes. Suite: RESULT: PASS (516 cases).
+
+## 2026-12-18 - D-MODE-1 session mode question replaces the typed phrases (design)
+Mode: unattended (user typed "unattended on"). Decided by: the Manager. Design: docs/design/2026-12-18-session-mode-question-design.md.
+- Ask in chat, hook reads the reply (approach A). Rejected: AskUserQuestion buttons (missing in cloud, `-p`, SDK, VS Code panel), keeping the phrases.
+- Question on the first user prompt of each session; 4 numbered rows (here/away x loop/no loop) or own words; marker line "lean-rules mode:".
+- Answer = next user prompt under 300 characters that does not look like an agent hand-back or notification. Defaults until answered: attended, loop on.
+- Mid-session change: the user asks in any words, the Manager asks the question again; only the named half changes.
+- Loop off lifts every gate check except state-file protection; git-guard stays on.
+- Removed: "unattended on", "unattended off", "lean-rules: bypass this turn". Approvals unchanged. house-rules untouched.
+- Old 4-field state files reset to defaults with the question pending.
+- Why: the user asked not to remember phrases; and on 2026-12-18 a subagent report quoting "unattended off" switched unattended mode off (the hook read agent text as a user prompt).
