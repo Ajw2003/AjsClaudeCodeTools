@@ -1,0 +1,9 @@
+{
+  "name": "video-launch",
+  "description": "Plans launch videos (YouTube Shorts, TikTok, Reels) for a game or project: picks a clip for every day from the repo's git history and builds a calm, visual, autism/ADHD-friendly plan page plus a tracker Sheet from one shared template.",
+  "version": "0.1.0",
+  "author": {
+    "name": "aj",
+    "email": "aydenjwilkins@gmail.com"
+  }
+}
