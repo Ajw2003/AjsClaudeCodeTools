@@ -30,6 +30,11 @@
       "name": "blender-hand-edit",
       "source": "./blender-hand-edit/plugins/blender-hand-edit",
       "description": "STATUS: v0.1. Generated animations and models come with a Blender edit file; hand edits are imported back exactly. Needs Blender 5.3 or newer on the machine."
+    },
+    {
+      "name": "video-launch",
+      "source": "./video-launch/plugins/video-launch",
+      "description": "STATUS: v0.1. Plans launch Shorts from a project's git history and builds a calm, visual plan page and tracker Sheet from one shared template."
     }
   ]
 }

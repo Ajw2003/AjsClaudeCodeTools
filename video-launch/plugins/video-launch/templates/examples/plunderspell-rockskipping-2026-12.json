@@ -1,0 +1,727 @@
+{
+ "title": "Your 30-day Shorts plan",
+ "subtitle": "Plunderspell and Rock Skipping. Two Shorts a day, one per game. Do today's two, tick them, stop.",
+ "start": "2026-12-21",
+ "days": 30,
+ "storageKey": "shorts-plan-done-v1",
+ "projects": [
+  {
+   "name": "Rock Skipping",
+   "color": "#0b8a85",
+   "tint": "#e1f5f3",
+   "tintDark": "#12322f",
+   "repo": "https://github.com/Ajw2003/rockskipping"
+  },
+  {
+   "name": "Plunderspell",
+   "color": "#6b3fd4",
+   "tint": "#efe9fd",
+   "tintDark": "#2a2148",
+   "repo": "https://github.com/Ajw2003/plunderspell"
+  }
+ ],
+ "phases": [
+  {
+   "name": "Weird hooks",
+   "from": 1,
+   "to": 7,
+   "why": "Bugs and strange moments stop the scroll. Old branches are full of them."
+  },
+  {
+   "name": "Then vs now",
+   "from": 8,
+   "to": 15,
+   "why": "Before/after shows progress in seconds and proves the game is real."
+  },
+  {
+   "name": "How it works + votes",
+   "from": 16,
+   "to": 22,
+   "why": "Votes make viewers part of it. People share what they helped make."
+  },
+  {
+   "name": "Countdown",
+   "from": 23,
+   "to": 30,
+   "why": "Date on screen every time. Turns interest into launch-day views."
+  }
+ ],
+ "checkDays": [
+  7,
+  15,
+  22
+ ],
+ "shorts": [
+  [
+   1,
+   0,
+   "I skip rocks with my PHONE",
+   "Split screen: your hand swinging the phone + the stone skipping on the TV. No app, just a web page.",
+   "",
+   "02351d0",
+   "Post this first: it is the whole pitch."
+  ],
+  [
+   1,
+   1,
+   "In this game you have to SAY the spell",
+   "Hold V, say 'Ignis' clearly: fire. Then say it badly: it misfires and burns you. Keep mic audio on.",
+   "",
+   "78e77156",
+   ""
+  ],
+  [
+   2,
+   0,
+   "My rock physics invented free energy",
+   "The stone speeds UP every bounce and never stops.",
+   "3caca56",
+   "758d38e",
+   "Guessed from the commit message: check in Unity first."
+  ],
+  [
+   2,
+   1,
+   "My castle built every room on its side",
+   "Walk through rooms lying on their edge.",
+   "2acd0ccb~1",
+   "2acd0ccb",
+   ""
+  ],
+  [
+   3,
+   0,
+   "Aim left. It goes right.",
+   "Phone aim reversed: swing left, stone flies right.",
+   "5b2e1f7~1",
+   "5b2e1f7",
+   ""
+  ],
+  [
+   3,
+   1,
+   "The pause menu doesn't pause. On purpose.",
+   "Open pause mid-raid while a guard keeps walking at you. Caption: it's co-op, the castle never stops.",
+   "5fbb37c0~1",
+   "5fbb37c0",
+   ""
+  ],
+  [
+   4,
+   0,
+   "The whole lake was facing backwards",
+   "Lake scenery imported spun 180 degrees.",
+   "24b917e~1",
+   "24b917e",
+   ""
+  ],
+  [
+   4,
+   1,
+   "Say 'Porta' wrong and it opens the WRONG door",
+   "Misfire Porta: wrong door opens, guard behind it.",
+   "",
+   "78e77156",
+   ""
+  ],
+  [
+   5,
+   0,
+   "There's a ghost in my aim",
+   "Aim arc and ghost rock flicker and vanish.",
+   "9e4ea9b~1",
+   "9e4ea9b",
+   ""
+  ],
+  [
+   5,
+   1,
+   "My lanterns floated 14 metres into the sky",
+   "Gallows crowd lanterns hovering way overhead.",
+   "aa51fa98~1",
+   "aa51fa98",
+   ""
+  ],
+  [
+   6,
+   0,
+   "My camera had no idea where the lake was",
+   "The old weird angle on the lake.",
+   "5d4aa0c~1",
+   "5d4aa0c",
+   ""
+  ],
+  [
+   6,
+   1,
+   "Look up. The rain just... ends.",
+   "Look straight up at the edge of the rain sheet.",
+   "fd3a00b8~1",
+   "fd3a00b8",
+   ""
+  ],
+  [
+   7,
+   0,
+   "No controller. No app. Just scan this.",
+   "Phone scans the QR on the TV and joins in seconds.",
+   "",
+   "02351d0",
+   ""
+  ],
+  [
+   7,
+   1,
+   "Say 'Frango' wrong and your loot shatters",
+   "Misfire Frango while carrying treasure.",
+   "",
+   "78e77156",
+   "CHECK YouTube Studio today: write down your top 3 Shorts by % who stayed to watch."
+  ],
+  [
+   8,
+   0,
+   "Same throw. Placeholder rock vs real rock.",
+   "Side by side, same throw.",
+   "031801e~1",
+   "031801e",
+   "From now on, swap in more of your top 3 formats."
+  ],
+  [
+   8,
+   1,
+   "My wizard game: day 1 vs now",
+   "Grey primitives and flat colours vs today.",
+   "3575dc48",
+   "78e77156",
+   ""
+  ],
+  [
+   9,
+   0,
+   "The first time my phone talked to my game",
+   "First phone connection vs today.",
+   "107ba75",
+   "02351d0",
+   ""
+  ],
+  [
+   9,
+   1,
+   "The first spell I ever cast with my voice",
+   "First real voice cast vs now.",
+   "1dae40b7",
+   "78e77156",
+   ""
+  ],
+  [
+   10,
+   0,
+   "Water: before vs after shaders",
+   "Flat water, then first ripples, then today.",
+   "c6e1862~1",
+   "02351d0",
+   ""
+  ],
+  [
+   10,
+   1,
+   "Spell effects: then vs now",
+   "A cast with no visuals vs the first effects vs today.",
+   "16a0d597~1",
+   "78e77156",
+   ""
+  ],
+  [
+   11,
+   0,
+   "I traced this lake from a real photo",
+   "Lake Louise photo, then the same view in game. Use your own photo or one you have the rights to.",
+   "c68e261~1",
+   "c68e261",
+   ""
+  ],
+  [
+   11,
+   1,
+   "The castle rebuilds itself every raid",
+   "Three different castles, back to back.",
+   "2100072e",
+   "78e77156",
+   ""
+  ],
+  [
+   12,
+   0,
+   "Painted look: before vs after",
+   "Same lake, same throw.",
+   "f098229~1",
+   "f098229",
+   ""
+  ],
+  [
+   12,
+   1,
+   "Grey boxes to a painted castle with firelight",
+   "Same room, before and after.",
+   "4254d8f6~1",
+   "4254d8f6",
+   ""
+  ],
+  [
+   13,
+   0,
+   "Tofino's skyline was wrong. I fixed it from a photo.",
+   "Old skyline vs traced skyline.",
+   "2b01861~1",
+   "2b01861",
+   ""
+  ],
+  [
+   13,
+   1,
+   "This game used to be called PurrnetTest",
+   "Old title vs new title.",
+   "1ff93a67~1",
+   "1ff93a67",
+   ""
+  ],
+  [
+   14,
+   0,
+   "The 1 change that made throwing feel right",
+   "Old throw vs 'throw when your swing stops'.",
+   "00803c7~1",
+   "00803c7",
+   ""
+  ],
+  [
+   14,
+   1,
+   "The castle used to have an outside",
+   "Outdoor approach vs sealed castle with a portal.",
+   "e2d75bf0~1",
+   "8bb20156",
+   ""
+  ],
+  [
+   15,
+   0,
+   "Bad skip vs good skip, after tuning",
+   "Same bad throw, before and after tuning.",
+   "3a9cf70~1",
+   "3a9cf70",
+   "CHECK analytics again."
+  ],
+  [
+   15,
+   1,
+   "I built a crowd that boos you",
+   "Empty gallows scene vs 36-person jeering crowd and storm.",
+   "4f36a795",
+   "2819846e",
+   ""
+  ],
+  [
+   16,
+   0,
+   "How does a phone know you threw a rock?",
+   "Phone screen with tilt readout, plus the throw on the TV. Explain in 20 s.",
+   "",
+   "02351d0",
+   ""
+  ],
+  [
+   16,
+   1,
+   "This game understands bad Latin. Offline.",
+   "Say spells and show the word it heard. No internet needed.",
+   "",
+   "78e77156",
+   ""
+  ],
+  [
+   17,
+   0,
+   "6 real Canadian lakes. Which one next?",
+   "Fly over Louise, Annette, Kluane, Tofino, Upper Arrow, Georgian Bay. Pin a comment asking which.",
+   "",
+   "02351d0",
+   "VOTE. Show the winner on Day 21."
+  ],
+  [
+   17,
+   1,
+   "91 spell combos. Pick one for me to show.",
+   "Two keys cast a mix. Pin a comment asking which combo.",
+   "",
+   "159d8154 (branch AjsAgent/ophan-gateway-2026-12-16)",
+   "VOTE. Branch only, not on main yet."
+  ],
+  [
+   18,
+   0,
+   "Skip School: learn to throw in 30 seconds",
+   "The tutorial, played by a friend (get their OK to film).",
+   "995ef0c",
+   "02351d0",
+   ""
+  ],
+  [
+   18,
+   1,
+   "Every misfire, ranked",
+   "Ignis burns you, Frango shatters loot, Porta opens the wrong door.",
+   "",
+   "78e77156",
+   ""
+  ],
+  [
+   19,
+   0,
+   "Most skips you can get? Beat this.",
+   "High-score screen. Challenge viewers in the caption.",
+   "",
+   "2a657ad",
+   ""
+  ],
+  [
+   19,
+   1,
+   "8 boss attacks in 30 seconds",
+   "The Wick boss fight.",
+   "",
+   "e21b9bed",
+   ""
+  ],
+  [
+   20,
+   0,
+   "Bad throw vs perfect throw",
+   "Same lake, two throws, slow motion on the perfect one.",
+   "",
+   "02351d0",
+   ""
+  ],
+  [
+   20,
+   1,
+   "Once the castle wakes up, it never calms down",
+   "Alarm hits Roused and guards flood in.",
+   "",
+   "78e77156",
+   ""
+  ],
+  [
+   21,
+   0,
+   "You voted. Here's the lake.",
+   "The winner from Day 17.",
+   "",
+   "02351d0",
+   ""
+  ],
+  [
+   21,
+   1,
+   "You picked it. Here it is.",
+   "The winning combo from Day 17.",
+   "",
+   "159d8154 (branch AjsAgent/ophan-gateway-2026-12-16)",
+   ""
+  ],
+  [
+   22,
+   0,
+   "4 phones. 1 TV. Chaos.",
+   "A real couch session (friends' OK to film).",
+   "",
+   "02351d0",
+   "CHECK analytics again."
+  ],
+  [
+   22,
+   1,
+   "4 wizards. 4 mics. Everything goes wrong.",
+   "A co-op raid with friends.",
+   "",
+   "78e77156",
+   ""
+  ],
+  [
+   23,
+   0,
+   "8 days left. The whole game in 20 seconds.",
+   "Montage of the best moments. Date on screen.",
+   "",
+   "latest build",
+   ""
+  ],
+  [
+   23,
+   1,
+   "8 days left. A full raid in 30 seconds.",
+   "Lair, castle, loot, escape. Date on screen.",
+   "",
+   "latest build",
+   ""
+  ],
+  [
+   24,
+   0,
+   "Runs on old PCs",
+   "An old laptop running it smoothly.",
+   "",
+   "2a657ad",
+   ""
+  ],
+  [
+   24,
+   1,
+   "Every raid, your debt gets bigger",
+   "The debt counter in the Lair going up.",
+   "",
+   "latest build",
+   ""
+  ],
+  [
+   25,
+   0,
+   "Join in 3 seconds",
+   "Close-up of the QR join.",
+   "",
+   "latest build",
+   ""
+  ],
+  [
+   25,
+   1,
+   "First look: the boss on the Astral Plane",
+   "Ophan of Hours fight.",
+   "",
+   "15dc6740 (branch AjsAgent/ophan-gateway-2026-12-16)",
+   "Branch only."
+  ],
+  [
+   26,
+   0,
+   "Who wins? The final scores screen",
+   "Winner reveal at the end of a match.",
+   "c8e5b7f",
+   "2a657ad",
+   ""
+  ],
+  [
+   26,
+   1,
+   "The opening cinematic",
+   "The new opening.",
+   "",
+   "8eb96ade (branch ajsAgent/opening-cinematic-v2-2026-12-17)",
+   "Branch only."
+  ],
+  [
+   27,
+   0,
+   "Every lake in 15 seconds",
+   "Fast cuts, one throw per lake.",
+   "",
+   "latest build",
+   ""
+  ],
+  [
+   27,
+   1,
+   "Your first 60 seconds in Plunderspell",
+   "Straight gameplay, no cuts.",
+   "",
+   "latest build",
+   ""
+  ],
+  [
+   28,
+   0,
+   "Day 1 vs launch build",
+   "Split screen.",
+   "107ba75",
+   "latest build",
+   ""
+  ],
+  [
+   28,
+   1,
+   "Day 1 vs launch build",
+   "Split screen.",
+   "3575dc48",
+   "latest build",
+   ""
+  ],
+  [
+   29,
+   0,
+   "Tomorrow.",
+   "Your best 10-second clip with the date on screen.",
+   "",
+   "latest build",
+   ""
+  ],
+  [
+   29,
+   1,
+   "Tomorrow.",
+   "Your best 10-second clip with the date on screen.",
+   "",
+   "latest build",
+   ""
+  ],
+  [
+   30,
+   0,
+   "It's out. Grab your phone.",
+   "Launch. Store link in description and pinned comment.",
+   "",
+   "launch build",
+   "Post early; reply to comments for the first hour."
+  ],
+  [
+   30,
+   1,
+   "It's out. Say the spell.",
+   "Launch. Store link in description and pinned comment.",
+   "",
+   "launch build",
+   "Same launch day for both? Make a joke Short about it, like Megabonk's."
+  ]
+ ],
+ "beats": [
+  [
+   "0–2 s",
+   "Hook",
+   "Start on the most interesting frame. Put the hook text on screen. No hello, no logo.",
+   "Most people decide whether to swipe in under 2 seconds.",
+   8
+  ],
+  [
+   "2–20 s",
+   "Show it",
+   "One idea only: the thing from the hook, happening.",
+   "One idea is easy to follow to the end.",
+   52
+  ],
+  [
+   "20–30 s",
+   "Payoff",
+   "The 'whoa' moment: the fix, the reveal, the win.",
+   "The payoff is why they stayed. Don't cut it.",
+   25
+  ],
+  [
+   "last 3 s",
+   "Loop + ask",
+   "End on a frame that matches the start. Then: follow, or wishlist.",
+   "A clean loop makes people watch twice, and YouTube counts that.",
+   15
+  ]
+ ],
+ "sessionsIntro": "The games are finished, so record all 60 clips up front. Then upload them and set each one's publish date with \"Schedule\" in YouTube Studio. During the month you only check numbers and reply to comments.",
+ "sessions": [
+  [
+   "Bug clips",
+   "Days 1–7",
+   "Check out each old commit and record the weird moment. About 14 clips."
+  ],
+  [
+   "Before and after",
+   "Days 8–15",
+   "Record each old commit, then the same shot on the current build."
+  ],
+  [
+   "Gameplay",
+   "Days 16–22",
+   "Explainers, couch co-op, vote Shorts. Keep 30 minutes free around day 20 to film the vote winners."
+  ],
+  [
+   "Countdown",
+   "Days 23–30",
+   "Montages and the 'Tomorrow.' clips with the date on screen."
+  ]
+ ],
+ "store": {
+  "title": "Steam: you can get wishlists before the 30 days are up",
+  "intro": "The 30-day wait is only for releasing. Your \"Coming Soon\" store page can go up much sooner, and that page is where wishlists come from.",
+  "timeline": [
+   [
+    "Submit page",
+    1
+   ],
+   [
+    "Review: about 7 business days",
+    1.5
+   ],
+   [
+    "Coming Soon: wishlists open",
+    3
+   ],
+   [
+    "Launch",
+    0.8
+   ]
+  ],
+  "steps": [
+   [
+    "Submit both store pages this week.",
+    "Valve asks for at least 7 business days of review before you want the page live. Holidays may make it slower."
+   ],
+   [
+    "When approved, press \"Post as Coming Soon\".",
+    "It must be public for at least 2 weeks before launch."
+   ],
+   [
+    "Change the end of every Short.",
+    "Before the page is live: \"Follow so you see launch day\". After: \"Wishlist on Steam, link in the pinned comment\"."
+   ]
+  ],
+  "why": "Why it matters: one 2026 sample found about 7 wishlists per 1,000 views, and Valve says early wishlisters are about as likely to buy as late ones."
+ },
+ "lessons": {
+  "title": "What to copy from Megabonk",
+  "warning": "Not quite \"from zero\": vedinad later said he had made games before under other studio names. What you can copy is below. Also, only a few thousand people played on launch day. It grew over the following weeks.",
+  "items": [
+   [
+    "A one-line pitch built on a famous game",
+    "He called it Vampire Survivors on steroids. People knew at once whether they wanted it.",
+    "Rock Skipping: 'Jackbox, but you skip rocks'. Plunderspell: 'a heist where you shout bad Latin'."
+   ],
+   [
+    "Let fans shape the game",
+    "An early enemy came from a follower's idea.",
+    "Day 17 votes, day 21 shows the winner."
+   ],
+   [
+    "Show the bugs",
+    "His devlog showed a happy-accident bug and 20,000 enemies at once.",
+    "Your whole first week is bugs from old branches."
+   ],
+   [
+    "Built for streamers",
+    "Chaos and 'one more try'. Streamers made it blow up, not his own channel.",
+    "Week 4: send free keys to 20–50 small streamers who play games like yours."
+   ],
+   [
+    "Joke about the launch",
+    "He posted 'everyone told me not to launch today' next to huge games.",
+    "Day 30: joke about what's launching against you."
+   ],
+   [
+    "Cheap and runs on anything",
+    "Under $10, praised for running on a toaster.",
+    "Day 24 'Runs on old PCs'. Keep the price low."
+   ]
+  ]
+ },
+ "footer": "Commits were picked from commit messages and haven't been run. Check each clip in Unity before you film it. Rows marked \"branch\" are features not on main yet.",
+ "links": {
+  "page": "https://claude.ai/artifact/4xv92u4q2R9u2pPjo8oPzj",
+  "sheet": "https://claude.ai/artifact/WWnS6VpuF7cMVb6g9XeS4e"
+ }
+}

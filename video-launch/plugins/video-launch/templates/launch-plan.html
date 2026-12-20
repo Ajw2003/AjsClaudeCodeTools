@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="A calm, step-by-step launch plan for game YouTube Shorts. Shows today's Shorts to film and post, with tick boxes, copyable git commands and a month map coloured by phase. Explains the why behind each step: hooks, before-and-after clips, filming sessions, the store page and lessons from other launches. Like a content calendar or a habit tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;700&display=swap" rel="stylesheet">
+<!-- Built from video-launch/templates/launch-plan.html. Edit only the JSON in <script id="plan">; everything else is shared by every plan. -->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7fb,#11131d);--card:light-dark(#fff,#1b1e2c);--ink:light-dark(#151827,#eceef6);--mute:light-dark(#545a70,#a9aec4);--line:light-dark(#dde0ea,#2d3145);--now:#f2a516;--nowbg:light-dark(#fff4dc,#3a2c0c);--done:light-dark(#1f8a4c,#5fd394)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:clamp(24px,4vw,32px)}h3{font-size:19px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+section{padding:40px 0;border-top:1px solid var(--line)}
+p{max-width:68ch}.mute{color:var(--mute)}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:6px 14px}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--now);outline-offset:2px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin-top:12px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--c);display:inline-block;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--ink);color:var(--bg);padding:28px 0 22px}
+header p{margin:.2em 0 0;color:inherit;opacity:.85}
+.key{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:14px;font-size:15px}
+.key span{display:inline-flex;align-items:center;gap:8px}
+</style>
+<header>
+  <div class="wrap">
+    <h1 id="title"></h1>
+    <p id="subtitle"></p>
+    <div class="key" id="key"></div>
+  </div>
+</header>
+
+<style>
+#today{padding:28px 0 40px;border:0}
+.daybar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;margin-bottom:16px}
+.daybar h2{margin:0}
+.nav{display:flex;gap:8px}
+.phase{display:inline-block;background:var(--nowbg);border:2px solid var(--now);border-radius:999px;padding:2px 14px;font-weight:700;font-size:15px}
+.shorts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.short{background:var(--card);border:2px solid var(--line);border-top:10px solid var(--c);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.short.isdone{opacity:.72}
+.game{font-weight:700;color:var(--c);font-size:15px}
+.hook{font-family:Lexend,sans-serif;font-size:clamp(22px,3.4vw,28px);line-height:1.2;background:var(--cb);border-radius:10px;padding:12px 14px}
+.lbl{font-size:14px;font-weight:700;color:var(--mute);margin:0}
+.step p{margin:0}
+.git{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.git code{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;flex:1 1 220px;overflow-wrap:anywhere}
+.note{border-left:4px solid var(--now);padding:6px 12px;background:var(--nowbg);border-radius:0;margin:0}
+.tick{display:flex;align-items:center;gap:12px;font-weight:700;cursor:pointer;min-height:44px;margin-top:auto}
+.tick input{width:28px;height:28px;accent-color:var(--done)}
+.prog{margin-top:22px}
+.bar{height:16px;background:var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--done)}
+</style>
+<section id="today">
+  <div class="wrap">
+    <div class="daybar">
+      <div>
+        <p class="mute" id="when" style="margin:0;font-size:15px"></p>
+        <h2 id="dayTitle"></h2>
+        <span class="phase" id="phase"></span>
+      </div>
+      <div class="nav">
+        <button id="prev" aria-label="Previous day">← Prev</button>
+        <button id="jump">Today</button>
+        <button id="next" aria-label="Next day">Next →</button>
+      </div>
+    </div>
+    <div class="shorts" id="shorts"></div>
+    <div class="prog">
+      <p class="lbl" id="progLbl"></p>
+      <div class="bar" role="progressbar" aria-labelledby="progLbl" aria-valuemin="0" id="barWrap"><i id="bar"></i></div>
+      <p class="mute" style="font-size:14px">Ticks are saved in this browser only. The Sheet is the master copy.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:16px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:10px;border:2px solid var(--line);background:var(--card);min-height:64px}
+.cell b{font-size:15px}
+.cell .pair{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.cell .pair i{width:14px;height:14px;border-radius:50%;border:2px solid var(--c);background:transparent}
+.cell .pair i.on{background:var(--c)}
+.cell.sel{border-color:var(--now);background:var(--nowbg)}
+.cell.chk{box-shadow:inset 0 -5px 0 var(--now)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px}
+.legend span{display:flex;gap:8px;align-items:center}
+.ph{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:18px}
+.ph div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.ph b{display:block;font-family:Lexend,sans-serif;font-size:18px}
+.ph small{color:var(--mute);font-size:14px}
+</style>
+<section>
+  <div class="wrap">
+    <h2>The whole plan at a glance</h2>
+    <p>Each square is one day. Each dot is one Short, in its project's colour. A filled dot means posted. Tap a day to open it above.</p>
+    <div class="legend" id="legend"></div>
+    <div class="grid" id="grid"></div>
+    <div class="ph" id="phases"></div>
+  </div>
+</section>
+
+<style>
+.beats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0;margin-top:18px;border-radius:14px;overflow:hidden;border:2px solid var(--line)}
+.beat{background:var(--card);padding:16px 18px;border-right:2px solid var(--line)}
+.beat:last-child{border-right:0}
+.beat .t{font-family:Lexend,sans-serif;font-size:22px}
+.beat h3{margin:.2em 0}
+.beat p{margin:0;font-size:16px}
+.why{font-size:15px;color:var(--mute);margin-top:8px!important}
+.beatbar{display:flex;height:14px;margin-top:18px;border-radius:999px;overflow:hidden}
+.beatbar i{display:block}
+</style>
+<section id="beatsSec">
+  <div class="wrap">
+    <h2>Every Short follows the same beats</h2>
+    <p>Same shape every time, so you never have to decide how to start. The coloured bar shows how long each beat lasts.</p>
+    <div class="beatbar" id="beatbar" aria-hidden="true"></div>
+    <div class="beats" id="beats"></div>
+  </div>
+</section>
+
+<style>
+.sess{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:16px}
+.sess div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.sess .n{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;margin-bottom:8px}
+.sess p{margin:.3em 0 0;font-size:16px}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14px;overflow-x:auto}
+</style>
+<section id="sessSec">
+  <div class="wrap">
+    <h2 id="sessTitle">Film everything up front</h2>
+    <p id="sessIntro"></p>
+    <div class="sess" id="sess"></div>
+    <details>
+      <summary>How to open an old commit without breaking your project</summary>
+      <p>Use a worktree. It puts the old commit in a separate folder, so your real project and its Unity Library folder stay untouched.</p>
+      <pre id="wtcode">cd path/to/your/repo
+git worktree add ../before-HASH HASH~1
+# open ../before-HASH in Unity Hub, record, close Unity
+git worktree remove ../before-HASH</pre>
+      <button id="copyWt">Copy these commands</button>
+      <p class="mute">Why "~1": it means "the commit just before this one". A row that names a fix has the bug one commit earlier.</p>
+    </details>
+  </div>
+</section>
+
+<style>
+.steps{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.steps li b.n{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--now);color:#151827}
+.steps p{margin:0}
+.tl{display:flex;flex-wrap:wrap;margin-top:18px;border-radius:10px;overflow:hidden;font-size:14px;font-weight:700;text-align:center}
+.tl div{padding:10px 6px}
+</style>
+<section id="storeSec">
+  <div class="wrap">
+    <h2 id="storeTitle"></h2>
+    <p id="storeIntro"></p>
+    <div class="tl" id="storeTl" aria-hidden="true"></div>
+    <ol class="steps" id="storeSteps"></ol>
+    <p class="mute" id="storeWhy" style="font-size:15px"></p>
+  </div>
+</section>
+
+<style>
+.mb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:16px}
+.mb div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.mb h3{color:var(--p0)}
+.mb p{margin:0;font-size:16px}
+.mb .you{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-weight:700}
+.warn{background:var(--nowbg);border:2px solid var(--now);border-radius:12px;padding:14px 16px;margin-top:16px}
+.warn p{margin:0}
+</style>
+<section id="lessonsSec">
+  <div class="wrap">
+    <h2 id="lessonsTitle"></h2>
+    <div class="warn" id="lessonsWarn"><p></p></div>
+    <div class="mb" id="lessons"></div>
+  </div>
+</section>
+
+<style>
+footer{padding:30px 0 50px;border-top:1px solid var(--line);font-size:15px;color:var(--mute)}
+</style>
+<footer>
+  <div class="wrap"><p id="footer"></p></div>
+</footer>
+
+<script id="plan" type="application/json">__PLAN_JSON__</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+let P;
+try{P=JSON.parse($("plan").textContent)}catch(e){document.body.innerHTML="<p style='padding:2em'>This page has no plan data yet. Fill the JSON in &lt;script id=\"plan\"&gt;.</p>";throw e}
+const DAYS=P.days||30;
+const [y,m,d0]=P.start.split("-").map(Number);
+const dateOf=d=>new Date(y,m-1,d0+d-1);
+const fmt=d=>d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+const phaseOf=d=>P.phases.findIndex(p=>d>=p.from&&d<=p.to);
+const PHC=["var(--now)","var(--p0)","var(--p1)","var(--done)","var(--p2)"];
+const cleanHash=h=>h.split(" ")[0];
+const isHash=h=>/^[0-9a-f]{6,}(~\d+)?$/.test(cleanHash(h));
+const branchOf=h=>(h.match(/branch ([^)]+)/)||[])[1];
+const key="launch-plan:"+(P.storageKey||P.title);
+
+P.projects.forEach((p,i)=>{const r=document.documentElement.style;r.setProperty("--p"+i,p.color);r.setProperty("--p"+i+"bg",`light-dark(${p.tint},${p.tintDark})`)});
+const pc=i=>`--c:var(--p${i});--cb:var(--p${i}bg)`;
+const perDay=d=>P.shorts.filter(s=>s[0]===d);
+const total=P.shorts.length;
+
+let done={};
+try{done=JSON.parse(localStorage.getItem(key)||"{}")||{}}catch(e){}
+const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const todayN=Math.round((t0-dateOf(1))/864e5)+1;
+const clampD=d=>Math.max(1,Math.min(DAYS,d));
+let day=clampD(todayN);
+const hot=window.claude?.hot;
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}};
+const sid=s=>s[0]+"-"+s[1]+"-"+P.shorts.filter(x=>x[0]===s[0]&&x[1]===s[1]).indexOf(s);
+
+document.title=P.title;
+$("title").textContent=P.title;
+$("subtitle").textContent=P.subtitle||"";
+$("key").innerHTML=P.projects.map((p,i)=>`<span style="${pc(i)}"><i class="dot"></i>${esc(p.name)} is always this colour</span>`).join("")+`<span style="--c:var(--now)"><i class="dot"></i>Yellow means "now" or "check this"</span>`;
+$("legend").innerHTML=P.projects.map((p,i)=>`<span style="${pc(i)}"><i class="dot"></i>${esc(p.name)}</span>`).join("")+((P.checkDays||[]).length?`<span style="--c:var(--now)"><i class="dot"></i>yellow underline: check your analytics that day</span>`:"");
+
+function gitBlock(label,h){
+  if(!h)return "";
+  const b=branchOf(h);let cmd="";
+  if(b)cmd="git checkout "+b;else if(isHash(h))cmd="git checkout "+cleanHash(h);
+  return `<div class="step"><p class="lbl">${label}</p><div class="git"><code>${esc(cmd||h)}</code>${cmd?`<button data-copy="${esc(cmd)}">Copy</button>`:""}</div></div>`;
+}
+function render(){
+  const pi=phaseOf(day),ph=P.phases[pi];
+  $("dayTitle").textContent="Day "+day+" of "+DAYS;
+  $("phase").textContent=ph?"Phase "+(pi+1)+": "+ph.name:"";
+  let w=fmt(dateOf(day));
+  if(todayN<1&&day===1)w+=" · starts in "+(1-todayN)+" day"+(1-todayN===1?"":"s");
+  else if(day===todayN)w+=" · today";
+  $("when").textContent=w;
+  const list=perDay(day);
+  $("shorts").innerHTML=list.length?list.map(s=>{
+    const p=P.projects[s[1]],id=sid(s),on=!!done[id];
+    return `<article class="short${on?" isdone":""}" style="${pc(s[1])}">
+      <span class="game">${esc(p.name)}</span>
+      <div><p class="lbl">Hook: put this on screen in the first 2 seconds</p><div class="hook">${esc(s[2])}</div></div>
+      <div class="step"><p class="lbl">What to film</p><p>${esc(s[3])}</p></div>
+      ${gitBlock("Before: the old version",s[4])}
+      ${gitBlock(s[4]?"Now: the new version":"Build to use",s[5])}
+      ${s[6]?`<p class="note">${esc(s[6])}</p>`:""}
+      <label class="tick"><input type="checkbox" data-id="${id}" ${on?"checked":""}> Posted</label>
+    </article>`}).join(""):`<p class="mute">Nothing to post today. Rest.</p>`;
+  const n=P.shorts.filter(s=>done[sid(s)]).length;
+  $("progLbl").textContent=n+" of "+total+" Shorts done";
+  $("bar").style.width=(total?n/total*100:0)+"%";
+  $("barWrap").setAttribute("aria-valuenow",n);$("barWrap").setAttribute("aria-valuemax",total);
+  $("grid").innerHTML=Array.from({length:DAYS},(_,i)=>{const d=i+1;
+    return `<button class="cell${d===day?" sel":""}${(P.checkDays||[]).includes(d)?" chk":""}" data-day="${d}" aria-label="Day ${d}${d===day?", open":""}">
+      <b>${d}</b><span class="pair">${perDay(d).map(s=>`<i style="${pc(s[1])}" class="${done[sid(s)]?"on":""}"></i>`).join("")}</span></button>`}).join("");
+  $("prev").disabled=day===1;$("next").disabled=day===DAYS;
+}
+$("phases").innerHTML=P.phases.map((p,i)=>`<div style="border-top:6px solid ${PHC[i%PHC.length]}"><small>Days ${p.from}–${p.to}</small><b>${i+1}. ${esc(p.name)}</b>${p.why?`<p class="mute" style="margin:.3em 0 0;font-size:15px">Why: ${esc(p.why)}</p>`:""}</div>`).join("");
+
+const B=P.beats||[];
+if(!B.length)$("beatsSec").hidden=true;
+$("beatbar").innerHTML=B.map((b,i)=>`<i style="width:${b[4]||25}%;background:${PHC[i%PHC.length]}"></i>`).join("");
+$("beats").innerHTML=B.map((b,i)=>`<div class="beat" style="border-top:6px solid ${PHC[i%PHC.length]}"><span class="t">${esc(b[0])}</span><h3>${esc(b[1])}</h3><p>${esc(b[2])}</p>${b[3]?`<p class="why">Why: ${esc(b[3])}</p>`:""}</div>`).join("");
+
+const SS=P.sessions||[];
+if(!SS.length)$("sessSec").hidden=true;
+if(P.sessionsIntro)$("sessIntro").textContent=P.sessionsIntro;
+$("sess").innerHTML=SS.map((s,i)=>`<div><span class="n">${i+1}</span><h3>${esc(s[0])}</h3><p class="mute">${esc(s[1])}</p><p>${esc(s[2])}</p></div>`).join("");
+
+const ST=P.store;
+if(!ST)$("storeSec").hidden=true;else{
+  $("storeTitle").textContent=ST.title;$("storeIntro").textContent=ST.intro||"";$("storeWhy").textContent=ST.why||"";
+  const TLC=["var(--line)","var(--nowbg)","var(--p0bg)","var(--done)"];
+  $("storeTl").innerHTML=(ST.timeline||[]).map((t,i)=>`<div style="flex:${t[1]||1} 1 90px;background:${TLC[i%TLC.length]}${i===3?";color:#fff":""}">${esc(t[0])}</div>`).join("");
+  $("storeSteps").innerHTML=(ST.steps||[]).map((s,i)=>`<li><b class="n">${i+1}</b><p><b>${esc(s[0])}</b> ${esc(s[1])}</p></li>`).join("");
+}
+const L=P.lessons;
+if(!L)$("lessonsSec").hidden=true;else{
+  $("lessonsTitle").textContent=L.title;
+  if(L.warning)$("lessonsWarn").firstElementChild.textContent=L.warning;else $("lessonsWarn").hidden=true;
+  $("lessons").innerHTML=(L.items||[]).map(m=>`<div><h3>${esc(m[0])}</h3><p>${esc(m[1])}</p>${m[2]?`<p class="you">You: ${esc(m[2])}</p>`:""}</div>`).join("");
+}
+$("footer").textContent=P.footer||"";
+
+document.addEventListener("click",e=>{
+  const c=e.target.closest("[data-day]");if(c){day=+c.dataset.day;render();$("today").scrollIntoView({block:"start"});return}
+  const cp=e.target.closest("[data-copy]");
+  if(cp){const pr=navigator.clipboard?.writeText(cp.dataset.copy);if(pr)pr.then(()=>{cp.textContent="Copied";setTimeout(()=>cp.textContent="Copy",1500)},()=>{cp.textContent="Select and copy"})}
+});
+document.addEventListener("change",e=>{const id=e.target.dataset?.id;if(!id)return;done[id]=e.target.checked;save();render()});
+$("prev").onclick=()=>{day=clampD(day-1);render()};
+$("next").onclick=()=>{day=clampD(day+1);render()};
+$("jump").onclick=()=>{day=clampD(todayN);render()};
+$("copyWt").onclick=e=>{const pr=navigator.clipboard?.writeText($("wtcode").textContent);if(pr)pr.then(()=>e.target.textContent="Copied",()=>{})};
+document.addEventListener("keydown",e=>{if(e.target.matches("input,textarea,button"))return;if(e.key==="ArrowLeft"&&day>1){day--;render()}if(e.key==="ArrowRight"&&day<DAYS){day++;render()}});
+addEventListener("claude:export",e=>e.detail.setRows("#shorts",P.shorts.map(s=>({Day:s[0],Date:fmt(dateOf(s[0])),Project:P.projects[s[1]].name,Hook:s[2],"What to film":s[3],Before:s[4],Now:s[5],Notes:s[6],Posted:done[sid(s)]?"yes":"no"}))));
+hot?.snapshot?.(()=>({day,done}));
+const boot=d=>{if(d&&d.day)day=clampD(d.day);if(d&&d.done)Object.assign(done,d.done);render()};
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script>
+</body>
+</html>

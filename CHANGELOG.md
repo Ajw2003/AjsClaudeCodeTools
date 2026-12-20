@@ -4,6 +4,8 @@ What changed in this repo, newest first. Plain words first, exact detail after.
 
 ## Unreleased
 
+video-launch (new plugin, version 0.1.0): a `launch-shorts-plan` skill that picks a clip for every day of a launch from a project's git history and builds an autism/ADHD-friendly plan page from one shared template, plus a tracker Sheet. The Plunderspell + Rock Skipping plan from 2026-12-19 is kept as the reference example. Detail: `video-launch/README.md`.
+
 lean-rules loop enforcement (build plan reviewed): the reviewer's findings are applied (a step 4 card, stricter done-tests, how the live checks run) and the page is published for aj. Detail: `docs/plans/lean-rules-loop-enforcement-build.page.json`.
 
 lean-rules loop enforcement (build plan written): a four-step build plan, one step per issue #691 to #694, waits on aj's approval. Detail: `docs/plans/lean-rules-loop-enforcement-build.html`.
