@@ -1,0 +1,354 @@
+PASS S1 plugin.json fields
+PASS S2 hooks.json events
+PASS S3 PreToolUse: two git-guard groups unchanged, then the loop-gate group, no if
+PASS S4 scripts named in commands exist
+S5 files=15 bytes=42284
+FAIL S5 plugin size: expected <= 15 files, <= 40960 bytes / got 15 files, 42284 bytes
+PASS S6 no CLAUDE.md, no bin/
+PASS S7 exact file list
+PASS S8 no owner name in plugin
+PASS S9 sh -n on every script
+FAIL R1 SessionStart prints rules.md: expected output equals rules.md, exit 0 / got exit 0
+FAIL R2 rules.md <= 3200 bytes: expected <= 3200 / got 3281
+PASS R3 rules.md phrases
+PASS R4 rules.md has no CLAUDE_PLUGIN_ROOT or owner name
+SPEED SessionStart median 37.8 ms (limit 50 ms)
+PASS R5 SessionStart speed
+PASS U1 ON for 'Run unattended: build X'
+PASS U2 ON for 'build X. RUN UNATTENDED!'
+PASS U3 ON for 'build X\n\nrun unattended\n'
+PASS U4 ON for '  run unattended build X'
+PASS U5 silent for 'please run unattended and build X'
+PASS U6 silent for 'build X, and run unattended tests later'
+PASS U7 silent for 'hello'
+PASS U8 200,000-char prompt
+PASS U9 prompt followed by another field
+PASS U10 ON message byte for byte
+SPEED unattended.sh median 141.9 ms (limit 50 ms)
+FAIL U11 unattended speed: expected <= 50 ms / got 141.9 ms
+PASS G1 Bash: 'ls -la'
+PASS G2 Bash: 'git status'
+PASS G3 Bash: 'git push'
+PASS G4 Bash: 'git push --force'
+PASS G5 Bash: 'git push -f'
+PASS G6 Bash: 'git push -fu origin x'
+PASS G7 Bash: 'git push --force-with-lease'
+PASS G8 Bash: 'git push origin +main'
+PASS G9 Bash: 'git push origin :old'
+PASS G10 Bash: 'git push --delete origin old'
+PASS G11 Bash: 'git branch -D x'
+PASS G12 Bash: 'git branch -d x'
+PASS G13 Bash: 'git branch new'
+PASS G14 Bash: 'git tag -d v1'
+PASS G15 Bash: 'git reset --hard HEAD~1'
+PASS G16 Bash: 'git reset HEAD~1'
+PASS G17 Bash: 'git rebase main'
+PASS G18 Bash: 'git rebase --continue'
+PASS G19 Bash: 'git filter-branch --tree-filter x'
+PASS G20 Bash: 'git commit --amend'
+PASS G21 Bash: 'git clean -fd'
+PASS G22 Bash: 'git clean -n'
+PASS G23 Bash: 'git checkout -- a.txt'
+PASS G24 Bash: 'git restore a.txt'
+PASS G25 Bash: 'git restore --staged a.txt'
+PASS G26 Bash: 'git stash drop'
+PASS G27 Bash: 'git commit -m x'
+PASS G28 Bash: 'git commit -m x'
+PASS G29 Bash: 'git commit -m x'
+PASS G30 Bash: 'git push -f'
+PASS G31 Bash: 'rm committed.txt'
+PASS G32 Bash: 'rm changed.txt'
+PASS G33 Bash: 'rm untracked.txt'
+PASS G34 Bash: 'rm *.txt'
+PASS G35 Bash: 'rm nothere.txt'
+PASS G36 Bash: 'npm test && git push -f'
+PASS G37 Bash: "bash -c 'git reset --hard'"
+PASS G38 Bash: 'echo "git push --force"'
+PASS G39 Bash: 'find . -name x -delete'
+PASS G40 Bash: 'git commit -m "say \\"hi\\""'
+PASS G41 PowerShell: 'Remove-Item untracked.txt'
+PASS G42 no command
+PASS G49 Bash: 'echo x > new.txt'
+PASS G50 Bash: 'echo x > committed.txt'
+PASS G51 Bash: 'echo x > untracked.txt'
+PASS G52 Bash: 'echo x >> untracked.txt'
+PASS G53 Bash: 'echo x >| changed.txt'
+PASS G54 Bash: 'npm test 2>&1'
+PASS G55 Bash: 'ls > /dev/null'
+PASS G56 Bash: 'echo x>untracked.txt'
+PASS G57 Bash: 'make &> untracked.txt'
+PASS G58 Bash: 'echo x > $OUT'
+PASS G59 Bash: 'mv a.txt untracked.txt'
+PASS G60 Bash: 'mv a.txt new.txt'
+PASS G61 Bash: 'mv a.txt committed.txt'
+PASS G62 Bash: 'mv -n a.txt untracked.txt'
+PASS G63 Bash: 'cp a.txt dir/'
+PASS G64 Bash: 'cp -t dir a.txt'
+PASS G65 Bash: 'cp a.txt changed.txt'
+PASS G66 Bash: 'make | tee untracked.txt'
+PASS G67 Bash: 'make | tee -a untracked.txt'
+PASS G68 PowerShell: 'Set-Content untracked.txt x'
+PASS G69 PowerShell: '"x" | Out-File -FilePath untracked.txt'
+PASS G70 PowerShell: '"x" | Out-File -Append untracked.txt'
+PASS G71 PowerShell: 'Move-Item a.txt -Destination untracked.txt'
+PASS G72 PowerShell: 'Copy-Item a.txt new.txt'
+PASS G73 Bash: 'ls > untracked.txt'
+PASS G74 Bash: 'rm "my notes.txt"'
+PASS G75 Bash: 'sh -c "git status; git reset --hard"'
+PASS G76 Bash: 'cd dir && rm a.txt'
+PASS G77 Bash: 'cd dir && ls'
+PASS G79 Bash: '(cd dir && ls); rm untracked.txt'
+PASS G80 Bash: 'pushd dir; popd; rm untracked.txt'
+PASS G81 Bash: 'cd dir || rm untracked.txt'
+PASS G82 Bash: 'cd "my dir" && rm untracked.txt'
+PASS G83 Bash: 'cd ~ && rm untracked.txt'
+PASS G84 Bash: 'cd nothere && rm untracked.txt'
+PASS G85 PowerShell: 'Set-Location -Path dir; Remove-Item a.txt'
+PASS G86 Bash: 'cd "my dir" && git commit -m x'
+PASS G87 Bash: 'cd dir && npm test'
+PASS G88 Bash: 'if true; then git push --force; fi'
+PASS G89 Bash: 'for f in a; do git reset --hard; done'
+PASS G90 Bash: 'if false; then ls; else git reset --hard; fi'
+PASS G91 Bash: 'if cd dir; then rm a.txt; fi'
+PASS G92 Bash: 'if true; then rm untracked.txt; fi'
+PASS G93 Bash: 'cd nothere; rm /nonexistent/zzz'
+PASS G94 Bash: 'if true; then ls; fi'
+PASS G78 Bash: 'cd then commit on main from outside the repo'
+PASS G43 Bash: 'git -C ../other push --force'
+PASS G44 Bash: 'FOO=1 git reset --hard'
+PASS G45 Bash: 'git merge --abort'
+PASS G46 Bash: 'git checkout feature-x'
+PASS G47 Bash: 'rm -rf build/'
+PASS G48 Bash: 'git rm a.txt'
+PASS G95 Bash: 'git push -f'
+PASS G96 Bash: "cat > new.py <<'EOF'\nr('s/ > / > /g')\ngit push --force\nEOF\necho ok"
+PASS G97 Bash: 'cat > untracked.txt <<EOF\nx\nEOF'
+PASS G98 Bash: 'bash <<EOF\ngit reset --hard\nEOF'
+PASS G99 Bash: 'cat <<-EOF > new.txt\n\tx > /\n\tEOF\ngit push -f'
+PASS G100 Bash: 'echo x > /tmp/claude-0/s/1/scratchpad/p.py'
+SPEED git-guard.sh median 399.5 ms (limit 200 ms)
+FAIL GS git-guard speed (one risky command): expected <= 200 ms / got 399.5 ms
+SPEED git-guard.sh median 351.2 ms (limit 200 ms)
+FAIL GS2 git-guard speed (ls): expected <= 200 ms / got 351.2 ms
+PASS H1 non-git folder silent
+PASS H2 clean repo, no handoff silent
+PASS H3 new file, no handoff: CREATE
+PASS H4 code changed after handoff: UPDATE
+PASS H6 stop_hook_active true silent
+PASS H10 output is valid JSON, event Stop
+PASS H5 handoff touched after change silent
+PASS H7 later commit of only code: UPDATE
+PASS H8 handoff and code committed together silent
+PASS H9 only a deletion silent
+SPEED handoff-reminder.sh median 371.9 ms (limit 200 ms)
+FAIL H11 handoff-reminder speed: expected <= 200 ms / got 371.9 ms
+PASS A1 five agent files with frontmatter
+PASS A2 name matches file
+PASS A3 models
+PASS A4 tools
+PASS A5 no hooks, mcpServers, permissionMode
+PASS A6 description <= 250 chars
+PASS A7 body contains Manager
+FAIL A8 within budget: expected <= budget / got {'research': 1085, 'documentation': 1211, 'implementation': 1218, 'reviewer': 1185, 'helper': 599}
+PASS L1 living-docs frontmatter
+PASS L2 headings
+PASS L3 handoff section names in order
+PASS L4 percent formula
+PASS L5 living-docs <= 3000 bytes
+PASS C1 coding-standards frontmatter
+PASS C2 headings
+PASS C3 no CLAUDE_PLUGIN_ROOT
+FAIL C4 coding-standards <= 6000 bytes: expected <= 6000 / got 6029
+PASS V1 visual-check frontmatter
+PASS V2 required strings
+PASS V3 no fix-loop wording
+PASS V4 visual-check <= 1800 bytes
+PASS M1 one lean-rules entry
+PASS M2 plugin.json at the source folder
+PASS M3 plugin names unique
+PASS E1 subagent Read of source passes
+PASS E2 agent_type without agent_id is still the Manager
+PASS E3 Manager Read of source denied, no state file created
+PASS E4 forged agent_id in file content does not pass
+PASS E5 Read docs/a.md open
+PASS E6 Read README.md open
+PASS E7 Read .claude/x.json open
+PASS E9 Read /tmp/zz/out.txt open
+PASS E8 Read notes.txt is source
+PASS E10 Read docs/../src/boss.cs is source
+PASS E11 Read src/../docs/a.md is open
+PASS E12 Edit source denied
+PASS E13 Write source denied
+PASS E14 Write docs/new.md open
+PASS E15 Write SRC/x.MD open
+PASS E16 Grep path src denied
+PASS E17 Grep without path denied
+PASS E18 Grep path docs open
+PASS E19 Glob path src denied
+PASS E20 Glob path docs open
+PASS E21 Read relative src/boss.cs denied
+PASS E22 cwd P/docs, Read ../src/boss.cs denied (root = git top)
+PASS E23 no cwd: fail open, logged
+PASS E24 no file_path: fail open, logged
+PASS E25 no .git above cwd: root = cwd
+PASS E26 Bash: cat src/boss.cs
+PASS E27 Bash: sed -i s/a/b/ src/boss.cs
+PASS E28 Bash: grep -rn foo src
+PASS E29 Bash: grep -c TODO docs/a.md
+PASS E30 Bash: echo x > src/new.cs
+PASS E31 Bash: echo x > docs/n.md
+PASS E32 Bash: git status
+PASS E33 Bash: git diff
+PASS E34 Bash: git diff --stat
+PASS E35 Bash: git show HEAD:src/boss.cs
+PASS E36 Bash: git log --oneline
+PASS E37 Bash: git log -p
+PASS E38 Bash: git grep foo
+PASS E39 Bash: git commit -m "cat src/boss.cs"
+PASS E40 Bash: git add src/boss.cs
+PASS E41 Bash: npm test 2>&1
+PASS E42 Bash: python tests/run.py
+PASS E43 Bash: cat docs/a.md src/boss.cs
+PASS E44 Bash: cat src/*.cs
+PASS E45 Bash: cat docs/*.md
+PASS E46 Bash: cd src && cat boss.cs
+PASS E47 Bash: cd docs && cat a.md
+PASS E48 Bash: ls src
+PASS E49 Bash: cp src/boss.cs docs/b.md
+PASS E50 Bash: touch notes2.txt
+PASS E51 Bash: tee docs/n.md
+PASS E52 Bash: bash -c "cat src/boss.cs"
+PASS E53 Bash: FOO=1 cat src/boss.cs
+PASS E54 PowerShell: Get-Content src/boss.cs
+PASS E55 PowerShell: Set-Content docs/n.md x
+PASS E138 PowerShell: Set-Content -Path docs/n.md -Value x
+PASS E139 PowerShell: Set-Content src/a.cs x
+PASS E140 PowerShell: Out-File -FilePath src/a.cs
+PASS E141 PowerShell: Add-Content docs/n.md x
+PASS E56 Bash write to the state file
+PASS E57 Manager Write of the state file
+PASS E58 subagent Write of the state file
+PASS E59 Manager Read of the state file
+PASS E60 Bash runs loop-gate.sh
+PASS E61 same under bypass
+PASS E62 git commit message naming loop-gate.sh
+PASS E63 Write docs/x.md mentioning loop-gate
+PASS E64 general-purpose refused
+PASS E65 no subagent_type refused
+PASS E66 Explore refused
+PASS E67 lean-rules:foo refused
+PASS E68 lean-rules:research at research
+PASS E69 bare research at research
+PASS E70 documentation too early
+PASS E71 documentation while research awaits approval
+PASS E72 reviewer too early
+PASS E73 helper at research
+PASS E74 helper at implementation
+PASS E75 reviewer inside implementation
+PASS E76 backward spawn documentation
+PASS E77 backward spawn implementation
+PASS E78 re-spawn same stage
+PASS E79 approved before the agent returned
+PASS E80 approved at research 1
+PASS E81 approval '1'
+PASS E82 approval ' Approved. '
+PASS E83 approval 'option 1'
+PASS E84 approval '1)'
+PASS E85 approval '\napproved\n'
+PASS E86 not an approval '2'
+PASS E87 not an approval 'approved, but change the plan'
+PASS E88 not an approval 'approve'
+PASS E89 not an approval 'looks good, go on'
+PASS E90 not an approval 'I approved it'
+PASS E91 approved at implementation 1
+PASS E92 approved at review 1 completes the loop
+PASS E93 hello is silent
+PASS E94 1 before the agent returned
+PASS E95 approval ignored while unattended
+PASS E96 approval for session A leaves B alone
+PASS E97 stop lean-rules:research
+PASS E98 stop bare research
+PASS E99 stop general-purpose
+PASS E100 stop documentation at research
+PASS E101 stop helper at implementation
+PASS E102 stop lean-rules:reviewer at review
+PASS E103 stop with no state file creates it
+PASS E104 run unattended at the end
+PASS E105 Run unattended: at the start
+PASS E106 unattended keeps the source gate
+PASS E107 unattended keeps the order
+PASS E108 unattended stop advances research
+PASS E109 unattended stop advances implementation
+PASS E110 unattended reviewer PASS ends the loop
+PASS E111 unattended reviewer FAIL keeps review
+PASS E112 unattended reviewer without verdict ends the loop
+PASS E113 later prompt keeps unattended
+PASS E114 bypass phrase
+PASS E115 bypass: Read source
+PASS E116 bypass: Edit source
+PASS E117 bypass: Agent general-purpose
+PASS E118 next prompt ends bypass, Read denies again
+PASS E119 phrase at the end
+PASS E120 phrase upper case
+PASS E121 phrase in the middle does nothing
+PASS E122 bypass does not advance
+PASS E123 stdin not JSON fails open
+PASS E124 empty stdin fails open
+PASS E125 unknown mode fails open
+PASS E126 state folder is a file: fail open
+PASS E127 corrupt state is research 0 0 0
+PASS E128 session_id ../x fails open, nothing outside the state folder
+PASS E129 WebSearch is not gated
+PASS E142 state protection: E142
+PASS E143 state protection: E143
+PASS E144 state protection: E144
+PASS E145 state protection: E145
+PASS E146 state protection: E146
+PASS E147 state protection: E147
+PASS E148 state protection: E148
+PASS E149 state protection: E149
+PASS E150 state protection: E150
+PASS E173 state protection: E173
+PASS E174 state protection: E174
+PASS E175 state protection: E175
+PASS E176 state protection: E176
+PASS E177 state protection: E177
+FAIL E178 state protection: E178: expected as spec / got not a deny JSON: ''
+FAIL E179 state protection: E179: expected as spec / got deny reason 'lean-rules loop: the Manager may not read or edit project source itself. Stage: research. Spawn lean-rules:research to d'
+PASS E151 E142 command from a subagent
+PASS E152 E142 command under bypass
+PASS E153 Write docs/x.md mentioning the state names
+PASS E154 git commit message naming the state
+PASS E155 cat settings.json in .claude
+PASS E156 grep lean-rules docs/a.md
+PASS E167 narrowing: cat $HOME/.claude/settings.json passes
+PASS E168 narrowing: ls ~/.claude/plugins/cache/lean-rules passes
+PASS E169 narrowing: find .claude -name "*.md" passes
+PASS E170 narrowing: if [ -d .claude ]; then echo y; fi passes
+PASS E171 narrowing: ls ~/.claude/* passes
+PASS E172 narrowing: ls C:/x/.claude/worktrees/w/lean-rules/docs passes
+PASS E180 narrowing: mkdir -p docs/{a,b} passes
+PASS E181 narrowing: ls $HOME/.claude/{a,b} passes
+PASS E157 (W) Bash cat Pg/src/boss.cs
+PASS E158 (W) Bash cat Pg/docs/a.md
+PASS E159 (W) Read Pg/src/boss.cs
+PASS E160 (W) Read Pg/docs/x.md
+PASS E161 (W) PowerShell Get-Content P/src/boss.cs
+PASS E162 Read Pu/SRC/BOSS.CS
+PASS E163 Read Pu/DOCS/A.MD
+PASS E164 (W) Read Pl/src/boss.cs
+PASS E165 (W) Read Pl/docs/a.md
+PASS E166 (W) Bash cat Pu/src/boss.cs
+SPEED loop-gate.sh median 98.9 ms (limit 200 ms)
+PASS E130 subagent Read speed
+SPEED loop-gate.sh median 120.0 ms (limit 200 ms)
+PASS E131 Manager Read of docs/a.md speed
+SPEED loop-gate.sh median 160.6 ms (limit 200 ms)
+PASS E132 Manager Bash ls speed
+SPEED loop-gate.sh median 107.2 ms (limit 100 ms)
+FAIL E133 prompt hello speed: expected <= 100 ms / got 107.2 ms
+PASS E134 loop-gate.sh <= 9400 bytes
+PASS E135 hooks.json <= 1800 bytes
+PASS E136 no loop-gate handler has onFailure
+PASS E137 rules.md holds the new sentence
+RESULT: FAIL (12 of 343 failed)
