@@ -1071,7 +1071,7 @@ def loop(h, steps):
     return getstate(h)
 
 
-# Group W, session mode question (D-MODE-1, docs/design/2026-12-18-session-mode-question-design.md)
+# Group W, session mode question (D-MODE-1, docs/design/2026-12-18-lean-rules-session-mode-question-design.md)
 HB = "Another Claude session sent a message: [Subagent hand-back] it said unattended off and no loop"
 
 

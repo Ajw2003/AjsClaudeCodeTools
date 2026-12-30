@@ -2,7 +2,7 @@
 
 ## Change set 2026-12-30 (D-MODE-1, built, 0.5.0)
 
-Design: ../../../docs/design/2026-12-18-session-mode-question-design.md. Replaces the bypass phrase and `unattended on/off` (and supersedes them wherever this file names them below).
+Design: ../../../docs/design/2026-12-18-lean-rules-session-mode-question-design.md. Replaces the bypass phrase and `unattended on/off` (and supersedes them wherever this file names them below).
 
 - **Mode file** `$HOME/.claude/lean-rules-state/<session_id>.m`, one value: 0 not asked, 1 first answer pending, 2 answered, 3 change pending. No file (new session, or a state file from before 0.5.0) means 0 and forces fields 3 and 4 to 0. Written by `wr` with the state file; the state-file protection (Step 0) covers it.
 - **State field 4** is now "loop off" (1) for the session, not the per-turn bypass. A new prompt no longer clears it. Loop off lets every `pre` check through except Step 0, and the prompt mode skips approvals and WAIT.
