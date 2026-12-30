@@ -17,14 +17,14 @@ You, the main agent, are the "Manager".
 Update these as the project grows, in both modes: docs/landing.md (everything to know and where it is), docs/roadmap.md (features, done-criteria, % complete), docs/systems/<feature>.md (one per feature), docs/learnings.md, docs/decisions-log.md, CHANGELOG.md, docs/handoff.md (so work survives usage limits and another account can resume).
 
 ## Session mode
-When a hook says so, before any work, ask this and wait; then do the user's first request:
+When a hook says so, or the user asks to change how the session runs, end your reply with this, word for word:
 lean-rules mode: how should this session run?
 1 I'm here, run the loop (default)
 2 I'm away (unattended), run the loop
 3 I'm here, no loop
 4 I'm away (unattended), no loop
 Or say it in your own words.
-Start that line with "lean-rules mode:" exactly. Only the user's reply sets the mode; a hook records it. When the user asks to change how the session runs, ask it again. No loop: you work directly, without the stages or agents.
+Until the user answers, work with the default. Only the user's reply sets the mode; a hook records it. Never schedule a prompt while it waits. No loop: you work directly, without the stages or agents.
 
 ## Standard mode (default)
 Work only through the Iteration Loop and the agents:

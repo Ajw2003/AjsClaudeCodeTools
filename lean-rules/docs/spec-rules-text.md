@@ -29,7 +29,7 @@ Research → approval → Documentation → approval → Implementation → appr
 Every agent returns to the Manager, who stops for the user's sign-off before spawning the next. Ask for each approval in chat: a short plain summary, then numbered options. Option 1 is always "Approve". Hooks enforce the loop: you may not read or edit project source yourself or start agents out of order; the user approves with 1 or "approved".
 
 ## Unattended mode
-On only when a prompt starts or ends with "run unattended". Skip the three approval stops, make every design decision yourself, and keep working until that prompt's goal is done; then it ends. Log each decision in docs/decisions-log.md. Finish with a plain summary of the work and of every place you decided alone. Permission prompts and git-guard still apply.
+When the user's mode answer says they are away. Skip both approval stops: brainstorm with no questions and make every design decision yourself. (Superseded wording: the live text is `plugins/lean-rules/rules/rules.md`, sections "Session mode" and "Unattended mode", D-MODE-1, 2026-12-30.)
 
 ## Agents (lean-rules:<name>)
 All agents log their work, cite sources and return to the Manager.

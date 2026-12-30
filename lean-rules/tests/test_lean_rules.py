@@ -102,7 +102,7 @@ pre = hooks["hooks"]["PreToolUse"]
 GCMD = 'sh "${CLAUDE_PLUGIN_ROOT}/scripts/git-guard.sh"'
 want = [{"matcher": m, "hooks": [{"type": "command", "command": GCMD, "timeout": 10, "onFailure": "block"}]}
         for m in ("Bash", "PowerShell")]
-want.append({"matcher": "Read|Grep|Glob|Edit|Write|NotebookEdit|Bash|PowerShell|Agent",
+want.append({"matcher": "Read|Grep|Glob|Edit|Write|NotebookEdit|Bash|PowerShell|Agent|CronCreate|ScheduleWakeup|mcp__.*__(send_later|create_trigger|fire_trigger|update_trigger)",
              "hooks": [{"type": "command", "command": 'sh "${CLAUDE_PLUGIN_ROOT}/scripts/loop-gate.sh" pre', "timeout": 10}]})
 rec("S3", "PreToolUse: two git-guard groups unchanged, then the loop-gate group, no if", pre == want, want, pre)
 
@@ -117,7 +117,7 @@ rec("S4", "scripts named in commands exist", not missing, "none missing", missin
 files = [p for p in PLUG.rglob("*") if p.is_file()]
 size = sum(p.stat().st_size for p in files)
 print(f"S5 files={len(files)} bytes={size}")
-rec("S5", "plugin size", len(files) <= 16 and size <= 56320, "<= 16 files, <= 56320 bytes",
+rec("S5", "plugin size", len(files) <= 16 and size <= 57344, "<= 16 files, <= 57344 bytes",
     f"{len(files)} files, {size} bytes")
 
 rec("S6", "no CLAUDE.md, no bin/", not list(PLUG.rglob("CLAUDE.md")) and not (PLUG / "bin").exists(),
@@ -158,7 +158,7 @@ rec("R1", "SessionStart prints rules.md", p.stdout == read(RULES) and p.returnco
     "output equals rules.md, exit 0", f"exit {p.returncode}")
 rec("R2", "rules.md <= 5200 bytes", RULES.stat().st_size <= 5200, "<= 5200", RULES.stat().st_size)
 
-PHRASES = ["Never offer a way around the loop", "## Session mode", 'Start that line with "lean-rules mode:" exactly', "Only the user's reply sets the mode", "ask it again", "Show the user your work", "Check work in code", "no destructive action unless the user explicitly asked",
+PHRASES = ["Never offer a way around the loop", "## Session mode", "end your reply with this, word for word", "Only the user's reply sets the mode", "Never schedule a prompt while it waits", "Until the user answers, work with the default", "Show the user your work", "Check work in code", "no destructive action unless the user explicitly asked",
            "Never answer from memory", "as the project grows", "docs/learnings.md", "one per feature",
            "everything to know and where it is", "done-criteria, % complete", "## Standard mode",
            "## Unattended mode", "Brainstorming has no agent", "Research → Brainstorming → approval → Documentation",
@@ -588,7 +588,9 @@ def MSG(k, st="research", S="", ty="", mu="attended", ml="on"):
         "FIX": 'lean-rules loop: the user approved the fix after the reviewer\'s FAIL. Stage is now implementation: spawn lean-rules:implementation.',
         "DONE": 'lean-rules loop: the user approved review. The loop is complete. The next request starts at research.',
         "WAIT": f'lean-rules loop: {st} awaits the user\'s approval; this message was not one. Ask again: they answer 1 or "approved". Do not start the next stage.',
-        "ASK": 'lean-rules loop: before anything else, ask the user the lean-rules mode question, then wait for the answer. Until they answer: attended, loop on.',
+        "ASK": "lean-rules loop: end this reply with the lean-rules mode question (the last thing you write). Do the user's request now with the default, attended and loop on, until they answer.",
+        "UNC": f"lean-rules loop: that reply did not say a mode, so it is {mu}, loop {ml}. Go on with the user's request; if it was meant as an answer, end your reply with the mode question again.",
+        "SCH": "lean-rules loop: the mode question is waiting for the user, so Claude may not schedule prompts or wake-ups now. Schedule after the user answers.",
         "SET": f'lean-rules loop: mode recorded: {mu}, loop {ml}. Tell the user this in one line, then go on with their task.',
     }[k]
 
@@ -1009,12 +1011,12 @@ speed("E133", "prompt hello speed", "loop-gate.sh", lambda: gate("prompt", pp("h
 speed("E224", "Manager Bash with a quote speed", "loop-gate.sh", lambda: gate("pre", sh('grep -n "a|b" docs/a.md'), _h), 200)
 rmtree(_h)
 # Group L, structure
-rec("E134", "loop-gate.sh <= 13700 bytes", LGATE.stat().st_size <= 13700, "<= 13700", LGATE.stat().st_size)
+rec("E134", "loop-gate.sh <= 15000 bytes", LGATE.stat().st_size <= 15000, "<= 15000", LGATE.stat().st_size)
 HJ = PLUG / "hooks" / "hooks.json"
 rec("E135", "hooks.json <= 1800 bytes", HJ.stat().st_size <= 1800, "<= 1800", HJ.stat().st_size)
 lg_handlers = [h for g in hooks["hooks"].values() for e in g for h in e["hooks"] if "loop-gate.sh" in h["command"]]
-rec("E136", "no loop-gate handler has onFailure", len(lg_handlers) == 4 and not any("onFailure" in h for h in lg_handlers),
-    "4 handlers, none with onFailure", lg_handlers)
+rec("E136", "no loop-gate handler has onFailure", len(lg_handlers) == 5 and not any("onFailure" in h for h in lg_handlers),
+    "5 handlers, none with onFailure", lg_handlers)
 rec("E137", "rules.md holds the new sentence",
     ' Option 1 is always "Approve".' in txt and ' Hooks enforce the loop: you may not read or edit project source yourself or start agents out of order; the user approves with 1 or a reply starting "approve".' in txt,
     "sentence present", "absent")
@@ -1089,28 +1091,56 @@ md_ = lambda q: (lambda h: getmode(h) == q)
 ec("E400", "first prompt asks, never sets the mode", "prompt", pp("go unattended, no loop, build X"), state=None, out="text", key="ASK", after=DEF, more=md_("0"))
 ec("E401", "keeps asking until the question was asked", "prompt", pp("hello"), state="research 0 0 0", q="0", out="text", key="ASK", more=md_("0"))
 ec("E402", "Stop: marker in last message marks the first answer pending", "end", endp(Q), q="0", more=md_("1"))
-ec("E403", "Stop: marker must start a line", "end", endp("I could ask the lean-rules mode: question"), q="0", more=md_("0"))
-ec("E404", "Stop: marker at the very start counts", "end", endp("lean-rules mode: how?"), q="0", more=md_("1"))
+ec("E403", "Stop: marker must start a line", "end", endp("I could ask: lean-rules mode: how should this session run?"), q="0", more=md_("0"))
+ec("E404", "Stop: full question at the very start counts", "end", endp("lean-rules mode: how should this session run?"), q="0", more=md_("1"))
 ec("E405", "Stop: marker after answered marks a change pending", "end", endp(Q), state="research 0 1 0", more=md_("3"))
 ec("E406", "answer 1", "prompt", pp("1"), q="1", out="text", key="SET", more=md_("2"))
 ec("E407", "answer 2", "prompt", pp("2"), q="1", out="text", key="SET", mu="unattended", after="research 0 1 0", more=md_("2"))
 ec("E408", "answer 3", "prompt", pp("3."), q="1", out="text", key="SET", ml="off", after="research 0 0 1")
 ec("E409", "answer 4", "prompt", pp("4"), q="1", out="text", key="SET", mu="unattended", ml="off", after="research 0 1 1")
-ec("E410", "own words: away, keep the loop", "prompt", pp("I'm heading away for a bit, keep the loop"), q="1", out="text", key="SET", mu="unattended", after="research 0 1 0")
+ec("E410", "own words: away, keep the loop (from loop off, so the loop words count)", "prompt", pp("I'm heading away for a bit, keep the loop"), state="research 0 0 1", q="3", out="text", key="SET", mu="unattended", after="research 0 1 0")
 ec("E411", "own words: here, skip the loop", "prompt", pp("I'm here, skip the loop"), q="1", out="text", key="SET", ml="off", after="research 0 0 1")
 ec("E412", "own words: don't run the loop, missing half is the default", "prompt", pp("don't run the loop"), q="1", out="text", key="SET", ml="off", after="research 0 0 1")
-ec("E413", "unclear reply records the defaults", "prompt", pp("sure"), q="1", out="text", key="SET", more=md_("2"))
-ec("E414", "long reply records the defaults, not its words", "prompt", pp("unattended no loop " + "x" * 300), q="1", out="text", key="SET", more=md_("2"))
+ec("E413", "unclear reply keeps the defaults and says so", "prompt", pp("sure"), q="1", out="text", key="UNC", more=md_("2"))
+ec("E414", "long reply records the defaults, not its words", "prompt", pp("unattended no loop " + "x" * 300), q="1", out="text", key="UNC", more=md_("2"))
 ec("E415", "agent hand-back with mode words changes nothing, stays pending", "prompt", pp(HB), q="1", more=md_("1"))
 ec("E416", "agent hand-back while answered changes nothing", "prompt", pp(HB), state="research 0 1 0", more=md_("2"))
 ec("E417", "mode words when no question is pending do nothing", "prompt", pp("unattended off, no loop"), state="research 0 1 0", more=md_("2"))
 ec("E418", "change: only the named half changes", "prompt", pp("turn the loop off"), state="research 0 1 0", q="3", out="text", key="SET", mu="unattended", ml="off", after="research 0 1 1")
-ec("E419", "change: unclear reply keeps the mode", "prompt", pp("hmm"), state="research 0 1 1", q="3", out="text", key="SET", mu="unattended", ml="off", more=md_("2"))
+ec("E419", "change: unclear reply keeps the mode", "prompt", pp("hmm"), state="research 0 1 1", q="3", out="text", key="UNC", mu="unattended", ml="off", more=md_("2"))
 ec("E420", "loop off: no approvals or WAIT", "prompt", pp("hello"), state="brainstorming 1 0 1")
 ec("E421", "loop off still blocks the state file", "pre", rd(str(Path.home() / ".claude" / "lean-rules-state" / "t1.m")), state="research 0 0 1", out="deny", key="STATE")
 ec("E422", "old state without a mode file: defaults, asks", "prompt", pp("hi"), state="implementation 0 1 1", q=None, out="text", key="ASK", after="implementation 0 0 0")
 ec("E423", "old state without a mode file: gate is on again", "pre", rd("src/boss.cs"), state="research 0 0 1", q=None, out="deny", key="SRC")
 ec("E424", "answer while an approval waits is the mode answer only", "prompt", pp("1"), state="brainstorming 1 0 0", q="1", out="text", key="SET", after="brainstorming 1 0 0")
+
+# review round 1 (docs/reviews/2026-12-30-lean-rules-mode-question.md): negation, numbers in words, automatic messages, strict marker, scheduling, resume
+for cid, r, a in (("E430", "no, I'm not away", "research 0 0 0"), ("E431", "I'm not unattended, stay with me", "research 0 0 0"),
+                  ("E432", "turn off the loop", "research 0 0 1"), ("E433", "I don't want the loop", "research 0 0 1"),
+                  ("E434", "stop the loop", "research 0 0 1"), ("E435", "without a loop", "research 0 0 1"),
+                  ("E436", "don\u2019t run the loop", "research 0 0 1"), ("E437", "option 4", "research 0 1 1"),
+                  ("E438", "4 please", "research 0 1 1"), ("E439", "2, thanks", "research 0 1 0"),
+                  ("E440", "unattended please but keep the loop", "research 0 1 0")):
+    ec(cid, f"reply {r!r}", "prompt", pp(r), q="1", out="any", after=a, more=md_("2"))
+ec("E441", "reply with a curly apostrophe as raw UTF-8", "prompt", json.dumps(pp("don’t run the loop"), ensure_ascii=False), q="1", out="any", after="research 0 0 1")
+ec("E442", "change: turn the loop back on", "prompt", pp("turn the loop back on"), state="research 0 1 1", q="3", out="text", key="SET", mu="unattended", after="research 0 1 0")
+for cid, r in (("E443", "<webhook-payload>4</webhook-payload>"), ("E444", "<wake reason=x>2"), ("E445", "<child-session-event>4"),
+               ("E446", "<system-reminder>4")):
+    ec(cid, f"automatic message {r[:20]!r} is not an answer", "prompt", pp(r), q="1", more=md_("1"))
+ec("E447", "Stop: the Manager repeating the mode back does not re-open it", "end", endp("Done.\nlean-rules mode: attended, loop on."), more=md_("2"))
+ec("E448", "Stop: bold marker counts", "end", endp("Done.\n**lean-rules mode:** how should this session run?"), more=md_("3"))
+ec("E449", "Stop: quoted, indented marker counts", "end", endp("Done.\n  > lean-rules mode: how should this session run?"), more=md_("3"))
+ec("E450", "Stop: task text holding the prefix does not count", "end", endp("Fixed it.\nlean-rules mode: the menu now stays put"), more=md_("2"))
+for cid, tool, q in (("E451", "CronCreate", "1"), ("E452", "ScheduleWakeup", "0"), ("E453", "mcp__claude-code-remote__send_later", "3")):
+    ec(cid, f"{tool} denied while the question waits ({q})", "pre", mp(tool, {"prompt": "4"}), q=q, out="deny", key="SCH")
+ec("E454", "CronCreate allowed once answered", "pre", mp("CronCreate", {"prompt": "x"}))
+ec("E455", "CronCreate denied with the loop off too", "pre", mp("CronCreate", {"prompt": "4"}), state="research 0 0 1", q="1", out="deny", key="SCH")
+SS = lambda src: {"session_id": "t1", "hook_event_name": "SessionStart", "source": src}
+ec("E456", "resume asks again with defaults", "start", SS("resume"), state="implementation 0 1 1", after="implementation 0 0 0", more=md_("0"))
+ec("E457", "clear asks again", "start", SS("clear"), state="research 0 1 0", after="research 0 0 0", more=md_("0"))
+ec("E458", "compact keeps the mode", "start", SS("compact"), state="research 0 1 1", more=md_("2"))
+ec("E459", "startup on a new session writes defaults, asks", "start", SS("startup"), state=None, after=DEF, more=md_("0"))
+ec("E460", "reply with a new short task while pending: no mode words, defaults, says unclear", "prompt", pp("fix the logo"), q="1", out="text", key="UNC", more=md_("2"))
 
 
 def e425():

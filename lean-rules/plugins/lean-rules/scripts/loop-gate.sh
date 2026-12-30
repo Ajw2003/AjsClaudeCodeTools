@@ -6,7 +6,7 @@ fo(){ lg "$1"; echo "lean-rules loop-gate: $1; the gate is open for this call. S
 J=$(cat)
 case $J in *'
 '*) J=$(printf %s "$J" | tr '\n' ' ');; esac
-case $md in pre|prompt|stop|end) ;; *) fo "unknown mode";; esac
+case $md in pre|prompt|stop|end|start) ;; *) fo "unknown mode";; esac
 case $J in *{*) ;; *) fo "not JSON";; esac
 ms(){ case $1 in
 SRC) M="$L the Manager may not read or edit project source itself. Stage: $st. Spawn $R$sa to do it. Docs, .md files and files outside the project are open. If the user wants it done here, ask if they want the loop off (the lean-rules mode question).";;
@@ -21,7 +21,9 @@ BADV) M="$L the user approved $st. Stage is now $nx: brainstorm with the user in
 FIX) M="$L the user approved the fix after the reviewer's FAIL. Stage is now implementation: spawn ${R}implementation.";;
 DONE) M="$L the user approved review. The loop is complete. The next request starts at research.";;
 WAIT) M="$L $st awaits the user's approval; this message was not one. Ask again: they answer 1 or \"approved\". Do not start the next stage.";;
-ASK) M="$L before anything else, ask the user the lean-rules mode question, then wait for the answer. Until they answer: attended, loop on.";;
+ASK) M="$L end this reply with the lean-rules mode question (the last thing you write). Do the user's request now with the default, attended and loop on, until they answer.";;
+UNC) M="$L that reply did not say a mode, so it is $mu, loop $ml. Go on with the user's request; if it was meant as an answer, end your reply with the mode question again.";;
+SCH) M="$L the mode question is waiting for the user, so Claude may not schedule prompts or wake-ups now. Schedule after the user answers.";;
 SET) M="$L mode recorded: $mu, loop $ml. Tell the user this in one line, then go on with their task.";;
 PARSE) M="$L this command has an unclosed quote, so the gate cannot check it. Close the quote, or write docs with the Write tool.";;
 EXEC) M="$L the Manager may not run project code (scripts, tests, builds, interpreters). Spawn ${R}tester with the full command lines. If the user wants it run here, ask if they want the loop off (the lean-rules mode question).";;
@@ -69,16 +71,17 @@ E
 }
 if [ $md = prompt ];then
 rd2 prompt;sg;t=$v2
-ch=;A=
-case $t in *'[subagent hand-back]'*|*'<agent-message'*|*'<task-notification>'*|*'another claude session sent a message'*) qs=-$qs;; esac
+ch=;A=;t=$(printf %s "$t"|sed "s/’/'/g;s/\\\\u2019/'/g")
+case $t in '<'*|*'[subagent hand-back]'*|*'<agent-message'*|*'<task-notification>'*|*'another claude session sent a message'*) qs=-$qs;; esac
 if [ $qs = 0 ];then say ASK;ch=1
 elif [ $qs = 1 ] || [ $qs = 3 ];then u=;l=
-# shortcut: plain substring words ("there" holds "here"); fine for a short reply to the question
-[ ${#t} -lt 300 ] && { q=${t%"${t##*[!.!)]}"};case $q in 1) u=0 l=0;; 2) u=1 l=0;; 3) u=0 l=1;; 4) u=1 l=1;; *)
-case $t in *unattended*|*away*|*'not here'*|*'leave it'*) u=1;; *attended*|*here*|*watching*) u=0;; esac
-case $t in *'no loop'*|*'skip the loop'*|*'without the loop'*|*'without loop'*|*'loop off'*|*"n't run the loop"*|*'dont run the loop'*) l=1;; *loop*) l=0;; esac;; esac;}
+# shortcut: fixed phrase lists, not a grammar; a reply nothing matches keeps the safe default and is reported as unclear
+[ ${#t} -lt 300 ] && { n=$(printf %s "$t"|tr -cd 0-9);case $n in 1) u=0 l=0;; 2) u=1 l=0;; 3) u=0 l=1;; 4) u=1 l=1;; *)
+case $t in *'not away'*|*"n't be away"*|*"n't away"*|*'not unattended'*|*"n't unattended"*|*'not leaving'*|*"n't leaving"*) u=0;; *unattended*|*away*|*'not here'*|*"n't be here"*|*'leave it'*|*'heading out'*) u=1;; *attended*|*here*|*watching*|*'stay with me'*) u=0;; esac
+case $t in *'no loop'*|*'loop off'*|*'without loop'*|*'without the loop'*|*'without a loop'*|*'off the loop'*|*'stop the loop'*|*'skip the loop'*|*'skip loop'*|*'drop the loop'*|*"n't run the loop"*|*"n't want the loop"*|*"n't want a loop"*|*"n't use the loop"*|*'dont run the loop'*|*'dont want the loop'*|*'not the loop'*) l=1;; *loop*) l=0;; esac;; esac;}
+k=SET;[ "$u$l" ] || k=UNC
 [ $qs = 1 ] && u=${u:-0} l=${l:-0}
-un=${u:-$un} bp=${l:-$bp} qs=2 ch=1 A=1;mu=attended;[ $un = 1 ] && mu=unattended;ml=on;[ $bp = 1 ] && ml=off;say SET
+un=${u:-$un} bp=${l:-$bp} qs=2 ch=1 A=1;mu=attended;[ $un = 1 ] && mu=unattended;ml=on;[ $bp = 1 ] && ml=off;say $k
 fi;qs=${qs#-}
 [ "$A$bp" = 0 ] && { q=${t%"${t##*[!.!)]}"}
 case $q in 1|'option 1'|approve|approved|approve[!a-z]*|approved[!a-z]*)
@@ -90,12 +93,14 @@ dn=0;ch=1;fi;;
 exit 0
 fi
 if [ $md = end ];then
-# Stop: the Manager's last message asked the mode question (a line starting "lean-rules mode:")
+# Stop: the Manager's last message asked the mode question (its full first line, at a line start; bold, quote or indent allowed)
 rd2 transcript_path;sg;m=$J
 case $J in *'"last_assistant_message"'*) ;; *) [ -f "$v2" ] && m=$(tail -n 40 "$v2"|grep -E '"role": ?"assistant"'|tail -n 1);; esac
-case $m in *'":"lean-rules mode:'*|*'": "lean-rules mode:'*|*'\nlean-rules mode:'*) case $qs in 0|1) qs=1;; *) qs=3;; esac;wr;; esac
+printf %s "$m"|grep -Eqi '(":"|": "|\\n)[[:space:]*>#_]*lean-rules mode:[[:space:]*_]*how should this session run' && { case $qs in 0|1) qs=1;; *) qs=3;; esac;wr;}
 exit 0
 fi
+# SessionStart: a new, resumed or cleared session is asked again; defaults until answered
+if [ $md = start ];then rd2 source;sg;case $v2 in startup|resume|clear) qs=0 un=0 bp=0;wr;; esac;exit 0;fi
 if [ $md = stop ];then
 rd2 agent_type;sg;at=${v2#$R}
 [ "$at" = "$ag" ] || exit 0
@@ -182,7 +187,7 @@ for x in "$fp" "$np" "$pa";do [ "$x" ] || continue;nr "$x" "$CW";case /$NP in */
 case $tn in Bash|PowerShell) [ "$cm" ] && { bs S;[ "$H" ] && den ST;};; esac
 fi
 [ "$SUB" ] && exit 0
-case $tn in Read|Grep|Glob|Edit|Write|NotebookEdit|Bash|PowerShell|Agent) ;; '') fo "no tool_name";; *) exit 0;; esac
+case $tn in Read|Grep|Glob|Edit|Write|NotebookEdit|Bash|PowerShell|Agent) ;; CronCreate|ScheduleWakeup|*send_later|*create_trigger|*fire_trigger|*update_trigger) sg;[ $qs = 2 ] || den SCH;exit 0;; '') fo "no tool_name";; *) exit 0;; esac
 sg
 [ $bp = 1 ] && exit 0
 case $tn in

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 (mode question, review round 1 fixes, still 0.5.0 on this branch)
+
+- Fixed (reviewer FINAL: FAIL, docs/reviews/2026-12-30-lean-rules-mode-question.md): negated replies were read backwards ("no, I'm not away" set unattended; "turn off the loop" kept it on); numbers inside a reply ("option 4") were missed; messages starting with `<` (webhooks, wake-ups) could answer; the Manager could schedule its own answer (scheduling tools now denied while the question waits); any line starting "lean-rules mode:" re-opened the question (now only the full question line, bold/quote/indent allowed); resumed sessions were not asked (new `start` mode on SessionStart); runs with nobody there stopped at the question (the Manager now ends its reply with the question and works with the default meanwhile). Unclear replies are reported as unclear. Stale docs fixed: landing, spec-rules-text, unattended-mode. Tests E430-E460. Caps: gate 15,000, S5 57,344 bytes. Suite: RESULT: PASS (565 cases).
+
 ## 2026-12-30 (session mode question, D-MODE-1, version 0.5.0)
 
 - Added: the mode question. On the first prompt of a session the loop gate tells the Manager to ask "lean-rules mode: how should this session run?" (1 here + loop, 2 away + loop, 3 here + no loop, 4 away + no loop, or own words). A new `end` mode of `scripts/loop-gate.sh` on the Stop event sees the question (a line starting "lean-rules mode:", from `last_assistant_message` or the transcript) and marks the answer pending; the next user prompt under 300 characters that is not an agent hand-back or notification sets the mode. Mid-session change: the Manager asks again; only the named half changes. Mode file `<session>.m` beside the state file (0 not asked, 1 first answer pending, 2 answered, 3 change pending). Tests E400-E426.

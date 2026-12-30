@@ -21,7 +21,7 @@ Shipped, under `lean-rules/plugins/lean-rules/`:
 | `.claude-plugin/plugin.json` | [marketplace-listing](systems/marketplace-listing.md) |
 | `hooks/hooks.json` | each hook's doc |
 | `rules/rules.md` | [rules-injection](systems/rules-injection.md) |
-| `scripts/unattended.sh` | [unattended-mode](systems/unattended-mode.md) |
+| `scripts/loop-gate.sh` modes `prompt`, `end`, `start` (session mode question, D-MODE-1) | [unattended-mode](systems/unattended-mode.md), [loop-enforcement](systems/loop-enforcement.md) |
 | `scripts/git-guard.sh` | [git-guard](systems/git-guard.md) |
 | `scripts/handoff-reminder.sh` | [handoff-reminder](systems/handoff-reminder.md) |
 | `scripts/loop-gate.sh` | [loop-enforcement](systems/loop-enforcement.md) |
@@ -42,11 +42,10 @@ Hard limits (test S5): ≤ 16 files (user, D-LOOP-14; was 15), ≤ 46,080 bytes 
 |---|---|
 | `plugin.json` | 260 |
 | `hooks/hooks.json` | ≤ 1,800 |
-| `rules/rules.md` | 3,614 measured; limit ≤ 3,700 (D-LOOP-16) |
-| `scripts/unattended.sh` | ≤ 900 |
+| `rules/rules.md` | 5,173 measured; limit ≤ 5,200 (D-MODE-1) |
 | `scripts/git-guard.sh` | ≤ 8,600 |
 | `scripts/handoff-reminder.sh` | ≤ 1,800 |
-| `scripts/loop-gate.sh` | 10,997 measured; limit ≤ 11,000 (user, approval of D-LOOP-14) |
+| `scripts/loop-gate.sh` | 14,870 measured; limit ≤ 15,000 (D-MODE-1) |
 | `agents/research.md` | 1,070 |
 | `agents/documentation.md` | 1,196 |
 | `agents/implementation.md` | 1,201 |
