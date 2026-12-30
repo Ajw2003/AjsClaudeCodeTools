@@ -7,7 +7,7 @@ A small, fast Claude Code plugin: fixed rules at every session start; standard m
 ## Using it
 
 - Standard mode (default): asks during brainstorming; stops for approval of the design and once at the end (short summary, numbered options); between them decides and logs ([brainstorming](systems/brainstorming.md)).
-- Unattended: type `unattended on` (lasts the session; `unattended off` ends it) ([unattended-mode](systems/unattended-mode.md)).
+- Session mode: Claude asks on your first message: here or away (unattended), loop or no loop; answer with 1-4 or your own words; say so to change it later (D-MODE-1, 2026-12-18; [unattended-mode](systems/unattended-mode.md)).
 - Agent model: say `use Opus for the reviewer` ([agents](systems/agents.md)).
 - Git safety: risky git, delete or overwrite commands are blocked with a safe alternative named (never a pop-up); commits on `main` are blocked ([git-guard](systems/git-guard.md)).
 - Install: `claude plugin marketplace add <owner>/<repo>`, then `claude plugin install lean-rules@<marketplace>` (`name` in `.claude-plugin/marketplace.json`). Run one rules plugin at a time. Windows needs Git Bash (hooks run in `sh`). Check: ask "what are your rules?".

@@ -1,15 +1,15 @@
 #!/bin/sh
 set -f
-L='lean-rules loop:'; R=lean-rules:; md=$1; D=$HOME/.claude/lean-rules-state; st=research; dn=0; un=0; bp=0; fr=0
+L='lean-rules loop:'; R=lean-rules:; md=$1; D=$HOME/.claude/lean-rules-state; st=research; dn=0; un=0; bp=0; fr=0; qs=0
 lg(){ mkdir -p "$D" 2>/dev/null; printf '%s %s %s\n' "$(date +%s)" "$md" "$1" 2>/dev/null >>"$D/gate.log"; }
 fo(){ lg "$1"; echo "lean-rules loop-gate: $1; the gate is open for this call. See ~/.claude/lean-rules-state/gate.log." >&2; exit 1; }
 J=$(cat)
 case $J in *'
 '*) J=$(printf %s "$J" | tr '\n' ' ');; esac
-case $md in pre|prompt|stop) ;; *) fo "unknown mode";; esac
+case $md in pre|prompt|stop|end) ;; *) fo "unknown mode";; esac
 case $J in *{*) ;; *) fo "not JSON";; esac
 ms(){ case $1 in
-SRC) M="$L the Manager may not read or edit project source itself. Stage: $st. Spawn $R$sa to do it. Docs, .md files and files outside the project are open. If the user wants it done here, they type \"lean-rules: bypass this turn\".";;
+SRC) M="$L the Manager may not read or edit project source itself. Stage: $st. Spawn $R$sa to do it. Docs, .md files and files outside the project are open. If the user wants it done here, ask if they want the loop off (the lean-rules mode question).";;
 WA) M="$L $R$AS cannot start. Stage $st is waiting for the user's approval. Ask the user; they answer 1 or \"approved\".";;
 RUN) M="$L $R$AS cannot start. Stage $st comes first: spawn $R$ag.";;
 BR) M="$L $R$AS cannot start. Stage brainstorming comes first: brainstorm with the user in chat (lean-rules:brainstorming skill), then save docs/design/YYYY-MM-DD-<topic>-design.md.";;
@@ -21,11 +21,10 @@ BADV) M="$L the user approved $st. Stage is now $nx: brainstorm with the user in
 FIX) M="$L the user approved the fix after the reviewer's FAIL. Stage is now implementation: spawn ${R}implementation.";;
 DONE) M="$L the user approved review. The loop is complete. The next request starts at research.";;
 WAIT) M="$L $st awaits the user's approval; this message was not one. Ask again: they answer 1 or \"approved\". Do not start the next stage.";;
-BYP) M="$L the user typed the bypass phrase. The gate is open until their next message. The loop state stays protected.";;
-UNA) M="$L unattended on for this session. Stages advance when each agent returns or the design doc is saved. The agents are still required; the gate stays on.";;
-UOFF) M="$L unattended off for this session. The user approves the design and the end of the loop.";;
+ASK) M="$L before anything else, ask the user the lean-rules mode question, then wait for the answer. Until they answer: attended, loop on.";;
+SET) M="$L mode recorded: $mu, loop $ml. Tell the user this in one line, then go on with their task.";;
 PARSE) M="$L this command has an unclosed quote, so the gate cannot check it. Close the quote, or write docs with the Write tool.";;
-EXEC) M="$L the Manager may not run project code (scripts, tests, builds, interpreters). Spawn ${R}tester with the full command lines. If the user wants it run here, they type \"lean-rules: bypass this turn\".";;
+EXEC) M="$L the Manager may not run project code (scripts, tests, builds, interpreters). Spawn ${R}tester with the full command lines. If the user wants it run here, ask if they want the loop off (the lean-rules mode question).";;
 esac; }
 den(){ ms $1; printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$(printf %s "$M" | sed 's/\\/\\\\/g;s/"/\\"/g')"; exit 0; }
 say(){ ms $1; printf '%s\n' "$M"; }
@@ -52,12 +51,15 @@ if [ -f "$F" ];then l=;read -r l <"$F";set -- $l
 case "$#:$2$3$4${5-0}" in [45]:[012][01][01][0-3]) case $1 in research|brainstorming|documentation|implementation|review) st=$1 dn=$2 un=$3 bp=$4 fr=${5-0};ok=1;; esac;; esac
 [ "$ok" ] || lg "corrupt state"
 else NEW=1;fi
+# mode file: 0 not asked, 1 first answer pending, 2 answered, 3 change pending; no file (new or old session) = defaults
+qs=;[ -f "$F.m" ] && read -r qs <"$F.m";case $qs in [0-3]) ;; *) qs=0 un=0 bp=0;; esac
 ag=$st;[ $st = review ] && ag=reviewer;sa=$ag;[ $st = brainstorming ] && sa=research
 case $st in research) nx=brainstorming;; brainstorming) nx=documentation;; documentation) nx=implementation;; *) nx=review;; esac
 na=$nx;[ $nx = review ] && na=reviewer;}
 wr(){ mkdir -p "$D" 2>/dev/null || fo "no state dir"
 f=;[ $fr = 0 ] || f=" $fr"
 printf '%s %s %s %s%s\n' "$st" "$dn" "$un" "$bp" "$f" 2>/dev/null >"$F.$$" && mv -f "$F.$$" "$F" 2>/dev/null || fo "state not written"
+printf '%s\n' "$qs" 2>/dev/null >"$F.m"
 [ "$NEW" ] || return 0
 find "$D" -type f -mtime +30 -exec rm -f {} + 2>/dev/null
 tail -n 100 "$D/gate.log" 2>/dev/null >"$D/g.$$" && mv -f "$D/g.$$" "$D/gate.log" || rm -f "$D/g.$$";}
@@ -67,19 +69,31 @@ E
 }
 if [ $md = prompt ];then
 rd2 prompt;sg;t=$v2
-pm(){ case $t in "$1"*) return 0;; esac;q=${t%"${t##*[!.!]}"};case $q in *"$1") return 0;; esac;return 1;}
-ch=;[ $bp = 1 ] && { bp=0;ch=1;}
-if pm 'lean-rules: bypass this turn';then bp=1;ch=1;say BYP
-else
-case $t in *'unattended off'|*'unattended off'[!a-z]*) un=0;ch=1;say UOFF;; *'unattended on'|*'unattended on'[!a-z]*) un=1;ch=1;say UNA;; esac
-q=${t%"${t##*[!.!)]}"}
+ch=;A=
+case $t in *'[subagent hand-back]'*|*'<agent-message'*|*'<task-notification>'*|*'another claude session sent a message'*) qs=-$qs;; esac
+if [ $qs = 0 ];then say ASK;ch=1
+elif [ $qs = 1 ] || [ $qs = 3 ];then u=;l=
+# shortcut: plain substring words ("there" holds "here"); fine for a short reply to the question
+[ ${#t} -lt 300 ] && { q=${t%"${t##*[!.!)]}"};case $q in 1) u=0 l=0;; 2) u=1 l=0;; 3) u=0 l=1;; 4) u=1 l=1;; *)
+case $t in *unattended*|*away*|*'not here'*|*'leave it'*) u=1;; *attended*|*here*|*watching*) u=0;; esac
+case $t in *'no loop'*|*'skip the loop'*|*'without the loop'*|*'without loop'*|*'loop off'*|*"n't run the loop"*|*'dont run the loop'*) l=1;; *loop*) l=0;; esac;; esac;}
+[ $qs = 1 ] && u=${u:-0} l=${l:-0}
+un=${u:-$un} bp=${l:-$bp} qs=2 ch=1 A=1;mu=attended;[ $un = 1 ] && mu=unattended;ml=on;[ $bp = 1 ] && ml=off;say SET
+fi;qs=${qs#-}
+[ "$A$bp" = 0 ] && { q=${t%"${t##*[!.!)]}"}
 case $q in 1|'option 1'|approve|approved|approve[!a-z]*|approved[!a-z]*)
 if [ $dn != 0 ];then
 if [ $dn = 2 ];then say FIX;st=implementation fr=0;elif [ $st = review ];then say DONE;st=research fr=0;elif [ $nx = brainstorming ];then say BADV;st=$nx;else say ADV;st=$nx;fi
 dn=0;ch=1;fi;;
-*) [ "$t" ] && [ $dn != 0 ] && say WAIT;; esac
-fi
+*) [ "$t" ] && [ $dn != 0 ] && say WAIT;; esac;}
 [ -n "$ch$NEW" ] && wr
+exit 0
+fi
+if [ $md = end ];then
+# Stop: the Manager's last message asked the mode question (a line starting "lean-rules mode:")
+rd2 transcript_path;sg;m=$J
+case $J in *'"last_assistant_message"'*) ;; *) [ -f "$v2" ] && m=$(tail -n 40 "$v2"|grep -E '"role": ?"assistant"'|tail -n 1);; esac
+case $m in *'":"lean-rules mode:'*|*'": "lean-rules mode:'*|*'\nlean-rules mode:'*) case $qs in 0|1) qs=1;; *) qs=3;; esac;wr;; esac
 exit 0
 fi
 if [ $md = stop ];then

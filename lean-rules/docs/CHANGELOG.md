@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-30 (session mode question, D-MODE-1, version 0.5.0)
+
+- Added: the mode question. On the first prompt of a session the loop gate tells the Manager to ask "lean-rules mode: how should this session run?" (1 here + loop, 2 away + loop, 3 here + no loop, 4 away + no loop, or own words). A new `end` mode of `scripts/loop-gate.sh` on the Stop event sees the question (a line starting "lean-rules mode:", from `last_assistant_message` or the transcript) and marks the answer pending; the next user prompt under 300 characters that is not an agent hand-back or notification sets the mode. Mid-session change: the Manager asks again; only the named half changes. Mode file `<session>.m` beside the state file (0 not asked, 1 first answer pending, 2 answered, 3 change pending). Tests E400-E426.
+- Changed: state field 4 is now "loop off" for the session (was the per-turn bypass); loop off lifts every gate check except the state-file protection. SRC and EXEC messages say to ask about the loop instead of naming a phrase. Approvals with the loop off do nothing. `rules/rules.md` new "Session mode" section; approval wording now "1 or a reply starting approve". Caps: gate 12,600 to 13,700 (13,662), R2 4,700 to 5,200 (5,180), S5 16 files / 56,320 bytes. Suite: RESULT: PASS (534 cases).
+- Removed: `scripts/unattended.sh`; the phrases `unattended on`, `unattended off` and `lean-rules: bypass this turn`. Old state files without a mode file reset to attended + loop on and the question is asked.
+- Why: the user should not have to remember phrases, and on 2026-12-18 a subagent report quoting "unattended off" switched unattended mode off.
+
 ## 2026-12-17 (never credit Claude, version 0.4.1)
 
 - Added: `rules/rules.md` rule 9 (credit only the git user who commits; never Claude). `scripts/git-guard.sh` blocks a `git commit` or `gh` command whose text credits Claude (Co-Authored-By Claude, noreply@anthropic.com, "Generated with Claude Code", a claude.ai session link) and a new, renamed or pushed branch named `claude/...`. Not checked: a message read from a file (`git commit -F file`). Tests G101-G116; R2 cap 4,400 to 4,700. `plugin.json` 0.4.1. Suite: RESULT: PASS (522 cases).

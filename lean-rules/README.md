@@ -9,10 +9,13 @@ Version 0.4.1. Status and what is not yet checked are at the bottom.
 ```mermaid
 flowchart LR
   S[Session starts] --> R[Rules text loaded]
-  R --> P[You type a prompt]
-  P --> M{Mode}
-  M -->|default| STD[Standard mode: you approve the design and the end]
-  M -->|you typed unattended on| UN[Unattended mode: no approval stops]
+  R --> P[You type your first prompt]
+  P --> Q[Claude asks: here or away? loop or no loop?]
+  Q --> M{Your answer}
+  M -->|here, loop: the default| STD[Standard mode: you approve the design and the end]
+  M -->|away, loop| UN[Unattended mode: no approval stops]
+  M -->|no loop| NL[Claude works directly, no stages]
+  NL --> G
   STD --> G[git-guard checks every shell command]
   UN --> G
   G --> E[Reply ends: handoff reminder]
@@ -24,7 +27,7 @@ flowchart LR
 | Write or update the project docs | `/lean-rules:living-docs` |
 | Check how a page or screen looks | `/lean-rules:visual-check` |
 | Brainstorm a design with Claude | `/lean-rules:brainstorming` (it also starts by itself after research) |
-| Skip the approval stops for this session | type `unattended on` (and `unattended off` to stop) |
+| Skip the approval stops, or the whole loop, for this session | answer the question Claude asks at the start; to change it later, just say so ("turn the loop off") |
 | Use a bigger model for one agent | say `use Opus for the reviewer` |
 
 ## Slash commands
@@ -45,12 +48,10 @@ Claude Code's own commands, such as `/agents` and `/plugin`, still work as usual
 
 ## Phrases that change behaviour
 
-These are not slash commands. Type them inside a normal prompt.
+These are not slash commands. Type them inside a normal prompt. There are no mode phrases: Claude asks how the session should run (here or away, loop or no loop) on your first message, and you answer with a number or in your own words.
 
 | Phrase | Where | What happens |
 |---|---|---|
-| `unattended on` | anywhere in a message | Unattended mode is on for the rest of this session. |
-| `unattended off` | anywhere in a message | Unattended mode is off again. |
 | `use Opus for the reviewer` | anywhere in the prompt | The reviewer agent runs on Opus instead of its default. Any agent and model work the same way. |
 
 ## The five agents
@@ -84,14 +85,14 @@ flowchart LR
 
 Brainstorming has no agent. Claude runs it in chat with you (skill `lean-rules:brainstorming`): one question at a time, two or three approaches with a recommendation, then a design doc in `docs/design/`. A fresh reviewer reads the design first and lists what it would have to guess. After you approve the design, Claude decides unclear points itself, logs each one in `docs/decisions-log.md` and lists them at the final approval. It stops early only if a question would change the approved design or an action cannot be undone. If the review still fails after 3 fix rounds, Claude stops and shows you what is left.
 
-**Unattended mode** skips both approval stops. Type `unattended on` once and it lasts for the rest of the session; `unattended off` turns it off. A new session always starts with it off. Claude brainstorms without questions, decides alone, logs every decision in `docs/decisions-log.md`, and ends each goal with a plain summary of what it decided without you. Permission prompts and the git-guard still apply.
+**Unattended mode** skips both approval stops. Answer "away" (option 2 or 4) to the question Claude asks at the start; it lasts for the session, and you can change it any time by saying so. Until you answer, a session runs attended with the loop on. Claude brainstorms without questions, decides alone, logs every decision in `docs/decisions-log.md`, and ends each goal with a plain summary of what it decided without you. Permission prompts and the git-guard still apply.
 
 ## What runs by itself
 
 | When | What | You see |
 |---|---|---|
 | Session start | The rules text (about 3,000 characters) is added to the session. | Claude follows the rules. |
-| You send a prompt | A check for `unattended on` and `unattended off`. | A line saying unattended mode is on or off. |
+| You send a prompt | The loop gate: on your first prompt it tells Claude to ask the mode question; your next short reply is recorded as the answer. Text from agent reports never counts. | The question, then one line saying what was recorded. |
 | Before any Bash or PowerShell command | The git-guard reads the command. | Nothing for safe commands; a block with a safe alternative for risky ones. You are never asked to approve a command. |
 | A reply ends | The handoff reminder. If files changed since `docs/handoff.md` was updated, Claude is told to update it. | Claude updates the handoff note. |
 

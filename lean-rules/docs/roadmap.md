@@ -5,7 +5,7 @@
 | # | Feature | Done-criteria | % | Depends on |
 |---|---|---|---|---|
 | F1 | rules-injection | 1. `rules/rules.md` equals the approved text in spec-rules-text.md. 2. R1–R5 pass. 3. Live check 1 passes. | 100 | user approval of rules text |
-| F2 | unattended-mode | 1. `scripts/unattended.sh` and its hooks.json entry exist as specified. 2. U1–U11 pass. 3. Live check 2 passes. | 100 | F1 |
+| F2 | unattended-mode (session mode question since D-MODE-1, 2026-12-30) | 1. The mode question in loop-gate.sh as in loop-enforcement.md "Change set 2026-12-30"; `unattended.sh` removed; E400–E426 pass (done, suite PASS 534). 2. Live check in a real interactive session: the question is asked on the first prompt, a reply of 2 records "unattended, loop on", a later "turn the loop off" changes only the loop. 3. The Reviewer gives FINAL: PASS. | 33 | F1, F11 |
 | F3 | git-guard | 1. `scripts/git-guard.sh` and both PreToolUse groups exist as specified. 2. G1–G73 pass. 3. S3 passes (no `if`, one handler per group). 4. Live checks 3, 4 and 7 pass. | 75 | none |
 | F4 | handoff-reminder | 1. `scripts/handoff-reminder.sh` and its Stop entry exist as specified. 2. H1–H11 pass. 3. Live check 5 passes. | 100 | F6 |
 | F5 | agents | 1. ~~Five~~ Six agent files match agents.md byte for byte (changed 2026-12-10, D-LOOP-14: `tester` added). 2. ~~A1–A8~~ A1–A9 pass (A9 new). 3. Live check 6 passes. | 33 | none |
